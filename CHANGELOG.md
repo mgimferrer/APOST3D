@@ -4,6 +4,14 @@ What changed for users in each release of APOST-3D. Each entry links to
 the documentation page with the details. The full history is in
 `git log`.
 
+## [5.1] — Unreleased
+
+### New
+
+- **Larger angular grids**: `ANGULAR` and `ANGULAR_2E` in `# GRID` take
+  every Lebedev-Laikov grid up to 5810 points (974 before). See
+  [# GRID](docs/source/input/grid.md).
+
 ## [5.0] — 2026-11-12
 
 Version 5.0 brings two oxidation-state analyses for open-shell systems

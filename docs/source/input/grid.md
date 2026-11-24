@@ -7,7 +7,7 @@ keywords you want to change.
 | Keyword | Value | Default | Description |
 | ------- | ----- | ------- | ----------- |
 | `RADIAL` | integer | 40 (150 with ENPART or POLAR) | Radial points per atom of the **one-electron grid**, used by every real-space analysis (populations, EFFAO, EOS, GEOS, OSLO, SPIN, POLAR) and by the one-electron and DFT exchange-correlation terms of ENPART. 1 to 500. |
-| `ANGULAR` | integer | 146 (590 with ENPART or POLAR) | Angular (Lebedev-Laikov) points per radial shell of the one-electron grid. Must be one of 6, 14, 26, 38, 50, 74, 86, 110, 146, 170, 194, 230, 266, 302, 350, 434, 590, 770, 974. Any other value stops the run with a message. |
+| `ANGULAR` | integer | 146 (590 with ENPART or POLAR) | Angular (Lebedev-Laikov) points per radial shell of the one-electron grid. Must be one of 6, 14, 26, 38, 50, 74, 86, 110, 146, 170, 194, 230, 266, 302, 350, 434, 590, 770, 974, 1202, 1454, 1730, 2030, 2354, 2702, 3074, 3470, 3890, 4334, 4802, 5294, 5810. Any other value stops the run with a message. |
 | `RADIAL_2E` | integer | 150 | Radial points per atom of the **two-electron grid** of [ENPART](../methods/enpart.md). |
 | `ANGULAR_2E` | integer | 590 | Angular points of the two-electron grid, from the same list as `ANGULAR`. |
 
@@ -17,6 +17,12 @@ orders and effective orbitals with `TFVC`, and `RADIAL 150` with
 [Running a calculation](../guide/running.md#integration-grid)). The
 two-electron grid sets both the accuracy and the cost of ENPART (see
 [ENPART](../methods/enpart.md#grids-and-cost)).
+
+Memory and time grow with the number of grid points, because the value
+of every basis function is kept at every point. The angular grids above
+974 points are for special cases: `ANGULAR 5810` has 6 times the points
+of 974 and 10 times those of 590, and with ENPART it is rarely
+affordable.
 
 Example, a finer one-electron grid for a population analysis:
 

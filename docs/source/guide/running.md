@@ -61,9 +61,9 @@ ANGULAR 434
 #
 ```
 
-The angular number must be a Lebedev grid (6, 14, 26, 38, 50, 74, 86, 110,
-146, 170, 194, 230, 266, 302, 350, 434, 590, 770 or 974) and the radial
-one between 1 and 500, otherwise the run stops. For ENPART these set the
+The angular number must be one of the Lebedev grids listed in
+[# GRID](../input/grid.md), from 6 to 5810 points, and the radial one
+between 1 and 500, otherwise the run stops. For ENPART these set the
 one-electron grid, and its two-electron grid has its own keywords in the
 same block.
 
