@@ -77,6 +77,10 @@ The `.fchk` method field (line 2) is read as a whole word:
 `H2O-RM06HF-METHOD` checks that a functional name containing `HF`
 reads as KS-DFT.
 
+Grids: `H2O-ANGULAR-5810` runs the largest Lebedev-Laikov angular grid
+(40 × 5810), `H2O-ANGULAR-1000` stops on a value that is not a
+Lebedev-Laikov grid.
+
 Still untested regardless of scheme:
 - **Interfaces:** `WFN`, `DM/DMRG` (`QCHEM`, `DM/PYSCF` and `DM/ORCA`
   are tested; ORCA wavefunctions come through `utils/orca2fchk.py`,
