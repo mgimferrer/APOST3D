@@ -703,6 +703,26 @@
 
 !! ***** !!
 
+!! ----------------------------------------------------------------------
+!! module: qtaim_mod
+!! The electron density written as a sum of squares,
+!! rho(r) = sum_k rho_occ(k) phi_k(r)^2 with phi_k = sum_mu rho_vec(mu,k)
+!! chi_mu, from the eigenvectors of the density matrix P (any density in
+!! p: SCF, total UHF/UKS, correlated). Built once by rho_factor_setup
+!! (qtaim.f), read by every density evaluation of QTAIM (rho_at_point).
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE qtaim_mod
+   IMPLICIT NONE
+!! nrho_vec  -> number of eigenvectors of P kept
+!! rho_vec   -> (nbasis,nrho_vec) their AO coefficients
+!! rho_occ   -> (nrho_vec) their eigenvalues
+   INTEGER :: nrho_vec=0
+   DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:)
+   END MODULE qtaim_mod
+
+!! ***** !!
+
 !! ********************************************************************* !!
 !! module: effao_mod                                                     !!
 !! purpose: replaces the legacy 'common /effao/' block (nmax x nmax,     !!

@@ -7,6 +7,10 @@
 !!                function selected in common /actual_bf/ (drho_xyz)      !!
 !!   atsphere  -- radius of each atom's trust sphere (OS-CENTROID)        !!
 !!   angle     -- cosine of the angle between two vectors                 !!
+!!   ao_at_point -- value, gradient and Hessian of every basis function   !!
+!!                at a point, primitives screened (QTAIM)                 !!
+!!   gauss_1d  -- one Cartesian factor of a primitive and its first two   !!
+!!                derivatives (ao_at_point)                               !!
 !! *********************************************************************** !!
 
 !! ----------------------------------------------------------------------
@@ -177,3 +181,124 @@
        angle=((x*xx+y*yy+z*zz)/(dsqrt((x)**2.+(y)**2.+(z)**2.)*dsqrt((xx)**2.+(yy)**2.+(zz)**2.)))
 
        end function angle
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: ao_at_point
+!! Value, gradient and Hessian of every basis function at one point, in a
+!! single pass over the Cartesian primitives. A primitive whose Gaussian
+!! factor exp(-alpha r^2) is below exp(-50) at the point is set to zero.
+!! Thread-safe: no COMMON block, no allocation, every work array comes
+!! from the caller.
+!! arguments:
+!!   r    (in)   (3) the point (bohr)
+!!   nder (in)   0 values only, 1 also the gradient, 2 also the Hessian
+!!   prim (out)  (10,numprim) work array: the primitives at the point
+!!   ao   (out)  (10,nbasis) the basis functions at the point, component
+!!               1 value, 2-4 d/dx d/dy d/dz, 5-10 d2/dxx dyy dzz dxy
+!!               dxz dyz (only the first 1, 4 or 10 are set, by nder)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine ao_at_point(r,nder,prim,ao)
+      use basis_set, only: numprim,nbasis,nlm,iptoat,expp,coefpb,
+     +  nprimbas,coord
+      implicit none
+      double precision, intent(in) :: r(3)
+      integer, intent(in) :: nder
+      double precision, intent(out) :: prim(10,numprim),ao(10,nbasis)
+      double precision, parameter :: expcut=50.0d0
+      double precision :: dx,dy,dz,r2,alpha,e,c
+      double precision :: px(0:2),py(0:2),pz(0:2)
+      integer :: ip,ia,ncomp,mu,k,ic
+
+!! number of components asked for: value, + gradient, + Hessian !!
+      ncomp=1
+      if(nder.ge.1) ncomp=4
+      if(nder.ge.2) ncomp=10
+
+!! every primitive once: x^l y^m z^n exp(-alpha r^2) about its atom, !!
+!! with the derivatives built factor by factor (gauss_1d)            !!
+      do ip=1,numprim
+        ia=iptoat(ip)
+        dx=r(1)-coord(1,ia)
+        dy=r(2)-coord(2,ia)
+        dz=r(3)-coord(3,ia)
+        r2=dx*dx+dy*dy+dz*dz
+        alpha=expp(ip)
+        if(alpha*r2.gt.expcut) then
+          prim(1:ncomp,ip)=0.0d0
+          cycle
+        end if
+        e=dexp(-alpha*r2)
+        call gauss_1d(nlm(ip,1),alpha,dx,nder,px)
+        call gauss_1d(nlm(ip,2),alpha,dy,nder,py)
+        call gauss_1d(nlm(ip,3),alpha,dz,nder,pz)
+        prim(1,ip)=px(0)*py(0)*pz(0)*e
+        if(nder.ge.1) then
+          prim(2,ip)=px(1)*py(0)*pz(0)*e
+          prim(3,ip)=px(0)*py(1)*pz(0)*e
+          prim(4,ip)=px(0)*py(0)*pz(1)*e
+        end if
+        if(nder.ge.2) then
+          prim(5,ip)=px(2)*py(0)*pz(0)*e
+          prim(6,ip)=px(0)*py(2)*pz(0)*e
+          prim(7,ip)=px(0)*py(0)*pz(2)*e
+          prim(8,ip)=px(1)*py(1)*pz(0)*e
+          prim(9,ip)=px(1)*py(0)*pz(1)*e
+          prim(10,ip)=px(0)*py(1)*pz(1)*e
+        end if
+      end do
+
+!! basis functions: contractions of their primitives (coefpb holds the !!
+!! normalization and, for pure functions, the Cartesian combination)   !!
+      do mu=1,nbasis
+        ao(1:ncomp,mu)=0.0d0
+        k=1
+        do while(nprimbas(k,mu).ne.0)
+          ip=nprimbas(k,mu)
+          c=coefpb(ip,mu)
+          do ic=1,ncomp
+            ao(ic,mu)=ao(ic,mu)+c*prim(ic,ip)
+          end do
+          k=k+1
+        end do
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: gauss_1d
+!! One Cartesian factor of a primitive, f(x) = x^n exp(-alpha x^2), and
+!! its derivatives, without the exponential (the caller multiplies by
+!! exp(-alpha r^2) once): p(0) = x^n, p(1) = n x^(n-1) - 2 alpha x^(n+1),
+!! p(2) = n(n-1) x^(n-2) - 2 alpha (2n+1) x^n + 4 alpha^2 x^(n+2).
+!! arguments:
+!!   n     (in)   power of x
+!!   alpha (in)   Gaussian exponent
+!!   x     (in)   coordinate relative to the atom (bohr)
+!!   nder  (in)   highest derivative wanted (0, 1 or 2)
+!!   p     (out)  (0:2) the factor and its derivatives
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine gauss_1d(n,alpha,x,nder,p)
+      implicit none
+      integer, intent(in) :: n,nder
+      double precision, intent(in) :: alpha,x
+      double precision, intent(out) :: p(0:2)
+      double precision :: xn
+
+      xn=x**n
+      p(0)=xn
+      if(nder.ge.1) then
+        p(1)=-2.0d0*alpha*xn*x
+        if(n.ge.1) p(1)=p(1)+dble(n)*x**(n-1)
+      end if
+      if(nder.ge.2) then
+        p(2)=-2.0d0*alpha*dble(2*n+1)*xn+4.0d0*alpha*alpha*xn*x*x
+        if(n.ge.2) p(2)=p(2)+dble(n*(n-1))*x**(n-2)
+      end if
+
+      end
