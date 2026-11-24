@@ -596,10 +596,12 @@
    MODULE integration_grid
    INTEGER :: Nrad,Nang
    DOUBLE PRECISION :: pha, phb, rr00
+!! the 32 Lebedev-Laikov grids (Lebedev-Laikov.F); maxang = the largest !!
+   INTEGER, PARAMETER :: maxang=5810
    DIMENSION :: leved(32)
    DATA leved/6,14,26,38,50,74,86,110,146,170,194,230,266,302,350,434,590,770,974,&
    1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
-   DOUBLE PRECISION,dimension(1000):: th,ph,w  
+   DOUBLE PRECISION,dimension(maxang):: th,ph,w
    DOUBLE PRECISION,dimension(500):: wr,xr  
 !! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default; set by !!
 !! read_input.f's read_grid, used by build_integration_grid               !!
@@ -688,10 +690,10 @@
        ' must be between 1 and 500'
      call apost_stop(' Invalid radial grid')
    end if
-   if(all(leved(1:19).ne.nang0)) then
+   if(all(leved.ne.nang0)) then
      write(*,'(2x,a,a,i0,a)') where,': ANGULAR ',nang0, &
        ' is not a Lebedev-Laikov grid; use one of'
-     write(*,'(2x,19(1x,i0))') leved(1:19)
+     write(*,'(2x,16(1x,i0))') leved
      call apost_stop(' Invalid angular grid')
    end if
 
