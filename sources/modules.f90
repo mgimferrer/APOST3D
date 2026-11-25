@@ -732,6 +732,22 @@
    INTEGER, ALLOCATABLE :: core_atom(:)
    DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
    DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
+!! Critical points of the density (cp_search)
+!! ncp       -> number found
+!! cp_xyz    -> (3,ncp) positions (bohr)
+!! cp_sig    -> (ncp) signature: -3 attractor, -1 bond, +1 ring, +3 cage,
+!!              0 degenerate (a Hessian eigenvalue below 1e-8)
+!! cp_atom   -> (ncp) the nucleus of a nuclear attractor, 0 otherwise
+!! cp_rho, cp_lap -> (ncp) density and Laplacian
+!! cp_eig    -> (3,ncp) Hessian eigenvalues, ascending
+!! cp_ends   -> (2,ncp) the two attractors (critical points) a bond
+!!              critical point joins, 0 for the other types
+!! cp_ph_ok  -> Poincare-Hopf relation satisfied
+   INTEGER :: ncp=0
+   LOGICAL :: cp_ph_ok=.false.
+   DOUBLE PRECISION, ALLOCATABLE :: cp_xyz(:,:), cp_rho(:), cp_lap(:)
+   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:)
+   INTEGER, ALLOCATABLE :: cp_sig(:), cp_atom(:), cp_ends(:,:)
    END MODULE qtaim_mod
 
 !! ***** !!
