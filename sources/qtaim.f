@@ -762,8 +762,8 @@
 !! point: Newton steps in the eigenvectors of the Hessian, with the
 !! curvature of the (3-target)/2 lowest directions taken as negative
 !! (climbed) and of the others as positive (descended), whatever its sign
-!! at the current point (eigenvector following, Popelier, Comput. Phys.
-!! Commun. 1994). Steps are capped at 0.3 bohr. Converged when the
+!! at the current point (eigenvector following, Popelier, Chem. Phys.
+!! Lett. 1994). Steps are capped at 0.3 bohr. Converged when the
 !! gradient falls below 1e-10 or the step below 1e-10 bohr; the point is
 !! then checked and classified by cp_add.
 !! arguments:
