@@ -19,7 +19,12 @@
 !!   cp_search        -- all critical points, from a seed hierarchy, with  !!
 !!                       the Poincare-Hopf check                           !!
 !!   cp_bond_ends     -- the two attractors of each bond critical point    !!
-!!   cp_climb         -- climbs along the gradient to a maximum            !!
+!! Gradient paths and beta-spheres:                                       !!
+!!   gp_trace         -- follows the gradient path of a point to its       !!
+!!                       attractor (adaptive Dormand-Prince 5(4))          !!
+!!   gp_dir           -- the direction of a gradient path at a point       !!
+!!   gp_capture       -- the attractor whose sphere contains a point       !!
+!!   beta_setup       -- the beta-sphere of every attractor                !!
 !!   cp_check         -- stops on a non-nuclear attractor or a nucleus     !!
 !!                       without a maximum, warns when Poincare-Hopf fails !!
 !!   cp_newton        -- eigenvector-following Newton search for a         !!
@@ -433,10 +438,11 @@
 !! subroutine: cp_search
 !! Critical points of the electron density (grad rho = 0), from seeds in
 !! a hierarchy that grows about linearly with the molecule: every nucleus
-!! (attractors), the midpoints of atom pairs (bond critical points), a
-!! climb from each bond point to its two attractors (its ends, and any
-!! non-nuclear attractor), the centroids of the triangles of two bonds
-!! sharing an attractor (ring critical points) and the midpoints of ring
+!! (attractors), the midpoints of atom pairs (bond critical points), the
+!! two gradient paths from each bond point to its attractors (its ends,
+!! and any non-nuclear attractor), the centroids of the triangles of two
+!! bonds sharing an attractor (ring critical points) and the midpoints of
+!! ring
 !! point pairs (cage critical points). The Poincare-Hopf relation of a
 !! molecule, n - b + r - c = 1, checks completeness: when it fails, a
 !! second round seeds the centroid of every atom triplet. Points with a
@@ -655,11 +661,12 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: cp_bond_ends
-!! The two attractors joined by each bond critical point: climbs to a
-!! maximum (cp_climb) started on both sides of the bond point, along the
-!! eigenvector of its positive Hessian eigenvalue (the bond direction).
-!! A maximum reached this way that is no nucleus' attractor is a
-!! non-nuclear attractor.
+!! The two attractors joined by each bond critical point: the ends of the
+!! two gradient paths that leave the bond point along the eigenvector of
+!! its positive Hessian eigenvalue (the bond direction), traced from
+!! 0.02 bohr on either side (gp_trace). A path ending on a maximum that
+!! is no known attractor has found a non-nuclear attractor, which is
+!! located (cp_newton) and added.
 !! arguments:
 !!   work (inout) work array of rho_at_point
 !! author: MGimf
@@ -668,10 +675,10 @@
       use qtaim_mod
       implicit none
       double precision, intent(inout) :: work(*)
-!! start of each climb, along the bond direction (bohr) !!
-      double precision, parameter :: dclimb=0.05d0
-      double precision :: x(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
-      integer :: i,k,icp,nbond
+!! start of each path, along the bond direction (bohr) !!
+      double precision, parameter :: dstart=0.02d0
+      double precision :: x(3),xn(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
+      integer :: i,k,icp,nbond,iend,istat,nstep
       logical :: ok
 
       nbond=ncp
@@ -681,75 +688,17 @@
         call rho_at_point(cp_xyz(:,i),2,rho,g,h,work)
         call sym3_eig(h,b,u)
         do k=1,2
-          xs=cp_xyz(:,i)+dble(3-2*k)*dclimb*u(:,3)
-          call cp_climb(xs,x,ok,work)
-          if(.not.ok) cycle
-          call cp_add(x,0,work,icp)
-          if(cp_sig(icp).eq.-3) cp_ends(k,i)=icp
-        end do
-      end do
-
-      end
-
-!! ***** !!
-
-!! ----------------------------------------------------------------------
-!! subroutine: cp_climb
-!! Climbs from a point to the maximum of the density above it: steps
-!! along the gradient, lengthened while the density keeps rising and
-!! halved when it does not, until the Hessian is negative definite
-!! (inside the maximum's own region), where a Newton search (cp_newton)
-!! finishes. Follows the density across the shell structure of heavy
-!! atoms, where Newton steps alone wander.
-!! arguments:
-!!   x0   (in)    (3) starting point (bohr)
-!!   x    (out)   (3) the maximum reached
-!!   ok   (out)   a maximum was reached
-!!   work (inout) work array of rho_at_point
-!! author: MGimf
-!! ----------------------------------------------------------------------
-      subroutine cp_climb(x0,x,ok,work)
-      implicit none
-      double precision, intent(in) :: x0(3)
-      double precision, intent(out) :: x(3)
-      logical, intent(out) :: ok
-      double precision, intent(inout) :: work(*)
-      integer, parameter :: maxit=5000
-      double precision :: rho,rhot,g(3),gt(3),h(3,3),ht(3,3),b(3),u(3,3)
-      double precision :: xt(3),xn(3),step,gn
-      integer :: it
-
-      x=x0
-      ok=.false.
-      step=0.05d0
-      call rho_at_point(x,2,rho,g,h,work)
-      do it=1,maxit
-        if(rho.lt.1.0d-12) return
-        call sym3_eig(h,b,u)
-        if(b(3).lt.0.0d0) then
-          call cp_newton(x,-3,xn,ok,work)
-          if(ok) then
-            x=xn
-            return
+          xs=cp_xyz(:,i)+dble(3-2*k)*dstart*u(:,3)
+          call gp_trace(xs,x,iend,istat,nstep,work)
+          if(istat.eq.1) then
+            cp_ends(k,i)=iend
+          else if(istat.eq.2) then
+            call cp_newton(x,-3,xn,ok,work)
+            if(.not.ok) cycle
+            call cp_add(xn,0,work,icp)
+            if(cp_sig(icp).eq.-3) cp_ends(k,i)=icp
           end if
-        end if
-        gn=norm2(g)
-        if(gn.lt.1.0d-10) then
-          ok=.true.
-          return
-        end if
-        xt=x+step*g/gn
-        call rho_at_point(xt,2,rhot,gt,ht,work)
-        if(rhot.gt.rho) then
-          x=xt
-          rho=rhot
-          g=gt
-          h=ht
-          step=min(1.5d0*step,0.3d0)
-        else
-          step=0.5d0*step
-          if(step.lt.1.0d-10) return
-        end if
+        end do
       end do
 
       end
@@ -845,7 +794,7 @@
       double precision, intent(inout) :: work(*)
       integer, intent(out) :: icp
       double precision, parameter :: dsame=1.0d-4, bdeg=1.0d-10
-      double precision, allocatable :: tx(:,:),tr(:),tl(:),te(:,:)
+      double precision, allocatable :: tx(:,:),tr(:),tl(:),te(:,:),tb(:)
       integer, allocatable :: ts(:),ta(:),tn(:,:)
       double precision :: rho,g(3),h(3,3),b(3),u(3,3)
       integer :: i,cap
@@ -862,7 +811,7 @@
       cap=size(cp_sig)
       if(ncp.eq.cap) then
         allocate(tx(3,2*cap),tr(2*cap),tl(2*cap),te(3,2*cap),ts(2*cap),
-     +    ta(2*cap),tn(2,2*cap))
+     +    ta(2*cap),tn(2,2*cap),tb(2*cap))
         tx(:,1:ncp)=cp_xyz(:,1:ncp)
         tr(1:ncp)=cp_rho(1:ncp)
         tl(1:ncp)=cp_lap(1:ncp)
@@ -870,6 +819,7 @@
         ts(1:ncp)=cp_sig(1:ncp)
         ta(1:ncp)=cp_atom(1:ncp)
         tn(:,1:ncp)=cp_ends(:,1:ncp)
+        tb(1:ncp)=cp_beta(1:ncp)
         call move_alloc(tx,cp_xyz)
         call move_alloc(tr,cp_rho)
         call move_alloc(tl,cp_lap)
@@ -877,6 +827,7 @@
         call move_alloc(ts,cp_sig)
         call move_alloc(ta,cp_atom)
         call move_alloc(tn,cp_ends)
+        call move_alloc(tb,cp_beta)
       end if
 
       call rho_at_point(x,2,rho,g,h,work)
@@ -889,6 +840,7 @@
       cp_eig(:,icp)=b
       cp_ends(:,icp)=0
       cp_atom(icp)=0
+      cp_beta(icp)=0.0d0
       if(any(abs(b).lt.bdeg)) then
         cp_sig(icp)=0
       else
@@ -912,9 +864,9 @@
       integer, parameter :: cap=64
 
       if(allocated(cp_sig)) deallocate(cp_xyz,cp_rho,cp_lap,cp_eig,
-     +  cp_sig,cp_atom,cp_ends)
+     +  cp_sig,cp_atom,cp_ends,cp_beta)
       allocate(cp_xyz(3,cap),cp_rho(cap),cp_lap(cap),cp_eig(3,cap),
-     +  cp_sig(cap),cp_atom(cap),cp_ends(2,cap))
+     +  cp_sig(cap),cp_atom(cap),cp_ends(2,cap),cp_beta(cap))
       ncp=0
       cp_ph_ok=.false.
 
@@ -942,5 +894,252 @@
       u=a
       call dsyev('V','U',3,u,3,b,wk,16,info)
       if(info.ne.0) call apost_stop('dsyev failed in sym3_eig')
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: gp_trace
+!! Follows the gradient path of the density from a point uphill to the
+!! attractor it ends at (the point lies in that attractor's basin):
+!! dx/ds = grad rho/|grad rho| in arc length s, integrated with the
+!! embedded Runge-Kutta pair of Dormand and Prince (J. Comput. Appl.
+!! Math. 1980), 5th order with a 4th-order error estimate, step adapted
+!! to a local error of gp_tol bohr (steps from 1e-8 to 0.3 bohr). The path
+!! ends inside the sphere of an attractor (gp_capture). A path that stalls
+!! (|grad rho| below 1e-12 or a step below 1e-8 bohr) is either on a bond
+!! or ring point, pushed 1e-4 bohr along its positive-curvature
+!! direction, or at a maximum that is no known attractor (istat 2, the
+!! point returned for its caller to locate).
+!! arguments:
+!!   x0    (in)    (3) starting point (bohr)
+!!   x     (out)   (3) end of the path
+!!   iend  (out)   the attractor reached (critical point index), 0 if none
+!!   istat (out)   1 attractor reached, 2 unknown maximum at x, 3 start
+!!                 in vanishing density (rho < 1e-10), 4 failed (longer
+!!                 than 50 bohr, 20000 steps or 20 pushes)
+!!   nstep (out)   integration steps taken (accepted and rejected)
+!!   work  (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine gp_trace(x0,x,iend,istat,nstep,work)
+      use qtaim_mod
+      implicit none
+      double precision, intent(in) :: x0(3)
+      double precision, intent(out) :: x(3)
+      integer, intent(out) :: iend,istat,nstep
+      double precision, intent(inout) :: work(*)
+      double precision, parameter :: hmin=1.0d-8, hmax=0.3d0,
+     +  smax=50.0d0
+      integer, parameter :: maxstep=20000, maxpush=20
+!! Dormand-Prince 5(4): nodes, stages, 5th-order weights and the error
+!! weights (5th minus 4th order)
+      double precision, parameter :: a21=1.0d0/5.0d0,
+     +  a31=3.0d0/40.0d0, a32=9.0d0/40.0d0,
+     +  a41=44.0d0/45.0d0, a42=-56.0d0/15.0d0, a43=32.0d0/9.0d0,
+     +  a51=19372.0d0/6561.0d0, a52=-25360.0d0/2187.0d0,
+     +  a53=64448.0d0/6561.0d0, a54=-212.0d0/729.0d0,
+     +  a61=9017.0d0/3168.0d0, a62=-355.0d0/33.0d0,
+     +  a63=46732.0d0/5247.0d0, a64=49.0d0/176.0d0,
+     +  a65=-5103.0d0/18656.0d0,
+     +  b1=35.0d0/384.0d0, b3=500.0d0/1113.0d0, b4=125.0d0/192.0d0,
+     +  b5=-2187.0d0/6784.0d0, b6=11.0d0/84.0d0,
+     +  e1=71.0d0/57600.0d0, e3=-71.0d0/16695.0d0, e4=71.0d0/1920.0d0,
+     +  e5=-17253.0d0/339200.0d0, e6=22.0d0/525.0d0, e7=-1.0d0/40.0d0
+      double precision :: k1(3),k2(3),k3(3),k4(3),k5(3),k6(3),k7(3)
+      double precision :: xn(3),err(3),h,s,en,rho,g(3),hs(3,3),b(3),u(3,3)
+      integer :: npush,gp_capture
+      logical :: stall
+      external gp_capture
+
+      x=x0
+      iend=0
+      nstep=0
+      npush=0
+      s=0.0d0
+      h=0.05d0
+      call rho_at_point(x,1,rho,g,hs,work)
+      if(rho.lt.1.0d-10) then
+        istat=3
+        return
+      end if
+
+      do
+        iend=gp_capture(x)
+        if(iend.gt.0) then
+          istat=1
+          return
+        end if
+        if(nstep.ge.maxstep.or.s.gt.smax.or.npush.gt.maxpush) then
+          istat=4
+          return
+        end if
+
+!! the direction field at x (first stage, reused from the last step) !!
+        call gp_dir(x,k1,stall,work)
+        if(stall.or.h.lt.hmin) then
+!! a stall: a maximum (all curvatures negative) or a saddle to leave !!
+          call rho_at_point(x,2,rho,g,hs,work)
+          call sym3_eig(hs,b,u)
+          if(b(3).lt.0.0d0) then
+            istat=2
+            return
+          end if
+          x=x+1.0d-4*u(:,3)
+          npush=npush+1
+          h=0.05d0
+          cycle
+        end if
+
+!! one Dormand-Prince step of length h !!
+        call gp_dir(x+h*a21*k1,k2,stall,work)
+        call gp_dir(x+h*(a31*k1+a32*k2),k3,stall,work)
+        call gp_dir(x+h*(a41*k1+a42*k2+a43*k3),k4,stall,work)
+        call gp_dir(x+h*(a51*k1+a52*k2+a53*k3+a54*k4),k5,stall,work)
+        call gp_dir(x+h*(a61*k1+a62*k2+a63*k3+a64*k4+a65*k5),k6,stall,
+     +    work)
+        xn=x+h*(b1*k1+b3*k3+b4*k4+b5*k5+b6*k6)
+        call gp_dir(xn,k7,stall,work)
+        err=h*(e1*k1+e3*k3+e4*k4+e5*k5+e6*k6+e7*k7)
+        en=norm2(err)
+        nstep=nstep+1
+        if(en.le.gp_tol) then
+          x=xn
+          s=s+h
+        end if
+!! next step: the usual factor (tol/err)^(1/5), limited to 0.2-5 !!
+        if(en.gt.0.0d0) then
+          h=h*min(5.0d0,max(0.2d0,0.9d0*(gp_tol/en)**0.2d0))
+        else
+          h=5.0d0*h
+        end if
+        h=min(h,hmax)
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: gp_dir
+!! Direction of the gradient path at a point, the unit vector of grad rho.
+!! arguments:
+!!   x     (in)    (3) the point (bohr)
+!!   d     (out)   (3) grad rho/|grad rho| (zero when stalled)
+!!   stall (out)   |grad rho| below 1e-12
+!!   work  (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine gp_dir(x,d,stall,work)
+      implicit none
+      double precision, intent(in) :: x(3)
+      double precision, intent(out) :: d(3)
+      logical, intent(out) :: stall
+      double precision, intent(inout) :: work(*)
+      double precision :: rho,g(3),h(3,3),gn
+
+      call rho_at_point(x,1,rho,g,h,work)
+      gn=norm2(g)
+      stall=gn.lt.1.0d-12
+      if(stall) then
+        d=0.0d0
+      else
+        d=g/gn
+      end if
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: gp_capture
+!! The attractor whose sphere contains a point: its beta-sphere once
+!! beta_setup has set it, else a sphere of gp_rcap (0.05 bohr). 0 when
+!! the point lies in none.
+!! arguments:
+!!   x (in)  (3) the point (bohr)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      integer function gp_capture(x)
+      use qtaim_mod
+      implicit none
+      double precision, intent(in) :: x(3)
+      double precision :: r
+      integer :: i
+
+      gp_capture=0
+      do i=1,ncp
+        if(cp_sig(i).ne.-3) cycle
+        r=cp_beta(i)
+        if(r.le.0.0d0) r=gp_rcap
+        if(norm2(x-cp_xyz(:,i)).lt.r) then
+          gp_capture=i
+          return
+        end if
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: beta_setup
+!! The beta-sphere of every attractor: a sphere around it whose every
+!! point belongs to its basin, so that gradient paths can stop on entering
+!! it and the basin integration needs no surface search inside it. The
+!! radius starts at 0.9 times the distance to the nearest bond critical
+!! point (where the closest interatomic surface usually is) and shrinks
+!! by 10 % until the gradient paths of all 110 Lebedev points of the
+!! sphere end at the attractor (traced with the capture spheres of
+!! gp_rcap). The spheres are checked one at a time, before any is set.
+!! arguments: none (reads and fills qtaim_mod)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine beta_setup()
+      use qtaim_mod
+      implicit none
+      integer, parameter :: nleb=110, maxshrink=40
+      double precision, parameter :: rmin=0.02d0
+      double precision, allocatable :: work(:),rbeta(:)
+      double precision :: px(nleb),py(nleb),pz(nleb),pw(nleb),x(3),xe(3)
+      double precision :: dmin,r
+      integer :: rho_lwork,i,j,k,n,iend,istat,nstep,ishrink
+      logical :: ok
+      external rho_lwork
+
+      allocate(work(rho_lwork()),rbeta(ncp))
+      call LD0110(px,py,pz,pw,n)
+      rbeta=0.0d0
+      cp_beta(1:ncp)=0.0d0
+      do i=1,ncp
+        if(cp_sig(i).ne.-3) cycle
+!! nearest bond critical point (any, when none ends at this attractor) !!
+        dmin=huge(1.0d0)
+        do j=1,ncp
+          if(cp_sig(j).ne.-1) cycle
+          dmin=min(dmin,norm2(cp_xyz(:,j)-cp_xyz(:,i)))
+        end do
+        if(dmin.gt.1.0d10) dmin=2.0d0
+        r=0.9d0*dmin
+        do ishrink=1,maxshrink
+          ok=.true.
+          do k=1,nleb
+            x=cp_xyz(:,i)+r*(/px(k),py(k),pz(k)/)
+            call gp_trace(x,xe,iend,istat,nstep,work)
+            if(istat.ne.1.or.iend.ne.i) then
+              ok=.false.
+              exit
+            end if
+          end do
+          if(ok) exit
+          r=0.9d0*r
+          if(r.lt.rmin) exit
+        end do
+        if(.not.ok) r=0.0d0
+        rbeta(i)=r
+      end do
+      cp_beta(1:ncp)=rbeta
+      deallocate(work,rbeta)
 
       end

@@ -743,10 +743,17 @@
 !! cp_ends   -> (2,ncp) the two attractors (critical points) a bond
 !!              critical point joins, 0 for the other types
 !! cp_ph_ok  -> Poincare-Hopf relation satisfied
+!! cp_beta   -> (ncp) radius of the beta-sphere of an attractor (beta_setup),
+!!              a sphere whose every point traces back to it; 0 until set
+!!              and for the other types
    INTEGER :: ncp=0
    LOGICAL :: cp_ph_ok=.false.
    DOUBLE PRECISION, ALLOCATABLE :: cp_xyz(:,:), cp_rho(:), cp_lap(:)
-   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:)
+   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:), cp_beta(:)
+!! Gradient paths (gp_trace): local error allowed per integration step
+!! (bohr) and the capture radius of an attractor without a beta-sphere
+   DOUBLE PRECISION :: gp_tol=1.0d-6
+   DOUBLE PRECISION, PARAMETER :: gp_rcap=0.05d0
    INTEGER, ALLOCATABLE :: cp_sig(:), cp_atom(:), cp_ends(:,:)
    END MODULE qtaim_mod
 
