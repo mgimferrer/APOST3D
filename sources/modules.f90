@@ -719,6 +719,19 @@
 !! rho_occ   -> (nrho_vec) their eigenvalues
    INTEGER :: nrho_vec=0
    DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:)
+!! Core densities of the ECP atoms (rho_core_setup), added to the valence
+!! density by rho_at_point: ln(rho_core) at core_npt points uniform in
+!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
+!! ncore_atoms -> number of ECP atoms
+!! core_atom   -> (ncore_atoms) their atom numbers
+!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
+!!                tail decay rate
+!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
+   INTEGER, PARAMETER :: core_npt=300
+   INTEGER :: ncore_atoms=0
+   INTEGER, ALLOCATABLE :: core_atom(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
    END MODULE qtaim_mod
 
 !! ***** !!
