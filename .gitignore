@@ -27,6 +27,7 @@ tests/inputs/*.apost*
 tests/inputs/*.cube
 ## Python cache
 utils/__pycache__
+utils/developer/__pycache__
 tests/__pycache__
 ## Test runner auto-generated reports (regenerated on every run)
 tests/report/

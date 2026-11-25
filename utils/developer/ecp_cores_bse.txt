@@ -1,0 +1,268 @@
+# Z  symbol  core_electrons  n_basis_sets  examples
+  3 Li    2    7  CRENBL, CRENBL ECP, SBKJC Polarized (p,2d) - LFK, SBKJC-ECP
+  4 Be    2    7  CRENBL, CRENBL ECP, SBKJC Polarized (p,2d) - LFK, SBKJC-ECP
+  5 B     2    8  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+  6 C     2    9  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+  7 N     2    9  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+  8 O     2    9  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+  9 F     2    9  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+ 10 Ne    2    8  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+ 11 Na    2    3  CRENBL, CRENBL ECP, Grimme vDZP
+ 11 Na   10    8  LANL08, LANL2DZ, LANL2DZ ECP, SBKJC Polarized (p,2d) - LFK
+ 12 Mg    2    3  CRENBL, CRENBL ECP, Grimme vDZP
+ 12 Mg   10    8  LANL08, LANL2DZ, LANL2DZ ECP, SBKJC Polarized (p,2d) - LFK
+ 13 Al   10   11  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 14 Si   10   14  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 15 P    10   14  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 16 S    10   14  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 17 Cl   10   14  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 18 Ar   10   11  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 19 K    10    8  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 19 K    18    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 20 Ca   10    8  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 20 Ca   18    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 21 Sc   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 21 Sc   18    2  CRENBS, CRENBS ECP
+ 22 Ti   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 22 Ti   18    2  CRENBS, CRENBS ECP
+ 23 V    10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 23 V    18    2  CRENBS, CRENBS ECP
+ 24 Cr   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 24 Cr   18    2  CRENBS, CRENBS ECP
+ 25 Mn   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 25 Mn   18    2  CRENBS, CRENBS ECP
+ 26 Fe   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 26 Fe   18    2  CRENBS, CRENBS ECP
+ 27 Co   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 27 Co   18    2  CRENBS, CRENBS ECP
+ 28 Ni   10   16  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 28 Ni   18    2  CRENBS, CRENBS ECP
+ 29 Cu   10   32  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 29 Cu   18    2  CRENBS, CRENBS ECP
+ 30 Zn   10   23  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC-ECP
+ 30 Zn   18    8  CRENBS, CRENBS ECP, LANL08, LANL08+
+ 30 Zn   28    2  Stuttgart RLC, Stuttgart RLC ECP
+ 31 Ga   10   18  SBKJC-ECP, SBKJC-VDZ, aug-cc-pV5Z-PP, aug-cc-pVDZ-PP
+ 31 Ga   18    2  CRENBL, CRENBL ECP
+ 31 Ga   28    7  CRENBS ECP, Grimme vDZP, LANL08, LANL2DZ
+ 32 Ge   10   16  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 32 Ge   18    2  CRENBL, CRENBL ECP
+ 32 Ge   28   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 33 As   10   16  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 33 As   18    2  CRENBL, CRENBL ECP
+ 33 As   28   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 34 Se   10   16  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 34 Se   18    2  CRENBL, CRENBL ECP
+ 34 Se   28   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 35 Br   10   16  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 35 Br   18    2  CRENBL, CRENBL ECP
+ 35 Br   28   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 36 Kr   10   16  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 36 Kr   18    2  CRENBL, CRENBL ECP
+ 36 Kr   28   10  CRENBS ECP, Grimme vDZP, LANL08, LANL2DZ
+ 37 Rb   28   28  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 37 Rb   36    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 38 Sr   28   28  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 38 Sr   36    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 39 Y    28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 39 Y    36    2  CRENBS, CRENBS ECP
+ 40 Zr   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 40 Zr   36    2  CRENBS, CRENBS ECP
+ 41 Nb   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 41 Nb   36    2  CRENBS, CRENBS ECP
+ 42 Mo   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 42 Mo   36    2  CRENBS, CRENBS ECP
+ 43 Tc   28   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 43 Tc   36    2  CRENBS, CRENBS ECP
+ 44 Ru   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 44 Ru   36    2  CRENBS, CRENBS ECP
+ 45 Rh   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 45 Rh   36    2  CRENBS, CRENBS ECP
+ 46 Pd   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 46 Pd   36    2  CRENBS, CRENBS ECP
+ 47 Ag   28   66  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 47 Ag   36    2  CRENBS, CRENBS ECP
+ 48 Cd   28   59  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC-ECP
+ 48 Cd   36    6  CRENBS, CRENBS ECP, LANL08, LANL2DZ
+ 49 In   28   38  SBKJC-ECP, SBKJC-VDZ, aug-cc-pV5Z-PP, aug-cc-pVDZ-PP
+ 49 In   36    2  CRENBL, CRENBL ECP
+ 49 In   46    7  CRENBS ECP, Grimme vDZP, LANL08, LANL2DZ
+ 50 Sn   28   36  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 50 Sn   36    2  CRENBL, CRENBL ECP
+ 50 Sn   46   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 51 Sb   28   36  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 51 Sb   36    2  CRENBL, CRENBL ECP
+ 51 Sb   46   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 52 Te   28   36  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 52 Te   36    2  CRENBL, CRENBL ECP
+ 52 Te   46   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 53 I    28   36  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 53 I    36    2  CRENBL, CRENBL ECP
+ 53 I    46   13  CRENBS ECP, Grimme vDZP, LANL08, LANL08(d)
+ 54 Xe   28   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 54 Xe   36    2  CRENBL, CRENBL ECP
+ 54 Xe   46   10  CRENBS ECP, Grimme vDZP, LANL08, LANL2DZ
+ 55 Cs   46   27  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 55 Cs   54    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 56 Ba   46   27  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 56 Ba   54    5  SBKJC Polarized (p,2d) - LFK, SBKJC-ECP, SBKJC-VDZ, Stuttgart RLC
+ 57 La   28    3  Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 57 La   46   30  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 57 La   47    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 57 La   54    2  CRENBS, CRENBS ECP
+ 58 Ce   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 58 Ce   46    9  Grimme vDZP, SBKJC-ECP, SBKJC-VDZ, lcecp-2-QZVP
+ 58 Ce   47    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 58 Ce   48    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 58 Ce   54    2  CRENBL, CRENBL ECP
+ 59 Pr   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 59 Pr   46    1  Grimme vDZP
+ 59 Pr   47    6  lcecp-2-QZVP, lcecp-2-QZVPP, lcecp-2-SV(P), lcecp-2-SVP
+ 59 Pr   48    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 59 Pr   49    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 59 Pr   54    2  CRENBL, CRENBL ECP
+ 60 Nd   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 60 Nd   46    1  Grimme vDZP
+ 60 Nd   48    6  lcecp-2-QZVP, lcecp-2-QZVPP, lcecp-2-SV(P), lcecp-2-SVP
+ 60 Nd   49    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 60 Nd   50    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 60 Nd   54    2  CRENBL, CRENBL ECP
+ 61 Pm   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 61 Pm   46    1  Grimme vDZP
+ 61 Pm   50    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 61 Pm   51    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 61 Pm   54    2  CRENBL, CRENBL ECP
+ 62 Sm   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 62 Sm   46    1  Grimme vDZP
+ 62 Sm   51    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 62 Sm   52    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 62 Sm   54    2  CRENBL, CRENBL ECP
+ 63 Eu   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 63 Eu   46    1  Grimme vDZP
+ 63 Eu   52    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 63 Eu   53    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 63 Eu   54    2  CRENBL, CRENBL ECP
+ 64 Gd   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 64 Gd   46    1  Grimme vDZP
+ 64 Gd   53    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 64 Gd   54    8  CRENBL, CRENBL ECP, lcecp-0-QZVP, lcecp-0-QZVPP
+ 65 Tb   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 65 Tb   46    1  Grimme vDZP
+ 65 Tb   53    6  lcecp-2-QZVP, lcecp-2-QZVPP, lcecp-2-SV(P), lcecp-2-SVP
+ 65 Tb   54    8  CRENBL, CRENBL ECP, lcecp-1-QZVP, lcecp-1-QZVPP
+ 65 Tb   55    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 66 Dy   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 66 Dy   46    1  Grimme vDZP
+ 66 Dy   54    8  CRENBL, CRENBL ECP, lcecp-2-QZVP, lcecp-2-QZVPP
+ 66 Dy   55    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 66 Dy   56    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 67 Ho   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 67 Ho   46    1  Grimme vDZP
+ 67 Ho   54    2  CRENBL, CRENBL ECP
+ 67 Ho   56    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 67 Ho   57    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 68 Er   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 68 Er   46    1  Grimme vDZP
+ 68 Er   54    2  CRENBL, CRENBL ECP
+ 68 Er   57    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 68 Er   58    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 69 Tm   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 69 Tm   46    1  Grimme vDZP
+ 69 Tm   54    2  CRENBL, CRENBL ECP
+ 69 Tm   58    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 69 Tm   59    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 70 Yb   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
+ 70 Yb   46    1  Grimme vDZP
+ 70 Yb   54    2  CRENBL, CRENBL ECP
+ 70 Yb   59    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 70 Yb   60    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
+ 71 Lu   28   10  Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP, def2-ECP
+ 71 Lu   46    1  Grimme vDZP
+ 71 Lu   54    2  CRENBL, CRENBL ECP
+ 71 Lu   60    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
+ 72 Hf   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 72 Hf   68    2  CRENBS, CRENBS ECP
+ 73 Ta   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 73 Ta   68    2  CRENBS, CRENBS ECP
+ 74 W    60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 74 W    68    2  CRENBS, CRENBS ECP
+ 75 Re   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 75 Re   68    2  CRENBS, CRENBS ECP
+ 76 Os   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 76 Os   68    2  CRENBS, CRENBS ECP
+ 77 Ir   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 77 Ir   68    2  CRENBS, CRENBS ECP
+ 78 Pt   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 78 Pt   68    2  CRENBS, CRENBS ECP
+ 79 Au   60   65  CRENBL, CRENBL ECP, Grimme vDZP, LANL08
+ 79 Au   68    2  CRENBS, CRENBS ECP
+ 80 Hg   60   58  CRENBL, CRENBL ECP, Grimme vDZP, SBKJC-ECP
+ 80 Hg   68    6  CRENBS, CRENBS ECP, LANL08, LANL2DZ
+ 80 Hg   78    2  Stuttgart RLC, Stuttgart RLC ECP
+ 81 Tl   60   37  SBKJC-ECP, SBKJC-VDZ, aug-cc-pV5Z-PP, aug-cc-pVDZ-PP
+ 81 Tl   68    5  CRENBL, CRENBL ECP, LANL08, LANL2DZ
+ 81 Tl   78    5  CRENBS, CRENBS ECP, Grimme vDZP, Stuttgart RLC
+ 82 Pb   60   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 82 Pb   68    2  CRENBL, CRENBL ECP
+ 82 Pb   78   13  CRENBS, CRENBS ECP, Grimme vDZP, LANL08
+ 83 Bi   60   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 83 Bi   68    2  CRENBL, CRENBL ECP
+ 83 Bi   78   13  CRENBS, CRENBS ECP, Grimme vDZP, LANL08
+ 84 Po   60   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 84 Po   68    2  CRENBL, CRENBL ECP
+ 84 Po   78    8  CRENBS, CRENBS ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+ 85 At   60   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 85 At   68    2  CRENBL, CRENBL ECP
+ 85 At   78    8  CRENBS, CRENBS ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+ 86 Rn   60   35  aug-cc-pV5Z-PP, aug-cc-pVDZ-PP, aug-cc-pVQZ-PP, aug-cc-pVTZ-PP
+ 86 Rn   68    2  CRENBL, CRENBL ECP
+ 86 Rn   78    8  CRENBS, CRENBS ECP, Grimme vDZP, SBKJC Polarized (p,2d) - LFK
+ 87 Fr   78    2  CRENBL, CRENBL ECP
+ 88 Ra   78    2  CRENBL, CRENBL ECP
+ 89 Ac   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 89 Ac   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 90 Th   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 90 Th   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 91 Pa   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 91 Pa   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 92 U    60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 92 U    78    6  CRENBL, CRENBL ECP, LANL2DZ, LANL2DZ ECP
+ 93 Np   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 93 Np   78    6  CRENBL, CRENBL ECP, LANL2DZ, LANL2DZ ECP
+ 94 Pu   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 94 Pu   78    6  CRENBL, CRENBL ECP, LANL2DZ, LANL2DZ ECP
+ 95 Am   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 95 Am   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 96 Cm   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 96 Cm   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 97 Bk   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 97 Bk   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 98 Cf   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 98 Cf   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+ 99 Es   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+ 99 Es   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+100 Fm   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+100 Fm   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+101 Md   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+101 Md   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+102 No   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+102 No   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+103 Lr   60    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+103 Lr   78    4  CRENBL, CRENBL ECP, Stuttgart RLC, Stuttgart RLC ECP
+104 Rf   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+105 Db   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+105 Db   92    2  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP
+106 Sg   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+107 Bh   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+108 Hs   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+109 Mt   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+110 Ds   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+111 Rg   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+112 Cn   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+113 Nh   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+114 Fl   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+115 Mc   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+116 Lv   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+117 Ts   78    4  CRENBL, CRENBL ECP, CRENBS, CRENBS ECP
+118 Og   78    1  CRENBS ECP
+118 Og   92    2  CRENBL, CRENBL ECP
