@@ -25,6 +25,12 @@
 !!   gp_dir           -- the direction of a gradient path at a point       !!
 !!   gp_capture       -- the attractor whose sphere contains a point       !!
 !!   beta_setup       -- the beta-sphere of every attractor                !!
+!! Atomic surfaces along rays:                                            !!
+!!   surf_atom        -- crossings of every ray of one atom with its       !!
+!!                       atomic surface                                    !!
+!!   surf_in          -- is a point in the atom's basin (traced path)      !!
+!!   surf_bisect      -- locates one crossing by bisection                 !!
+!!   surf_ray_end     -- where a ray ends (density, largest radius)        !!
 !!   cp_check         -- stops on a non-nuclear attractor or a nucleus     !!
 !!                       without a maximum, warns when Poincare-Hopf fails !!
 !!   cp_newton        -- eigenvector-following Newton search for a         !!
@@ -1141,5 +1147,365 @@
       end do
       cp_beta(1:ncp)=rbeta
       deallocate(work,rbeta)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: surf_atom
+!! The atomic surface of one atom along rays from its nucleus: for every
+!! direction, the radii where the ray leaves and re-enters the atom's
+!! basin (up to surf_maxcross crossings), between the inner radius (a
+!! sphere around the nucleus inside the atom's beta-sphere, all of it the
+!! atom's) and the end of the ray (surf_ray_end). The basin of a point is
+!! the attractor its gradient path reaches (surf_in). The first crossing
+!! is bracketed around the first crossing of the nearest ray already done
+!! (+-0.05 bohr, widened as needed), or found by stepping out from the
+!! inner radius. After each exit, a return into the basin is looked for
+!! at the middle of the nearest ray's return stretches, then in steps of
+!! 0.25 bohr (0.5 where the density is below 1e-6) to the end of the ray:
+!! thin slivers of the basin far out are found this way (a brute-force
+!! scan showed steps growing to 3 bohr miss them). The next exit is
+!! bracketed stepping out from the return. Every crossing is located to
+!! surf_tol bohr (surf_bisect). The rays are visited by decreasing z, so
+!! that most have a done neighbour.
+!! arguments:
+!!   ia     (in)    the atom
+!!   nray   (in)    number of directions
+!!   dirs   (in)    (3,nray) unit vectors
+!!   rin    (out)   inner radius (bohr)
+!!   rend   (out)   (nray) end of each ray (bohr)
+!!   ncr    (out)   (nray) crossings of each ray (0 to surf_maxcross)
+!!   tcr    (out)   (surf_maxcross,nray) their radii, ascending: the ray
+!!                  is in the basin on [rin,tcr(1)], [tcr(2),tcr(3)], ...
+!!                  and, after an even number of crossings, up to rend
+!!   ntrace (out)   gradient paths traced
+!!   nfail  (out)   paths that failed or ended on an unknown maximum
+!!                  (taken as outside the basin)
+!!   work   (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine surf_atom(ia,nray,dirs,rin,rend,ncr,tcr,ntrace,nfail,
+     +  work)
+      use basis_set, only: coord
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: ia,nray
+      double precision, intent(in) :: dirs(3,nray)
+      double precision, intent(out) :: rin,rend(nray)
+      double precision, intent(out) :: tcr(surf_maxcross,nray)
+      integer, intent(out) :: ncr(nray),ntrace,nfail
+      double precision, intent(inout) :: work(*)
+      double precision, parameter :: h0=0.05d0
+      integer, allocatable :: order(:)
+      double precision :: u(3),a,b,h,tp,d,dbest,tcur,rho,g(3),hs(3,3)
+      integer :: iatt,i,j,k,kk,ib,itmp
+      logical :: la,lb,bracket,inside
+
+      ntrace=0
+      nfail=0
+!! the atom's attractor and the inner radius !!
+      iatt=0
+      do i=1,ncp
+        if(cp_sig(i).eq.-3.and.cp_atom(i).eq.ia) iatt=i
+      end do
+      if(iatt.eq.0) call apost_stop('surf_atom: atom without attractor')
+      rin=max(0.0d0,cp_beta(iatt)-norm2(cp_xyz(:,iatt)-coord(:,ia)))
+
+!! visiting order: by decreasing z (insertion sort, done once per atom) !!
+      allocate(order(nray))
+      do i=1,nray
+        order(i)=i
+      end do
+      do i=2,nray
+        itmp=order(i)
+        j=i-1
+        do while(j.ge.1)
+          if(dirs(3,order(j)).ge.dirs(3,itmp)) exit
+          order(j+1)=order(j)
+          j=j-1
+        end do
+        order(j+1)=itmp
+      end do
+
+      do kk=1,nray
+        i=order(kk)
+        u=dirs(:,i)
+        call surf_ray_end(ia,u,rin,rend(i),work)
+        ncr(i)=0
+        tcr(:,i)=0.0d0
+
+!! nearest ray already done !!
+        ib=0
+        dbest=-2.0d0
+        do k=1,kk-1
+          j=order(k)
+          d=dot_product(u,dirs(:,j))
+          if(d.gt.dbest) then
+            dbest=d
+            ib=j
+          end if
+        end do
+
+!! first exit from the basin: a bracket [a in, b out] !!
+        bracket=.false.
+        if(ib.gt.0) then
+          if(ncr(ib).gt.0) bracket=.true.
+        end if
+        if(bracket) then
+          tp=min(max(tcr(1,ib),rin),rend(i))
+          a=max(rin,tp-h0)
+          b=min(rend(i),tp+h0)
+          if(a.le.rin) then
+            la=.true.
+          else
+            call surf_in(ia,iatt,u,a,la,ntrace,nfail,work)
+          end if
+          call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+          bracket=.false.
+          h=2.0d0*h0
+          if(la.and.lb) then
+!! still inside: step outwards !!
+            do while(b.lt.rend(i))
+              a=b
+              b=min(rend(i),b+h)
+              call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+              if(.not.lb) then
+                bracket=.true.
+                exit
+              end if
+              h=2.0d0*h
+            end do
+          else if(.not.la) then
+!! already outside: step inwards (the inner radius is inside) !!
+            b=a
+            do
+              a=max(rin,a-h)
+              if(a.le.rin) then
+                la=.true.
+              else
+                call surf_in(ia,iatt,u,a,la,ntrace,nfail,work)
+              end if
+              if(la) exit
+              b=a
+              h=2.0d0*h
+            end do
+            bracket=.true.
+          else
+            bracket=.true.
+          end if
+        else
+!! no neighbour to start from: step out from the inner radius !!
+          a=rin
+          h=0.1d0
+          do while(a.lt.rend(i))
+            b=min(rend(i),a+h)
+            call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+            if(.not.lb) then
+              bracket=.true.
+              exit
+            end if
+            a=b
+            h=1.5d0*h
+          end do
+        end if
+        if(.not.bracket) cycle
+        ncr(i)=1
+        call surf_bisect(ia,iatt,u,a,b,tcr(1,i),ntrace,nfail,work)
+
+!! further crossings: alternately look for a return and the next exit !!
+        inside=.false.
+        tcur=tcr(1,i)
+        do while(ncr(i).lt.surf_maxcross)
+          bracket=.false.
+          a=tcur
+          if(.not.inside) then
+!! a return into the basin: first the middle of a return stretch of the
+!! nearest ray beyond this point (thin far slivers continue from ray to
+!! ray), then steps of 0.25 bohr, 0.5 where rho < 1e-6, to the ray's end
+            if(ib.gt.0) then
+              do k=2,ncr(ib),2
+                if(k.lt.ncr(ib)) then
+                  tp=0.5d0*(tcr(k,ib)+tcr(k+1,ib))
+                else
+                  tp=0.5d0*(tcr(k,ib)+rend(ib))
+                end if
+                if(tp.le.a.or.tp.ge.rend(i)) cycle
+                call surf_in(ia,iatt,u,tp,lb,ntrace,nfail,work)
+                if(lb) then
+                  b=tp
+                  bracket=.true.
+                  exit
+                end if
+              end do
+            end if
+            if(.not.bracket) then
+              do
+                call rho_at_point(coord(:,ia)+a*u,0,rho,g,hs,work)
+                h=0.25d0
+                if(rho.lt.1.0d-6) h=0.5d0
+                b=a+h
+                if(b.ge.rend(i)) exit
+                call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+                if(lb) then
+                  bracket=.true.
+                  exit
+                end if
+                a=b
+              end do
+            end if
+            if(.not.bracket) exit
+            ncr(i)=ncr(i)+1
+            call surf_bisect(ia,iatt,u,b,a,tcr(ncr(i),i),ntrace,nfail,
+     +        work)
+          else
+            h=h0
+            do
+              b=a+h
+              if(b.ge.rend(i)) exit
+              call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+              if(.not.lb) then
+                bracket=.true.
+                exit
+              end if
+              a=b
+              h=1.5d0*h
+            end do
+            if(.not.bracket) exit
+            ncr(i)=ncr(i)+1
+            call surf_bisect(ia,iatt,u,a,b,tcr(ncr(i),i),ntrace,nfail,
+     +        work)
+          end if
+          inside=.not.inside
+          tcur=tcr(ncr(i),i)
+        end do
+      end do
+
+      deallocate(order)
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: surf_in
+!! Whether the point at distance t from atom ia's nucleus along u lies in
+!! the atom's basin: its gradient path (gp_trace) ends at the atom's
+!! attractor. A failed path, or one ending on an unknown maximum, counts
+!! as outside (and in nfail).
+!! arguments:
+!!   ia     (in)    the atom
+!!   iatt   (in)    its attractor (critical point index)
+!!   u      (in)    (3) direction (unit vector)
+!!   t      (in)    distance from the nucleus (bohr)
+!!   inside (out)   the point is in the basin
+!!   ntrace (inout) paths traced, increased by one
+!!   nfail  (inout) failed paths
+!!   work   (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine surf_in(ia,iatt,u,t,inside,ntrace,nfail,work)
+      use basis_set, only: coord
+      implicit none
+      integer, intent(in) :: ia,iatt
+      double precision, intent(in) :: u(3),t
+      logical, intent(out) :: inside
+      integer, intent(inout) :: ntrace,nfail
+      double precision, intent(inout) :: work(*)
+      double precision :: x(3),xe(3)
+      integer :: iend,istat,nstep
+
+      x=coord(:,ia)+t*u
+      call gp_trace(x,xe,iend,istat,nstep,work)
+      ntrace=ntrace+1
+      if(istat.eq.2.or.istat.eq.4) nfail=nfail+1
+      inside=(istat.eq.1.and.iend.eq.iatt)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: surf_bisect
+!! Locates the crossing of the atomic surface between a radius inside the
+!! basin and one outside (in either order) by bisection, to surf_tol bohr.
+!! arguments:
+!!   ia     (in)    the atom
+!!   iatt   (in)    its attractor
+!!   u      (in)    (3) direction (unit vector)
+!!   tin    (in)    a radius inside the basin (bohr)
+!!   tout   (in)    a radius outside the basin (bohr)
+!!   tc     (out)   the crossing, midpoint of the last bracket
+!!   ntrace (inout) paths traced
+!!   nfail  (inout) failed paths
+!!   work   (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine surf_bisect(ia,iatt,u,tin,tout,tc,ntrace,nfail,work)
+      use qtaim_mod, only: surf_tol
+      implicit none
+      integer, intent(in) :: ia,iatt
+      double precision, intent(in) :: u(3),tin,tout
+      double precision, intent(out) :: tc
+      integer, intent(inout) :: ntrace,nfail
+      double precision, intent(inout) :: work(*)
+      double precision :: a,b,tm
+      logical :: inside
+
+      a=tin
+      b=tout
+      do while(abs(b-a).gt.surf_tol)
+        tm=0.5d0*(a+b)
+        call surf_in(ia,iatt,u,tm,inside,ntrace,nfail,work)
+        if(inside) then
+          a=tm
+        else
+          b=tm
+        end if
+      end do
+      tc=0.5d0*(a+b)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: surf_ray_end
+!! Where a ray from atom ia's nucleus ends: the first radius beyond the
+!! inner radius where the density falls below surf_rhoend, found in steps
+!! growing from 0.1 to 0.5 bohr, and never beyond surf_rmax bohr.
+!! arguments:
+!!   ia   (in)    the atom
+!!   u    (in)    (3) direction (unit vector)
+!!   rin  (in)    inner radius (bohr)
+!!   rend (out)   end of the ray (bohr)
+!!   work (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine surf_ray_end(ia,u,rin,rend,work)
+      use basis_set, only: coord
+      use qtaim_mod, only: surf_rhoend, surf_rmax
+      implicit none
+      integer, intent(in) :: ia
+      double precision, intent(in) :: u(3),rin
+      double precision, intent(out) :: rend
+      double precision, intent(inout) :: work(*)
+      double precision :: t,h,rho,g(3),hs(3,3)
+
+      t=rin
+      h=0.1d0
+      do
+        t=t+h
+        if(t.ge.surf_rmax) then
+          rend=surf_rmax
+          return
+        end if
+        call rho_at_point(coord(:,ia)+t*u,0,rho,g,hs,work)
+        if(rho.lt.surf_rhoend) then
+          rend=t
+          return
+        end if
+        h=min(1.2d0*h,0.5d0)
+      end do
 
       end

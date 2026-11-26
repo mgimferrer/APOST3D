@@ -754,6 +754,12 @@
 !! (bohr) and the capture radius of an attractor without a beta-sphere
    DOUBLE PRECISION :: gp_tol=1.0d-6
    DOUBLE PRECISION, PARAMETER :: gp_rcap=0.05d0
+!! Atomic surfaces along rays (surf_atom): precision of a crossing (bohr),
+!! the density where a ray ends and its largest length (bohr), the most
+!! crossings of a ray with the atomic surface
+   DOUBLE PRECISION :: surf_tol=1.0d-3
+   DOUBLE PRECISION, PARAMETER :: surf_rhoend=1.0d-8, surf_rmax=15.0d0
+   INTEGER, PARAMETER :: surf_maxcross=5
    INTEGER, ALLOCATABLE :: cp_sig(:), cp_atom(:), cp_ends(:,:)
    END MODULE qtaim_mod
 
