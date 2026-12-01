@@ -188,7 +188,12 @@
         write(*,'(2x,a)') 'use DENS 1 for them'
         call apost_stop(' DENS above 1 with ENPART or OSLO')
       end if
-      if(iqtaim.eq.1) call apost_stop('This version can not do QTAIM')
+!! QTAIM atoms come from basin grids: no cube files (their fragment !!
+!! weights) and no DFT-DM1 (its own grid)                            !!
+      if(iqtaim.eq.1.and.icube.ne.0)
+     +  call apost_stop('Cant do CUBE with QTAIM')
+      if(iqtaim.eq.1.and.idftdm1.ne.0)
+     +  call apost_stop('Cant do DFT-DM1 with QTAIM')
 
       if(imulli.gt.1.or.iqtaim.eq.1) iopop=0
       if(ihirsh.ne.0.and.idoat.eq.1) call apost_stop('Cant do HIRSH with DOATOMS')
@@ -518,7 +523,7 @@
       else
 
 !! Prepare for numerical integrations !!
-        call build_integration_grid(ienpart, ipolar)
+        call build_integration_grid(ienpart, ipolar, iqtaim)
 
 !! kept to rebuild this grid after ENPART/DFT-DM1 replace it !!
         nradp=nrad
@@ -538,8 +543,12 @@
 
 !! prepare for Becke-type atomic weighting !!
 !! the stiffness of the cell functions does not apply to Hirshfeld !!
-        call print_box('SETTING ATOMIC DEFINITION')
-        if(ihirsh.eq.0) then
+        if(iqtaim.eq.1) then
+          call qtaim_grid()
+        else
+          call print_box('SETTING ATOMIC DEFINITION')
+        end if
+        if(ihirsh.eq.0.and.iqtaim.eq.0) then
           if(ierf.ne.1) then
             call print_value('Cell stiffness k',istiff)
           else
@@ -550,7 +559,8 @@
         end if
         if(ibcp.eq.1) call khi()
 !! BECKE, BECKE-RHO and TFVC weights into the results file !!
-        if(ihirsh.eq.0.and.ierf.ne.1) call json_cell_weights()
+        if(ihirsh.eq.0.and.ierf.ne.1.and.iqtaim.eq.0)
+     +    call json_cell_weights()
         if(ihirsh.eq.1.or.ihirsh.eq.2.or.ielcount.eq.1) call makeatdens
  
         iiter=1

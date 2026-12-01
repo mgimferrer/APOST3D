@@ -129,7 +129,7 @@
       call readreal("# METHOD","ERF_PROF",aerf,6.266d0,1)
       if(ierf.eq.1)  istiff=0
 
-!! QTAIM (stops in main.f: not available in this version) !!
+!! QTAIM (basin grids, qtaim.f) !!
       call readchar("# METHOD","QTAIM",iqtaim)
 !! plain Becke atoms (fixed empirical radii) only on request !!
       call readchar("# METHOD","BECKE",ibecke)

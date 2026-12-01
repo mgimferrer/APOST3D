@@ -593,116 +593,6 @@
 
 !! ***** !!
 
-   MODULE integration_grid
-   INTEGER :: Nrad,Nang
-   DOUBLE PRECISION :: pha, phb, rr00
-!! the 32 Lebedev-Laikov grids (Lebedev-Laikov.F); maxang = the largest !!
-   INTEGER, PARAMETER :: maxang=5810
-   DIMENSION :: leved(32)
-   DATA leved/6,14,26,38,50,74,86,110,146,170,194,230,266,302,350,434,590,770,974,&
-   1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
-   DOUBLE PRECISION,dimension(maxang):: th,ph,w
-   DOUBLE PRECISION,dimension(500):: wr,xr  
-!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default; set by !!
-!! read_input.f's read_grid, used by build_integration_grid               !!
-   INTEGER :: nrad_in=0, nang_in=0
-! Nrad -> number of radial points in the atomic grid
-! Nang -> number of angular points in the atomic grid
-! pha -> rotated grid for zero-error (first roration)
-! phb -> rotated grid for zero-error (second rotation)
-! rr00 -> nuclear distance at which half of the radial points have been distributed
-! th(nang) -> theta: angular coordinate for a given angular plane of points
-! ph(nang) -> phi: angular coordinate for a given angular plane of points
-! w(nang) -> Lebedev weight of each angular point
-! wr(nrad) -> mathematical weight of a given radial surface
-! xr(nrad) -> distance from grid center to a given radial surface
-
-   CONTAINS
-
-!! ********************************************************************* !!
-!! subroutine: build_integration_grid                                    !!
-!! purpose: picks the atom-centered one-electron grid (radial/angular    !!
-!! points, rr00): the ENPART/POLAR high-accuracy defaults or the        !!
-!! plain ones, each overridden by # GRID's RADIAL/ANGULAR (nrad_in,      !!
-!! nang_in); prints the choice, then builds the grid via quad().         !!
-!! arguments:                                                            !!
-!!   ienpart, ipolar (in) -- select the high-accuracy defaults when any  !!
-!!     is set                                                            !!
-!! author: MMO, MGimf                                                    !!
-!! ********************************************************************* !!
-   SUBROUTINE build_integration_grid(ienpart, ipolar)
-   use output_mod, only: print_value
-   character(len=12) :: cr0
-   common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
-
-!! ENPART/POLAR defaults for high-accuracy one-el integrations !!
-   if(ienpart.eq.1.or.ipolar.eq.1) then
-     nrad=150
-     nang=590
-     rr00=0.500d0
-
-!! APOST legacy defaults for one-el integrations !!
-   else
-     nrad=40
-     nang=146
-     rr00=0.5d0
-   end if
-
-!! # GRID's RADIAL/ANGULAR (already checked by read_grid) !!
-   if(nrad_in.gt.0) nrad=nrad_in
-   if(nang_in.gt.0) nang=nang_in
-
-!! Rotation angles... they are zero for one-el part, just to be consistent !!
-!! written as literals: a module subroutine can't include parameter.h  !!
-!! (see do_overlap), so ZERO is not defined here                         !!
-   pha=0.0d0
-   phb=0.0d0
-
-   call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
-   call print_value('Radial points',nrad)
-   call print_value('Angular points',nang)
-   write(cr0,'(f7.3)') rr00
-   call print_value('r0',trim(adjustl(cr0)),'bohr')
-   call print_value('Grid points',nrad*nang*nat)
-
-   call quad(nrad,nang)
-
-   END SUBROUTINE build_integration_grid
-
-!! ---- !!
-
-!! ********************************************************************* !!
-!! subroutine: check_grid                                                !!
-!! purpose: stops the run unless the grid is one quad() can build: 1-500 !!
-!!   radial points (wr/xr hold 500) and a Lebedev-Laikov angular size    !!
-!!   (leved(1:19); quad() builds nothing for any other value).           !!
-!! arguments:                                                            !!
-!!   nrad0, nang0 (in) -- radial and angular points asked for            !!
-!!   where        (in) -- where they were given, for the message         !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-   SUBROUTINE check_grid(nrad0,nang0,where)
-   integer, intent(in) :: nrad0,nang0
-   character(len=*), intent(in) :: where
-
-   if(nrad0.lt.1.or.nrad0.gt.500) then
-     write(*,'(2x,a,a,i0,a)') where,': RADIAL ',nrad0, &
-       ' must be between 1 and 500'
-     call apost_stop(' Invalid radial grid')
-   end if
-   if(all(leved.ne.nang0)) then
-     write(*,'(2x,a,a,i0,a)') where,': ANGULAR ',nang0, &
-       ' is not a Lebedev-Laikov grid; use one of'
-     write(*,'(2x,16(1x,i0))') leved
-     call apost_stop(' Invalid angular grid')
-   end if
-
-   END SUBROUTINE check_grid
-
-   END MODULE integration_grid
-
-!! ***** !!
-
 !! ----------------------------------------------------------------------
 !! module: qtaim_mod
 !! The electron density written as a sum of squares,
@@ -761,7 +651,139 @@
    DOUBLE PRECISION, PARAMETER :: surf_rhoend=1.0d-8, surf_rmax=15.0d0
    INTEGER, PARAMETER :: surf_maxcross=5
    INTEGER, ALLOCATABLE :: cp_sig(:), cp_atom(:), cp_ends(:,:)
+!! Basin grid (qtaim_grid): every atom's rays along qg_nang Lebedev
+!! directions, each with qg_nin Gauss-Legendre points inside the inner
+!! sphere and qg_nout shared out over the stretches of the ray inside the
+!! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x)
+!! qg_r, qg_w -> (natoms*(qg_nin+qg_nout)*qg_nang) radius (bohr) and
+!!               weight of every point, in prenumint's order (atom,
+!!               radial, angular)
+   INTEGER :: qg_nang=590, qg_nin=40, qg_nout=40
+   DOUBLE PRECISION :: qg_rm=0.5d0
+!! qg_dir     -> (3,qg_nang) direction of every ray (turned Lebedev points)
+   DOUBLE PRECISION, ALLOCATABLE :: qg_r(:), qg_w(:), qg_dir(:,:)
    END MODULE qtaim_mod
+
+!! ***** !!
+
+   MODULE integration_grid
+   INTEGER :: Nrad,Nang
+   DOUBLE PRECISION :: pha, phb, rr00
+!! the 32 Lebedev-Laikov grids (Lebedev-Laikov.F); maxang = the largest !!
+   INTEGER, PARAMETER :: maxang=5810
+   DIMENSION :: leved(32)
+   DATA leved/6,14,26,38,50,74,86,110,146,170,194,230,266,302,350,434,590,770,974,&
+   1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
+   DOUBLE PRECISION,dimension(maxang):: th,ph,w
+   DOUBLE PRECISION,dimension(500):: wr,xr  
+!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default; set by !!
+!! read_input.f's read_grid, used by build_integration_grid               !!
+   INTEGER :: nrad_in=0, nang_in=0
+! Nrad -> number of radial points in the atomic grid
+! Nang -> number of angular points in the atomic grid
+! pha -> rotated grid for zero-error (first roration)
+! phb -> rotated grid for zero-error (second rotation)
+! rr00 -> nuclear distance at which half of the radial points have been distributed
+! th(nang) -> theta: angular coordinate for a given angular plane of points
+! ph(nang) -> phi: angular coordinate for a given angular plane of points
+! w(nang) -> Lebedev weight of each angular point
+! wr(nrad) -> mathematical weight of a given radial surface
+! xr(nrad) -> distance from grid center to a given radial surface
+
+   CONTAINS
+
+!! ********************************************************************* !!
+!! subroutine: build_integration_grid                                    !!
+!! purpose: picks the atom-centered one-electron grid (radial/angular    !!
+!! points, rr00): the ENPART/POLAR high-accuracy defaults or the        !!
+!! plain ones, each overridden by # GRID's RADIAL/ANGULAR (nrad_in,      !!
+!! nang_in); prints the choice, then builds the grid via quad(). QTAIM   !!
+!! takes the sizes of its basin grid (qtaim_mod): only the angular part  !!
+!! (the rays) comes from quad().                                         !!
+!! arguments:                                                            !!
+!!   ienpart, ipolar (in) -- select the high-accuracy defaults when any  !!
+!!     is set                                                            !!
+!!   iqtaim (in) -- QTAIM basin grid                                     !!
+!! author: MMO, MGimf                                                    !!
+!! ********************************************************************* !!
+   SUBROUTINE build_integration_grid(ienpart, ipolar, iqtaim)
+   use output_mod, only: print_value
+   use qtaim_mod, only: qg_nang, qg_nin, qg_nout
+   character(len=12) :: cr0
+   common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+
+!! ENPART/POLAR defaults for high-accuracy one-el integrations !!
+   if(ienpart.eq.1.or.ipolar.eq.1) then
+     nrad=150
+     nang=590
+     rr00=0.500d0
+
+!! APOST legacy defaults for one-el integrations !!
+   else
+     nrad=40
+     nang=146
+     rr00=0.5d0
+   end if
+
+!! # GRID's RADIAL/ANGULAR (already checked by read_grid) !!
+   if(nrad_in.gt.0) nrad=nrad_in
+   if(nang_in.gt.0) nang=nang_in
+
+!! QTAIM: the basin grid's sizes, ANGULAR = rays per atom !!
+   if(iqtaim.eq.1) then
+     if(nang_in.gt.0) qg_nang=nang_in
+     nrad=qg_nin+qg_nout
+     nang=qg_nang
+   end if
+
+!! Rotation angles... they are zero for one-el part, just to be consistent !!
+!! written as literals: a module subroutine can't include parameter.h  !!
+!! (see do_overlap), so ZERO is not defined here                         !!
+   pha=0.0d0
+   phb=0.0d0
+
+   call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
+   call print_value('Radial points',nrad)
+   call print_value('Angular points',nang)
+   write(cr0,'(f7.3)') rr00
+   call print_value('r0',trim(adjustl(cr0)),'bohr')
+   call print_value('Grid points',nrad*nang*nat)
+
+   call quad(nrad,nang)
+
+   END SUBROUTINE build_integration_grid
+
+!! ---- !!
+
+!! ********************************************************************* !!
+!! subroutine: check_grid                                                !!
+!! purpose: stops the run unless the grid is one quad() can build: 1-500 !!
+!!   radial points (wr/xr hold 500) and a Lebedev-Laikov angular size    !!
+!!   (leved(1:19); quad() builds nothing for any other value).           !!
+!! arguments:                                                            !!
+!!   nrad0, nang0 (in) -- radial and angular points asked for            !!
+!!   where        (in) -- where they were given, for the message         !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   SUBROUTINE check_grid(nrad0,nang0,where)
+   integer, intent(in) :: nrad0,nang0
+   character(len=*), intent(in) :: where
+
+   if(nrad0.lt.1.or.nrad0.gt.500) then
+     write(*,'(2x,a,a,i0,a)') where,': RADIAL ',nrad0, &
+       ' must be between 1 and 500'
+     call apost_stop(' Invalid radial grid')
+   end if
+   if(all(leved.ne.nang0)) then
+     write(*,'(2x,a,a,i0,a)') where,': ANGULAR ',nang0, &
+       ' is not a Lebedev-Laikov grid; use one of'
+     write(*,'(2x,16(1x,i0))') leved
+     call apost_stop(' Invalid angular grid')
+   end if
+
+   END SUBROUTINE check_grid
+
+   END MODULE integration_grid
 
 !! ***** !!
 

@@ -552,7 +552,8 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
-      use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke
+      use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
+     +  iqtaim
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -593,6 +594,10 @@
         ckey='HIRSH-IT'
         cname='Iterative Hirshfeld'
         cshort='Hirshfeld-I'
+      else if(iqtaim.eq.1) then
+        ckey='QTAIM'
+        cname='QTAIM basins of the density'
+        cshort='QTAIM'
       else if(itfvc.eq.1) then
         ckey='TFVC'
         cname='Topological fuzzy Voronoi cells'

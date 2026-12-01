@@ -31,6 +31,7 @@
 !!   surf_in          -- is a point in the atom's basin (traced path)      !!
 !!   surf_bisect      -- locates one crossing by bisection                 !!
 !!   surf_ray_end     -- where a ray ends (density, largest radius)        !!
+!!   surf_hmax        -- largest step of the surface search at a point     !!
 !!   cp_check         -- stops on a non-nuclear attractor or a nucleus     !!
 !!                       without a maximum, warns when Poincare-Hopf fails !!
 !!   cp_newton        -- eigenvector-following Newton search for a         !!
@@ -39,6 +40,13 @@
 !!   cp_reset         -- empties the list of critical points               !!
 !!   sym3_eig         -- eigenvalues and eigenvectors of a 3x3 symmetric   !!
 !!                       matrix                                            !!
+!! Basin grid (integration over the atoms):                               !!
+!!   generic_rotation -- fixed rotation that turns the rays and test       !!
+!!                       points off the coordinate planes                  !!
+!!   qtaim_grid       -- builds the rays and radial points of every atom   !!
+!!                       (qtaim_mod), once per run, for prenumint          !!
+!!   qg_stretch       -- Gauss-Legendre points of one stretch of a ray     !!
+!!   gauss_legendre   -- Gauss-Legendre nodes and weights of any order     !!
 !! *********************************************************************** !!
 
 !! ----------------------------------------------------------------------
@@ -1099,6 +1107,8 @@
 !! by 10 % until the gradient paths of all 110 Lebedev points of the
 !! sphere end at the attractor (traced with the capture spheres of
 !! gp_rcap). The spheres are checked one at a time, before any is set.
+!! The points are turned by generic_rotation, off the mirror planes of
+!! a molecule in standard orientation.
 !! arguments: none (reads and fills qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -1109,13 +1119,20 @@
       double precision, parameter :: rmin=0.02d0
       double precision, allocatable :: work(:),rbeta(:)
       double precision :: px(nleb),py(nleb),pz(nleb),pw(nleb),x(3),xe(3)
-      double precision :: dmin,r
+      double precision :: dmin,r,rot(3,3)
       integer :: rho_lwork,i,j,k,n,iend,istat,nstep,ishrink
       logical :: ok
       external rho_lwork
 
       allocate(work(rho_lwork()),rbeta(ncp))
       call LD0110(px,py,pz,pw,n)
+      call generic_rotation(rot)
+      do k=1,nleb
+        x=matmul(rot,(/px(k),py(k),pz(k)/))
+        px(k)=x(1)
+        py(k)=x(2)
+        pz(k)=x(3)
+      end do
       rbeta=0.0d0
       cp_beta(1:ncp)=0.0d0
       do i=1,ncp
@@ -1162,12 +1179,18 @@
 !! the attractor its gradient path reaches (surf_in). The first crossing
 !! is bracketed around the first crossing of the nearest ray already done
 !! (+-0.05 bohr, widened as needed), or found by stepping out from the
-!! inner radius. After each exit, a return into the basin is looked for
+!! inner radius; with a neighbour, the stretch from the inner radius to
+!! its crossing is checked first, in steps of at most 0.25/0.5 bohr
+!! (surf_hmax), since the ray can leave the basin before it. After each
+!! exit, a return into the basin is looked for
 !! at the middle of the nearest ray's return stretches, then in steps of
 !! 0.25 bohr (0.5 where the density is below 1e-6) to the end of the ray:
 !! thin slivers of the basin far out are found this way (a brute-force
 !! scan showed steps growing to 3 bohr miss them). The next exit is
-!! bracketed stepping out from the return. Every crossing is located to
+!! bracketed stepping out from the return. Every search step grows at
+!! most to those 0.25/0.5 bohr (surf_hmax): longer steps jumped over the
+!! neighbouring basin on rays that leave an open basin (PdCl4 2-, FeCl4 -)
+!! and come back into it further out, so whole stretches were counted. Every crossing is located to
 !! surf_tol bohr (surf_bisect). The rays are visited by decreasing z, so
 !! that most have a done neighbour.
 !! arguments:
@@ -1199,9 +1222,11 @@
       double precision, intent(inout) :: work(*)
       double precision, parameter :: h0=0.05d0
       integer, allocatable :: order(:)
-      double precision :: u(3),a,b,h,tp,d,dbest,tcur,rho,g(3),hs(3,3)
+      double precision :: u(3),a,b,h,tp,d,dbest,tcur
+      double precision :: surf_hmax
       integer :: iatt,i,j,k,kk,ib,itmp
-      logical :: la,lb,bracket,inside
+      logical :: la,lb,bracket,inside,early
+      external surf_hmax
 
       ntrace=0
       nfail=0
@@ -1253,8 +1278,25 @@
         if(ib.gt.0) then
           if(ncr(ib).gt.0) bracket=.true.
         end if
+        early=.false.
         if(bracket) then
           tp=min(max(tcr(1,ib),rin),rend(i))
+!! the stretch from the inner radius to the neighbour's crossing, in
+!! capped steps: the ray may leave the basin (and come back) before it
+          a=rin
+          do
+            b=a+surf_hmax(ia,u,a,work)
+            if(b.ge.tp-h0) exit
+            call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
+            if(.not.lb) then
+              early=.true.
+              exit
+            end if
+            a=b
+          end do
+        end if
+!! an early exit is already bracketed by [a,b] !!
+        if(bracket.and..not.early) then
           a=max(rin,tp-h0)
           b=min(rend(i),tp+h0)
           if(a.le.rin) then
@@ -1275,7 +1317,7 @@
                 bracket=.true.
                 exit
               end if
-              h=2.0d0*h
+              h=min(2.0d0*h,surf_hmax(ia,u,b,work))
             end do
           else if(.not.la) then
 !! already outside: step inwards (the inner radius is inside) !!
@@ -1289,13 +1331,13 @@
               end if
               if(la) exit
               b=a
-              h=2.0d0*h
+              h=min(2.0d0*h,surf_hmax(ia,u,a,work))
             end do
             bracket=.true.
           else
             bracket=.true.
           end if
-        else
+        else if(.not.bracket) then
 !! no neighbour to start from: step out from the inner radius !!
           a=rin
           h=0.1d0
@@ -1307,7 +1349,7 @@
               exit
             end if
             a=b
-            h=1.5d0*h
+            h=min(1.5d0*h,surf_hmax(ia,u,a,work))
           end do
         end if
         if(.not.bracket) cycle
@@ -1342,10 +1384,7 @@
             end if
             if(.not.bracket) then
               do
-                call rho_at_point(coord(:,ia)+a*u,0,rho,g,hs,work)
-                h=0.25d0
-                if(rho.lt.1.0d-6) h=0.5d0
-                b=a+h
+                b=a+surf_hmax(ia,u,a,work)
                 if(b.ge.rend(i)) exit
                 call surf_in(ia,iatt,u,b,lb,ntrace,nfail,work)
                 if(lb) then
@@ -1370,7 +1409,7 @@
                 exit
               end if
               a=b
-              h=1.5d0*h
+              h=min(1.5d0*h,surf_hmax(ia,u,a,work))
             end do
             if(.not.bracket) exit
             ncr(i)=ncr(i)+1
@@ -1507,5 +1546,354 @@
         end if
         h=min(1.2d0*h,0.5d0)
       end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qtaim_grid
+!! Builds the basin grid of every atom, once per run, for prenumint: the
+!! density as a sum of squares and the core densities of the ECP atoms,
+!! the critical points (stops on a non-nuclear attractor), the
+!! beta-spheres, and the atomic surface along rays from each nucleus in
+!! the qg_nang Lebedev directions of quad (th, ph, w of integration_grid)
+!! turned by generic_rotation (qg_dir). The turn matters: a .fchk in
+!! standard orientation puts the mirror planes of the molecule on the
+!! coordinate planes, where the Lebedev grids have many points, and a
+!! gradient path started on a mirror plane that is also a zero-flux
+!! surface (between two equal ligands) stays on it and ends at the central
+!! atom. Rays on such planes gave Pd in PdCl4 2- 0.17 electrons too many.
+!! Each ray gets qg_nin Gauss-Legendre points inside the inner sphere
+!! (all of it the atom's) and qg_nout over the stretches of the ray in the
+!! basin, shared out by their length in x of the mapping r = qg_rm
+!! (1+x)/(1-x) (at least 2 each). Weight of a point: 4 pi times the
+!! Lebedev weight times the Gauss-Legendre weight in x times dr/dx r^2.
+!! The region beyond the end of a ray (density below surf_rhoend) is left
+!! out. Fills qg_r, qg_w and qg_dir and prints a summary per atom.
+!! arguments: none (atoms from basis_set, grid from integration_grid,
+!!   fills qtaim_mod)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qtaim_grid()
+      use basis_set, only: natoms
+      use integration_grid, only: nrad, nang, th, ph, w
+      use elements_mod, only: element_symbol
+      use output_mod, only: print_value
+      use qtaim_mod
+      implicit none
+      integer, parameter :: maxint=surf_maxcross/2+1
+      double precision, allocatable :: work(:),dirs(:,:),rend(:),tcr(:,:)
+      double precision, allocatable :: gx(:,:),gw(:,:)
+      integer, allocatable :: ncr(:),iz(:)
+      double precision, allocatable :: zeff(:)
+      double precision :: rin,lo(maxint),hi(maxint),xl(maxint),xtot
+      double precision :: rmin,rmax,rot(3,3)
+      integer :: npt(maxint),nstr,ia,i,j,ib,ntrace,nfail,nmulti
+      integer :: ntot,itot,iatps,ncount(-3:3)
+      integer(8) :: t0,t1,rate
+      integer :: rho_lwork
+      character(len=8) :: lab
+      character(len=20) :: cbuf
+      external rho_lwork
+
+      if(nrad.ne.qg_nin+qg_nout.or.nang.ne.qg_nang)
+     +  call apost_stop('qtaim_grid: grid sizes differ from qtaim_mod')
+      if(qg_nout.lt.2*maxint)
+     +  call apost_stop('qtaim_grid: too few points per ray')
+      iatps=nrad*nang
+      if(allocated(qg_r)) deallocate(qg_r,qg_w)
+      allocate(qg_r(natoms*iatps),qg_w(natoms*iatps))
+      allocate(work(rho_lwork()),dirs(3,nang),rend(nang),
+     +  tcr(surf_maxcross,nang),ncr(nang),gx(nrad,nrad),gw(nrad,nrad))
+!! Gauss-Legendre nodes and weights of every order a stretch can take !!
+      do j=1,nrad
+        call gauss_legendre(j,gx(1,j),gw(1,j))
+      end do
+      allocate(iz(natoms),zeff(natoms))
+      call atom_nuclear_charges(natoms,iz,zeff)
+
+      call print_box('QTAIM ATOMIC BASINS')
+      call system_clock(t0,rate)
+      call rho_factor_setup()
+      call rho_core_setup()
+      call cp_search()
+      call cp_check()
+      call beta_setup()
+      call system_clock(t1)
+      ncount=0
+      do i=1,ncp
+        ncount(cp_sig(i))=ncount(cp_sig(i))+1
+      end do
+      call print_value('Nuclear attractors',ncount(-3))
+      call print_value('Bond critical points',ncount(-1))
+      call print_value('Ring critical points',ncount(1))
+      call print_value('Cage critical points',ncount(3))
+      write(cbuf,'(f10.1)') dble(t1-t0)/dble(rate)
+      call print_value('Critical points and beta-spheres',
+     +  trim(adjustl(cbuf)),'s')
+      call print_value('Rays per atom',nang)
+      call print_value('Points per ray, inner sphere',qg_nin)
+      call print_value('Points per ray, basin',qg_nout)
+
+!! the Lebedev directions, turned off the coordinate planes !!
+      call generic_rotation(rot)
+      do i=1,nang
+        dirs(:,i)=matmul(rot,(/sin(th(i))*cos(ph(i)),
+     +    sin(th(i))*sin(ph(i)),cos(th(i))/))
+      end do
+      if(allocated(qg_dir)) deallocate(qg_dir)
+      allocate(qg_dir(3,nang))
+      qg_dir=dirs
+
+      write(*,'(a)') ''
+      write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
+     +  '  multi rays     paths  failed   time (s)'
+      ntot=0
+      do ia=1,natoms
+        call system_clock(t0)
+        call surf_atom(ia,nang,dirs,rin,rend,ncr,tcr,ntrace,nfail,work)
+        call system_clock(t1)
+        rmin=huge(1.0d0)
+        rmax=0.0d0
+        nmulti=0
+        do i=1,nang
+          if(ncr(i).gt.0) rmin=min(rmin,tcr(1,i))
+          if(ncr(i).gt.0) rmax=max(rmax,tcr(1,i))
+          if(ncr(i).gt.1) nmulti=nmulti+1
+
+!! the stretches of the ray in the basin: [rin,t1], [t2,t3], [t4,t5]
+!! and, after an even number of crossings, [t_last,rend]
+          nstr=0
+          lo(1)=rin
+          do j=1,ncr(i)+1,2
+            nstr=nstr+1
+            if(nstr.gt.1) lo(nstr)=tcr(j-1,i)
+            if(j.gt.ncr(i)) then
+              hi(nstr)=rend(i)
+            else
+              hi(nstr)=tcr(j,i)
+            end if
+          end do
+
+!! points per stretch by its length in x, at least 2 each !!
+          xtot=0.0d0
+          do j=1,nstr
+            xl(j)=max(0.0d0,qg_x(hi(j))-qg_x(lo(j)))
+            xtot=xtot+xl(j)
+          end do
+          do j=1,nstr
+            if(xtot.gt.0.0d0) then
+              npt(j)=max(2,nint(qg_nout*xl(j)/xtot))
+            else
+              npt(j)=2
+            end if
+          end do
+          do while(sum(npt(1:nstr)).gt.qg_nout)
+            ib=maxloc(npt(1:nstr),1)
+            npt(ib)=npt(ib)-1
+          end do
+          do while(sum(npt(1:nstr)).lt.qg_nout)
+            ib=1
+            do j=2,nstr
+              if(xl(j)*npt(ib).gt.xl(ib)*npt(j)) ib=j
+            end do
+            npt(ib)=npt(ib)+1
+          end do
+
+!! the points of the ray: radial index k, angular index i !!
+          itot=(ia-1)*iatps+i
+          call qg_stretch(0.0d0,rin,qg_nin,w(i),gx(1,qg_nin),
+     +      gw(1,qg_nin),qg_r(itot),qg_w(itot),nang)
+          itot=itot+qg_nin*nang
+          do j=1,nstr
+            call qg_stretch(lo(j),hi(j),npt(j),w(i),gx(1,npt(j)),
+     +        gw(1,npt(j)),qg_r(itot),qg_w(itot),nang)
+            itot=itot+npt(j)*nang
+          end do
+        end do
+        if(rmin.gt.1.0d10) rmin=0.0d0
+        write(lab,'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
+        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1)') lab,rin,rmin,rmax,
+     +    nmulti,ntrace,nfail,dble(t1-t0)/dble(rate)
+        ntot=ntot+nfail
+      end do
+      if(ntot.gt.0) then
+        write(*,'(a)') ''
+        write(*,'(2x,a,i0,a)') 'WARNING: ',ntot,' gradient paths '//
+     +    'failed or ended on an unknown maximum (taken as outside)'
+      end if
+
+      deallocate(work,dirs,rend,tcr,ncr,gx,gw,iz,zeff)
+
+      contains
+
+!! x of the radial mapping r = qg_rm (1+x)/(1-x) !!
+      double precision function qg_x(r)
+      double precision, intent(in) :: r
+      qg_x=(r-qg_rm)/(r+qg_rm)
+      end function qg_x
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qg_stretch
+!! The radial points of one stretch [a,b] of a ray: n Gauss-Legendre
+!! points in x of the mapping r = qg_rm (1+x)/(1-x), each weighted by
+!! 4 pi wang (the Lebedev weight) times dr/dx r^2. Written with stride
+!! nang (prenumint's order: radial index outside the angular one). An
+!! empty stretch (b <= a) gets its points at a with zero weight.
+!! arguments:
+!!   a, b   (in)  ends of the stretch (bohr)
+!!   n      (in)  number of points
+!!   wang   (in)  Lebedev weight of the ray
+!!   gx, gw (in)  (n) Gauss-Legendre nodes and weights on [-1,1]
+!!   r      (out) radii, r(1), r(1+nang), ...
+!!   wt     (out) weights, same positions
+!!   nang   (in)  stride
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qg_stretch(a,b,n,wang,gx,gw,r,wt,nang)
+      use qtaim_mod, only: qg_rm
+      implicit none
+      integer, intent(in) :: n,nang
+      double precision, intent(in) :: a,b,wang
+      double precision, intent(in) :: gx(n),gw(n)
+      double precision, intent(out) :: r(*),wt(*)
+      double precision, parameter :: pi=3.14159265358979324d0
+      double precision :: xa,xb,x,dx
+      integer :: k,ip
+
+      if(b.le.a) then
+        do k=1,n
+          ip=(k-1)*nang+1
+          r(ip)=a
+          wt(ip)=0.0d0
+        end do
+        return
+      end if
+      xa=(a-qg_rm)/(a+qg_rm)
+      xb=(b-qg_rm)/(b+qg_rm)
+      do k=1,n
+        ip=(k-1)*nang+1
+        x=0.5d0*(xb-xa)*gx(k)+0.5d0*(xb+xa)
+        dx=0.5d0*(xb-xa)*gw(k)
+        r(ip)=qg_rm*(1.0d0+x)/(1.0d0-x)
+        wt(ip)=4.0d0*pi*wang*dx*2.0d0*qg_rm/(1.0d0-x)**2*r(ip)**2
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: gauss_legendre
+!! Nodes and weights of the n-point Gauss-Legendre rule on [-1,1]: each
+!! node by Newton's method on the Legendre recurrence from the estimate
+!! cos(pi (i - 1/4)/(n + 1/2)), at most 100 steps, until the step is below
+!! 1e-15; the other half by symmetry. (LEGZO of quad.f divides by a
+!! deflation product and asks for a relative change of 1e-15 with no
+!! step limit: called many times with changing n, some nodes came out
+!! as NaN.)
+!! arguments:
+!!   n (in)   number of points
+!!   x (out)  (n) nodes, descending
+!!   w (out)  (n) weights
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine gauss_legendre(n,x,w)
+      implicit none
+      integer, intent(in) :: n
+      double precision, intent(out) :: x(n),w(n)
+      double precision, parameter :: pi=3.14159265358979324d0
+      double precision :: z,dz,p0,p1,p2,dp
+      integer :: i,k,it
+
+      do i=1,(n+1)/2
+        z=cos(pi*(dble(i)-0.25d0)/(dble(n)+0.5d0))
+        do it=1,100
+          p0=1.0d0
+          p1=z
+          do k=2,n
+            p2=((2*k-1)*z*p1-(k-1)*p0)/dble(k)
+            p0=p1
+            p1=p2
+          end do
+!! p1 = P_n(z), p0 = P_(n-1)(z) !!
+          dp=dble(n)*(z*p1-p0)/(z*z-1.0d0)
+          dz=p1/dp
+          z=z-dz
+          if(abs(dz).lt.1.0d-15) exit
+        end do
+        p0=1.0d0
+        p1=z
+        do k=2,n
+          p2=((2*k-1)*z*p1-(k-1)*p0)/dble(k)
+          p0=p1
+          p1=p2
+        end do
+        dp=dble(n)*(z*p1-p0)/(z*z-1.0d0)
+        x(i)=z
+        x(n+1-i)=-z
+        w(i)=2.0d0/((1.0d0-z*z)*dp*dp)
+        w(n+1-i)=w(i)
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: surf_hmax
+!! Largest step of the surface search at distance t from atom ia's
+!! nucleus along u: 0.25 bohr, 0.5 where the density is below 1e-6.
+!! arguments:
+!!   ia   (in)    the atom
+!!   u    (in)    (3) direction (unit vector)
+!!   t    (in)    distance from the nucleus (bohr)
+!!   work (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      double precision function surf_hmax(ia,u,t,work)
+      use basis_set, only: coord
+      implicit none
+      integer, intent(in) :: ia
+      double precision, intent(in) :: u(3),t
+      double precision, intent(inout) :: work(*)
+      double precision :: rho,g(3),hs(3,3)
+
+      call rho_at_point(coord(:,ia)+t*u,0,rho,g,hs,work)
+      surf_hmax=0.25d0
+      if(rho.lt.1.0d-6) surf_hmax=0.5d0
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: generic_rotation
+!! A fixed rotation, z-y-z Euler angles 0.4157, 1.1093 and 2.2879 rad,
+!! with no axis or plane in common with the coordinate frame: applied to
+!! the Lebedev points of the rays and beta-spheres, it keeps them off the
+!! mirror planes of molecules in standard orientation (see qtaim_grid).
+!! arguments:
+!!   rot (out) (3,3) rotation matrix
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine generic_rotation(rot)
+      implicit none
+      double precision, intent(out) :: rot(3,3)
+      double precision, parameter :: a=0.4157d0, b=1.1093d0, c=2.2879d0
+      double precision :: rza(3,3),ryb(3,3),rzc(3,3)
+
+      rza=reshape((/cos(a),sin(a),0.0d0,-sin(a),cos(a),0.0d0,
+     +  0.0d0,0.0d0,1.0d0/),(/3,3/))
+      ryb=reshape((/cos(b),0.0d0,-sin(b),0.0d0,1.0d0,0.0d0,
+     +  sin(b),0.0d0,cos(b)/),(/3,3/))
+      rzc=reshape((/cos(c),sin(c),0.0d0,-sin(c),cos(c),0.0d0,
+     +  0.0d0,0.0d0,1.0d0/),(/3,3/))
+      rot=matmul(rza,matmul(ryb,rzc))
 
       end
