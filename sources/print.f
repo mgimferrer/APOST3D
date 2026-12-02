@@ -240,7 +240,7 @@
       SUBROUTINE print_input_summary()
       use input_options_mod
       use output_mod, only: print_value
-      use integration_grid, only: nrad_in,nang_in
+      use integration_grid, only: nrad_in,nang_in,grid_preset
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
@@ -352,6 +352,8 @@
         call print_value('One-electron grid (# GRID)',
      +    trim(cval)//' x '//trim(cnum))
       end if
+      if(len_trim(grid_preset).gt.0) call print_value(
+     +  'Grid preset (# GRID)',trim(grid_preset))
 
 !! ----------------------------------------------------------------- !!
 !! # ENPART -- only if ENPART itself is active                       !!
@@ -405,19 +407,6 @@
         if(iecorr.eq.1) cbuf=trim(cbuf)//' CORRELATION'
         if(len_trim(cbuf).gt.0) call print_value('Other options',
      +    trim(adjustl(cbuf)))
-      end if
-
-!! ----------------------------------------------------------------- !!
-!! # QTAIM -- only if QTAIM is active                                !!
-!! ----------------------------------------------------------------- !!
-      if(iqtaim.ge.1) then
-        write(*,'(a)') ''
-        write(*,'(2x,a)') '# QTAIM'
-        call print_value('Convergence step',istep)
-        call print_value('Non-nuclear attractors',inna)
-        call print_value('Max basin distance',imaxdist)
-        call print_value('Screening',iscreening)
-        call print_value('Gradient path',ipath)
       end if
 
 !! ----------------------------------------------------------------- !!

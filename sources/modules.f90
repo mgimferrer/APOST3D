@@ -686,9 +686,11 @@
    1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
    DOUBLE PRECISION,dimension(maxang):: th,ph,w
    DOUBLE PRECISION,dimension(500):: wr,xr  
-!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default; set by !!
+!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
+!! its named preset (PRESET, blank = none; QTAIM only so far); set by     !!
 !! read_input.f's read_grid, used by build_integration_grid               !!
    INTEGER :: nrad_in=0, nang_in=0
+   CHARACTER(len=12) :: grid_preset=' '
 ! Nrad -> number of radial points in the atomic grid
 ! Nang -> number of angular points in the atomic grid
 ! pha -> rotated grid for zero-error (first roration)
@@ -708,8 +710,11 @@
 !! points, rr00): the ENPART/POLAR high-accuracy defaults or the        !!
 !! plain ones, each overridden by # GRID's RADIAL/ANGULAR (nrad_in,      !!
 !! nang_in); prints the choice, then builds the grid via quad(). QTAIM   !!
-!! takes the sizes of its basin grid (qtaim_mod): only the angular part  !!
-!! (the rays) comes from quad().                                         !!
+!! takes the sizes of its basin grid (qtaim_mod): those of the PRESET   !!
+!! (DEFAULT 590 rays and 40 + 40 points per ray, LARGE 2030 and 40 + 40, !!
+!! VERYLARGE 5810 and 80 + 80; provisional values), overridden by        !!
+!! ANGULAR (rays) and RADIAL (points per ray, half of them inside the    !!
+!! beta-sphere); only the angular part (the rays) comes from quad().     !!
 !! arguments:                                                            !!
 !!   ienpart, ipolar (in) -- select the high-accuracy defaults when any  !!
 !!     is set                                                            !!
@@ -739,9 +744,28 @@
    if(nrad_in.gt.0) nrad=nrad_in
    if(nang_in.gt.0) nang=nang_in
 
-!! QTAIM: the basin grid's sizes, ANGULAR = rays per atom !!
+!! QTAIM: the basin grid's sizes, from the preset, then ANGULAR = rays !!
+!! per atom and RADIAL = points per ray (even, checked by read_grid)    !!
    if(iqtaim.eq.1) then
+     select case(trim(grid_preset))
+     case('LARGE')
+       qg_nang=2030
+       qg_nin=40
+       qg_nout=40
+     case('VERYLARGE')
+       qg_nang=5810
+       qg_nin=80
+       qg_nout=80
+     case default
+       qg_nang=590
+       qg_nin=40
+       qg_nout=40
+     end select
      if(nang_in.gt.0) qg_nang=nang_in
+     if(nrad_in.gt.0) then
+       qg_nin=nrad_in/2
+       qg_nout=nrad_in/2
+     end if
      nrad=qg_nin+qg_nout
      nang=qg_nang
    end if
@@ -753,6 +777,13 @@
    phb=0.0d0
 
    call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
+   if(iqtaim.eq.1) then
+     if(len_trim(grid_preset).gt.0) then
+       call print_value('Grid preset',trim(grid_preset))
+     else
+       call print_value('Grid preset','DEFAULT')
+     end if
+   end if
    call print_value('Radial points',nrad)
    call print_value('Angular points',nang)
    write(cr0,'(f7.3)') rr00
@@ -1582,7 +1613,7 @@
    integer :: ibecke,itfvcdef
 
 !! QTAIM !!
-   integer :: iqtaim,istep,inna,imaxdist,iscreening,ipath
+   integer :: iqtaim
 
 !! miscellaneous / integration control !!
    integer :: iopop,idoint,ilaplacian,ielcount, &

@@ -288,11 +288,11 @@
 !      iopt(32) =
 !      iopt(33) =
       iopt(34) = ilaplacian
-      iopt(35) = istep
-      iopt(36) = inna
-      iopt(37) = imaxdist
-      iopt(38) = iscreening
-      iopt(39) = ipath
+!      iopt(35) =
+!      iopt(36) =
+!      iopt(37) =
+!      iopt(38) =
+!      iopt(39) =
       iopt(40) = idofr
 
       iopt(41) = jcubthr

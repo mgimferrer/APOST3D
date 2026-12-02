@@ -146,14 +146,6 @@
      +    'TFVC used; add TFVC or the scheme you want'
       end if
 
-      if(iqtaim.eq.1) then
-        call readint("# QTAIM","STEP",istep,300,1)
-        call readint("# QTAIM","NNA",inna,0,1)
-        call readint("# QTAIM","MAXDIST",imaxdist,12,1)
-        call readint("# QTAIM","SCREENING",iscreening,1000,1)
-        call readint("# QTAIM","PATH",ipath,0,1)
-      end if 
-
 !! miscellaneous options !!
       call readchar("# METHOD","OPOP",iopop)
       call readchar("# METHOD","DOINT",idoint)
@@ -344,7 +336,7 @@
       call unavailable_keyword("# METHOD","READINT")
 
 !! integration grids (# GRID, optional), once the analyses are known !!
-      call read_grid(ienpart,idftdm1)
+      call read_grid(ienpart,idftdm1,iqtaim)
 
 !! a static field in the .fchk ends the WAVEFUNCTION SUMMARY !!
       call field_misc(ifield)
@@ -634,7 +626,9 @@
 !! subroutine: read_grid                                                 !!
 !! purpose: reads the optional # GRID block: RADIAL/ANGULAR for the      !!
 !!   one-electron grid of every real-space analysis (into nrad_in/       !!
-!!   nang_in, 0 = the default of build_integration_grid), RADIAL_2E/     !!
+!!   nang_in, 0 = the default of build_integration_grid; with QTAIM,     !!
+!!   RADIAL = points per ray, even, at least 12), PRESET (grid_preset:   !!
+!!   DEFAULT, LARGE or VERYLARGE, QTAIM only so far), RADIAL_2E/         !!
 !!   ANGULAR_2E for the two-electron grid of ENPART and DFT-DM1          !!
 !!   (/modgrid/). The two-electron rotation angles come from a table of  !!
 !!   calibrated angular grids, or from the expert ROTATION_2E. Old       !!
@@ -643,14 +637,16 @@
 !! arguments:                                                            !!
 !!   ienpart, idftdm1 (in) -- analyses using the two-electron grid      !!
 !!     (default 150 x 590)                                               !!
+!!   iqtaim (in) -- QTAIM atoms (basin grid: PRESET, RADIAL per ray)     !!
 !! author: MGimf                                                         !!
 !! ********************************************************************* !!
-      subroutine read_grid(ienpart,idftdm1)
-      use integration_grid, only: check_grid, nrad_in, nang_in
+      subroutine read_grid(ienpart,idftdm1,iqtaim)
+      use integration_grid, only: check_grid, nrad_in, nang_in,
+     +  grid_preset
       use input_options_mod, only: igrid2e, irot2e
       implicit real*8(a-h,o-z)
-      integer, intent(in) :: ienpart, idftdm1
-      character linea*80
+      integer, intent(in) :: ienpart, idftdm1, iqtaim
+      character linea*80, cword*12
       common /modgrid/nrad22,nang22,rr0022,phb12,phb22
 
 !! old spellings: the grid lived in the command line and in a # GRID     !!
@@ -691,6 +687,47 @@
         if(nr.eq.0) nr=40
         if(na.eq.0) na=146
         call check_grid(nr,na,"# GRID")
+      end if
+!! QTAIM: RADIAL is the number of points per ray, half inside the      !!
+!! beta-sphere and half in the rest of the basin (at least 6 each)     !!
+      if(iqtaim.eq.1.and.nrad_in.ne.0) then
+        if(mod(nrad_in,2).ne.0.or.nrad_in.lt.12) then
+          write(*,'(2x,a,i0,a)') '# GRID: RADIAL ',nrad_in,
+     +      ' must be even and at least 12 with QTAIM'
+          write(*,'(2x,a)') '(points per ray: half inside the '//
+     +      'beta-sphere, half in the rest of the basin)'
+          call apost_stop(' Invalid radial grid')
+        end if
+      end if
+
+!! named grid (PRESET): DEFAULT, LARGE or VERYLARGE, QTAIM only so far !!
+!! (build_integration_grid holds their sizes)                          !!
+      grid_preset=' '
+      ii=0
+      if(igridblk.eq.1) call find_block(16,"# GRID",ii)
+      do while(ii.eq.1)
+        read(16,"(a80)",end=20) linea
+        if(index(linea,"#").ne.0) exit
+        call keyword_value(linea,"PRESET",ipos)
+        if(ipos.gt.0) then
+          read(linea(ipos:),*,iostat=ios) cword
+          if(ios.ne.0) call bad_value("# GRID","PRESET",linea)
+          grid_preset=cword
+        end if
+      end do
+20    continue
+      if(len_trim(grid_preset).gt.0) then
+        if(iqtaim.eq.0) then
+          write(*,'(2x,a)') '# GRID: PRESET is only available with '//
+     +      'QTAIM for now'
+          call apost_stop(' Invalid grid preset')
+        end if
+        if(grid_preset.ne.'DEFAULT'.and.grid_preset.ne.'LARGE'.and.
+     +    grid_preset.ne.'VERYLARGE') then
+          write(*,'(2x,a)') '# GRID: PRESET '//trim(grid_preset)//
+     +      ' is not a grid preset: use DEFAULT, LARGE or VERYLARGE'
+          call apost_stop(' Invalid grid preset')
+        end if
       end if
 
 !! two-electron grid !!
