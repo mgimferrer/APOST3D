@@ -1577,8 +1577,10 @@
 !! the flux of the gradient through its surface, and the valence
 !! electrons of the basin, whose sum is compared with the wavefunction's.
 !! Warnings only where the analysis may suffer: |L(A)| above qg_warn,
-!! electrons off by more than qg_warn or qg_warn_at per atom. Fills
-!! qg_r, qg_w, qg_dir, qg_lagr and qg_pop and prints a summary per atom.
+!! electrons off by more than qg_warn or qg_warn_at per atom. The atoms
+!! run in parallel (OpenMP, heaviest first), each basin on one thread, so
+!! the numbers are the same at any thread count. Fills qg_r, qg_w,
+!! qg_dir, qg_lagr and qg_pop and prints a summary per atom.
 !! arguments: none (atoms from basis_set, grid from integration_grid,
 !!   fills qtaim_mod)
 !! author: MGimf
@@ -1600,8 +1602,11 @@
       double precision :: pt(3),rho,g(3),hs(3,3),rc,gc(3),hc(3,3)
       double precision, parameter :: pi=3.14159265358979324d0
       integer :: npt(maxint),nstr,ia,i,j,ib,ntrace,nfail,nmulti
-      integer :: ntot,itot,iatps,ncount(-3:3),ip
-      integer(8) :: t0,t1,rate
+      integer :: ntot,itot,iatps,ncount(-3:3),ip,ka,itmp
+      integer, allocatable :: iord(:),at_n(:,:)
+      double precision, allocatable :: at_r(:,:)
+      double precision :: xlag,xpop
+      integer(8) :: t0,t1,rate,tb0,tb1
       integer :: rho_lwork
       integer :: nat,igr,ifg,nocc,nalf,nb,kop
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -1619,13 +1624,13 @@
       allocate(qg_r(natoms*iatps),qg_w(natoms*iatps))
       if(allocated(qg_lagr)) deallocate(qg_lagr,qg_pop)
       allocate(qg_lagr(natoms),qg_pop(natoms))
-      allocate(work(rho_lwork()),dirs(3,nang),rend(nang),
-     +  tcr(surf_maxcross,nang),ncr(nang),gx(nrad,nrad),gw(nrad,nrad))
+      allocate(dirs(3,nang),gx(nrad,nrad),gw(nrad,nrad))
 !! Gauss-Legendre nodes and weights of every order a stretch can take !!
       do j=1,nrad
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
-      allocate(iz(natoms),zeff(natoms),lab(natoms))
+      allocate(iz(natoms),zeff(natoms),lab(natoms),iord(natoms),
+     +  at_r(4,natoms),at_n(3,natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
       do ia=1,natoms
         write(lab(ia),'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
@@ -1664,14 +1669,39 @@
       allocate(qg_dir(3,nang))
       qg_dir=dirs
 
-      write(*,'(a)') ''
-      write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
-     +  '  multi rays     paths  failed   time (s)       L(A)'
-      ntot=0
-      do ia=1,natoms
+!! atoms by decreasing atomic number: the heavy, slow basins start first !!
+      do ka=1,natoms
+        iord(ka)=ka
+      end do
+      do ka=2,natoms
+        itmp=iord(ka)
+        j=ka-1
+        do while(j.ge.1)
+          if(iz(iord(j)).ge.iz(itmp)) exit
+          iord(j+1)=iord(j)
+          j=j-1
+        end do
+        iord(j+1)=itmp
+      end do
+
+!! the basins in parallel, one atom per thread at a time: an atom's rays !!
+!! depend only on its own earlier rays (surf_atom), so the numbers do not !!
+!! depend on the thread count. Each thread owns its work, rend, tcr and   !!
+!! ncr and its scalars; dirs, the quadratures and the module data from    !!
+!! the setup are only read. Atom ia writes only its own stretch of qg_r/  !!
+!! qg_w and its own element of the per-atom arrays, once (L(A) and the    !!
+!! electrons are summed in private scalars first)                         !!
+      call system_clock(tb0)
+!$OMP PARALLEL PRIVATE(ka,ia,i,j,ib,nstr,lo,hi,xl,xtot,npt,itot,rin,
+!$OMP+  pt,rho,g,hs,rc,gc,hc,ip,t0,t1,rmin,rmax,nmulti,ntrace,nfail,
+!$OMP+  xlag,xpop,work,rend,tcr,ncr)
+      allocate(work(rho_lwork()),rend(nang),tcr(surf_maxcross,nang),
+     +  ncr(nang))
+!$OMP DO SCHEDULE(DYNAMIC,1)
+      do ka=1,natoms
+        ia=iord(ka)
         call system_clock(t0)
         call surf_atom(ia,nang,dirs,rin,rend,ncr,tcr,ntrace,nfail,work)
-        call system_clock(t1)
         rmin=huge(1.0d0)
         rmax=0.0d0
         nmulti=0
@@ -1736,14 +1766,13 @@
 !! through the core shells: Fe 0.3, Pd and I with their core densities  !!
 !! above 10), the rest of the basin by its points. Valence electrons of !!
 !! the basin over all its points                                        !!
-        qg_lagr(ia)=0.0d0
+        xlag=0.0d0
         do i=1,nang
           pt=coord(:,ia)+rin*dirs(:,i)
           call rho_at_point(pt,1,rho,g,hs,work)
-          qg_lagr(ia)=qg_lagr(ia)-pi*w(i)*rin*rin*
-     +      dot_product(g,dirs(:,i))
+          xlag=xlag-pi*w(i)*rin*rin*dot_product(g,dirs(:,i))
         end do
-        qg_pop(ia)=0.0d0
+        xpop=0.0d0
         do ip=(ia-1)*iatps+1,ia*iatps
           if(qg_w(ip).eq.0.0d0) cycle
           i=mod(ip-1,nang)+1
@@ -1752,8 +1781,7 @@
             call rho_at_point(pt,0,rho,g,hs,work)
           else
             call rho_at_point(pt,2,rho,g,hs,work)
-            qg_lagr(ia)=qg_lagr(ia)-0.25d0*qg_w(ip)*(hs(1,1)+hs(2,2)
-     +        +hs(3,3))
+            xlag=xlag-0.25d0*qg_w(ip)*(hs(1,1)+hs(2,2)+hs(3,3))
           end if
           if(ncore_atoms.gt.0) then
             rc=0.0d0
@@ -1762,19 +1790,39 @@
             call core_at_point(pt,0,rc,gc,hc)
             rho=rho-rc
           end if
-          qg_pop(ia)=qg_pop(ia)+qg_w(ip)*rho
+          xpop=xpop+qg_w(ip)*rho
         end do
         call system_clock(t1)
 
         if(rmin.gt.1.0d10) rmin=0.0d0
-        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1,es11.2)') lab(ia),rin,
-     +    rmin,rmax,nmulti,ntrace,nfail,dble(t1-t0)/dble(rate),
-     +    qg_lagr(ia)
-        ntot=ntot+nfail
+        qg_lagr(ia)=xlag
+        qg_pop(ia)=xpop
+        at_r(1,ia)=rin
+        at_r(2,ia)=rmin
+        at_r(3,ia)=rmax
+        at_r(4,ia)=dble(t1-t0)/dble(rate)
+        at_n(1,ia)=nmulti
+        at_n(2,ia)=ntrace
+        at_n(3,ia)=nfail
       end do
+!$OMP END DO
+      deallocate(work,rend,tcr,ncr)
+!$OMP END PARALLEL
+      call system_clock(tb1)
+
+      write(*,'(a)') ''
+      write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
+     +  '  multi rays     paths  failed   time (s)       L(A)'
+      do ia=1,natoms
+        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1,es11.2)') lab(ia),
+     +    at_r(1:3,ia),at_n(1:3,ia),at_r(4,ia),qg_lagr(ia)
+      end do
+      ntot=sum(at_n(3,:))
+      write(*,'(a)') ''
+      write(cbuf,'(f10.1)') dble(tb1-tb0)/dble(rate)
+      call print_value('Basins, wall time',trim(adjustl(cbuf)),'s')
 
 !! integration quality: warnings only where the analysis may suffer !!
-      write(*,'(a)') ''
       call print_value('Electrons, sum over the basins',sum(qg_pop),6)
       call print_value('Electrons in the wavefunction',nalf+nb)
       ib=maxloc(abs(qg_lagr),1)
@@ -1810,7 +1858,7 @@
         write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
       end if
 
-      deallocate(work,dirs,rend,tcr,ncr,gx,gw,iz,zeff,lab)
+      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n)
 
       contains
 
