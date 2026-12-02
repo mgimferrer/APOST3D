@@ -662,6 +662,16 @@
    DOUBLE PRECISION :: qg_rm=0.5d0
 !! qg_dir     -> (3,qg_nang) direction of every ray (turned Lebedev points)
    DOUBLE PRECISION, ALLOCATABLE :: qg_r(:), qg_w(:), qg_dir(:,:)
+!! Integration quality of every basin (qtaim_grid), as AIMAll prints it
+!! qg_lagr    -> (natoms) L(A) = -1/4 of the integral of the Laplacian of
+!!               the density (with the core densities) over the basin, zero
+!!               for an exact zero-flux basin
+!! qg_pop     -> (natoms) valence electrons in the basin
+!! qg_warn    -> |L(A)| above which a warning is printed, and the least
+!!               |sum of qg_pop - electrons| that prints one
+!! qg_warn_at -> that sum may also reach qg_warn_at per atom
+   DOUBLE PRECISION, ALLOCATABLE :: qg_lagr(:), qg_pop(:)
+   DOUBLE PRECISION, PARAMETER :: qg_warn=1.0d-2, qg_warn_at=1.0d-3
    END MODULE qtaim_mod
 
 !! ***** !!

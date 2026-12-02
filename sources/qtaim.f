@@ -1570,13 +1570,21 @@
 !! (1+x)/(1-x) (at least 2 each). Weight of a point: 4 pi times the
 !! Lebedev weight times the Gauss-Legendre weight in x times dr/dx r^2.
 !! The region beyond the end of a ray (density below surf_rhoend) is left
-!! out. Fills qg_r, qg_w and qg_dir and prints a summary per atom.
+!! out. Integration quality of each basin, as AIMAll prints it: L(A) =
+!! -1/4 of the integral of the Laplacian over the basin (zero for an
+!! exact zero-flux basin), with the core densities, since the surfaces
+!! are zero-flux surfaces of the density with them, the inner sphere by
+!! the flux of the gradient through its surface, and the valence
+!! electrons of the basin, whose sum is compared with the wavefunction's.
+!! Warnings only where the analysis may suffer: |L(A)| above qg_warn,
+!! electrons off by more than qg_warn or qg_warn_at per atom. Fills
+!! qg_r, qg_w, qg_dir, qg_lagr and qg_pop and prints a summary per atom.
 !! arguments: none (atoms from basis_set, grid from integration_grid,
 !!   fills qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine qtaim_grid()
-      use basis_set, only: natoms
+      use basis_set, only: natoms,coord
       use integration_grid, only: nrad, nang, th, ph, w
       use elements_mod, only: element_symbol
       use output_mod, only: print_value
@@ -1589,12 +1597,17 @@
       double precision, allocatable :: zeff(:)
       double precision :: rin,lo(maxint),hi(maxint),xl(maxint),xtot
       double precision :: rmin,rmax,rot(3,3)
+      double precision :: pt(3),rho,g(3),hs(3,3),rc,gc(3),hc(3,3)
+      double precision, parameter :: pi=3.14159265358979324d0
       integer :: npt(maxint),nstr,ia,i,j,ib,ntrace,nfail,nmulti
-      integer :: ntot,itot,iatps,ncount(-3:3)
+      integer :: ntot,itot,iatps,ncount(-3:3),ip
       integer(8) :: t0,t1,rate
       integer :: rho_lwork
-      character(len=8) :: lab
+      integer :: nat,igr,ifg,nocc,nalf,nb,kop
+      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+      character(len=8), allocatable :: lab(:)
       character(len=20) :: cbuf
+      character(len=200) :: clist
       external rho_lwork
 
       if(nrad.ne.qg_nin+qg_nout.or.nang.ne.qg_nang)
@@ -1604,14 +1617,19 @@
       iatps=nrad*nang
       if(allocated(qg_r)) deallocate(qg_r,qg_w)
       allocate(qg_r(natoms*iatps),qg_w(natoms*iatps))
+      if(allocated(qg_lagr)) deallocate(qg_lagr,qg_pop)
+      allocate(qg_lagr(natoms),qg_pop(natoms))
       allocate(work(rho_lwork()),dirs(3,nang),rend(nang),
      +  tcr(surf_maxcross,nang),ncr(nang),gx(nrad,nrad),gw(nrad,nrad))
 !! Gauss-Legendre nodes and weights of every order a stretch can take !!
       do j=1,nrad
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
-      allocate(iz(natoms),zeff(natoms))
+      allocate(iz(natoms),zeff(natoms),lab(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
+      do ia=1,natoms
+        write(lab(ia),'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
+      end do
 
       call print_box('QTAIM ATOMIC BASINS')
       call system_clock(t0,rate)
@@ -1648,7 +1666,7 @@
 
       write(*,'(a)') ''
       write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
-     +  '  multi rays     paths  failed   time (s)'
+     +  '  multi rays     paths  failed   time (s)       L(A)'
       ntot=0
       do ia=1,natoms
         call system_clock(t0)
@@ -1712,19 +1730,87 @@
             itot=itot+npt(j)*nang
           end do
         end do
+
+!! L(A): the inner sphere by Gauss's theorem, -1/4 of the flux of the  !!
+!! gradient through its surface (its points cannot follow the Laplacian !!
+!! through the core shells: Fe 0.3, Pd and I with their core densities  !!
+!! above 10), the rest of the basin by its points. Valence electrons of !!
+!! the basin over all its points                                        !!
+        qg_lagr(ia)=0.0d0
+        do i=1,nang
+          pt=coord(:,ia)+rin*dirs(:,i)
+          call rho_at_point(pt,1,rho,g,hs,work)
+          qg_lagr(ia)=qg_lagr(ia)-pi*w(i)*rin*rin*
+     +      dot_product(g,dirs(:,i))
+        end do
+        qg_pop(ia)=0.0d0
+        do ip=(ia-1)*iatps+1,ia*iatps
+          if(qg_w(ip).eq.0.0d0) cycle
+          i=mod(ip-1,nang)+1
+          pt=coord(:,ia)+qg_r(ip)*dirs(:,i)
+          if(ip-(ia-1)*iatps.le.qg_nin*nang) then
+            call rho_at_point(pt,0,rho,g,hs,work)
+          else
+            call rho_at_point(pt,2,rho,g,hs,work)
+            qg_lagr(ia)=qg_lagr(ia)-0.25d0*qg_w(ip)*(hs(1,1)+hs(2,2)
+     +        +hs(3,3))
+          end if
+          if(ncore_atoms.gt.0) then
+            rc=0.0d0
+            gc=0.0d0
+            hc=0.0d0
+            call core_at_point(pt,0,rc,gc,hc)
+            rho=rho-rc
+          end if
+          qg_pop(ia)=qg_pop(ia)+qg_w(ip)*rho
+        end do
+        call system_clock(t1)
+
         if(rmin.gt.1.0d10) rmin=0.0d0
-        write(lab,'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
-        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1)') lab,rin,rmin,rmax,
-     +    nmulti,ntrace,nfail,dble(t1-t0)/dble(rate)
+        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1,es11.2)') lab(ia),rin,
+     +    rmin,rmax,nmulti,ntrace,nfail,dble(t1-t0)/dble(rate),
+     +    qg_lagr(ia)
         ntot=ntot+nfail
       end do
+
+!! integration quality: warnings only where the analysis may suffer !!
+      write(*,'(a)') ''
+      call print_value('Electrons, sum over the basins',sum(qg_pop),6)
+      call print_value('Electrons in the wavefunction',nalf+nb)
+      ib=maxloc(abs(qg_lagr),1)
+      write(cbuf,'(es9.2)') abs(qg_lagr(ib))
+      call print_value('Largest |L(A)|',trim(adjustl(cbuf))//' ('//
+     +  trim(lab(ib))//')')
+      write(cbuf,'(es9.2)') sum(qg_lagr)
+      call print_value('Sum of L(A)',trim(adjustl(cbuf)))
       if(ntot.gt.0) then
         write(*,'(a)') ''
         write(*,'(2x,a,i0,a)') 'WARNING: ',ntot,' gradient paths '//
      +    'failed or ended on an unknown maximum (taken as outside)'
       end if
+      clist=''
+      do ia=1,natoms
+        if(abs(qg_lagr(ia)).gt.qg_warn.and.len_trim(clist).lt.180)
+     +    clist=trim(clist)//' '//trim(lab(ia))
+      end do
+      if(len_trim(clist).gt.0) then
+        write(cbuf,'(es8.1)') qg_warn
+        write(*,'(a)') ''
+        write(*,'(2x,a)') 'WARNING: |L(A)| above '//
+     +    trim(adjustl(cbuf))//' for'//trim(clist)
+        write(*,'(2x,a)') '  The surfaces of these basins are poorly '//
+     +    'integrated: more rays (# GRID ANGULAR) may help'
+      end if
+      if(abs(sum(qg_pop)-dble(nalf+nb)).gt.
+     +  max(qg_warn,qg_warn_at*dble(natoms))) then
+        write(cbuf,'(f12.6)') sum(qg_pop)
+        write(*,'(a)') ''
+        write(*,'(2x,a,i0,a)') 'WARNING: the basins hold '//
+     +    trim(adjustl(cbuf))//' electrons, the wavefunction ',nalf+nb
+        write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
+      end if
 
-      deallocate(work,dirs,rend,tcr,ncr,gx,gw,iz,zeff)
+      deallocate(work,dirs,rend,tcr,ncr,gx,gw,iz,zeff,lab)
 
       contains
 
