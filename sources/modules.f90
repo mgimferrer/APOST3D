@@ -607,8 +607,10 @@
 !! nrho_vec  -> number of eigenvectors of P kept
 !! rho_vec   -> (nbasis,nrho_vec) their AO coefficients
 !! rho_occ   -> (nrho_vec) their eigenvalues
+!! rho_vt    -> (nrho_vec,nbasis) rho_vec transposed, for the density and
+!!              gradient evaluations (one basis function at a time)
    INTEGER :: nrho_vec=0
-   DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:)
+   DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:), rho_vt(:,:)
 !! Core densities of the ECP atoms (rho_core_setup), added to the valence
 !! density by rho_at_point: ln(rho_core) at core_npt points uniform in
 !! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
