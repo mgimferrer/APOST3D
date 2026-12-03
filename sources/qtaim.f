@@ -541,7 +541,9 @@
 !! point pairs (cage critical points). The Poincare-Hopf relation of a
 !! molecule, n - b + r - c = 1, checks completeness: when it fails, a
 !! second round seeds the centroid of every atom triplet. Points with a
-!! degenerate Hessian are kept but left out of the relation.
+!! degenerate Hessian are kept but left out of the relation. The Newton
+!! searches of each kind of seed run in parallel (cp_from_seeds), with
+!! the same result as one after the other.
 !! arguments: none (the density of rho_at_point, fills qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -552,36 +554,33 @@
 !! seeds: atom pairs closer than dcut (bohr) whose seed point has a
 !! density above rhoseed
       double precision, parameter :: dcut=12.0d0, rhoseed=1.0d-5
-      double precision, allocatable :: work(:)
-      double precision :: x(3),xs(3),rho,g(3),h(3,3)
-      integer :: rho_lwork,ia,ib,ic,i,j,icp,iround,nnna,ncp0
+      double precision, allocatable :: sx(:,:)
+      integer, allocatable :: sat(:)
+      integer :: ia,ib,ic,i,j,iround,nnna,ncp0,ns
       integer :: a(4),na,nb,nr,nc
-      logical :: ok
-      external rho_lwork
 
-      allocate(work(rho_lwork()))
       call cp_reset()
+      ns=0
+      allocate(sx(3,max(16,natoms)),sat(max(16,natoms)))
 
 !! nuclear attractors: a maximum search from every nucleus !!
       do ia=1,natoms
-        call cp_newton(coord(:,ia),-3,x,ok,work)
-        if(ok) call cp_add(x,ia,work,icp)
+        call push(coord(:,ia),ia)
       end do
+      call cp_from_seeds(ns,sx,-3,sat,0.0d0)
 
 !! bond critical points: from the midpoint of every close atom pair !!
+      ns=0
       do ia=1,natoms-1
         do ib=ia+1,natoms
           if(norm2(coord(:,ia)-coord(:,ib)).gt.dcut) cycle
-          xs=0.5d0*(coord(:,ia)+coord(:,ib))
-          call rho_at_point(xs,0,rho,g,h,work)
-          if(rho.lt.rhoseed) cycle
-          call cp_newton(xs,-1,x,ok,work)
-          if(ok) call cp_add(x,0,work,icp)
+          call push(0.5d0*(coord(:,ia)+coord(:,ib)),0)
         end do
       end do
+      call cp_from_seeds(ns,sx,-1,sat,rhoseed)
 
 !! the two attractors of every bond point (finds non-nuclear ones) !!
-      call cp_bond_ends(work)
+      call cp_bond_ends()
 
 !! a non-nuclear attractor lies where a bond midpoint seed would start:
 !! its own bond points come from the midpoints towards every nucleus and
@@ -592,18 +591,18 @@
       end do
       if(nnna.gt.0) then
         ncp0=ncp
+        ns=0
         do i=1,ncp0
           if(cp_sig(i).ne.-3.or.cp_atom(i).ne.0) cycle
           do j=1,ncp0
             if(j.eq.i.or.cp_sig(j).ne.-3) cycle
             if(cp_atom(j).eq.0.and.j.lt.i) cycle
             if(norm2(cp_xyz(:,i)-cp_xyz(:,j)).gt.dcut) cycle
-            xs=0.5d0*(cp_xyz(:,i)+cp_xyz(:,j))
-            call cp_newton(xs,-1,x,ok,work)
-            if(ok) call cp_add(x,0,work,icp)
+            call push(0.5d0*(cp_xyz(:,i)+cp_xyz(:,j)),0)
           end do
         end do
-        call cp_bond_ends(work)
+        call cp_from_seeds(ns,sx,-1,sat,0.0d0)
+        call cp_bond_ends()
       end if
 
       do iround=1,2
@@ -611,6 +610,7 @@
 !! ring critical points: round 1 from the triangles of two bonds that
 !! share an attractor, round 2 (Poincare-Hopf failed) from every triplet
 !! of atoms within dcut of each other
+        ns=0
         if(iround.eq.1) then
           do i=1,ncp-1
             if(cp_sig(i).ne.-1) cycle
@@ -630,11 +630,11 @@
                 cycle
               end if
               if(a(3).eq.a(1).or.a(3).eq.a(2)) cycle
-              xs=(cp_xyz(:,a(1))+cp_xyz(:,a(2))+cp_xyz(:,a(3)))/3.0d0
-              call cp_newton(xs,1,x,ok,work)
-              if(ok) call cp_add(x,0,work,icp)
+              call push((cp_xyz(:,a(1))+cp_xyz(:,a(2))+cp_xyz(:,a(3)))
+     +          /3.0d0,0)
             end do
           end do
+          call cp_from_seeds(ns,sx,1,sat,0.0d0)
         else
           do ia=1,natoms-2
             do ib=ia+1,natoms-1
@@ -642,28 +642,25 @@
               do ic=ib+1,natoms
                 if(norm2(coord(:,ia)-coord(:,ic)).gt.dcut) cycle
                 if(norm2(coord(:,ib)-coord(:,ic)).gt.dcut) cycle
-                xs=(coord(:,ia)+coord(:,ib)+coord(:,ic))/3.0d0
-                call rho_at_point(xs,0,rho,g,h,work)
-                if(rho.lt.rhoseed) cycle
-                call cp_newton(xs,1,x,ok,work)
-                if(ok) call cp_add(x,0,work,icp)
+                call push((coord(:,ia)+coord(:,ib)+coord(:,ic))/3.0d0,0)
               end do
             end do
           end do
+          call cp_from_seeds(ns,sx,1,sat,rhoseed)
         end if
 
 !! cage critical points: from the midpoint of every pair of ring points
 !! (duplicates of earlier finds are merged by cp_add)
+        ns=0
         do i=1,ncp-1
           if(cp_sig(i).ne.1) cycle
           do j=i+1,ncp
             if(cp_sig(j).ne.1) cycle
             if(norm2(cp_xyz(:,i)-cp_xyz(:,j)).gt.dcut) cycle
-            xs=0.5d0*(cp_xyz(:,i)+cp_xyz(:,j))
-            call cp_newton(xs,3,x,ok,work)
-            if(ok) call cp_add(x,0,work,icp)
+            call push(0.5d0*(cp_xyz(:,i)+cp_xyz(:,j)),0)
           end do
         end do
+        call cp_from_seeds(ns,sx,3,sat,0.0d0)
 
 !! Poincare-Hopf: attractors - bonds + rings - cages = 1 !!
         na=count(cp_sig(1:ncp).eq.-3)
@@ -674,7 +671,84 @@
         if(cp_ph_ok) exit
       end do
 
+      deallocate(sx,sat)
+
+      contains
+
+!! one more seed (and the atom its maximum belongs to), the list grown !!
+!! when full                                                           !!
+      subroutine push(x,iat)
+      double precision, intent(in) :: x(3)
+      integer, intent(in) :: iat
+      double precision, allocatable :: tx(:,:)
+      integer, allocatable :: ta(:)
+      if(ns.eq.size(sat)) then
+        allocate(tx(3,2*ns),ta(2*ns))
+        tx(:,1:ns)=sx(:,1:ns)
+        ta(1:ns)=sat(1:ns)
+        call move_alloc(tx,sx)
+        call move_alloc(ta,sat)
+      end if
+      ns=ns+1
+      sx(:,ns)=x
+      sat(ns)=iat
+      end subroutine push
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: cp_from_seeds
+!! Newton searches (cp_newton) from a list of seeds, in parallel, then
+!! every point found added to the list of critical points (cp_add) in
+!! the order of the seeds, so that the list is the one of a serial loop
+!! over the seeds, whatever the number of threads.
+!! arguments:
+!!   ns     (in) number of seeds
+!!   xs     (in) (3,ns) the seeds (bohr)
+!!   target (in) signature searched for (-3, -1, 1, 3)
+!!   iat    (in) (ns) atom handed to cp_add with each point (0: none)
+!!   rhomin (in) seeds with a density below it are skipped (0: none)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine cp_from_seeds(ns,xs,target,iat,rhomin)
+      implicit none
+      integer, intent(in) :: ns,target,iat(*)
+      double precision, intent(in) :: xs(3,*),rhomin
+      double precision, allocatable :: work(:),xr(:,:)
+      logical, allocatable :: ok(:)
+      double precision :: rho,g(3),h(3,3)
+      integer :: i,icp,rho_lwork
+      external rho_lwork
+
+      if(ns.eq.0) return
+      allocate(xr(3,ns),ok(ns))
+
+!! the searches are independent: each thread has its own work array, !!
+!! seed i writes only xr(:,i) and ok(i), and the list of critical     !!
+!! points is only read (cp_newton does not use it)                    !!
+!$OMP PARALLEL PRIVATE(i,rho,g,h,work)
+      allocate(work(rho_lwork()))
+!$OMP DO SCHEDULE(DYNAMIC,4)
+      do i=1,ns
+        ok(i)=.false.
+        if(rhomin.gt.0.0d0) then
+          call rho_at_point(xs(:,i),0,rho,g,h,work)
+          if(rho.lt.rhomin) cycle
+        end if
+        call cp_newton(xs(:,i),target,xr(:,i),ok(i),work)
+      end do
+!$OMP END DO
       deallocate(work)
+!$OMP END PARALLEL
+
+      allocate(work(rho_lwork()))
+      do i=1,ns
+        if(ok(i)) call cp_add(xr(:,i),iat(i),work,icp)
+      end do
+      deallocate(work,xr,ok)
+
       end
 
 !! ***** !!
@@ -761,22 +835,33 @@
 !! its positive Hessian eigenvalue (the bond direction), traced from
 !! 0.02 bohr on either side (gp_trace). A path ending on a maximum that
 !! is no known attractor has found a non-nuclear attractor, which is
-!! located (cp_newton) and added.
-!! arguments:
-!!   work (inout) work array of rho_at_point
+!! located (cp_newton) and added. The paths run in parallel over the
+!! bond points, their ends are then taken in the order of the bond
+!! points.
+!! arguments: none (reads and fills qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine cp_bond_ends(work)
+      subroutine cp_bond_ends()
       use qtaim_mod
       implicit none
-      double precision, intent(inout) :: work(*)
 !! start of each path, along the bond direction (bohr) !!
       double precision, parameter :: dstart=0.02d0
-      double precision :: x(3),xn(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
-      integer :: i,k,icp,nbond,iend,istat,nstep
+      double precision, allocatable :: work(:),xe(:,:,:)
+      integer, allocatable :: ie(:,:),is(:,:)
+      double precision :: xn(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
+      integer :: i,k,icp,nbond,nstep,rho_lwork
       logical :: ok
+      external rho_lwork
 
       nbond=ncp
+      allocate(xe(3,2,nbond),ie(2,nbond),is(2,nbond))
+      is=0
+
+!! the paths: bond point i writes only its own xe, ie and is; the list !!
+!! of critical points is only read (the capture spheres of gp_trace)   !!
+!$OMP PARALLEL PRIVATE(i,k,rho,g,h,b,u,xs,nstep,work)
+      allocate(work(rho_lwork()))
+!$OMP DO SCHEDULE(DYNAMIC,1)
       do i=1,nbond
         if(cp_sig(i).ne.-1) cycle
         if(all(cp_ends(:,i).ne.0)) cycle
@@ -784,17 +869,28 @@
         call sym3_eig(h,b,u)
         do k=1,2
           xs=cp_xyz(:,i)+dble(3-2*k)*dstart*u(:,3)
-          call gp_trace(xs,x,iend,istat,nstep,work)
-          if(istat.eq.1) then
-            cp_ends(k,i)=iend
-          else if(istat.eq.2) then
-            call cp_newton(x,-3,xn,ok,work)
+          call gp_trace(xs,xe(:,k,i),ie(k,i),is(k,i),nstep,work)
+        end do
+      end do
+!$OMP END DO
+      deallocate(work)
+!$OMP END PARALLEL
+
+!! their ends, in order: a known attractor, or a new maximum !!
+      allocate(work(rho_lwork()))
+      do i=1,nbond
+        do k=1,2
+          if(is(k,i).eq.1) then
+            cp_ends(k,i)=ie(k,i)
+          else if(is(k,i).eq.2) then
+            call cp_newton(xe(:,k,i),-3,xn,ok,work)
             if(.not.ok) cycle
             call cp_add(xn,0,work,icp)
             if(cp_sig(icp).eq.-3) cp_ends(k,i)=icp
           end if
         end do
       end do
+      deallocate(work,xe,ie,is)
 
       end
 
@@ -1187,7 +1283,8 @@
 !! point (where the closest interatomic surface usually is) and shrinks
 !! by 10 % until the gradient paths of all 110 Lebedev points of the
 !! sphere end at the attractor (traced with the capture spheres of
-!! gp_rcap). The spheres are checked one at a time, before any is set.
+!! gp_rcap). The attractors run in parallel, and no sphere is set before
+!! all are found.
 !! The points are turned by generic_rotation, off the mirror planes of
 !! a molecule in standard orientation.
 !! arguments: none (reads and fills qtaim_mod)
@@ -1205,7 +1302,7 @@
       logical :: ok
       external rho_lwork
 
-      allocate(work(rho_lwork()),rbeta(ncp))
+      allocate(rbeta(ncp))
       call LD0110(px,py,pz,pw,n)
       call generic_rotation(rot)
       do k=1,nleb
@@ -1216,6 +1313,14 @@
       end do
       rbeta=0.0d0
       cp_beta(1:ncp)=0.0d0
+
+!! the attractors in parallel: attractor i writes only rbeta(i), and the !!
+!! paths see the list of critical points unchanged (cp_beta stays zero   !!
+!! until every radius is known)                                          !!
+!$OMP PARALLEL PRIVATE(i,j,k,dmin,r,ishrink,ok,x,xe,iend,istat,nstep,
+!$OMP+  work)
+      allocate(work(rho_lwork()))
+!$OMP DO SCHEDULE(DYNAMIC,1)
       do i=1,ncp
         if(cp_sig(i).ne.-3) cycle
 !! nearest bond critical point (any, when none ends at this attractor) !!
@@ -1243,8 +1348,11 @@
         if(.not.ok) r=0.0d0
         rbeta(i)=r
       end do
+!$OMP END DO
+      deallocate(work)
+!$OMP END PARALLEL
       cp_beta(1:ncp)=rbeta
-      deallocate(work,rbeta)
+      deallocate(rbeta)
 
       end
 
