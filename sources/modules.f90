@@ -693,6 +693,12 @@
 !! read_input.f's read_grid, used by build_integration_grid               !!
    INTEGER :: nrad_in=0, nang_in=0
    CHARACTER(len=12) :: grid_preset=' '
+!! ECP core electrons moved into each atom's domain when an atomic      !!
+!! definition counts the core densities where they lie (QTAIM): the    !!
+!! other atoms' cores inside it minus its own core outside it. The     !!
+!! charge printers subtract it, the populations, LI and DI stay those  !!
+!! of the orbitals. Allocated only by such a definition (qtaim_grid)   !!
+   DOUBLE PRECISION, ALLOCATABLE :: core_moved(:)
 ! Nrad -> number of radial points in the atomic grid
 ! Nang -> number of angular points in the atomic grid
 ! pha -> rotated grid for zero-error (first roration)

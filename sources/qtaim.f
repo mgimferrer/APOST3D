@@ -7,11 +7,13 @@
 !!                       (qtaim_mod), once per run                         !!
 !!   rho_lwork        -- size of the work array of rho_at_point            !!
 !!   rho_at_point     -- density, gradient and Hessian at a point          !!
-!! Core densities of ECP atoms (they shape the density, never counted):    !!
+!! Core densities of ECP atoms (they shape the density, and the charges  !!
+!! count them where they lie):                                           !!
 !!   rho_core_setup   -- finds the ECP atoms and their core-density tables !!
 !!                       (ecp_core_data.f), stops when one is missing      !!
 !!   core_at_point    -- adds the core densities to a density, gradient    !!
 !!                       and Hessian (called by rho_at_point)              !!
+!!   core_radial      -- one core density and its radial derivatives      !!
 !!   spline_uniform   -- natural cubic spline on uniform points            !!
 !!   atom_nuclear_charges -- atomic numbers and nuclear charges of the     !!
 !!                       atoms (common /coord/)                            !!
@@ -386,30 +388,16 @@
       double precision, intent(in) :: r(3)
       integer, intent(in) :: nder
       double precision, intent(inout) :: rho,grad(3),hess(3,3)
-      double precision :: d(3),u(3),rr,x,xend,rend,a,b,s,s1,s2,f,f1,f2
-      double precision :: y1,y2a,y2b,ya,yb
-      integer :: k,ia,i,j
+      double precision :: d(3),u(3),rr,f,f1,f2,y1
+      integer :: k,i,j
+      logical :: inner
 
       do k=1,ncore_atoms
-        ia=core_atom(k)
-        d=r-coord(:,ia)
+        d=r-coord(:,core_atom(k))
         rr=sqrt(d(1)*d(1)+d(2)*d(2)+d(3)*d(3))
-        xend=core_x0(k)+core_dx(k)*dble(core_npt-1)
-        rend=exp(xend)
-
-        if(rr.ge.rend) then
-!! exponential tail beyond the table, skipped once negligible !!
-          if(core_kappa(k)*(rr-rend).gt.50.0d0) cycle
-          f=exp(core_y(core_npt,k)-core_kappa(k)*(rr-rend))
-          f1=-core_kappa(k)*f
-          f2=core_kappa(k)*core_kappa(k)*f
-        else if(rr.le.exp(core_x0(k))) then
-!! inside the first table radius (about the nuclear size): constant !!
-!! density, the Hessian of the first table point, isotropic         !!
-          f=exp(core_y(1,k))
-          s1=(core_y(2,k)-core_y(1,k))/core_dx(k)
-          f1=0.0d0
-          f2=f*s1/exp(2.0d0*core_x0(k))
+        call core_radial(k,rr,f,f1,f2,inner)
+        if(inner) then
+!! inside the first table radius: isotropic Hessian !!
           rho=rho+f
           if(nder.ge.2) then
             do i=1,3
@@ -417,26 +405,8 @@
             end do
           end if
           cycle
-        else
-!! natural cubic spline of ln(rho) in x = ln(r) !!
-          x=log(rr)
-          i=int((x-core_x0(k))/core_dx(k))+1
-          i=min(max(i,1),core_npt-1)
-          b=(x-core_x0(k))/core_dx(k)-dble(i-1)
-          a=1.0d0-b
-          ya=core_y(i,k)
-          yb=core_y(i+1,k)
-          y2a=core_y2(i,k)
-          y2b=core_y2(i+1,k)
-          s=a*ya+b*yb+((a**3-a)*y2a+(b**3-b)*y2b)*core_dx(k)**2/6.0d0
-          s1=(yb-ya)/core_dx(k)-(3.0d0*a*a-1.0d0)*core_dx(k)*y2a/6.0d0
-     +      +(3.0d0*b*b-1.0d0)*core_dx(k)*y2b/6.0d0
-          s2=a*y2a+b*y2b
-          f=exp(s)
-          f1=f*s1/rr
-          f2=f*(s2+s1*s1-s1)/(rr*rr)
         end if
-
+        if(f.eq.0.0d0) cycle
         rho=rho+f
         if(nder.ge.1) then
           u=d/rr
@@ -454,6 +424,74 @@
           end if
         end if
       end do
+
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: core_radial
+!! The core density of the k-th ECP atom at distance rr from its nucleus
+!! and its first two radial derivatives (see core_at_point). Thread-safe.
+!! arguments:
+!!   k     (in)  the ECP atom (1 to ncore_atoms)
+!!   rr    (in)  distance from its nucleus (bohr)
+!!   f     (out) the density, 0 where the tail is negligible
+!!   f1    (out) its first radial derivative
+!!   f2    (out) its second radial derivative (inside the first table
+!!               radius: the isotropic Hessian element)
+!!   inner (out) rr inside the first table radius
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine core_radial(k,rr,f,f1,f2,inner)
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: k
+      double precision, intent(in) :: rr
+      double precision, intent(out) :: f,f1,f2
+      logical, intent(out) :: inner
+      double precision :: x,xend,rend,a,b,s,s1,s2,y2a,y2b,ya,yb
+      integer :: i
+
+      inner=.false.
+      xend=core_x0(k)+core_dx(k)*dble(core_npt-1)
+      rend=exp(xend)
+      if(rr.ge.rend) then
+!! exponential tail beyond the table, zero once negligible !!
+        if(core_kappa(k)*(rr-rend).gt.50.0d0) then
+          f=0.0d0
+          f1=0.0d0
+          f2=0.0d0
+          return
+        end if
+        f=exp(core_y(core_npt,k)-core_kappa(k)*(rr-rend))
+        f1=-core_kappa(k)*f
+        f2=core_kappa(k)*core_kappa(k)*f
+      else if(rr.le.exp(core_x0(k))) then
+!! inside the first table radius (about the nuclear size): constant !!
+!! density, the Hessian of the first table point, isotropic         !!
+        inner=.true.
+        f=exp(core_y(1,k))
+        s1=(core_y(2,k)-core_y(1,k))/core_dx(k)
+        f1=0.0d0
+        f2=f*s1/exp(2.0d0*core_x0(k))
+      else
+!! natural cubic spline of ln(rho) in x = ln(r) !!
+        x=log(rr)
+        i=int((x-core_x0(k))/core_dx(k))+1
+        i=min(max(i,1),core_npt-1)
+        b=(x-core_x0(k))/core_dx(k)-dble(i-1)
+        a=1.0d0-b
+        ya=core_y(i,k)
+        yb=core_y(i+1,k)
+        y2a=core_y2(i,k)
+        y2b=core_y2(i+1,k)
+        s=a*ya+b*yb+((a**3-a)*y2a+(b**3-b)*y2b)*core_dx(k)**2/6.0d0
+        s1=(yb-ya)/core_dx(k)-(3.0d0*a*a-1.0d0)*core_dx(k)*y2a/6.0d0
+     +    +(3.0d0*b*b-1.0d0)*core_dx(k)*y2b/6.0d0
+        s2=a*y2a+b*y2b
+        f=exp(s)
+        f1=f*s1/rr
+        f2=f*(s2+s1*s1-s1)/(rr*rr)
+      end if
 
       end
 
@@ -1776,7 +1814,7 @@
 !! ----------------------------------------------------------------------
       subroutine qtaim_grid()
       use basis_set, only: natoms,coord
-      use integration_grid, only: nrad, nang, th, ph, w
+      use integration_grid, only: nrad, nang, th, ph, w, core_moved
       use elements_mod, only: element_symbol
       use output_mod, only: print_value
       use qtaim_mod
@@ -1794,7 +1832,10 @@
       integer :: ntot,itot,iatps,ncount(-3:3),ip,ka,itmp
       integer, allocatable :: iord(:),at_n(:,:)
       double precision, allocatable :: at_r(:,:)
-      double precision :: xlag,xpop
+      double precision :: xlag,xpop,fk,f1,f2,dk(3),rk
+      double precision, allocatable :: tcore(:,:)
+      integer :: k
+      logical :: inner
       integer(8) :: t0,t1,rate,tb0,tb1
       integer :: rho_lwork
       integer :: nat,igr,ifg,nocc,nalf,nb,kop
@@ -1879,11 +1920,14 @@
 !! ncr and its scalars; dirs, the quadratures and the module data from    !!
 !! the setup are only read. Atom ia writes only its own stretch of qg_r/  !!
 !! qg_w and its own element of the per-atom arrays, once (L(A) and the    !!
-!! electrons are summed in private scalars first)                         !!
+!! electrons are summed in private scalars first), and its own column of  !!
+!! tcore(k,A), the core electrons of the k-th ECP atom in the basin of A  !!
+      allocate(tcore(max(1,ncore_atoms),natoms))
+      tcore=0.0d0
       call system_clock(tb0)
 !$OMP PARALLEL PRIVATE(ka,ia,i,j,ib,nstr,lo,hi,xl,xtot,npt,itot,rin,
 !$OMP+  pt,rho,g,hs,rc,gc,hc,ip,t0,t1,rmin,rmax,nmulti,ntrace,nfail,
-!$OMP+  xlag,xpop,work,rend,tcr,ncr)
+!$OMP+  xlag,xpop,work,rend,tcr,ncr,k,fk,f1,f2,dk,rk,inner)
       allocate(work(rho_lwork()),rend(nang),tcr(surf_maxcross,nang),
      +  ncr(nang))
 !$OMP DO SCHEDULE(DYNAMIC,1)
@@ -1972,11 +2016,16 @@
             call rho_at_point(pt,2,rho,g,hs,work)
             xlag=xlag-0.25d0*qg_w(ip)*(hs(1,1)+hs(2,2)+hs(3,3))
           end if
+!! the valence density, and the other atoms' cores in this basin !!
           if(ncore_atoms.gt.0) then
             rc=0.0d0
-            gc=0.0d0
-            hc=0.0d0
-            call core_at_point(pt,0,rc,gc,hc)
+            do k=1,ncore_atoms
+              dk=pt-coord(:,core_atom(k))
+              rk=sqrt(dk(1)*dk(1)+dk(2)*dk(2)+dk(3)*dk(3))
+              call core_radial(k,rk,fk,f1,f2,inner)
+              rc=rc+fk
+              if(core_atom(k).ne.ia) tcore(k,ia)=tcore(k,ia)+qg_w(ip)*fk
+            end do
             rho=rho-rc
           end if
           xpop=xpop+qg_w(ip)*rho
@@ -2020,6 +2069,28 @@
      +  trim(lab(ib))//')')
       write(cbuf,'(es9.2)') sum(qg_lagr)
       call print_value('Sum of L(A)',trim(adjustl(cbuf)))
+
+!! core electrons where they lie: the charges count them, the !!
+!! populations, LI and DI are those of the orbitals            !!
+      if(allocated(core_moved)) deallocate(core_moved)
+      if(ncore_atoms.gt.0) then
+        allocate(core_moved(natoms))
+        core_moved=0.0d0
+        do ia=1,natoms
+          do k=1,ncore_atoms
+            if(core_atom(k).eq.ia) cycle
+            core_moved(ia)=core_moved(ia)+tcore(k,ia)
+            core_moved(core_atom(k))=core_moved(core_atom(k))-tcore(k,ia)
+          end do
+        end do
+        do k=1,ncore_atoms
+          ia=core_atom(k)
+          call print_value('ECP core electrons outside '//trim(lab(ia)),
+     +      sum(tcore(k,:)),4)
+        end do
+        write(*,'(2x,a)') 'The charges count the ECP core electrons in '//
+     +    'the basins where they lie'
+      end if
       if(ntot.gt.0) then
         write(*,'(a)') ''
         write(*,'(2x,a,i0,a)') 'WARNING: ',ntot,' gradient paths '//
@@ -2047,7 +2118,7 @@
         write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
       end if
 
-      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n)
+      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n,tcore)
 
       contains
 

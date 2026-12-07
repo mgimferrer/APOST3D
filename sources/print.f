@@ -1368,6 +1368,7 @@
       use output_mod
       use basis_set
       use ao_matrices
+      use integration_grid, only: core_moved
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1494,8 +1495,11 @@
         write(naim,'(A25,A4,i5)')' INTEGRATION IS OVER ATOM',element_symbol(iznuc(jat)),
      1  jat
         write(naim,'(a27)') ' RESULTS OF THE INTEGRATION'
+!! the charge counts the ECP core electrons where they lie (QTAIM) !!
+        xchg=zn(jat)-qat(jat,1)
+        if(allocated(core_moved)) xchg=xchg-core_moved(jat)
         write(naim,'(a17,e21.14,a14,e21.14)')'              N  ',
-     1   qat(jat,1),'    NET CHARGE',zn(jat)-qat(jat,1)
+     1   qat(jat,1),'    NET CHARGE',xchg
         write(naim,*)'             G'
         write(naim,'(a17,e21.14,a17,e21.14)')'              K  ',BK,
      1  '        E(ATOM)  ',AE
