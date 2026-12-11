@@ -62,7 +62,7 @@
       use basis_set, only: coord
       use ao_matrices
       use integration_grid
-      use qtaim_mod, only: qg_r, qg_w, qg_dir
+      use qtaim_mod, only: qg_p, qg_w
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       integer, intent(in) :: ndim,itotps,nat0
@@ -81,26 +81,21 @@
       iqtaim = Iopt(16)
 
       iatps=Nang*NRad
+!! the atom blocks of this grid (ipt0), used by every later integration !!
+      call set_atom_blocks(nat)
+      if(ipt0(nat+1).ne.itotps) call apost_stop('prenumint: grid '//
+     +  'arrays of another size')
 
 !! building pcoords: QTAIM takes the points and weights of its basin !!
 !! grid (qtaim_grid), the other definitions the atom-centered grid     !!
       if(iqtaim.eq.1) then
-        if(.not.allocated(qg_r)) call apost_stop('prenumint: no QTAIM '//
+        if(.not.allocated(qg_p)) call apost_stop('prenumint: no QTAIM '//
      +    'basin grid')
-        if(size(qg_r).ne.itotps) call apost_stop('prenumint: QTAIM '//
-     +    'basin grid of another size')
-        ifut=1
-        do icenter=1,nat
-          do k=1,nrad
-            do i=1,nang
-              rr=qg_r(ifut)
-              pcoord(ifut,1)=coord(1,icenter)+rr*qg_dir(1,i)
-              pcoord(ifut,2)=coord(2,icenter)+rr*qg_dir(2,i)
-              pcoord(ifut,3)=coord(3,icenter)+rr*qg_dir(3,i)
-              wp(ifut)=qg_w(ifut)
-              ifut=ifut+1
-            end do
-          end do
+        do ifut=1,itotps
+          pcoord(ifut,1)=qg_p(1,ifut)
+          pcoord(ifut,2)=qg_p(2,ifut)
+          pcoord(ifut,3)=qg_p(3,ifut)
+          wp(ifut)=qg_w(ifut)
         end do
       else
         ifut=1
@@ -149,8 +144,7 @@
 !! QTAIM: every point of an atom's basin grid is all that atom's !!
       if(iqtaim.eq.1) then
         do icenter=1,nat
-          do k=1,iatps
-            ifut=(icenter-1)*iatps+k
+          do ifut=ipt0(icenter)+1,ipt0(icenter+1)
             omp(ifut)=1.0d0
             do jcenter=1,nat
               omp2(ifut,jcenter)=0.0d0
@@ -295,10 +289,9 @@
       use integration_grid
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
-      dimension chp(nrad*nang*natoms,nbasis),pcoord(nrad*nang*natoms,3)
+      dimension chp(ipt0(natoms+1),nbasis),pcoord(ipt0(natoms+1),3)
 
-      iatps=nrad*nang
-      itotps=iatps*natoms
+      itotps=ipt0(natoms+1)
 
 !! parallel over grid points: each irun only reads shared, read-only     !!
 !! basis-set data and its own pcoord(irun,:), and writes only its own    !!
@@ -477,7 +470,6 @@
       ieffao = iopt(12)
       icube  = iopt(13)
 
-      iatps=nrad*nang
 
       do mu=1,ndim
         do nu=1,ndim
@@ -497,7 +489,7 @@
           do mu=1,ndim
             do nu=1,mu
               x=ZERO
-              do ifut=iatps*(icenter-1)+1,iatps*icenter
+              do ifut=ipt0(icenter)+1,ipt0(icenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)
               end do
               sat(mu,nu,icenter)=x
@@ -517,7 +509,7 @@
             do nu=1, mu
               x=0.d0
               do jcenter=1,nat
-                do jfut=iatps*(jcenter-1)+1,iatps*jcenter
+                do jfut=ipt0(jcenter)+1,ipt0(jcenter+1)
                   x=x+wp(jfut)*chp(jfut,mu)*chp(jfut,nu)*omp(jfut)*omp2(jfut,icenter)
                 end do
               end do

@@ -45,8 +45,12 @@
 !! Basin grid (integration over the atoms):                               !!
 !!   generic_rotation -- fixed rotation that turns the rays and test       !!
 !!                       points off the coordinate planes                  !!
+!!   grid_rotation    -- the rotations of the grids of a combined basin    !!
 !!   qtaim_grid       -- builds the rays and radial points of every atom   !!
 !!                       (qtaim_mod), once per run, for prenumint          !!
+!!   qg_outer         -- surface and basin points of one grid of rays      !!
+!!   qg_sums          -- L(A), electrons and core electrons over points    !!
+!!   qg_combine       -- weights of the grids that make L(A) zero          !!
 !!   qg_stretch       -- Gauss-Legendre points of one stretch of a ray     !!
 !!   gauss_legendre   -- Gauss-Legendre nodes and weights of any order     !!
 !! *********************************************************************** !!
@@ -1785,7 +1789,7 @@
 !! the critical points (stops on a non-nuclear attractor), the
 !! beta-spheres, and the atomic surface along rays from each nucleus in
 !! the qg_nang Lebedev directions of quad (th, ph, w of integration_grid)
-!! turned by generic_rotation (qg_dir). The turn matters: a .fchk in
+!! turned by generic_rotation. The turn matters: a .fchk in
 !! standard orientation puts the mirror planes of the molecule on the
 !! coordinate planes, where the Lebedev grids have many points, and a
 !! gradient path started on a mirror plane that is also a zero-flux
@@ -1803,11 +1807,21 @@
 !! are zero-flux surfaces of the density with them, the inner sphere by
 !! the flux of the gradient through its surface, and the valence
 !! electrons of the basin, whose sum is compared with the wavefunction's.
+!! The surface radius is not a smooth function of the direction (ridges,
+!! fins), so the charge of a basin scatters with the grid, and over
+!! rotations of the grid its error is proportional to L(A). A basin with
+!! |L(A)| above qg_ltol is therefore integrated beyond the inner sphere
+!! on qg_ngrid grids turned by grid_rotation as well, combined with the
+!! smallest weights that make L(A) zero (qg_combine): about ten times
+!! smaller charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). Its
+!! block of the grid holds the points of every grid with their weights,
+!! so every later integration uses the combination.
 !! Warnings only where the analysis may suffer: |L(A)| above qg_warn,
+!! an estimated error of a combined basin's electrons above qg_warn,
 !! electrons off by more than qg_warn or qg_warn_at per atom. The atoms
 !! run in parallel (OpenMP, heaviest first), each basin on one thread, so
-!! the numbers are the same at any thread count. Fills qg_r, qg_w,
-!! qg_dir, qg_lagr and qg_pop and prints a summary per atom.
+!! the numbers are the same at any thread count. Fills qg_p, qg_w,
+!! qg_npts, qg_ngr, qg_lagr and qg_pop and prints a summary per atom.
 !! arguments: none (atoms from basis_set, grid from integration_grid,
 !!   fills qtaim_mod)
 !! author: MGimf
@@ -1819,23 +1833,25 @@
       use output_mod, only: print_value
       use qtaim_mod
       implicit none
-      integer, parameter :: maxint=surf_maxcross/2+1
-      double precision, allocatable :: work(:),dirs(:,:),rend(:),tcr(:,:)
+      type qg_block
+        double precision, allocatable :: p(:,:), w(:)
+      end type qg_block
+      type(qg_block), allocatable :: blk(:)
+      double precision, allocatable :: work(:),dirs(:,:,:),rend(:),
+     +  tcr(:,:),ro(:,:),wo(:,:),ri(:),wi(:),tcg(:,:),tcin(:)
       double precision, allocatable :: gx(:,:),gw(:,:)
       integer, allocatable :: ncr(:),iz(:)
       double precision, allocatable :: zeff(:)
-      double precision :: rin,lo(maxint),hi(maxint),xl(maxint),xtot
-      double precision :: rmin,rmax,rot(3,3)
-      double precision :: pt(3),rho,g(3),hs(3,3),rc,gc(3),hc(3,3)
+      double precision :: rin,rin2,rmin,rmax,rot(3,3),rmn,rmx
+      double precision :: pt(3),rho,g(3),hs(3,3)
       double precision, parameter :: pi=3.14159265358979324d0
-      integer :: npt(maxint),nstr,ia,i,j,ib,ntrace,nfail,nmulti
-      integer :: ntot,itot,iatps,ncount(-3:3),ip,ka,itmp
+      integer :: ia,i,j,ib,ig,ng,ntrace,nfail,nmulti,ntr,nfl,nmu
+      integer :: ntot,ncount(-3:3),ip,ka,itmp,nin,nout,npa,ipa
       integer, allocatable :: iord(:),at_n(:,:)
-      double precision, allocatable :: at_r(:,:)
-      double precision :: xlag,xpop,fk,f1,f2,dk(3),rk
-      double precision, allocatable :: tcore(:,:)
+      double precision, allocatable :: at_r(:,:),at_g(:,:),tcore(:,:)
+      double precision :: xlin,xpin,xdum,xlg(qg_ngrid),xpg(qg_ngrid),
+     +  lg(qg_ngrid),cw(qg_ngrid),xerr
       integer :: k
-      logical :: inner
       integer(8) :: t0,t1,rate,tb0,tb1
       integer :: rho_lwork
       integer :: nat,igr,ifg,nocc,nalf,nb,kop
@@ -1847,20 +1863,22 @@
 
       if(nrad.ne.qg_nin+qg_nout.or.nang.ne.qg_nang)
      +  call apost_stop('qtaim_grid: grid sizes differ from qtaim_mod')
-      if(qg_nout.lt.2*maxint)
+      if(qg_nout.lt.2*(surf_maxcross/2+1))
      +  call apost_stop('qtaim_grid: too few points per ray')
-      iatps=nrad*nang
-      if(allocated(qg_r)) deallocate(qg_r,qg_w)
-      allocate(qg_r(natoms*iatps),qg_w(natoms*iatps))
+      nin=qg_nin*nang
+      nout=qg_nout*nang
+      if(allocated(qg_p)) deallocate(qg_p,qg_w,qg_npts,qg_ngr)
+      allocate(qg_npts(natoms),qg_ngr(natoms))
       if(allocated(qg_lagr)) deallocate(qg_lagr,qg_pop)
       allocate(qg_lagr(natoms),qg_pop(natoms))
-      allocate(dirs(3,nang),gx(nrad,nrad),gw(nrad,nrad))
+      allocate(dirs(3,nang,qg_ngrid),gx(nrad,nrad),gw(nrad,nrad))
 !! Gauss-Legendre nodes and weights of every order a stretch can take !!
       do j=1,nrad
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
       allocate(iz(natoms),zeff(natoms),lab(natoms),iord(natoms),
-     +  at_r(4,natoms),at_n(3,natoms))
+     +  at_r(4,natoms),at_n(3,natoms),at_g(2*qg_ngrid+1,natoms),
+     +  blk(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
       do ia=1,natoms
         write(lab(ia),'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
@@ -1889,15 +1907,15 @@
       call print_value('Points per ray, inner sphere',qg_nin)
       call print_value('Points per ray, basin',qg_nout)
 
-!! the Lebedev directions, turned off the coordinate planes !!
-      call generic_rotation(rot)
-      do i=1,nang
-        dirs(:,i)=matmul(rot,(/sin(th(i))*cos(ph(i)),
-     +    sin(th(i))*sin(ph(i)),cos(th(i))/))
+!! the Lebedev directions turned off the coordinate planes, and turned !!
+!! by two other rotations for the basins that need more grids          !!
+      do ig=1,qg_ngrid
+        call grid_rotation(ig,rot)
+        do i=1,nang
+          dirs(:,i,ig)=matmul(rot,(/sin(th(i))*cos(ph(i)),
+     +      sin(th(i))*sin(ph(i)),cos(th(i))/))
+        end do
       end do
-      if(allocated(qg_dir)) deallocate(qg_dir)
-      allocate(qg_dir(3,nang))
-      qg_dir=dirs
 
 !! atoms by decreasing atomic number: the heavy, slow basins start first !!
       do ka=1,natoms
@@ -1916,82 +1934,32 @@
 
 !! the basins in parallel, one atom per thread at a time: an atom's rays !!
 !! depend only on its own earlier rays (surf_atom), so the numbers do not !!
-!! depend on the thread count. Each thread owns its work, rend, tcr and   !!
-!! ncr and its scalars; dirs, the quadratures and the module data from    !!
-!! the setup are only read. Atom ia writes only its own stretch of qg_r/  !!
-!! qg_w and its own element of the per-atom arrays, once (L(A) and the    !!
-!! electrons are summed in private scalars first), and its own column of  !!
-!! tcore(k,A), the core electrons of the k-th ECP atom in the basin of A  !!
+!! depend on the thread count. Each thread owns its work arrays and its   !!
+!! scalars; dirs, the quadratures and the module data from the setup are  !!
+!! only read. Atom ia writes only its own block blk(ia), its own element  !!
+!! of the per-atom arrays and its own column of tcore(k,A), the core      !!
+!! electrons of the k-th ECP atom in the basin of A                       !!
       allocate(tcore(max(1,ncore_atoms),natoms))
       tcore=0.0d0
       call system_clock(tb0)
-!$OMP PARALLEL PRIVATE(ka,ia,i,j,ib,nstr,lo,hi,xl,xtot,npt,itot,rin,
-!$OMP+  pt,rho,g,hs,rc,gc,hc,ip,t0,t1,rmin,rmax,nmulti,ntrace,nfail,
-!$OMP+  xlag,xpop,work,rend,tcr,ncr,k,fk,f1,f2,dk,rk,inner)
+!$OMP PARALLEL PRIVATE(ka,ia,i,ig,ng,ip,ipa,npa,rin,rin2,pt,rho,g,hs,
+!$OMP+  t0,t1,rmin,rmax,rmn,rmx,nmulti,ntrace,nfail,nmu,ntr,nfl,xlin,
+!$OMP+  xpin,xdum,xlg,xpg,lg,cw,xerr,work,rend,tcr,ncr,ro,wo,ri,wi,tcg,
+!$OMP+  tcin)
       allocate(work(rho_lwork()),rend(nang),tcr(surf_maxcross,nang),
-     +  ncr(nang))
+     +  ncr(nang),ro(nout,qg_ngrid),wo(nout,qg_ngrid),ri(nin),wi(nin),
+     +  tcg(max(1,ncore_atoms),qg_ngrid),tcin(max(1,ncore_atoms)))
 !$OMP DO SCHEDULE(DYNAMIC,1)
       do ka=1,natoms
         ia=iord(ka)
         call system_clock(t0)
-        call surf_atom(ia,nang,dirs,rin,rend,ncr,tcr,ntrace,nfail,work)
-        rmin=huge(1.0d0)
-        rmax=0.0d0
-        nmulti=0
+
+!! first grid: the surface, the inner sphere and the basin points !!
+        call qg_outer(ia,dirs(1,1,1),gx,gw,nrad,rin,ro(1,1),wo(1,1),
+     +    rmin,rmax,nmulti,ntrace,nfail,rend,tcr,ncr,work)
         do i=1,nang
-          if(ncr(i).gt.0) rmin=min(rmin,tcr(1,i))
-          if(ncr(i).gt.0) rmax=max(rmax,tcr(1,i))
-          if(ncr(i).gt.1) nmulti=nmulti+1
-
-!! the stretches of the ray in the basin: [rin,t1], [t2,t3], [t4,t5]
-!! and, after an even number of crossings, [t_last,rend]
-          nstr=0
-          lo(1)=rin
-          do j=1,ncr(i)+1,2
-            nstr=nstr+1
-            if(nstr.gt.1) lo(nstr)=tcr(j-1,i)
-            if(j.gt.ncr(i)) then
-              hi(nstr)=rend(i)
-            else
-              hi(nstr)=tcr(j,i)
-            end if
-          end do
-
-!! points per stretch by its length in x, at least 2 each !!
-          xtot=0.0d0
-          do j=1,nstr
-            xl(j)=max(0.0d0,qg_x(hi(j))-qg_x(lo(j)))
-            xtot=xtot+xl(j)
-          end do
-          do j=1,nstr
-            if(xtot.gt.0.0d0) then
-              npt(j)=max(2,nint(qg_nout*xl(j)/xtot))
-            else
-              npt(j)=2
-            end if
-          end do
-          do while(sum(npt(1:nstr)).gt.qg_nout)
-            ib=maxloc(npt(1:nstr),1)
-            npt(ib)=npt(ib)-1
-          end do
-          do while(sum(npt(1:nstr)).lt.qg_nout)
-            ib=1
-            do j=2,nstr
-              if(xl(j)*npt(ib).gt.xl(ib)*npt(j)) ib=j
-            end do
-            npt(ib)=npt(ib)+1
-          end do
-
-!! the points of the ray: radial index k, angular index i !!
-          itot=(ia-1)*iatps+i
           call qg_stretch(0.0d0,rin,qg_nin,w(i),gx(1,qg_nin),
-     +      gw(1,qg_nin),qg_r(itot),qg_w(itot),nang)
-          itot=itot+qg_nin*nang
-          do j=1,nstr
-            call qg_stretch(lo(j),hi(j),npt(j),w(i),gx(1,npt(j)),
-     +        gw(1,npt(j)),qg_r(itot),qg_w(itot),nang)
-            itot=itot+npt(j)*nang
-          end do
+     +      gw(1,qg_nin),ri(i),wi(i),nang)
         end do
 
 !! L(A): the inner sphere by Gauss's theorem, -1/4 of the flux of the  !!
@@ -1999,42 +1967,72 @@
 !! through the core shells: Fe 0.3, Pd and I with their core densities  !!
 !! above 10), the rest of the basin by its points. Valence electrons of !!
 !! the basin over all its points                                        !!
-        xlag=0.0d0
+        xlin=0.0d0
         do i=1,nang
-          pt=coord(:,ia)+rin*dirs(:,i)
+          pt=coord(:,ia)+rin*dirs(:,i,1)
           call rho_at_point(pt,1,rho,g,hs,work)
-          xlag=xlag-pi*w(i)*rin*rin*dot_product(g,dirs(:,i))
+          xlin=xlin-pi*w(i)*rin*rin*dot_product(g,dirs(:,i,1))
         end do
-        xpop=0.0d0
-        do ip=(ia-1)*iatps+1,ia*iatps
-          if(qg_w(ip).eq.0.0d0) cycle
+        call qg_sums(ia,nin,nang,dirs(1,1,1),ri,wi,.false.,xdum,xpin,
+     +    tcin,work)
+        call qg_sums(ia,nout,nang,dirs(1,1,1),ro(1,1),wo(1,1),.true.,
+     +    xlg(1),xpg(1),tcg(1,1),work)
+        lg(1)=xlin+xlg(1)
+
+!! a poorly integrated basin: the part beyond the inner sphere again on !!
+!! the turned grids, combined so that L(A) is zero                      !!
+        ng=1
+        cw(1)=1.0d0
+        xerr=0.0d0
+        if(abs(lg(1)).gt.qg_ltol) then
+          ng=qg_ngrid
+          do ig=2,ng
+            call qg_outer(ia,dirs(1,1,ig),gx,gw,nrad,rin2,ro(1,ig),
+     +        wo(1,ig),rmn,rmx,nmu,ntr,nfl,rend,tcr,ncr,work)
+            ntrace=ntrace+ntr
+            nfail=nfail+nfl
+            call qg_sums(ia,nout,nang,dirs(1,1,ig),ro(1,ig),wo(1,ig),
+     +        .true.,xlg(ig),xpg(ig),tcg(1,ig),work)
+            lg(ig)=xlin+xlg(ig)
+          end do
+          call qg_combine(ng,lg,xpg,cw,xerr)
+        end if
+
+!! the atom's block: the inner sphere, then the basin points of each grid !!
+        npa=nin+ng*nout
+        allocate(blk(ia)%p(3,npa),blk(ia)%w(npa))
+        do ip=1,nin
           i=mod(ip-1,nang)+1
-          pt=coord(:,ia)+qg_r(ip)*dirs(:,i)
-          if(ip-(ia-1)*iatps.le.qg_nin*nang) then
-            call rho_at_point(pt,0,rho,g,hs,work)
-          else
-            call rho_at_point(pt,2,rho,g,hs,work)
-            xlag=xlag-0.25d0*qg_w(ip)*(hs(1,1)+hs(2,2)+hs(3,3))
-          end if
-!! the valence density, and the other atoms' cores in this basin !!
-          if(ncore_atoms.gt.0) then
-            rc=0.0d0
-            do k=1,ncore_atoms
-              dk=pt-coord(:,core_atom(k))
-              rk=sqrt(dk(1)*dk(1)+dk(2)*dk(2)+dk(3)*dk(3))
-              call core_radial(k,rk,fk,f1,f2,inner)
-              rc=rc+fk
-              if(core_atom(k).ne.ia) tcore(k,ia)=tcore(k,ia)+qg_w(ip)*fk
-            end do
-            rho=rho-rc
-          end if
-          xpop=xpop+qg_w(ip)*rho
+          blk(ia)%p(:,ip)=coord(:,ia)+ri(ip)*dirs(:,i,1)
+          blk(ia)%w(ip)=wi(ip)
+        end do
+        ipa=nin
+        do ig=1,ng
+          do ip=1,nout
+            i=mod(ip-1,nang)+1
+            blk(ia)%p(:,ipa+ip)=coord(:,ia)+ro(ip,ig)*dirs(:,i,ig)
+            blk(ia)%w(ipa+ip)=cw(ig)*wo(ip,ig)
+          end do
+          ipa=ipa+nout
         end do
         call system_clock(t1)
 
         if(rmin.gt.1.0d10) rmin=0.0d0
-        qg_lagr(ia)=xlag
-        qg_pop(ia)=xpop
+        qg_lagr(ia)=xlin
+        qg_pop(ia)=xpin
+        tcore(1:ncore_atoms,ia)=tcin(1:ncore_atoms)
+        do ig=1,ng
+          qg_lagr(ia)=qg_lagr(ia)+cw(ig)*xlg(ig)
+          qg_pop(ia)=qg_pop(ia)+cw(ig)*xpg(ig)
+          tcore(1:ncore_atoms,ia)=tcore(1:ncore_atoms,ia)+
+     +      cw(ig)*tcg(1:ncore_atoms,ig)
+        end do
+        qg_npts(ia)=npa
+        qg_ngr(ia)=ng
+        at_g(:,ia)=0.0d0
+        at_g(1:ng,ia)=lg(1:ng)
+        at_g(qg_ngrid+1:qg_ngrid+ng,ia)=cw(1:ng)
+        at_g(2*qg_ngrid+1,ia)=xerr
         at_r(1,ia)=rin
         at_r(2,ia)=rmin
         at_r(3,ia)=rmax
@@ -2044,23 +2042,58 @@
         at_n(3,ia)=nfail
       end do
 !$OMP END DO
-      deallocate(work,rend,tcr,ncr)
+      deallocate(work,rend,tcr,ncr,ro,wo,ri,wi,tcg,tcin)
 !$OMP END PARALLEL
       call system_clock(tb1)
 
+!! the basin grid, atom after atom, for prenumint !!
+      allocate(qg_p(3,sum(qg_npts)),qg_w(sum(qg_npts)))
+      ip=0
+      do ia=1,natoms
+        qg_p(:,ip+1:ip+qg_npts(ia))=blk(ia)%p
+        qg_w(ip+1:ip+qg_npts(ia))=blk(ia)%w
+        ip=ip+qg_npts(ia)
+        deallocate(blk(ia)%p,blk(ia)%w)
+      end do
+
+!! L(A) in the table: of the first grid, the integration quality as     !!
+!! AIMAll prints it (a combined basin has L(A) = 0 by construction)     !!
       write(*,'(a)') ''
       write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
      +  '  multi rays     paths  failed   time (s)       L(A)'
       do ia=1,natoms
         write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1,es11.2)') lab(ia),
-     +    at_r(1:3,ia),at_n(1:3,ia),at_r(4,ia),qg_lagr(ia)
+     +    at_r(1:3,ia),at_n(1:3,ia),at_r(4,ia),at_g(1,ia)
       end do
       ntot=sum(at_n(3,:))
       write(*,'(a)') ''
       write(cbuf,'(f10.1)') dble(tb1-tb0)/dble(rate)
       call print_value('Basins, wall time',trim(adjustl(cbuf)),'s')
+      call print_value('Grid points',sum(qg_npts))
+
+!! the combined basins: L(A) of each grid, the weights and the error of !!
+!! the electrons estimated from the scatter about the fitted line       !!
+      if(any(qg_ngr.gt.1)) then
+        write(*,'(a)') ''
+        write(cbuf,'(es8.1)') qg_ltol
+        write(*,'(2x,a,i0,a)') 'Basins with |L(A)| above '//
+     +    trim(adjustl(cbuf))//': ',qg_ngrid,' grids of turned rays '//
+     +    'beyond the inner sphere,'
+        write(*,'(2x,a)') 'combined with the smallest weights that '//
+     +    'make L(A) zero'
+        write(*,'(a)') ''
+        write(*,'(2x,a)') ' Atom      L(A) of each grid'//
+     +    '                weights              error (e)'
+        do ia=1,natoms
+          if(qg_ngr(ia).eq.1) cycle
+          write(*,'(2x,a6,3es11.2,3f8.3,es13.2)') lab(ia),
+     +      at_g(1:qg_ngrid,ia),at_g(qg_ngrid+1:2*qg_ngrid,ia),
+     +      at_g(2*qg_ngrid+1,ia)
+        end do
+      end if
 
 !! integration quality: warnings only where the analysis may suffer !!
+      write(*,'(a)') ''
       call print_value('Electrons, sum over the basins',sum(qg_pop),6)
       call print_value('Electrons in the wavefunction',nalf+nb)
       ib=maxloc(abs(qg_lagr),1)
@@ -2109,6 +2142,18 @@
         write(*,'(2x,a)') '  The surfaces of these basins are poorly '//
      +    'integrated: more rays (# GRID ANGULAR) may help'
       end if
+      clist=''
+      do ia=1,natoms
+        if(at_g(2*qg_ngrid+1,ia).gt.qg_warn.and.len_trim(clist).lt.180)
+     +    clist=trim(clist)//' '//trim(lab(ia))
+      end do
+      if(len_trim(clist).gt.0) then
+        write(cbuf,'(es8.1)') qg_warn
+        write(*,'(a)') ''
+        write(*,'(2x,a)') 'WARNING: estimated error of the electrons '//
+     +    'above '//trim(adjustl(cbuf))//' for'//trim(clist)
+        write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
+      end if
       if(abs(sum(qg_pop)-dble(nalf+nb)).gt.
      +  max(qg_warn,qg_warn_at*dble(natoms))) then
         write(cbuf,'(f12.6)') sum(qg_pop)
@@ -2118,7 +2163,105 @@
         write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
       end if
 
-      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n,tcore)
+      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n,at_g,tcore,blk)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qg_outer
+!! One grid of rays of a basin: the surface along every ray (surf_atom)
+!! and the qg_nout points of each ray beyond the inner sphere, shared out
+!! over the stretches of the ray in the basin by their length in x of the
+!! mapping r = qg_rm (1+x)/(1-x) (at least 2 each). Thread-safe.
+!! arguments:
+!!   ia     (in)  the atom
+!!   dirs   (in)  (3,nang) the ray directions
+!!   gx, gw (in)  (nrad,nrad) Gauss-Legendre nodes and weights of every
+!!                order
+!!   nrad   (in)  their leading dimension
+!!   rin    (out) radius of the inner sphere
+!!   ro, wo (out) (qg_nout*nang) radii and weights, radial index outside
+!!                the angular one
+!!   rmin, rmax (out) closest and farthest first crossing
+!!   nmulti (out) rays that cross the surface more than once
+!!   ntrace, nfail (out) gradient paths traced and failed
+!!   rend, tcr, ncr, work (scratch) surf_atom's arrays
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qg_outer(ia,dirs,gx,gw,nrad,rin,ro,wo,rmin,rmax,nmulti,
+     +  ntrace,nfail,rend,tcr,ncr,work)
+      use integration_grid, only: nang, w
+      use qtaim_mod
+      implicit none
+      integer, parameter :: maxint=surf_maxcross/2+1
+      integer, intent(in) :: ia,nrad
+      double precision, intent(in) :: dirs(3,nang),gx(nrad,nrad),
+     +  gw(nrad,nrad)
+      double precision, intent(out) :: rin,ro(*),wo(*),rmin,rmax
+      integer, intent(out) :: nmulti,ntrace,nfail
+      double precision :: rend(nang),tcr(surf_maxcross,nang),work(*)
+      integer :: ncr(nang)
+      double precision :: lo(maxint),hi(maxint),xl(maxint),xtot
+      integer :: npt(maxint),nstr,i,j,ib,itot
+
+      call surf_atom(ia,nang,dirs,rin,rend,ncr,tcr,ntrace,nfail,work)
+      rmin=huge(1.0d0)
+      rmax=0.0d0
+      nmulti=0
+      do i=1,nang
+        if(ncr(i).gt.0) rmin=min(rmin,tcr(1,i))
+        if(ncr(i).gt.0) rmax=max(rmax,tcr(1,i))
+        if(ncr(i).gt.1) nmulti=nmulti+1
+
+!! the stretches of the ray in the basin: [rin,t1], [t2,t3], [t4,t5]
+!! and, after an even number of crossings, [t_last,rend]
+        nstr=0
+        lo(1)=rin
+        do j=1,ncr(i)+1,2
+          nstr=nstr+1
+          if(nstr.gt.1) lo(nstr)=tcr(j-1,i)
+          if(j.gt.ncr(i)) then
+            hi(nstr)=rend(i)
+          else
+            hi(nstr)=tcr(j,i)
+          end if
+        end do
+
+!! points per stretch by its length in x, at least 2 each !!
+        xtot=0.0d0
+        do j=1,nstr
+          xl(j)=max(0.0d0,qg_x(hi(j))-qg_x(lo(j)))
+          xtot=xtot+xl(j)
+        end do
+        do j=1,nstr
+          if(xtot.gt.0.0d0) then
+            npt(j)=max(2,nint(qg_nout*xl(j)/xtot))
+          else
+            npt(j)=2
+          end if
+        end do
+        do while(sum(npt(1:nstr)).gt.qg_nout)
+          ib=maxloc(npt(1:nstr),1)
+          npt(ib)=npt(ib)-1
+        end do
+        do while(sum(npt(1:nstr)).lt.qg_nout)
+          ib=1
+          do j=2,nstr
+            if(xl(j)*npt(ib).gt.xl(ib)*npt(j)) ib=j
+          end do
+          npt(ib)=npt(ib)+1
+        end do
+
+!! the points of the ray: radial index k, angular index i !!
+        itot=i
+        do j=1,nstr
+          call qg_stretch(lo(j),hi(j),npt(j),w(i),gx(1,npt(j)),
+     +      gw(1,npt(j)),ro(itot),wo(itot),nang)
+          itot=itot+npt(j)*nang
+        end do
+      end do
 
       contains
 
@@ -2127,6 +2270,126 @@
       double precision, intent(in) :: r
       qg_x=(r-qg_rm)/(r+qg_rm)
       end function qg_x
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qg_sums
+!! Integrals over a set of points of atom ia's basin: -1/4 of the
+!! Laplacian of the density (with the core densities), the valence
+!! electrons, and the core electrons of every other ECP atom.
+!! Thread-safe.
+!! arguments:
+!!   ia     (in)  the atom
+!!   n      (in)  number of points
+!!   nang   (in)  rays: point ip lies on ray mod(ip-1,nang)+1
+!!   dirs   (in)  (3,nang) the ray directions
+!!   r, wt  (in)  (n) radii and weights
+!!   lap    (in)  also the Laplacian
+!!   xl     (out) -1/4 of the integral of the Laplacian (0 without lap)
+!!   xp     (out) valence electrons
+!!   tc     (out) (ncore_atoms) core electrons of each ECP atom but ia
+!!   work   (scratch) rho_at_point's work array
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qg_sums(ia,n,nang,dirs,r,wt,lap,xl,xp,tc,work)
+      use basis_set, only: coord
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: ia,n,nang
+      double precision, intent(in) :: dirs(3,nang),r(n),wt(n)
+      logical, intent(in) :: lap
+      double precision, intent(out) :: xl,xp,tc(*)
+      double precision :: work(*)
+      double precision :: pt(3),rho,g(3),hs(3,3),rc,fk,f1,f2,dk(3),rk
+      integer :: ip,i,k
+      logical :: inner
+
+      xl=0.0d0
+      xp=0.0d0
+      do k=1,ncore_atoms
+        tc(k)=0.0d0
+      end do
+      do ip=1,n
+        if(wt(ip).eq.0.0d0) cycle
+        i=mod(ip-1,nang)+1
+        pt=coord(:,ia)+r(ip)*dirs(:,i)
+        if(lap) then
+          call rho_at_point(pt,2,rho,g,hs,work)
+          xl=xl-0.25d0*wt(ip)*(hs(1,1)+hs(2,2)+hs(3,3))
+        else
+          call rho_at_point(pt,0,rho,g,hs,work)
+        end if
+!! the valence density, and the other atoms' cores in this basin !!
+        if(ncore_atoms.gt.0) then
+          rc=0.0d0
+          do k=1,ncore_atoms
+            dk=pt-coord(:,core_atom(k))
+            rk=sqrt(dk(1)*dk(1)+dk(2)*dk(2)+dk(3)*dk(3))
+            call core_radial(k,rk,fk,f1,f2,inner)
+            rc=rc+fk
+            if(core_atom(k).ne.ia) tc(k)=tc(k)+wt(ip)*fk
+          end do
+          rho=rho-rc
+        end if
+        xp=xp+wt(ip)*rho
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qg_combine
+!! Weights of ng grids of one basin: the smallest (sum of squares) that
+!! add up to 1 and make the combined L(A) zero, i.e. the intercept at
+!! L = 0 of the straight line fitted to the electrons against L(A) of the
+!! grids (the charge error of a basin is proportional to its L(A) over
+!! rotations of the grid). Equal weights when the L(A) of the grids
+!! hardly differ. Estimated error of the combined electrons: the scatter
+!! about the line (ng - 2 degrees of freedom) times the length of the
+!! weight vector.
+!! arguments:
+!!   ng   (in)  grids (at least 3 for an error estimate)
+!!   xl   (in)  (ng) L(A) of each grid
+!!   xp   (in)  (ng) electrons of each grid (the part they do not share)
+!!   cw   (out) (ng) weights
+!!   xerr (out) estimated error of the combined electrons
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qg_combine(ng,xl,xp,cw,xerr)
+      implicit none
+      integer, intent(in) :: ng
+      double precision, intent(in) :: xl(ng),xp(ng)
+      double precision, intent(out) :: cw(ng),xerr
+      double precision :: sl,sl2,det,xm,pm,c,a,res
+      integer :: i
+
+      sl=sum(xl)
+      sl2=sum(xl*xl)
+      det=dble(ng)*sl2-sl*sl
+      if(det.le.1.0d-6*dble(ng)*sl2) then
+        cw=1.0d0/dble(ng)
+        xerr=0.0d0
+        return
+      end if
+      do i=1,ng
+        cw(i)=(sl2-sl*xl(i))/det
+      end do
+      xerr=0.0d0
+      if(ng.gt.2) then
+        xm=sl/dble(ng)
+        pm=sum(xp)/dble(ng)
+        c=sum((xl-xm)*(xp-pm))/sum((xl-xm)**2)
+        a=pm-c*xm
+        res=0.0d0
+        do i=1,ng
+          res=res+(xp(i)-a-c*xl(i))**2
+        end do
+        xerr=sqrt(res/dble(ng-2)*sum(cw*cw))
+      end if
 
       end
 
@@ -2265,6 +2528,43 @@
       end
 
 !! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: grid_rotation
+!! The rotation of the ig-th grid of rays: the first is generic_rotation,
+!! the others fixed rotations far from it and from each other (Euler
+!! angles drawn once at random), for the basins integrated on several
+!! grids.
+!! arguments:
+!!   ig  (in)  the grid (1 to 3)
+!!   rot (out) (3,3) the rotation matrix
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine grid_rotation(ig,rot)
+      implicit none
+      integer, intent(in) :: ig
+      double precision, intent(out) :: rot(3,3)
+      double precision, parameter :: ang(3,2)=reshape((/
+     +  5.0055056568d0,2.6524744984d0,4.7767273778d0,
+     +  2.1778774186d0,2.1444658786d0,0.0778641872d0/),(/3,2/))
+      double precision :: a,b,c,rza(3,3),ryb(3,3),rzc(3,3)
+
+      if(ig.le.1) then
+        call generic_rotation(rot)
+        return
+      end if
+      a=ang(1,ig-1)
+      b=ang(2,ig-1)
+      c=ang(3,ig-1)
+      rza=reshape((/cos(a),sin(a),0.0d0,-sin(a),cos(a),0.0d0,
+     +  0.0d0,0.0d0,1.0d0/),(/3,3/))
+      ryb=reshape((/cos(b),0.0d0,-sin(b),0.0d0,1.0d0,0.0d0,
+     +  sin(b),0.0d0,cos(b)/),(/3,3/))
+      rzc=reshape((/cos(c),sin(c),0.0d0,-sin(c),cos(c),0.0d0,
+     +  0.0d0,0.0d0,1.0d0/),(/3,3/))
+      rot=matmul(rza,matmul(ryb,rzc))
+
+      end
 
 !! ----------------------------------------------------------------------
 !! subroutine: generic_rotation

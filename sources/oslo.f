@@ -50,7 +50,6 @@
       dimension wp(itotps),omp2(itotps,nat)
       dimension Smat(icufr,igr,igr)
 
-      iatps = nrad*nang
 
       write(*,'(a)') ''
       write(*,'(2x,a)') 'Charge centre R_F of each fragment (Angstrom)'
@@ -79,7 +78,7 @@
           do nu=1,mu
             xx=ZERO
             do jcenter=1,nat
-              do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                 distx=pcoord(ifut,1)-xcenter
                 disty=pcoord(ifut,2)-ycenter
                 distz=pcoord(ifut,3)-zcenter

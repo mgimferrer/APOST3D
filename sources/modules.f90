@@ -656,14 +656,19 @@
 !! Basin grid (qtaim_grid): every atom's rays along qg_nang Lebedev
 !! directions, each with qg_nin Gauss-Legendre points inside the inner
 !! sphere and qg_nout shared out over the stretches of the ray inside the
-!! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x)
-!! qg_r, qg_w -> (natoms*(qg_nin+qg_nout)*qg_nang) radius (bohr) and
-!!               weight of every point, in prenumint's order (atom,
-!!               radial, angular)
+!! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x). A basin
+!! whose |L(A)| is above qg_ltol gets qg_ngrid grids of turned rays for its
+!! part beyond the inner sphere, combined with the smallest weights (sum
+!! 1) that make L(A) zero
+!! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
+!!               atom after atom, for prenumint
+!! qg_npts    -> (natoms) points of each atom
+!! qg_ngr     -> (natoms) grids combined for each atom (1 or qg_ngrid)
    INTEGER :: qg_nang=590, qg_nin=40, qg_nout=40
-   DOUBLE PRECISION :: qg_rm=0.5d0
-!! qg_dir     -> (3,qg_nang) direction of every ray (turned Lebedev points)
-   DOUBLE PRECISION, ALLOCATABLE :: qg_r(:), qg_w(:), qg_dir(:,:)
+   INTEGER, PARAMETER :: qg_ngrid=3
+   DOUBLE PRECISION :: qg_rm=0.5d0, qg_ltol=1.0d-3
+   DOUBLE PRECISION, ALLOCATABLE :: qg_p(:,:), qg_w(:)
+   INTEGER, ALLOCATABLE :: qg_npts(:), qg_ngr(:)
 !! Integration quality of every basin (qtaim_grid), as AIMAll prints it
 !! qg_lagr    -> (natoms) L(A) = -1/4 of the integral of the Laplacian of
 !!               the density (with the core densities) over the basin, zero
@@ -693,6 +698,10 @@
 !! read_input.f's read_grid, used by build_integration_grid               !!
    INTEGER :: nrad_in=0, nang_in=0
    CHARACTER(len=12) :: grid_preset=' '
+!! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
+!! prenumint built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
+!! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
+   INTEGER, ALLOCATABLE :: ipt0(:)
 !! ECP core electrons moved into each atom's domain when an atomic      !!
 !! definition counts the core densities where they lie (QTAIM): the    !!
 !! other atoms' cores inside it minus its own core outside it. The     !!
@@ -711,6 +720,50 @@
 ! xr(nrad) -> distance from grid center to a given radial surface
 
    CONTAINS
+
+!! ********************************************************************* !!
+!! subroutine: set_atom_blocks                                           !!
+!! purpose: the first point of every atom's block in the grid that       !!
+!! prenumint builds (ipt0): nrad*nang points per atom, or the points of  !!
+!! each QTAIM basin (qg_npts) once qtaim_grid has built them.            !!
+!! arguments:                                                            !!
+!!   nat0 (in) -- number of atoms                                        !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   SUBROUTINE set_atom_blocks(nat0)
+   use qtaim_mod, only: qg_npts
+   integer, intent(in) :: nat0
+   integer :: i
+   if(allocated(ipt0)) deallocate(ipt0)
+   allocate(ipt0(nat0+1))
+   ipt0(1)=0
+   do i=1,nat0
+     if(allocated(qg_npts)) then
+       ipt0(i+1)=ipt0(i)+qg_npts(i)
+     else
+       ipt0(i+1)=ipt0(i)+nrad*nang
+     end if
+   end do
+   END SUBROUTINE set_atom_blocks
+
+!! ********************************************************************* !!
+!! function: grid_points                                                 !!
+!! purpose: the number of points of the grid prenumint will build: the  !!
+!! sum of the QTAIM basins' points once qtaim_grid has built them, else  !!
+!! nrad*nang per atom.                                                   !!
+!! arguments:                                                            !!
+!!   nat0 (in) -- number of atoms                                        !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   INTEGER FUNCTION grid_points(nat0)
+   use qtaim_mod, only: qg_npts
+   integer, intent(in) :: nat0
+   if(allocated(qg_npts)) then
+     grid_points=sum(qg_npts(1:nat0))
+   else
+     grid_points=nat0*nrad*nang
+   end if
+   END FUNCTION grid_points
 
 !! ********************************************************************* !!
 !! subroutine: build_integration_grid                                    !!
@@ -796,7 +849,7 @@
    call print_value('Angular points',nang)
    write(cr0,'(f7.3)') rr00
    call print_value('r0',trim(adjustl(cr0)),'bohr')
-   call print_value('Grid points',nrad*nang*nat)
+   if(iqtaim.ne.1) call print_value('Grid points',nrad*nang*nat)
 
    call quad(nrad,nang)
 

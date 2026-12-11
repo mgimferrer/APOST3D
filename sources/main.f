@@ -194,6 +194,11 @@
      +  call apost_stop('Cant do CUBE with QTAIM')
       if(iqtaim.eq.1.and.idftdm1.ne.0)
      +  call apost_stop('Cant do DFT-DM1 with QTAIM')
+!! SCATT-FACT and ELCOUNT read the radial shells of an atom-centered grid !!
+      if(iqtaim.eq.1.and.iscattfact.ne.0)
+     +  call apost_stop('Cant do SCATT-FACT with QTAIM')
+      if(iqtaim.eq.1.and.ielcount.ne.0)
+     +  call apost_stop('Cant do ELCOUNT with QTAIM')
 
       if(imulli.gt.1.or.iqtaim.eq.1) iopop=0
       if(ihirsh.ne.0.and.idoat.eq.1) call apost_stop('Cant do HIRSH with DOATOMS')
@@ -530,8 +535,14 @@
         nangp=nang
         rr00p=rr00
 
-        iatps=nang*nrad
-        itotps=nat*iatps
+!! QTAIM: the basin grid first, it sets the number of points per atom !!
+        if(iqtaim.eq.1) then
+          call qtaim_grid()
+        else
+          call print_box('SETTING ATOMIC DEFINITION')
+        end if
+
+        itotps=grid_points(nat)
         allocate (wp(itotps),omp(itotps),omp2(itotps,nat))
         allocate (chp(itotps,ndim),rho(itotps))
         allocate (pcoord(itotps,3),ibaspoint(itotps))
@@ -543,11 +554,6 @@
 
 !! prepare for Becke-type atomic weighting !!
 !! the stiffness of the cell functions does not apply to Hirshfeld !!
-        if(iqtaim.eq.1) then
-          call qtaim_grid()
-        else
-          call print_box('SETTING ATOMIC DEFINITION')
-        end if
         if(ihirsh.eq.0.and.iqtaim.eq.0) then
           if(ierf.ne.1) then
             call print_value('Cell stiffness k',istiff)

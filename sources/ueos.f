@@ -73,7 +73,6 @@
       character(len=30) :: ctype
 
       icube = iopt(13)
-      iatps = nang*nrad
 
 !! EFO occupation cutoff for the net-population sum below !!
       xminocc=1.0d-4
@@ -162,7 +161,7 @@
             do nu=1,mu
               xx=ZERO
               do jcenter=1,nat
-                do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+                do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                   xx=xx+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*scr(ifut)*scr(ifut)*omp(ifut)
                 end do
               end do

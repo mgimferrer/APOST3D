@@ -345,7 +345,6 @@
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
-      iatps   = nang*nrad
 
       xminocc=REAL(ieffthr)/1000.0d0
 
@@ -355,7 +354,7 @@
         call print_box('BETA DENSITY')
       end if
 
-      ALLOCATE(scr(iatps*nat),occn(ndim),fitp(ndim))
+      ALLOCATE(scr(itotps),occn(ndim),fitp(ndim))
       ALLOCATE(s0(ndim,ndim),s0all(ndim),sm(ndim,ndim),splus(ndim,ndim))
       ALLOCATE(c0(ndim,ndim),pp0(ndim,ndim))
 
@@ -368,7 +367,7 @@
       do iicenter=1,icufr
 
 !! scr(ifut): fragment's total becke/tfvc weight at each grid point.    !!
-        do ifut=1,iatps*nat
+        do ifut=1,itotps
           scr(ifut)=ZERO
           do icenter=1,nfrlist(iicenter)
             scr(ifut)=scr(ifut)+ omp2(ifut,ifrlist(icenter,iicenter))
@@ -386,7 +385,7 @@
           do nu=1,mu
             x=ZERO
             do jcenter=1,nat
-              do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*scr(ifut)*scr(ifut)*omp(ifut)
               end do
             end do
@@ -1278,7 +1277,6 @@
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
-      iatps   = nang*nrad
 
       xmaxocc=REAL(ieffthr)/1000.0d0
 
@@ -1310,7 +1308,7 @@
           do nu=1,mu
             x=ZERO
             do jcenter=1,nat
-              do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)*omp2(ifut,icenter)*omp(ifut)
               end do
             end do

@@ -24,7 +24,6 @@
       allocatable chp2(:)
 
       idofr=iopt(40)
-      iatps=nang*nrad
 c
 c closed-shell only
       allocate(chp2(itotps))
@@ -81,7 +80,7 @@ c
        zz=0.0d0
        zzz=0.0d0
        do icenter=1,nat
-        do ifut=iatps*(icenter-1)+1,iatps*icenter
+        do ifut=ipt0(icenter)+1,ipt0(icenter+1)
          x=x+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,1)
          y=y+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,2)
          z=z+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,3)
@@ -227,7 +226,7 @@ c run over beta localized mo's
        zz=0.0d0
        zzz=0.0d0
        do icenter=1,nat
-        do ifut=iatps*(icenter-1)+1,iatps*icenter
+        do ifut=ipt0(icenter)+1,ipt0(icenter+1)
          x=x+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,1)
          y=y+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,2)
          z=z+wp(ifut)*omp(ifut)*chp2(ifut)**2*pcoord(ifut,3)
