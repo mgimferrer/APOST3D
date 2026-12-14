@@ -6506,6 +6506,96 @@
           ]
         }
       ]
+    },
+    {
+      "name": "LiH-35-CAS22-AIMALL-INT",
+      "description": "LiH, CASSCF(2,2) (the LiH-35-CAS22 file) with AIMALL-INT: the .int files of AIMAll hold the atomic overlap matrices of the occupied orbitals of a single determinant, so a correlated wavefunction must stop before any .int file is read.",
+      "tags": [
+        "casscf",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT reads single-determinant wavefunctions only"
+        },
+        {
+          "label": "No .int file read",
+          "type": "absent",
+          "pattern": "AIMAll \\.int files"
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-DENS2-AIMALL-INT",
+      "description": "Water, RMP2/cc-pVDZ from Gaussian 16 (the H2O-MP2-DENS2 file), AIMALL-INT with DENS 2: the .int files hold the SCF orbitals, so the MP2 density must stop before any .int file is read.",
+      "tags": [
+        "h2o",
+        "rmp2",
+        "dens",
+        "gaussian",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT",
+        "DENS"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT needs DENS 1: the \\.int files hold the SCF orbitals"
+        },
+        {
+          "label": "No .int file read",
+          "type": "absent",
+          "pattern": "AIMAll \\.int files"
+        }
+      ]
+    },
+    {
+      "name": "H2O-AIMALL-INT-NOFILES",
+      "description": "Water (the H2O-DOINT file), AIMALL-INT without the H2O-AIMALL-INT-NOFILES_atomicfiles folder that AIMAll writes: the run must stop naming the first missing .int file.",
+      "tags": [
+        "h2o",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT"
+      ],
+      "checks": [
+        {
+          "label": "Missing file named",
+          "type": "present",
+          "pattern": "AIMALL-INT: no file H2O-AIMALL-INT-NOFILES_atomicfiles/o1\\.int"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT: \\.int file missing"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,56 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.0",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0",
+    "version_date": "2026-11-12"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "CASSCF",
+    "n_basis_functions": 20,
+    "n_electrons": 4,
+    "n_alpha": 2,
+    "n_beta": 2,
+    "energy_au": -7.9411447875807788E+000,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nAIMALL-INT\n#\n",
+    "atomic_definition": {
+      "keyword": "AIMALL-INT",
+      "name": "QTAIM basins, AIMAll .int files",
+      "short_name": "QTAIM",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [3, 1],
+    "symbols": ["Li", "H"],
+    "nuclear_charges": [3.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 6.6140414400000003E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "LiH-35-CAS22-AIMALL-INT",
+    "input_file": "LiH-35-CAS22-AIMALL-INT.inp",
+    "wavefunction_file": "LiH-35-CAS22-AIMALL-INT.fchk",
+    "date": "2026-12-14T15:44:37+01:00",
+    "id": "2026-12-14T15:44:37+01:00/71db",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "AIMALL-INT reads single-determinant wavefunctions only"
+  }
+}

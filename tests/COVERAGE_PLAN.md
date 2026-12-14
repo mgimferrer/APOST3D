@@ -48,6 +48,10 @@ Don't write tests expecting these to work:
 - `LOBA` + any Hilbert-space scheme: stop.
 - `OSLO` on a multireference (CASSCF/CISD/FCI) wavefunction: stop.
 - `ENPART`/`OSLO` + `DENS` above 1: stop (`H2O-MP2-DENS2-ENPART`).
+- `AIMALL-INT` with a correlated wavefunction or `DENS` above 1: stop
+  (`LiH-35-CAS22-AIMALL-INT`, `H2O-MP2-DENS2-AIMALL-INT`). Its runs on
+  AIMAll `.int` files stay out of the suite (AIMAll output in a public
+  repository): checked by hand before a change.
 - `QTAIM`: stop, see above.
 
 ---

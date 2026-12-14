@@ -14,6 +14,8 @@
      "description": "Iterative Hirshfeld (Hirshfeld-I) partitioning",                                         "priority": "high"},
     {"id": "QTAIM",           "key": "QTAIM",             "section": "# METHOD",   "category": "partitioning",
      "description": "QTAIM gradient-path topology and basin integration",                                      "priority": "high"},
+    {"id": "AIMALL-INT",      "key": "AIMALL-INT",        "section": "# METHOD",   "category": "partitioning",
+     "description": "QTAIM atoms from the .int files of AIMAll (single determinants)",                         "priority": "medium"},
     {"id": "ALLPOINTS",       "key": "ALLPOINTS",         "section": "# METHOD",   "category": "partitioning",
      "description": "Use all grid points without density cutoff",                                              "priority": "low"},
     {"id": "NEWBEC",          "key": "NEWBEC",            "section": "# METHOD",   "category": "partitioning",
