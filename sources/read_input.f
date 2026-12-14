@@ -131,6 +131,9 @@
 
 !! QTAIM (basin grids, qtaim.f) !!
       call readchar("# METHOD","QTAIM",iqtaim)
+!! QTAIM atoms read from the .int files of AIMAll (aimint.f) !!
+      call readchar("# METHOD","AIMALL-INT",iaimint)
+      if(iaimint.eq.1) iqtaim=1
 !! plain Becke atoms (fixed empirical radii) only on request !!
       call readchar("# METHOD","BECKE",ibecke)
 
@@ -830,13 +833,13 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=12
+      integer, parameter :: nkeys=13
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM'/
+     +  'BECKE','QTAIM','AIMALL-INT'/
 
       n=0
       given=' '

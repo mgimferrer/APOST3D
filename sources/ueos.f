@@ -35,7 +35,7 @@
       use ao_matrices
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
-      use input_options_mod, only: inegefos,inegcubthr
+      use input_options_mod, only: inegefos,inegcubthr,iaimint
       use output_mod, only: print_value
       use json_mod
 
@@ -145,6 +145,14 @@
 !! threaded instead, same lesson already applied throughout effao.f.    !!
         do iicenter=1,icufr
 
+!! AIMALL-INT, no grid: sharp basins (w_F^2 = w_F), so the net overlap !!
+!! of the fragment is the sum of its S^A                               !!
+          if(iaimint.eq.1) then
+            S0=ZERO
+            do icenter=1,nfrlist(iicenter)
+              S0=S0+sat(:,:,ifrlist(icenter,iicenter))
+            end do
+          else
 !! W_A (fragment iicenter's total becke/tfvc weight at each grid point) !!
           scr=ZERO
           do ifut=1,itotps
@@ -170,6 +178,7 @@
             end do
           end do
 !$OMP END PARALLEL DO
+          end if
           call build_Smp(igr,S0,Sm,Splus,0)
 
 !! select the paired or unpaired AO density for this icase !!
@@ -263,8 +272,13 @@
 !! projected, and cnegraw keeps the raw c0 for the unweighted .fchk.     !!
 !! parallel over ii: each EFO writes only its own column of the xneg_*,  !!
 !! cneg and cnegraw arrays; c0/sat/pp0/cprojfrag shared, read-only.      !!
-            call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
-     +        c0,igr-ineg+1,igr,cprojfrag,xfitfrag)
+            if(iaimint.eq.0) then
+              call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+     +          c0,igr-ineg+1,igr,cprojfrag,xfitfrag)
+            else
+              cprojfrag(:,igr-ineg+1:igr)=c0(:,igr-ineg+1:igr)
+              xfitfrag(1:ineg)=ZERO
+            end if
 !$OMP PARALLEL DO PRIVATE(ii,iorb,icenter,jcenter,jj,kk,xx,xxx)
             do ii=1,ineg
               iorb=igr-ineg+ii
@@ -296,8 +310,13 @@
 !! weight itself) and, with GEOS, for ueos_analysis (projected, for the  !!
 !! .fchk); Fit (%) = 100*(1-xfit), per EFO                               !!
           if(iueos.eq.1.and.imaxo.gt.0) then
-            call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
-     +        c0,1,imaxo,cprojfrag,xfitfrag)
+            if(iaimint.eq.0) then
+              call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+     +          c0,1,imaxo,cprojfrag,xfitfrag)
+            else
+              cprojfrag(:,1:imaxo)=c0(:,1:imaxo)
+              xfitfrag(1:imaxo)=ZERO
+            end if
             do mu=1,imaxo
               fitp(mu)=100.0d0*(1.0d0-xfitfrag(mu))
             end do
@@ -307,7 +326,8 @@
           end do
           if(iicenter.gt.1) write(*,'(a)') ''
           call print_efo_block('Fragment',iicenter,imaxo,xmaxo,occn,
-     +      .true.,xx0,s0all,iueos.eq.1,fitp,xnetall-xmaxo,xgroall-xx0)
+     +      .true.,xx0,s0all,iueos.eq.1.and.iaimint.eq.0,fitp,
+     +      xnetall-xmaxo,xgroall-xx0)
           do kk=1,imaxo
             do mu=1,igr
               p0(mu,kk)=c0(mu,kk)
@@ -398,8 +418,8 @@
 !! of a restricted single determinant is empty (lorb(2)=0, one channel); !!
 !! a ROHF/ROKS or restricted correlated wavefunction populates it.       !!
         ctype="-GEOS-EFOs"
-        call efo_fchk_write(poolcoef(:,:,1),poolcoef(:,:,2),
-     +    lorb(2).gt.0,ctype)
+        if(iaimint.eq.0) call efo_fchk_write(poolcoef(:,:,1),
+     +    poolcoef(:,:,2),lorb(2).gt.0,ctype)
 
 !! the same EFOs before the multiplication by the fragment weight,     !!
 !! exact in the basis: w_F times each of them is its cube file         !!
@@ -458,7 +478,7 @@
 
       use output_mod, only: print_value
       use json_mod
-      use input_options_mod, only: xthresh
+      use input_options_mod, only: xthresh,iaimint
       implicit real*8(a-h,o-z)
       include 'parameter.h'
 
@@ -480,7 +500,7 @@
       logical efo_unweighted
       character*60 name0
       character*100 cfile
-      character*8 cspin
+      character*8 cspin,cblk
       character*20 ckey,cspace
       character*60 cname
       character*12 cshort
@@ -612,6 +632,16 @@
      +    'EFO(s) with net occupation below ',xminocc_neg,
      +    ' left out of the assignment'
         write(*,'(a)') ''
+!! AIMALL-INT: no fit (no grid) !!
+        if(iaimint.eq.1) then
+          write(*,'(2x,a)') 'Frag.  Net occ.  Gross occ.'
+          write(*,'(2x,a)') repeat('-',27)
+          do ii=1,nneg
+            write(*,'(2x,i5,f10.4,f12.4)') neg_frg(ii),
+     +        xnegnet_pool(ii),xneggro_pool(ii)
+          end do
+          write(*,'(2x,a)') repeat('-',27)
+        else
         write(*,'(2x,a)') 'Frag.  Net occ.  Gross occ.        Fit (%)'
         write(*,'(2x,a)') repeat('-',42)
         do ii=1,nneg
@@ -620,6 +650,7 @@
      +      100.0d0*(1.0d0-xneg_fit(neg_slot(ii),neg_frg(ii)))
         end do
         write(*,'(2x,a)') repeat('-',42)
+        end if
       end if
 
 !! pooled coefficient matrix per channel, in the sorted order above,    !!
@@ -919,13 +950,12 @@
           icol(ii)=ii
           lcol(ii)=ii.le.nwin
         end do
-        if(icase.eq.1) then
-          call json_efo_table(n,ifr,xn,.true.,xg,.true.,xf,.true.,xe,
-     +      icol,lcol,trim(cspin),'alpha')
-        else
-          call json_efo_table(n,ifr,xn,.true.,xg,.true.,xf,.true.,xe,
-     +      icol,lcol,trim(cspin),'beta')
-        end if
+!! AIMALL-INT writes no EFO file: no .fchk block, no columns !!
+        cblk='alpha'
+        if(icase.eq.2) cblk='beta'
+        if(iaimint.eq.1) cblk=' '
+        call json_efo_table(n,ifr,xn,.true.,xg,iaimint.eq.0,xf,.true.,
+     +    xe,icol,lcol,trim(cspin),trim(cblk))
         deallocate(ifr,icol,xn,xf,xg,xe,lcol)
         call json_end()
       end do
@@ -957,15 +987,16 @@
       call json_begin_object('negative_efos')
       call json_value('rows','orbital')
       call json_value('n_rows',nneg)
-      call json_value('fchk_orbitals','alpha')
+      if(iaimint.eq.0) call json_value('fchk_orbitals','alpha')
       call json_begin_array('columns')
       call json_column('fragments','Fragments',' ',0,.false.)
       call json_column('shares','Fragment shares',' ',5,.false.)
       call json_column('net','Net occupation',' ',4,.true.)
       call json_column('gross','Gross occupation',' ',4,.true.)
-      call json_column('fit_percent','Fit','%',2,.false.)
-      call json_column('fchk_column','Column in the .fchk file',' ',0,
+      if(iaimint.eq.0) call json_column('fit_percent','Fit','%',2,
      +  .false.)
+      if(iaimint.eq.0) call json_column('fchk_column',
+     +  'Column in the .fchk file',' ',0,.false.)
       call json_end()
       call json_begin_object('data')
       call json_begin_array('fragments')
@@ -980,8 +1011,8 @@
       call json_end()
       call json_vector('net',xn,nneg)
       call json_vector('gross',xg,nneg)
-      call json_vector('fit_percent',xf,nneg)
-      call json_vector('fchk_column',icol,nneg)
+      if(iaimint.eq.0) call json_vector('fit_percent',xf,nneg)
+      if(iaimint.eq.0) call json_vector('fchk_column',icol,nneg)
       call json_end()
       call json_end()
       call json_index('negative_efos','table','GEOS negative paired '//
@@ -1009,10 +1040,13 @@
       call json_value('rmsd',xrmsd)
       call json_index('rmsd','scalar','RMSD of the GEOS electron '//
      +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
-      cfile=trim(name0)//'-GEOS-EFOs.fchk'
-      cfile=cfile(index(cfile,'/',back=.true.)+1:)
-      call json_value('orbital_file',trim(cfile))
-      call json_value('orbital_file_id',json_run_id())
+!! AIMALL-INT: no EFO file (no grid) !!
+      if(iaimint.eq.0) then
+        cfile=trim(name0)//'-GEOS-EFOs.fchk'
+        cfile=cfile(index(cfile,'/',back=.true.)+1:)
+        call json_value('orbital_file',trim(cfile))
+        call json_value('orbital_file_id',json_run_id())
+      end if
       if(efo_unweighted()) then
         cfile=trim(name0)//'-GEOS-EFOs-unweighted.fchk'
         cfile=cfile(index(cfile,'/',back=.true.)+1:)

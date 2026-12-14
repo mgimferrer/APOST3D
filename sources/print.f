@@ -275,7 +275,9 @@
       if(inewbec.eq.1.and.itfvc.ne.1) cbuf=trim(cbuf)//'; NEWBEC'
       if(ihirsh.eq.1) cbuf=trim(cbuf)//'; HIRSH (Hirshfeld)'
       if(ihirsh.eq.2) cbuf=trim(cbuf)//'; HIRSH-IT (iterative Hirshfeld)'
-      if(iqtaim.eq.1) cbuf=trim(cbuf)//'; QTAIM'
+      if(iqtaim.eq.1.and.iaimint.eq.0) cbuf=trim(cbuf)//'; QTAIM'
+      if(iaimint.eq.1) cbuf=trim(cbuf)//
+     +  '; AIMALL-INT (QTAIM, AIMAll .int files)'
       if(len_trim(cbuf).gt.0) call print_value('Atomic definition',
      +  trim(adjustl(cbuf(3:))))
       if(imulli.ge.1) then
@@ -542,7 +544,7 @@
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
       use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
-     +  iqtaim
+     +  iqtaim,iaimint
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -583,6 +585,10 @@
         ckey='HIRSH-IT'
         cname='Iterative Hirshfeld'
         cshort='Hirshfeld-I'
+      else if(iaimint.eq.1) then
+        ckey='AIMALL-INT'
+        cname='QTAIM basins, AIMAll .int files'
+        cshort='QTAIM'
       else if(iqtaim.eq.1) then
         ckey='QTAIM'
         cname='QTAIM basins of the density'
@@ -1369,6 +1375,7 @@
       use basis_set
       use ao_matrices
       use integration_grid, only: core_moved
+      use input_options_mod, only: iaimint
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1473,6 +1480,8 @@
           write(naim,*) 'Using Becke-rho atomic definition '
         else if(iopt(14).eq.1.and.iopt(31).eq.1) then
           write(naim,*) 'Using TFVC atomic definition '
+        else if(iaimint.eq.1) then
+          write(naim,*) 'Using QTAIM atomic definition (AIMAll .int) '
         else if(iopt(16).eq.1) then
           write(naim,*) 'Using QTAIM atomic definition '
         else
@@ -2102,13 +2111,14 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       logical function efo_unweighted()
-      use input_options_mod, only: imulli
+      use input_options_mod, only: imulli,iaimint
       implicit none
       integer :: iopt(200),ierf
       real*8 :: aerf
       common /iops/iopt
       common /erf/aerf,ierf
       efo_unweighted=imulli.eq.0.and.iopt(6).eq.0.and.ierf.ne.1
+     +  .and.iaimint.eq.0
       end
 
 !! ***** !!
@@ -2124,7 +2134,7 @@
 !! ----------------------------------------------------------------------
       subroutine print_efo_files(ctype)
       use output_mod, only: print_value
-      use input_options_mod, only: imulli
+      use input_options_mod, only: imulli,iaimint
       implicit none
       character(len=*), intent(in) :: ctype
       character*60 :: name0
@@ -2137,6 +2147,15 @@
       cfile=trim(name0)//trim(ctype)//'.fchk'
       cfile=cfile(index(cfile,'/',back=.true.)+1:)
       write(*,'(a)') ''
+!! AIMALL-INT has no grid: an EFO times its basin has no AO expansion !!
+      if(iaimint.eq.1) then
+        call print_value('EFO file (.fchk)','none with AIMALL-INT')
+        write(*,'(2x,a)') 'The EFOs cannot be visualized with '//
+     +    'AIMALL-INT: the AIMAll basins are known only'
+        write(*,'(2x,a)') 'through their atomic overlap matrices. '//
+     +    'Use QTAIM for EFO files.'
+        return
+      end if
       call print_value('EFO file (.fchk)',trim(cfile))
       if(imulli.ne.0) return
       if(efo_unweighted()) then

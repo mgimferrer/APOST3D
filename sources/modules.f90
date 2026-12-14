@@ -1674,7 +1674,9 @@
    integer :: ibecke,itfvcdef
 
 !! QTAIM !!
-   integer :: iqtaim
+!! iaimint -> AIMALL-INT: QTAIM atoms from the .int files of AIMAll (sets
+!!            iqtaim too, the grid is skipped)
+   integer :: iqtaim,iaimint
 
 !! miscellaneous / integration control !!
    integer :: iopop,idoint,ilaplacian,ielcount, &

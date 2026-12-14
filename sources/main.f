@@ -190,6 +190,8 @@
       end if
 !! QTAIM atoms come from basin grids: no cube files (their fragment !!
 !! weights) and no DFT-DM1 (its own grid)                            !!
+      if(iaimint.eq.1.and.icube.ne.0)
+     +  call apost_stop('Cant do CUBE with AIMALL-INT')
       if(iqtaim.eq.1.and.icube.ne.0)
      +  call apost_stop('Cant do CUBE with QTAIM')
       if(iqtaim.eq.1.and.idftdm1.ne.0)
@@ -219,6 +221,19 @@
       if(imulli.ne.0.and.ipolar.ne.0)
      +  call apost_stop('POLAR needs a real-space AIM (e.g. TFVC)')
       if(iqtaim.ne.0.and.ienpart.ne.0) call apost_stop('Cant do ENPART with QTAIM')
+!! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
+!! of a single determinant and no grid: no other density, no position  !!
+!! integrals over the basins                                            !!
+      if(iaimint.eq.1) then
+        if(iposthf.eq.1.or.icorr.ne.0) call apost_stop('AIMALL-INT '//
+     +    'reads single-determinant wavefunctions only')
+        if(ndens0.gt.1) call apost_stop('AIMALL-INT needs DENS 1: '//
+     +    'the .int files hold the SCF orbitals')
+        if(ipolar.ne.0) call apost_stop('Cant do POLAR with AIMALL-INT')
+        if(ioslo.ne.0) call apost_stop('Cant do OSLO with AIMALL-INT')
+        if(ieoscent.ne.0)
+     +    call apost_stop('Cant do OS-CENTROID with AIMALL-INT')
+      end if
       if(ieos.eq.1.and.idoat.eq.1) call apost_stop('Cant do EOS with DOATOMS')
 !! GEOS/EFFAO-U (ieffao=3) exist only on the real-space fragment path   !!
 !! (effao3d_u), not with Hilbert-space atoms or DOATOMS                  !!
@@ -524,6 +539,23 @@
           call print_value('Hilbert-space atoms','weighted Lowdin basis')
           call tolow2(sat)
         end if
+
+!! QTAIM atoms from the .int files of AIMAll: no grid. The grid arrays  !!
+!! of the calls below are allocated with one point, never used          !!
+      else if(iaimint.eq.1) then
+        call print_box('SETTING ATOMIC DEFINITION')
+        itotps=1
+        allocate (wp(1),omp(1),omp2(1,nat),chp(1,ndim),rho(1))
+        allocate (pcoord(1,3),ibaspoint(1))
+        wp=ZERO
+        omp=ZERO
+        omp2=ZERO
+        chp=ZERO
+        rho=ZERO
+        pcoord=ZERO
+        ibaspoint=0
+        allocate (sat(ndim,ndim,nat))
+        call aimint_sat(ndim,nat,sat,namepat)
 
       else
 
