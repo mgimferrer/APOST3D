@@ -879,7 +879,10 @@
 !! is no known attractor has found a non-nuclear attractor, which is
 !! located (cp_newton) and added. The paths run in parallel over the
 !! bond points, their ends are then taken in the order of the bond
-!! points.
+!! points. The bond path length is the length of both paths, each with
+!! its first 0.02 bohr and the straight stretch from where it stopped
+!! (inside the capture sphere of its attractor, at most 0.05 bohr) to the
+!! attractor.
 !! arguments: none (reads and fills qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -888,7 +891,7 @@
       implicit none
 !! start of each path, along the bond direction (bohr) !!
       double precision, parameter :: dstart=0.02d0
-      double precision, allocatable :: work(:),xe(:,:,:)
+      double precision, allocatable :: work(:),xe(:,:,:),sl(:,:)
       integer, allocatable :: ie(:,:),is(:,:)
       double precision :: xn(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
       integer :: i,k,icp,nbond,nstep,rho_lwork
@@ -896,11 +899,11 @@
       external rho_lwork
 
       nbond=ncp
-      allocate(xe(3,2,nbond),ie(2,nbond),is(2,nbond))
+      allocate(xe(3,2,nbond),ie(2,nbond),is(2,nbond),sl(2,nbond))
       is=0
 
-!! the paths: bond point i writes only its own xe, ie and is; the list !!
-!! of critical points is only read (the capture spheres of gp_trace)   !!
+!! the paths: bond point i writes only its own xe, ie, is and sl; the !!
+!! list of critical points is only read (capture spheres of gp_trace) !!
 !$OMP PARALLEL PRIVATE(i,k,rho,g,h,b,u,xs,nstep,work)
       allocate(work(rho_lwork()))
 !$OMP DO SCHEDULE(DYNAMIC,1)
@@ -911,7 +914,8 @@
         call sym3_eig(h,b,u)
         do k=1,2
           xs=cp_xyz(:,i)+dble(3-2*k)*dstart*u(:,3)
-          call gp_trace(xs,xe(:,k,i),ie(k,i),is(k,i),nstep,work)
+          call gp_trace(xs,xe(:,k,i),ie(k,i),is(k,i),nstep,sl(k,i),
+     +      work)
         end do
       end do
 !$OMP END DO
@@ -921,6 +925,7 @@
 !! their ends, in order: a known attractor, or a new maximum !!
       allocate(work(rho_lwork()))
       do i=1,nbond
+        if(is(1,i).eq.0) cycle
         do k=1,2
           if(is(k,i).eq.1) then
             cp_ends(k,i)=ie(k,i)
@@ -931,8 +936,454 @@
             if(cp_sig(icp).eq.-3) cp_ends(k,i)=icp
           end if
         end do
+!! the bond path length, once both ends are known !!
+        if(all(cp_ends(:,i).ne.0)) then
+          cp_bpl(i)=0.0d0
+          do k=1,2
+            cp_bpl(i)=cp_bpl(i)+dstart+sl(k,i)+
+     +        norm2(cp_xyz(:,cp_ends(k,i))-xe(:,k,i))
+          end do
+        end if
       end do
-      deallocate(work,xe,ie,is)
+      deallocate(work,xe,ie,is,sl)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: cp_rings
+!! The atoms around every ring and cage critical point (run after
+!! beta_setup). A ring point lies in its ring surface, spanned near it by
+!! the eigenvectors of its two positive Hessian eigenvalues, and the
+!! uphill gradient paths of that surface end at the atoms of the ring,
+!! each atom owning one arc of start angles. 72 paths start 0.05 bohr
+!! away, every 5 degrees. Two different curvatures in the plane bend the
+!! paths towards the steeper direction and can shrink an atom's arc far
+!! below 5 degrees, so wherever two neighbours in angle are not joined
+!! by a bond critical point (two neighbours around a ring always are),
+!! the angle between them is bisected until the atoms in between are
+!! found. The ring is printed from its lowest atom number towards the
+!! lower of that atom's two neighbours, the same on every machine (the
+!! sign of an eigenvector is arbitrary). A cage is bounded by rings: the
+!! downhill path from a ring point along its negative curvature ends at a
+!! cage point (cp_descend) or leaves the molecule, and the atoms around a
+!! cage are those of its rings, by atom number. When the two curvatures
+!! differ too much (weak contacts, metal-carbon rings), some arcs fall
+!! below what the bisection resolves: a ring is kept only when it closes
+!! (at least 3 atoms, every two neighbours bonded), a cage only when all
+!! its rings are kept, else cp_nring is -1 (not determined). At most
+!! cp_maxring atoms are kept. The ring points run in parallel, each writes only its own
+!! column and its own two cage ends.
+!! arguments: none (reads qtaim_mod, fills cp_nring and cp_ring)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine cp_rings()
+      use qtaim_mod
+      implicit none
+      integer, parameter :: nray=72, mmax=240, maxbis=60
+      double precision, parameter :: dstart=0.05d0, thmin=1.0d-12
+      double precision, allocatable :: work(:)
+      integer, allocatable :: icage(:,:)
+      double precision :: rho,g(3),h(3,3),b(3),u(3,3),th,pi
+      double precision :: ang(mmax),lo,hi,ttwo
+      integer :: ia(mmax),iseq(mmax),itmp(mmax)
+      integer :: i,k,kn,j,m,n,i0,iat,ia1,ia2,it,ic,rho_lwork,qtp_ring_end
+      logical :: found,qtp_bonded
+      external rho_lwork,qtp_ring_end,qtp_bonded
+
+      if(allocated(cp_nring)) deallocate(cp_nring,cp_ring)
+      allocate(cp_nring(ncp),cp_ring(cp_maxring,ncp),icage(2,ncp))
+      cp_nring=0
+      cp_ring=0
+      icage=0
+      pi=4.0d0*atan(1.0d0)
+      ttwo=2.0d0*pi
+
+!! ring point i writes only cp_nring(i), cp_ring(:,i) and icage(:,i); !!
+!! the list of critical points is only read                           !!
+!$OMP PARALLEL PRIVATE(i,k,kn,j,m,n,i0,iat,ia1,ia2,it,rho,g,h,b,u,
+!$OMP+  th,ang,lo,hi,ia,iseq,itmp,found,work)
+      allocate(work(rho_lwork()))
+!$OMP DO SCHEDULE(DYNAMIC,1)
+      do i=1,ncp
+        if(cp_sig(i).ne.1) cycle
+        call rho_at_point(cp_xyz(:,i),2,rho,g,h,work)
+        call sym3_eig(h,b,u)
+!! the 72 starts !!
+        m=0
+        do k=1,nray
+          th=ttwo*dble(k-1)/dble(nray)
+          iat=qtp_ring_end(i,th,u,dstart,work)
+          if(iat.eq.0) cycle
+          m=m+1
+          ang(m)=th
+          ia(m)=iat
+        end do
+!! neighbours in angle that are not bonded: bisect between them !!
+        k=1
+        do while(k.le.m.and.m.lt.mmax)
+          kn=mod(k,m)+1
+          ia1=ia(k)
+          ia2=ia(kn)
+          if(ia1.eq.ia2.or.qtp_bonded(ia1,ia2)) then
+            k=k+1
+            cycle
+          end if
+          lo=ang(k)
+          hi=ang(kn)
+          if(kn.le.k) hi=hi+ttwo
+          found=.false.
+          do it=1,maxbis
+            if(hi-lo.lt.thmin) exit
+            th=0.5d0*(lo+hi)
+            iat=qtp_ring_end(i,th,u,dstart,work)
+            if(iat.eq.ia2) then
+              hi=th
+            else if(iat.eq.ia1.or.iat.eq.0) then
+              lo=th
+            else
+!! a new atom between the two: insert it after k, check (k, new) next !!
+              do j=m,k+1,-1
+                ang(j+1)=ang(j)
+                ia(j+1)=ia(j)
+              end do
+              ang(k+1)=th
+              ia(k+1)=iat
+              m=m+1
+              found=.true.
+              exit
+            end if
+          end do
+          if(.not.found) k=k+1
+        end do
+!! the distinct atoms in angular order !!
+        n=0
+        do k=1,m
+          if(any(iseq(1:n).eq.ia(k))) cycle
+          n=n+1
+          iseq(n)=ia(k)
+        end do
+        if(n.gt.2) then
+!! from the lowest atom, towards its lower neighbour !!
+          i0=minloc(iseq(1:n),1)
+          do j=1,n
+            itmp(j)=iseq(mod(i0-1+j-1,n)+1)
+          end do
+          if(itmp(n).lt.itmp(2)) then
+            iseq(1)=itmp(1)
+            do j=2,n
+              iseq(j)=itmp(n+2-j)
+            end do
+          else
+            iseq(1:n)=itmp(1:n)
+          end if
+        end if
+!! kept only when it closes !!
+        found=n.ge.3
+        do j=1,n
+          if(.not.found) exit
+          found=qtp_bonded(iseq(j),iseq(mod(j,n)+1))
+        end do
+        if(found) then
+          cp_nring(i)=min(n,cp_maxring)
+          cp_ring(1:cp_nring(i),i)=iseq(1:cp_nring(i))
+        else
+          cp_nring(i)=-1
+        end if
+!! the cage points below the ring, on both sides !!
+        call cp_descend(cp_xyz(:,i)+dstart*u(:,1),icage(1,i),work)
+        call cp_descend(cp_xyz(:,i)-dstart*u(:,1),icage(2,i),work)
+      end do
+!$OMP END DO
+      deallocate(work)
+!$OMP END PARALLEL
+
+!! a cage: the atoms of its rings, by atom number !!
+      do ic=1,ncp
+        if(cp_sig(ic).ne.3) cycle
+        n=0
+        found=.true.
+        do i=1,ncp
+          if(cp_sig(i).ne.1) cycle
+          if(icage(1,i).ne.ic.and.icage(2,i).ne.ic) cycle
+          if(cp_nring(i).lt.0) found=.false.
+          do k=1,cp_nring(i)
+            iat=cp_ring(k,i)
+            if(any(iseq(1:n).eq.iat)) cycle
+            if(n.eq.mmax) exit
+            n=n+1
+            iseq(n)=iat
+          end do
+        end do
+        do j=2,n
+          iat=iseq(j)
+          k=j-1
+          do while(k.ge.1)
+            if(iseq(k).le.iat) exit
+            iseq(k+1)=iseq(k)
+            k=k-1
+          end do
+          iseq(k+1)=iat
+        end do
+        if(found.and.n.ge.3) then
+          cp_nring(ic)=min(n,cp_maxring)
+          cp_ring(1:cp_nring(ic),ic)=iseq(1:cp_nring(ic))
+        else
+          cp_nring(ic)=-1
+        end if
+      end do
+      deallocate(icage)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: qtp_ring_end
+!! The atom at the end of the uphill gradient path that starts at a
+!! distance d from ring point i, at the angle th in the plane of the
+!! eigenvectors u(:,2) and u(:,3) of its Hessian. 0 when the path ends at
+!! no atom.
+!! arguments:
+!!   i    (in)    the ring critical point
+!!   th   (in)    the angle (radian)
+!!   u    (in)    (3,3) the Hessian eigenvectors at the ring point
+!!   d    (in)    the distance of the start (bohr)
+!!   work (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      integer function qtp_ring_end(i,th,u,d,work)
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: i
+      double precision, intent(in) :: th,u(3,3),d
+      double precision, intent(inout) :: work(*)
+      double precision :: xs(3),xe(3),slen
+      integer :: iend,istat,nstep
+
+      qtp_ring_end=0
+      xs=cp_xyz(:,i)+d*(cos(th)*u(:,2)+sin(th)*u(:,3))
+      call gp_trace(xs,xe,iend,istat,nstep,slen,work)
+      if(istat.eq.1) qtp_ring_end=cp_atom(iend)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: qtp_bonded
+!! True when a bond critical point joins atoms a and b.
+!! arguments:
+!!   a, b (in) the two atoms
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      logical function qtp_bonded(a,b)
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: a,b
+      integer :: i,a1,a2
+
+      qtp_bonded=.false.
+      do i=1,ncp
+        if(cp_sig(i).ne.-1) cycle
+        if(any(cp_ends(:,i).eq.0)) cycle
+        a1=cp_atom(cp_ends(1,i))
+        a2=cp_atom(cp_ends(2,i))
+        if((a1.eq.a.and.a2.eq.b).or.(a1.eq.b.and.a2.eq.a)) then
+          qtp_bonded=.true.
+          return
+        end if
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: cp_descend
+!! Follows the gradient path of the density downhill from a point, in
+!! fixed Runge-Kutta 4 steps of 0.02 bohr along -grad rho/|grad rho|,
+!! until it comes within 0.1 bohr of a cage critical point (a minimum of
+!! the density), the density falls below 1e-8 (out of the molecule) or
+!! 40 bohr have been traced.
+!! arguments:
+!!   x0   (in)    (3) the starting point (bohr)
+!!   ic   (out)   the cage critical point reached, 0 if none
+!!   work (inout) work array of rho_at_point
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine cp_descend(x0,ic,work)
+      use qtaim_mod
+      implicit none
+      double precision, intent(in) :: x0(3)
+      integer, intent(out) :: ic
+      double precision, intent(inout) :: work(*)
+      double precision, parameter :: hstep=0.02d0, rcap=0.1d0,
+     +  rhoend=1.0d-8
+      integer, parameter :: maxstep=2000
+      double precision :: x(3),k1(3),k2(3),k3(3),k4(3),rho,g(3),h(3,3)
+      integer :: istep,j
+      logical :: stall
+
+      ic=0
+      x=x0
+      do istep=1,maxstep
+        do j=1,ncp
+          if(cp_sig(j).ne.3) cycle
+          if(norm2(x-cp_xyz(:,j)).lt.rcap) then
+            ic=j
+            return
+          end if
+        end do
+        call rho_at_point(x,0,rho,g,h,work)
+        if(rho.lt.rhoend) return
+        call gp_dir(x,k1,stall,work)
+        if(stall) return
+        call gp_dir(x-0.5d0*hstep*k1,k2,stall,work)
+        call gp_dir(x-0.5d0*hstep*k2,k3,stall,work)
+        call gp_dir(x-hstep*k3,k4,stall,work)
+        x=x-hstep*(k1+2.0d0*k2+2.0d0*k3+k4)/6.0d0
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qtaim_topology_print
+!! The bond critical points (one line each: the two atoms, rho, its
+!! Laplacian, the ellipticity lambda1/lambda2 - 1 of the two negative
+!! Hessian eigenvalues, the bond path length and the distance between the
+!! two attractors, both in Angstrom), sorted by atom pair, then the ring
+!! and cage critical points (rho, its Laplacian and the atoms around
+!! them, cp_rings, or "not determined"). The attractor of an H atom can lie a few hundredths
+!! of an Angstrom from its nucleus in a Gaussian basis set (no cusp).
+!! arguments: none (reads qtaim_mod)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qtaim_topology_print()
+      use basis_set, only: natoms
+      use elements_mod, only: element_symbol
+      use qtaim_mod
+      implicit none
+      double precision, parameter :: toang=0.52917721067d0
+      integer, parameter :: maxline=78
+      integer, allocatable :: ib(:),iz(:)
+      double precision, allocatable :: zeff(:)
+      character(len=8), allocatable :: lab(:)
+      character(len=300) :: cline
+      character(len=4) :: ctype
+      integer :: i,j,k,n,a1,a2,b1,b2,nrc,nr,nc,ll
+      double precision :: ell,dist
+
+      allocate(iz(natoms),zeff(natoms),lab(natoms),ib(ncp))
+      call atom_nuclear_charges(natoms,iz,zeff)
+      do i=1,natoms
+        write(lab(i),'(a,i0)') trim(adjustl(element_symbol(iz(i)))),i
+      end do
+
+!! bond critical points with both ends, by atom pair !!
+      n=0
+      do i=1,ncp
+        if(cp_sig(i).ne.-1) cycle
+        if(any(cp_ends(:,i).eq.0)) cycle
+        if(cp_atom(cp_ends(1,i)).eq.0.or.cp_atom(cp_ends(2,i)).eq.0)
+     +    cycle
+        n=n+1
+        ib(n)=i
+      end do
+      do j=2,n
+        i=ib(j)
+        call qtp_pair(i,a1,a2)
+        k=j-1
+        do while(k.ge.1)
+          call qtp_pair(ib(k),b1,b2)
+          if(b1.lt.a1.or.(b1.eq.a1.and.b2.le.a2)) exit
+          ib(k+1)=ib(k)
+          k=k-1
+        end do
+        ib(k+1)=i
+      end do
+
+      call print_box('BOND CRITICAL POINTS')
+      write(*,'(2x,a)') 'Density and Laplacian in au, distances in '//
+     +  'Angstrom'
+      write(*,'(a)') ''
+      write(*,'(2x,a13,a11,a12,a10,2a12)') 'Atoms        ','rho',
+     +  'lap(rho)','ellip.','path (A)','dist (A)'
+      do j=1,n
+        i=ib(j)
+        call qtp_pair(i,a1,a2)
+        ell=cp_eig(1,i)/cp_eig(2,i)-1.0d0
+        dist=norm2(cp_xyz(:,cp_ends(1,i))-cp_xyz(:,cp_ends(2,i)))
+        write(*,'(2x,a5,a3,a5,f11.6,f12.6,f10.4,2f12.6)') lab(a1),
+     +    ' - ',lab(a2),cp_rho(i),cp_lap(i),ell,cp_bpl(i)*toang,
+     +    dist*toang
+      end do
+
+!! ring and cage critical points !!
+      nrc=0
+      do i=1,ncp
+        if(cp_sig(i).eq.1.or.cp_sig(i).eq.3) nrc=nrc+1
+      end do
+      if(nrc.gt.0.and.allocated(cp_nring)) then
+        call print_box('RING AND CAGE CRITICAL POINTS')
+        write(*,'(2x,a)') 'Density and Laplacian in au, the atoms '//
+     +    'around each point'
+        write(*,'(a)') ''
+        write(*,'(2x,a10,a11,a12,3x,a)') 'Point     ','rho',
+     +    'lap(rho)','Atoms'
+        nr=0
+        nc=0
+        do i=1,ncp
+          if(cp_sig(i).ne.1.and.cp_sig(i).ne.3) cycle
+          if(cp_sig(i).eq.1) then
+            nr=nr+1
+            write(ctype,'(i4)') nr
+            cline='Ring'//ctype
+          else
+            nc=nc+1
+            write(ctype,'(i4)') nc
+            cline='Cage'//ctype
+          end if
+          write(cline(10:),'(f12.6,f12.6)') cp_rho(i),cp_lap(i)
+          ll=len_trim(cline)+4
+          if(cp_nring(i).lt.0) cline(ll:)='not determined'
+          do k=1,cp_nring(i)
+            if(ll+len_trim(lab(cp_ring(k,i))).gt.maxline) then
+              write(*,'(2x,a)') trim(cline)
+              cline=' '
+              ll=37
+            end if
+            cline(ll:)=trim(lab(cp_ring(k,i)))
+            ll=ll+len_trim(lab(cp_ring(k,i)))+1
+          end do
+          write(*,'(2x,a)') trim(cline)
+        end do
+      end if
+      deallocate(iz,zeff,lab,ib)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qtp_pair
+!! The two atoms a bond critical point joins, the lower number first.
+!! arguments:
+!!   i      (in)  the bond critical point
+!!   a1, a2 (out) its atoms
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qtp_pair(i,a1,a2)
+      use qtaim_mod
+      implicit none
+      integer, intent(in) :: i
+      integer, intent(out) :: a1,a2
+
+      a1=min(cp_atom(cp_ends(1,i)),cp_atom(cp_ends(2,i)))
+      a2=max(cp_atom(cp_ends(1,i)),cp_atom(cp_ends(2,i)))
 
       end
 
@@ -1028,6 +1479,7 @@
       integer, intent(out) :: icp
       double precision, parameter :: dsame=1.0d-4, bdeg=1.0d-10
       double precision, allocatable :: tx(:,:),tr(:),tl(:),te(:,:),tb(:)
+      double precision, allocatable :: tp(:)
       integer, allocatable :: ts(:),ta(:),tn(:,:)
       double precision :: rho,g(3),h(3,3),b(3),u(3,3)
       integer :: i,cap
@@ -1044,7 +1496,7 @@
       cap=size(cp_sig)
       if(ncp.eq.cap) then
         allocate(tx(3,2*cap),tr(2*cap),tl(2*cap),te(3,2*cap),ts(2*cap),
-     +    ta(2*cap),tn(2,2*cap),tb(2*cap))
+     +    ta(2*cap),tn(2,2*cap),tb(2*cap),tp(2*cap))
         tx(:,1:ncp)=cp_xyz(:,1:ncp)
         tr(1:ncp)=cp_rho(1:ncp)
         tl(1:ncp)=cp_lap(1:ncp)
@@ -1053,6 +1505,7 @@
         ta(1:ncp)=cp_atom(1:ncp)
         tn(:,1:ncp)=cp_ends(:,1:ncp)
         tb(1:ncp)=cp_beta(1:ncp)
+        tp(1:ncp)=cp_bpl(1:ncp)
         call move_alloc(tx,cp_xyz)
         call move_alloc(tr,cp_rho)
         call move_alloc(tl,cp_lap)
@@ -1061,6 +1514,7 @@
         call move_alloc(ta,cp_atom)
         call move_alloc(tn,cp_ends)
         call move_alloc(tb,cp_beta)
+        call move_alloc(tp,cp_bpl)
       end if
 
       call rho_at_point(x,2,rho,g,h,work)
@@ -1074,6 +1528,7 @@
       cp_ends(:,icp)=0
       cp_atom(icp)=0
       cp_beta(icp)=0.0d0
+      cp_bpl(icp)=0.0d0
       if(any(abs(b).lt.bdeg)) then
         cp_sig(icp)=0
       else
@@ -1097,9 +1552,11 @@
       integer, parameter :: cap=64
 
       if(allocated(cp_sig)) deallocate(cp_xyz,cp_rho,cp_lap,cp_eig,
-     +  cp_sig,cp_atom,cp_ends,cp_beta)
+     +  cp_sig,cp_atom,cp_ends,cp_beta,cp_bpl)
+      if(allocated(cp_nring)) deallocate(cp_nring,cp_ring)
       allocate(cp_xyz(3,cap),cp_rho(cap),cp_lap(cap),cp_eig(3,cap),
-     +  cp_sig(cap),cp_atom(cap),cp_ends(2,cap),cp_beta(cap))
+     +  cp_sig(cap),cp_atom(cap),cp_ends(2,cap),cp_beta(cap),
+     +  cp_bpl(cap))
       ncp=0
       cp_ph_ok=.false.
 
@@ -1153,14 +1610,15 @@
 !!                 in vanishing density (rho < 1e-10), 4 failed (longer
 !!                 than 50 bohr, 20000 steps or 20 pushes)
 !!   nstep (out)   integration steps taken (accepted and rejected)
+!!   slen  (out)   length of the path traced (bohr), pushes included
 !!   work  (inout) work array of rho_at_point
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine gp_trace(x0,x,iend,istat,nstep,work)
+      subroutine gp_trace(x0,x,iend,istat,nstep,slen,work)
       use qtaim_mod
       implicit none
       double precision, intent(in) :: x0(3)
-      double precision, intent(out) :: x(3)
+      double precision, intent(out) :: x(3),slen
       integer, intent(out) :: iend,istat,nstep
       double precision, intent(inout) :: work(*)
       double precision, parameter :: hmin=1.0d-8, hmax=0.3d0,
@@ -1191,6 +1649,7 @@
       nstep=0
       npush=0
       s=0.0d0
+      slen=0.0d0
       h=0.05d0
       call rho_at_point(x,1,rho,g,hs,work)
       if(rho.lt.1.0d-10) then
@@ -1199,6 +1658,7 @@
       end if
 
       do
+        slen=s+1.0d-4*dble(npush)
         iend=gp_capture(x)
         if(iend.gt.0) then
           istat=1
@@ -1339,7 +1799,7 @@
       double precision, parameter :: rmin=0.02d0
       double precision, allocatable :: work(:),rbeta(:)
       double precision :: px(nleb),py(nleb),pz(nleb),pw(nleb),x(3),xe(3)
-      double precision :: dmin,r,rot(3,3)
+      double precision :: dmin,r,rot(3,3),slen
       integer :: rho_lwork,i,j,k,n,iend,istat,nstep,ishrink
       logical :: ok
       external rho_lwork
@@ -1360,7 +1820,7 @@
 !! paths see the list of critical points unchanged (cp_beta stays zero   !!
 !! until every radius is known)                                          !!
 !$OMP PARALLEL PRIVATE(i,j,k,dmin,r,ishrink,ok,x,xe,iend,istat,nstep,
-!$OMP+  work)
+!$OMP+  slen,work)
       allocate(work(rho_lwork()))
 !$OMP DO SCHEDULE(DYNAMIC,1)
       do i=1,ncp
@@ -1377,7 +1837,7 @@
           ok=.true.
           do k=1,nleb
             x=cp_xyz(:,i)+r*(/px(k),py(k),pz(k)/)
-            call gp_trace(x,xe,iend,istat,nstep,work)
+            call gp_trace(x,xe,iend,istat,nstep,slen,work)
             if(istat.ne.1.or.iend.ne.i) then
               ok=.false.
               exit
@@ -1682,11 +2142,11 @@
       logical, intent(out) :: inside
       integer, intent(inout) :: ntrace,nfail
       double precision, intent(inout) :: work(*)
-      double precision :: x(3),xe(3)
+      double precision :: x(3),xe(3),slen
       integer :: iend,istat,nstep
 
       x=coord(:,ia)+t*u
-      call gp_trace(x,xe,iend,istat,nstep,work)
+      call gp_trace(x,xe,iend,istat,nstep,slen,work)
       ntrace=ntrace+1
       if(istat.eq.2.or.istat.eq.4) nfail=nfail+1
       inside=(istat.eq.1.and.iend.eq.iatt)
@@ -1891,6 +2351,7 @@
       call cp_search()
       call cp_check()
       call beta_setup()
+      call cp_rings()
       call system_clock(t1)
       ncount=0
       do i=1,ncp

@@ -638,10 +638,19 @@
 !! cp_beta   -> (ncp) radius of the beta-sphere of an attractor (beta_setup),
 !!              a sphere whose every point traces back to it; 0 until set
 !!              and for the other types
+!! cp_bpl    -> (ncp) length of the bond path of a bond critical point
+!!              (bohr), the two gradient paths to its attractors; 0 for the
+!!              other types
+!! cp_nring  -> (ncp) number of atoms around a ring or cage critical point
+!!              (cp_rings), 0 for the other types, -1 when not determined
+!! cp_ring   -> (cp_maxring,ncp) those atoms: in order around a ring, by
+!!              atom number around a cage
+   INTEGER, PARAMETER :: cp_maxring=32
    INTEGER :: ncp=0
    LOGICAL :: cp_ph_ok=.false.
    DOUBLE PRECISION, ALLOCATABLE :: cp_xyz(:,:), cp_rho(:), cp_lap(:)
-   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:), cp_beta(:)
+   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:), cp_beta(:), cp_bpl(:)
+   INTEGER, ALLOCATABLE :: cp_nring(:), cp_ring(:,:)
 !! Gradient paths (gp_trace): local error allowed per integration step
 !! (bohr) and the capture radius of an attractor without a beta-sphere
    DOUBLE PRECISION :: gp_tol=1.0d-6

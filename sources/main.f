@@ -618,6 +618,8 @@
 !! Integrate atomic overlap by default !!
         allocate (sat(ndim,ndim,nat))
         call numint_sat(ndim,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+!! QTAIM: the bond, ring and cage critical points !!
+        if(iqtaim.eq.1) call qtaim_topology_print()
 
       end if
 !! end of preparation for numerical integrations !!
