@@ -77,6 +77,7 @@ The same kind of quantity always has the same number of decimals:
 | Oxidation states | 2 |
 | Reliability index R (%) | 3 |
 | OSLO FOLI values | 5 |
+| GEOS RSD and Delta RSD | 5 |
 | Fit and recovery percentages | 2 |
 
 ## Tables
@@ -94,7 +95,7 @@ The same kind of quantity always has the same number of decimals:
 - A header line, a rule, the rows, a closing rule. Rules are exactly as
   wide as the table.
 - Column headings are right-aligned over their numbers.
-- A missing value is printed as `-`.
+- A missing value is printed as `-` (also in a `label : value` line, right-aligned like the number it stands for).
 - A `Total` row says what it adds up when it is not the plain sum of the
   column (for example, a matrix total over the upper triangle including
   the diagonal).
