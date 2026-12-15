@@ -729,6 +729,10 @@
      +    'Frag.  Unpaired     RMSD  Result'
         write(*,'(2x,a)') repeat('-',71)
       end if
+!! runner-up: the neighbouring assignment, one pair more or less split, !!
+!! i.e. the lower of the RSD before the last accepted move and the RSD  !!
+!! of the rejected try. Undefined (negative) while no move was tried.   !!
+      xrunner=-ONE
       itry=0
       do while(npair.gt.0)
         tmp_elec_id(npair,1)=ZERO
@@ -751,11 +755,13 @@
      +      iorbat(nunp+1,2),elec2(nunp+1,2),iorbat(nunp+2,2),
      +      elec2(nunp+2,2),xrsd2,'accepted'
           elec_id=tmp_elec_id
+          xrunner=xrsd
           xrsd=xrsd2
         else
           write(*,100) itry,iorbat(npair,1),elec2(npair,1),
      +      iorbat(nunp+1,2),elec2(nunp+1,2),iorbat(nunp+2,2),
      +      elec2(nunp+2,2),xrsd2,'rejected'
+          if(xrunner.lt.ZERO.or.xrsd2.lt.xrunner) xrunner=xrsd2
           go to 69
         end if
 
@@ -765,6 +771,11 @@
 69    continue
       if(itry.gt.0) write(*,'(2x,a)') repeat('-',71)
       call print_value('RMSD of the electron assignment',xrsd,5)
+      if(xrunner.ge.ZERO) then
+        call print_value('Delta RSD (runner-up)',xrunner-xrsd,5)
+      else
+        call print_value('Delta RSD (runner-up)',repeat(' ',13)//'-')
+      end if
       DEALLOCATE(tmp_elec_id)
 
 !! electrons assigned to each fragment, split by paired/unpaired for    !!
