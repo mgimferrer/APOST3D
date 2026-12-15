@@ -431,9 +431,10 @@
 !! fragments, sorted by gross occupation; starts from every electron
 !! paired (except the |Na-Nb| unpaired ones) and moves one pair at a
 !! time to the two most occupied unpaired EFOs while that lowers the
-!! RMSD between occupations and assigned electrons; prints both
-!! channels, the oxidation states and R, and orders the EFOs (negative
-!! paired ones last) for the .fchk file.
+!! RSD between occupations and assigned electrons (RSD_occ, and Delta
+!! RSD_occ to the runner-up); prints both channels, the oxidation
+!! states and R, and orders the EFOs (negative paired ones last) for
+!! the .fchk file.
 !! arguments:
 !!   iup0     (in)   (2,icufr) EFOs kept per channel and fragment
 !!   up0gro   (in)   (2,igr,icufr) their gross occupations
@@ -714,19 +715,19 @@
         end do
       end do
       xrsd=dsqrt(xrsd)
-      call print_value('RMSD of the ideal assignment',xrsd,5)
+      call print_value('RSD of the ideal assignment',xrsd,5)
 
 !! iteratively move the least-occupied paired electron pair to the two  !!
 !! most-occupied unpaired slots, keeping the move only while it lowers  !!
-!! the RMSD. code stops at the first move that doesn't help.            !!
+!! the RSD. code stops at the first move that doesn't help.             !!
       ALLOCATE(tmp_elec_id(ilorb,2))
       tmp_elec_id=elec_id
       if(npair.gt.0) then
         write(*,'(a)') ''
         write(*,'(2x,a)') 'Pairs moved to the unpaired density '//
-     +    '(kept while the RMSD decreases):'
+     +    '(kept while the RSD decreases):'
         write(*,'(2x,a)') 'Try  Frag.  Paired  Frag.  Unpaired  '//
-     +    'Frag.  Unpaired     RMSD  Result'
+     +    'Frag.  Unpaired      RSD  Result'
         write(*,'(2x,a)') repeat('-',71)
       end if
 !! runner-up: the neighbouring assignment, one pair more or less split, !!
@@ -770,7 +771,7 @@
       end do
 69    continue
       if(itry.gt.0) write(*,'(2x,a)') repeat('-',71)
-      call print_value('RMSD of the electron assignment',xrsd,5)
+      call print_value('RSD of the electron assignment',xrsd,5)
       if(xrunner.ge.ZERO) then
         call print_value('Delta RSD (runner-up)',xrunner-xrsd,5)
       else
@@ -958,7 +959,7 @@
       call print_efo_files('-GEOS-EFOs')
 
 !! results file: the negative paired EFOs (last orbitals of the Alpha  !!
-!! block of the .fchk), per-fragment results, overall R, RMSD, file    !!
+!! block of the .fchk), per-fragment results, overall R, RSD, file     !!
       allocate(ifr(nneg),icol(nneg),xn(nneg),xg(nneg),xf(nneg))
       do jj=1,nneg
         ifr(jj)=neg_frg(jj)
