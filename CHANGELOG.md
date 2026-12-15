@@ -4,6 +4,19 @@ What changed for users in each release of APOST-3D. Each entry links to
 the documentation page with the details. The full history is in
 `git log`.
 
+## [5.0.2] — 2026-12-15
+
+### Changed
+
+- **GEOS**: the quantity printed as RSD in 5.0.1 is the occupation
+  distance d_occ, and its gap to the runner-up Delta d_occ: new labels
+  (`d_occ of the electron assignment`, `Delta d_occ (runner-up)`, try
+  column `d_occ`), every value unchanged. See
+  [GEOS](docs/source/methods/geos.md#checking-the-result).
+- **Results file 1.2**: `rsd` and `delta_rsd` of the `geos` block renamed
+  `d_occ` and `delta_d_occ`, `rmsd` unchanged. See
+  [Results file](docs/source/developer/json-output.md#geos).
+
 ## [5.0.1] — 2026-12-15
 
 ### Changed

@@ -77,7 +77,7 @@ The same kind of quantity always has the same number of decimals:
 | Oxidation states | 2 |
 | Reliability index R (%) | 3 |
 | OSLO FOLI values | 5 |
-| GEOS RSD and Delta RSD | 5 |
+| GEOS d_occ and Delta d_occ | 5 |
 | Fit and recovery percentages | 2 |
 
 ## Tables
