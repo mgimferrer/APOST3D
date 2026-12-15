@@ -50,7 +50,7 @@ This page is the reference for its content.
 |---|---|
 | `schema` | always `"apost3d-results"` |
 | `schema_version` | `"major.minor"`, see [Versions](#versions) |
-| `program` | `name`, `version` (`"5.0.1"`), `version_date` (release date of that version, ISO 8601: `"2026-12-15"`) |
+| `program` | `name`, `version` (`"5.0.2"`), `version_date` (release date of that version, ISO 8601: `"2026-12-15"`) |
 | `wavefunction` | as read from the `.fchk` file (below) |
 | `input` | the input as written, and the atomic definition used (below) |
 | `molecule` | atoms and geometry (below) |
@@ -302,9 +302,9 @@ place of the alpha and beta electrons:
 | `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
 | `fragments` | `oxidation_states`, `electrons_paired`, `electrons_unpaired` |
 | `reliability_percent` | the overall R |
-| `rsd` | RSD_occ, the root of the summed squared deviations between the pooled occupations and the electrons assigned to them (an assigned electron with no EFO counts as occupation 0), see [GEOS](../methods/geos.md) |
-| `delta_rsd` | Delta RSD_occ, `rsd` of the runner-up assignment minus `rsd`. `null` when no move was tried (no electron pairs), and then not in `index` |
-| `rmsd` | `rsd` divided by the square root of the number of electrons, the value of schema 1.0, kept for compatibility (new readers use `rsd`) |
+| `d_occ` | the occupation distance d_occ, the root of the summed squared deviations between the pooled occupations and the electrons assigned to them (an assigned electron with no EFO counts as occupation 0), see [GEOS](../methods/geos.md#checking-the-result) |
+| `delta_d_occ` | Delta d_occ, `d_occ` of the runner-up assignment minus `d_occ`. `null` when no move was tried (no electron pairs), and then not in `index` |
+| `rmsd` | `d_occ` divided by the square root of the number of electrons, the value of schema 1.0, kept for compatibility (new readers use `d_occ`) |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the EFOs and its id |
 | `orbital_file_unweighted` | as in `eos` |
 
@@ -402,7 +402,12 @@ analysis).
 `schema_version` is `"major.minor"`. A new key or block increases the
 minor number. A renamed or removed key, or a change of meaning, increases
 the major number. Version 1.0 is the schema of APOST-3D 5.0, version 1.1
-(APOST-3D 5.0.1) adds `rsd` and `delta_rsd` to `geos`.
+(APOST-3D 5.0.1) adds `rsd` and `delta_rsd` to `geos`, and version 1.2
+(APOST-3D 5.0.2) renames them `d_occ` and `delta_d_occ`. This rename is
+the one exception to the rule above: the two keys existed only in 5.0.1,
+which 5.0.2 replaces, so it keeps the major number (a 2.0 file would be
+refused by every 1.x reader). A reader of 1.1 files finds the same values
+under the old names.
 
 ## Checking a change
 

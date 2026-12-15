@@ -44,9 +44,9 @@ See [How to cite](../citations.md).
    electrons that must be unpaired, and the rest as electron pairs. The
    program then repeatedly tries to break the least-occupied pair into
    the two most-occupied unpaired EFOs not yet assigned, keeping the move only while it
-   lowers the deviation RSD_occ between the assigned and the actual
-   occupations (see [Checking the result](#checking-the-result)).
-   ΔRSD_occ, the gap to the runner-up assignment, tells how clear the
+   lowers the occupation distance d_occ between the assigned and the
+   actual occupations (see [Checking the result](#checking-the-result)).
+   Δd_occ, the gap to the runner-up assignment, tells how clear the
    assignment is.
 5. **Oxidation states.** Each fragment's oxidation state follows from the
    number of electrons assigned to it, and a reliability index R(%) is
@@ -141,24 +141,25 @@ They never take part in the electron assignment. They are written to the
 % source: tests/reference/LiH-32-FCI.apost
 ```text
   Ideal assignment                        : 2 electron pairs, 0 unpaired electrons
-  RSD of the ideal assignment             :        1.06389
+  d_occ of the ideal assignment           :        1.06389
 
-  Pairs moved to the unpaired density (kept while the RSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired      RSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
     1      2  1.0861      2    0.4272      1    0.2352  1.46680  rejected
   -----------------------------------------------------------------------
-  RSD of the electron assignment          :        1.06389
-  Delta RSD (runner-up)                   :        0.40291
+  d_occ of the electron assignment        :        1.06389
+  Delta d_occ (runner-up)                 :        0.40291
 ```
 
 The assignment starts with every electron paired (except the
 `|Nα − Nβ|` that must be unpaired) and moves one pair at a time, from the
 least occupied paired EFO to the two most occupied unpaired ones not yet
 assigned, while
-that lowers the RSD between occupations and assigned electrons. Each try
-is listed. Here moving the pair raises the RSD, so it is rejected, and the
-rejected try is the runner-up of `Delta RSD (runner-up)` (see
+that lowers the occupation distance d_occ between occupations and
+assigned electrons. Each try is listed. Here moving the pair raises
+d_occ, so it is rejected, and the rejected try is the runner-up of
+`Delta d_occ (runner-up)` (see
 [Checking the result](#checking-the-result)): 1.46680 − 1.06389.
 
 Then come the usual EOS tables, one per density (`GEOS, PAIRED
@@ -226,11 +227,12 @@ NEG_EFOS 10
 ## Checking the result
 
 - R(%) is read as in [EOS](eos.md#how-it-works), per density and overall.
-- `RSD of the electron assignment` is the deviation of the occupations
-  from the ideal (integer) ones of the assignment,
+- `d_occ of the electron assignment` is the occupation distance, the
+  Euclidean distance between the occupations and the ideal (integer) ones
+  of the assignment,
 
   $$
-  \mathrm{RSD_{occ}} = \Big( \sum_{\sigma} \sum_{A} \sum_{\mu \in A}
+  d_{\mathrm{occ}} = \Big( \sum_{\sigma} \sum_{A} \sum_{\mu \in A}
   \big( \lambda^{\sigma}_{\mu} - \lambda^{\sigma,\mathrm{ideal}}_{\mu} \big)^2
   \Big)^{1/2} ,
   $$
@@ -242,14 +244,18 @@ NEG_EFOS 10
   where there is no EFO (the unpaired density of a closed shell is empty)
   counts with occupation 0. The smaller, the closer the occupations are
   to the integer assignment. It is not divided by the number of electrons
-  (version 5.0 printed $\mathrm{RSD_{occ}}/\sqrt{N}$ as `RMSD`).
-- `Delta RSD (runner-up)` is
-  ΔRSD_occ = RSD_occ(runner-up) − RSD_occ(assignment). The runner-up is
+  (version 5.0 printed $d_{\mathrm{occ}}/\sqrt{N}$ as `RMSD`, version
+  5.0.1 printed $d_{\mathrm{occ}}$ as `RSD`).
+- `Delta d_occ (runner-up)` is
+  Δd_occ = d_occ(runner-up) − d_occ(assignment). The runner-up is
   the neighbouring assignment of the search, with one electron pair more
-  or less split: the lower of the RSD before the last accepted move and
-  the RSD of the rejected try. Two neighbouring assignments differ by 2 in
-  one paired EFO and by 1 in two unpaired ones, so ΔRSD_occ lies between
-  0 and √6 ≈ 2.449. A small value means that the two assignments describe
+  or less split: the lower of d_occ before the last accepted move and
+  d_occ of the rejected try. Two neighbouring assignments differ in three
+  EFOs (2 vs 0 in one paired EFO, 0 vs 1 in two unpaired ones), so their
+  ideal occupations are √6 ≈ 2.449 apart and Δd_occ lies between 0 and
+  √6, the upper end reached when the occupations are exactly ideal. For
+  the same reason a split can only win if d_occ before the move exceeds
+  √6/2 ≈ 1.225 (necessary, not sufficient). A small Δd_occ means that the two assignments describe
   the occupations almost equally well, as a small
   [Δ-FOLI](oslo.md#how-it-works) does in OSLO (M. Gimferrer, A.
   Aldossary, P. Salvador and M. Head-Gordon, *J. Chem. Theory Comput.*,
