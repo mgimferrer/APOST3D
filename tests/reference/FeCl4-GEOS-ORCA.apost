@@ -553,15 +553,15 @@
   EFOs in the assignment                  : 144
 
   Ideal assignment                        : 45 electron pairs, 5 unpaired electrons
-  RSD of the ideal assignment             :        1.58617
+  d_occ of the ideal assignment           :        1.58617
 
-  Pairs moved to the unpaired density (kept while the RSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired      RSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
     1      4  1.5523      4    0.1171      5    0.1171  2.50137  rejected
   -----------------------------------------------------------------------
-  RSD of the electron assignment          :        1.58617
-  Delta RSD (runner-up)                   :        0.91520
+  d_occ of the electron assignment        :        1.58617
+  Delta d_occ (runner-up)                 :        0.91520
 
   --------------------------
     GEOS, PAIRED ELECTRONS

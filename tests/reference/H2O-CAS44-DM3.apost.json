@@ -1,9 +1,9 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0.1",
+    "version": "5.0.2",
     "version_date": "2026-12-15"
   },
   "index": [],

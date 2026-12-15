@@ -1,9 +1,9 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0.1",
+    "version": "5.0.2",
     "version_date": "2026-12-15"
   },
   "wavefunction": {
@@ -459,8 +459,8 @@
       },
       "reliability_percent": 9.6637831055258388E+001,
       "rmsd": 5.3194611859033836E-001,
-      "rsd": 1.0638922371806767E+000,
-      "delta_rsd": 4.0290731112057876E-001,
+      "d_occ": 1.0638922371806767E+000,
+      "delta_d_occ": 4.0290731112057876E-001,
       "orbital_file": "LiH-32-FCI-GEOS-EFOs.fchk",
       "orbital_file_id": "2026-12-15T16:16:13+01:00/3541",
       "orbital_file_unweighted": "LiH-32-FCI-GEOS-EFOs-unweighted.fchk"
@@ -810,23 +810,23 @@
       "signed": false
     },
     {
-      "id": "geos.rsd",
+      "id": "geos.d_occ",
       "analysis": "geos",
       "spin": null,
-      "path": "/analyses/geos/rsd",
+      "path": "/analyses/geos/d_occ",
       "kind": "scalar",
-      "title": "RSD of the GEOS electron assignment (TFVC)",
+      "title": "Occupation distance d_occ of the GEOS electron assignment (TFVC)",
       "unit": null,
       "decimals": 5,
       "signed": false
     },
     {
-      "id": "geos.delta_rsd",
+      "id": "geos.delta_d_occ",
       "analysis": "geos",
       "spin": null,
-      "path": "/analyses/geos/delta_rsd",
+      "path": "/analyses/geos/delta_d_occ",
       "kind": "scalar",
-      "title": "Delta RSD of the GEOS electron assignment, runner-up (TFVC)",
+      "title": "Delta d_occ of the GEOS electron assignment, runner-up (TFVC)",
       "unit": null,
       "decimals": 5,
       "signed": false
