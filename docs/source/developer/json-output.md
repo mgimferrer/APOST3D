@@ -50,7 +50,7 @@ This page is the reference for its content.
 |---|---|
 | `schema` | always `"apost3d-results"` |
 | `schema_version` | `"major.minor"`, see [Versions](#versions) |
-| `program` | `name`, `version` (`"5.0"`), `version_date` (release date of that version, ISO 8601: `"2026-11-12"`) |
+| `program` | `name`, `version` (`"5.0.1"`), `version_date` (release date of that version, ISO 8601: `"2026-12-15"`) |
 | `wavefunction` | as read from the `.fchk` file (below) |
 | `input` | the input as written, and the atomic definition used (below) |
 | `molecule` | atoms and geometry (below) |
