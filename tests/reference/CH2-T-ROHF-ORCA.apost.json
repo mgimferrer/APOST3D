@@ -1,10 +1,10 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0",
-    "version_date": "2026-11-12"
+    "version": "5.0.1",
+    "version_date": "2026-12-15"
   },
   "wavefunction": {
     "formalism": "unrestricted",

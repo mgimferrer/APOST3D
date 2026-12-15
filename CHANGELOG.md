@@ -4,6 +4,25 @@ What changed for users in each release of APOST-3D. Each entry links to
 the documentation page with the details. The full history is in
 `git log`.
 
+## [5.0.1] — 2026-12-15
+
+### Changed
+
+- **GEOS**: the deviation of the EFO occupations from the electron
+  assignment, RSD_occ, is no longer divided by the number of electrons
+  (`RSD` in place of `RMSD` in the output), and ΔRSD_occ, the gap to the
+  runner-up assignment, is printed after it. The oxidation states do not
+  change. See [GEOS](docs/source/methods/geos.md#checking-the-result).
+- **Results file 1.1**: `rsd` and `delta_rsd` in the `geos` block, `rmsd`
+  keeps its 1.0 value. See
+  [Results file](docs/source/developer/json-output.md#geos).
+
+### Fixed
+
+- **GEOS**: an electron assigned where there is no EFO (a try on a
+  closed shell, whose unpaired density is empty) counts in RSD_occ as
+  occupation 0. It was left out, which lowered the RSD of that try.
+
 ## [5.0] — 2026-11-12
 
 Version 5.0 brings two oxidation-state analyses for open-shell systems
