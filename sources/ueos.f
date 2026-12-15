@@ -1020,21 +1020,22 @@
       call json_value('reliability_percent',confi2)
       call json_index('reliability_percent','scalar','Reliability '//
      +  'index R ('//trim(cshort)//')','%',3,'total',.false.,' ')
-!! rmsd keeps its schema 1.0 meaning, RSD/sqrt(N) !!
+!! rmsd keeps its schema 1.0 meaning, d_occ/sqrt(N) !!
       call json_value('rmsd',xdocc/dsqrt(DBLE(nalf+nb)))
       call json_index('rmsd','scalar','RMSD of the GEOS electron '//
      +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
-      call json_value('rsd',xdocc)
-      call json_index('rsd','scalar','RSD of the GEOS electron '//
-     +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
-!! delta_rsd is null, and left out of the index, when no move was tried !!
+      call json_value('d_occ',xdocc)
+      call json_index('d_occ','scalar','Occupation distance d_occ of '//
+     +  'the GEOS electron assignment ('//trim(cshort)//')',' ',5,' ',
+     +  .false.,' ')
+!! delta_d_occ is null, and not in the index, when no move was tried !!
       if(xrunner.ge.ZERO) then
-        call json_value('delta_rsd',xrunner-xdocc)
-        call json_index('delta_rsd','scalar','Delta RSD of the GEOS '//
-     +    'electron assignment, runner-up ('//trim(cshort)//')',' ',5,
-     +    ' ',.false.,' ')
+        call json_value('delta_d_occ',xrunner-xdocc)
+        call json_index('delta_d_occ','scalar','Delta d_occ of the '//
+     +    'GEOS electron assignment, runner-up ('//trim(cshort)//')',
+     +    ' ',5,' ',.false.,' ')
       else
-        call json_null('delta_rsd')
+        call json_null('delta_d_occ')
       end if
       cfile=trim(name0)//'-GEOS-EFOs.fchk'
       cfile=cfile(index(cfile,'/',back=.true.)+1:)
