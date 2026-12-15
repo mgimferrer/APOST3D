@@ -795,7 +795,7 @@
    MODULE version_mod
    implicit none
    character(len=*), parameter :: version_number='5'
-   character(len=*), parameter :: version_full='5.0.1'
+   character(len=*), parameter :: version_full='5.0.2'
    character(len=*), parameter :: version_date='15 December 2026'
    character(len=*), parameter :: version_date_iso='2026-12-15'
    END MODULE version_mod
