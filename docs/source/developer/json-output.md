@@ -302,7 +302,9 @@ place of the alpha and beta electrons:
 | `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
 | `fragments` | `oxidation_states`, `electrons_paired`, `electrons_unpaired` |
 | `reliability_percent` | the overall R |
-| `rmsd` | root-mean-square deviation between the pooled occupations and the electrons assigned to them |
+| `rsd` | RSD_occ, the root of the summed squared deviations between the pooled occupations and the electrons assigned to them (an assigned electron with no EFO counts as occupation 0), see [GEOS](../methods/geos.md) |
+| `delta_rsd` | Delta RSD_occ, `rsd` of the runner-up assignment minus `rsd`. `null` when no move was tried (no electron pairs), and then not in `index` |
+| `rmsd` | `rsd` divided by the square root of the number of electrons, the value of schema 1.0, kept for compatibility (new readers use `rsd`) |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the EFOs and its id |
 | `orbital_file_unweighted` | as in `eos` |
 
@@ -399,7 +401,8 @@ analysis).
 
 `schema_version` is `"major.minor"`. A new key or block increases the
 minor number. A renamed or removed key, or a change of meaning, increases
-the major number. Version 1.0 is the schema of APOST-3D 5.0.
+the major number. Version 1.0 is the schema of APOST-3D 5.0, version 1.1
+(APOST-3D 5.0.1) adds `rsd` and `delta_rsd` to `geos`.
 
 ## Checking a change
 

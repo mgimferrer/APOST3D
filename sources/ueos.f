@@ -1024,6 +1024,18 @@
       call json_value('rmsd',xrsd/dsqrt(DBLE(nalf+nb)))
       call json_index('rmsd','scalar','RMSD of the GEOS electron '//
      +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
+      call json_value('rsd',xrsd)
+      call json_index('rsd','scalar','RSD of the GEOS electron '//
+     +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
+!! delta_rsd is null, and left out of the index, when no move was tried !!
+      if(xrunner.ge.ZERO) then
+        call json_value('delta_rsd',xrunner-xrsd)
+        call json_index('delta_rsd','scalar','Delta RSD of the GEOS '//
+     +    'electron assignment, runner-up ('//trim(cshort)//')',' ',5,
+     +    ' ',.false.,' ')
+      else
+        call json_null('delta_rsd')
+      end if
       cfile=trim(name0)//'-GEOS-EFOs.fchk'
       cfile=cfile(index(cfile,'/',back=.true.)+1:)
       call json_value('orbital_file',trim(cfile))
