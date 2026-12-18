@@ -50,6 +50,9 @@ Each test is checked in three ways:
   floating-point instructions (`ARCH=native` with fused multiply-add, Apple
   M1) moves charges by up to 2e-5 and bond orders and OSLO values by up
   to 7e-5. Two generic builds (gfortran 12 and 13) give identical numbers.
+  `make test-strict` passes for them between generic builds only: on such a
+  build a small L(A) may change its exponent, and the largest |L(A)| may
+  be printed for another of two equivalent atoms.
 
 The full-output comparison has two levels:
 

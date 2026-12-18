@@ -1,0 +1,327 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   12 November 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 8
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Restricted
+  Calculation type                        : KS-DFT, Kohn-Sham determinant (.fchk method: RPBE1PBE)
+  Number of atoms                         : 8
+  Number of basis functions               : 98
+  Primitive gaussians                     : 150
+  Spin density                            : built from the MOs
+  Doubly occupied MOs                     : 8
+  SCF energy (au)                         :     -53.2124495
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : QTAIM
+  One-electron grid (# GRID)              : default x 146
+
+  TIMING CPU  :: Initialization                                    0.08 s
+  TIMING WALL :: Initialization                                    0.05 s
+
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : DEFAULT
+  Radial points                           : 80
+  Angular points                          : 146
+  r0 (bohr)                               : 0.500
+
+  -----------------------
+    QTAIM ATOMIC BASINS
+  -----------------------
+
+  Nuclear attractors                      : 8
+  Bond critical points                    : 8
+  Ring critical points                    : 1
+  Cage critical points                    : 0
+  Rays per atom                           : 146
+  Points per ray, inner sphere            : 40
+  Points per ray, basin                   : 40
+
+   Atom    r inner   r surf min   r surf max       L(A)
+  B1           0.898       1.002       8.472  -1.80E-03
+  B2           0.898       1.002       8.472  -1.81E-03
+  H3           1.375       1.503       7.629   3.94E-03
+  H4           1.375       1.503       7.630   3.97E-03
+  H5           1.111       1.296       8.528   4.61E-05
+  H6           1.111       1.284       8.555   1.52E-05
+  H7           1.111       1.284       8.555   3.87E-06
+  H8           1.111       1.296       8.528   4.24E-05
+
+  Grid points                             : 140160
+
+  Basins with |L(A)| above 1.0E-03: 3 grids of turned rays beyond the inner sphere,
+  combined with the smallest weights that make L(A) zero
+
+   Atom      L(A) of each grid                weights              error (e)
+  B1      -1.80E-03   1.53E-03   6.70E-03   0.564   0.369   0.067     9.55E-04
+  B2      -1.81E-03   1.54E-03   6.72E-03   0.564   0.369   0.067     9.82E-04
+  H3       3.94E-03  -2.39E-03  -9.53E-04   0.300   0.357   0.344     4.33E-05
+  H4       3.97E-03  -2.39E-03  -9.51E-04   0.298   0.358   0.344     1.53E-05
+
+  Electrons, sum over the basins          :      16.002256
+  Electrons in the wavefunction           : 16
+  Largest |L(A)|                          : 4.61E-05 (H5)
+  Sum of L(A)                             : 1.08E-04
+
+  TIMING CPU  :: QTAIM critical points                             1.33 s
+  TIMING WALL :: QTAIM critical points                             0.25 s
+  TIMING CPU  :: QTAIM basins                                     85.59 s
+  TIMING WALL :: QTAIM basins                                     16.64 s
+
+  Sum of atomic overlaps, largest error   : 2.19E-02 (from the analytic overlap S)
+
+  ------------------------
+    BOND CRITICAL POINTS
+  ------------------------
+
+  Density and Laplacian in au, distances in Angstrom
+
+  Atoms                rho    lap(rho)    ellip.    path (A)    dist (A)
+  B1    - H3      0.125035    0.013209    0.9217    1.384899    1.320227
+  B1    - H4      0.125035    0.013209    0.9217    1.384899    1.320227
+  B1    - H5      0.181215   -0.368587    0.0918    1.193085    1.192928
+  B1    - H6      0.181215   -0.368587    0.0918    1.193085    1.192928
+  B2    - H3      0.125035    0.013209    0.9217    1.384899    1.320227
+  B2    - H4      0.125035    0.013209    0.9217    1.384899    1.320227
+  B2    - H7      0.181215   -0.368587    0.0918    1.193085    1.192928
+  B2    - H8      0.181215   -0.368587    0.0918    1.193085    1.192928
+
+  ---------------------------------
+    RING AND CAGE CRITICAL POINTS
+  ---------------------------------
+
+  Density and Laplacian in au, the atoms around each point
+
+  Point             rho    lap(rho)   Atoms
+  Ring   1     0.116353   -0.053495   B1 H3 B2 H4
+
+  TIMING CPU  :: Atomic definition                                88.84 s
+  TIMING WALL :: Atomic definition                                17.16 s
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : QTAIM (real space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom          QTAIM    Mulliken
+  -------------------------------
+    1  B     3.214518    5.227838
+    2  B     3.214539    5.227838
+    3  H     1.616821    0.833839
+    4  H     1.616823    0.833839
+    5  H     1.584925    0.969162
+    6  H     1.584892    0.969162
+    7  H     1.584855    0.969162
+    8  H     1.584883    0.969162
+  -------------------------------
+  Total     16.002256   16.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom          QTAIM    Mulliken
+  -------------------------------
+    1  B     1.785482   -0.227838
+    2  B     1.785461   -0.227838
+    3  H    -0.616821    0.166161
+    4  H    -0.616823    0.166161
+    5  H    -0.584925    0.030838
+    6  H    -0.584892    0.030838
+    7  H    -0.584855    0.030838
+    8  H    -0.584883    0.030838
+  -------------------------------
+  Total     -0.002256    0.000000
+
+  ---------------------
+    BOND ORDER MATRIX
+  ---------------------
+
+  -------------------------------------------------------------------------------
+                 1  B        2  B        3  H        4  H        5  H        6  H
+  -------------------------------------------------------------------------------
+    1  B     2.202310    0.095192    0.345489    0.347303    0.594079    0.594662
+    2  B     0.095192    2.202318    0.347307    0.345488    0.023994    0.024168
+    3  H     0.345489    0.347307    0.973930    0.195291    0.100316    0.099490
+    4  H     0.347303    0.345488    0.195291    0.973935    0.099695    0.100006
+    5  H     0.594079    0.023994    0.100316    0.099695    1.105604    0.110754
+    6  H     0.594662    0.024168    0.099490    0.100006    0.110754    1.105573
+    7  H     0.024168    0.594689    0.100007    0.099491    0.011043    0.018680
+    8  H     0.023993    0.594048    0.099689    0.100309    0.018682    0.011044
+  -------------------------------------------------------------------------------
+
+  -------------------------------
+                 7  H        8  H
+  -------------------------------
+    1  B     0.024168    0.023993
+    2  B     0.594689    0.594048
+    3  H     0.100007    0.099689
+    4  H     0.099491    0.100309
+    5  H     0.011043    0.018682
+    6  H     0.018680    0.011044
+    7  H     1.105521    0.110752
+    8  H     0.110752    1.105551
+  -------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom          QTAIM
+  -------------------
+    1  B     2.024415
+    2  B     2.024440
+    3  H     1.285783
+    4  H     1.285776
+    5  H     0.958642
+    6  H     0.958639
+    7  H     0.958667
+    8  H     0.958664
+  -------------------
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom          QTAIM
+  -------------------
+    1  B     2.024886
+    2  B     2.024887
+    3  H     1.287590
+    4  H     1.287582
+    5  H     0.958563
+    6  H     0.958804
+    7  H     0.958829
+    8  H     0.958517
+  -------------------
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom          QTAIM
+  -------------------
+    1  B    -0.000470
+    2  B    -0.000447
+    3  H    -0.001807
+    4  H    -0.001806
+    5  H     0.000079
+    6  H    -0.000165
+    7  H    -0.000163
+    8  H     0.000146
+  -------------------
+
+  TIMING CPU  :: Population analysis                               0.04 s
+  TIMING WALL :: Population analysis                               0.01 s
+
+  ...Normal Termination of APOST-3D...

@@ -1,0 +1,515 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   12 November 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 8
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Unrestricted
+  Calculation type                        : KS-DFT, Kohn-Sham determinant (.fchk method: UB3LYP)
+  Number of atoms                         : 3
+  Number of basis functions               : 58
+  Primitive gaussians                     : 86
+  Spin density                            : read from the .fchk
+  Alpha / beta electrons                  : 6 / 4
+  SCF energy (au)                         :     -76.2241108
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : QTAIM
+  Oxidation states                        : EOS (effective oxidation states)
+  Local spin                              : SPIN
+  Fragments                               : 2 (see # FRAGMENTS)
+
+  # FRAGMENTS (2 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2   3
+
+  --------------------
+    NATURAL ORBITALS
+  --------------------
+
+  Occupation numbers (>1.0e-6):
+     2.00000   1.99969   1.99944   1.99824   1.00000   1.00000   0.00176   0.00056
+     0.00031
+
+  TIMING CPU  :: Initialization                                    0.08 s
+  TIMING WALL :: Initialization                                    0.04 s
+
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : DEFAULT
+  Radial points                           : 80
+  Angular points                          : 590
+  r0 (bohr)                               : 0.500
+
+  -----------------------
+    QTAIM ATOMIC BASINS
+  -----------------------
+
+  Nuclear attractors                      : 3
+  Bond critical points                    : 2
+  Ring critical points                    : 0
+  Cage critical points                    : 0
+  Rays per atom                           : 590
+  Points per ray, inner sphere            : 40
+  Points per ray, basin                   : 40
+
+   Atom    r inner   r surf min   r surf max       L(A)
+  O1           1.477       1.642       9.050   1.17E-05
+  H2           0.530       0.626       7.070   1.15E-06
+  H3           0.530       0.626       7.627  -1.95E-05
+
+  Grid points                             : 141600
+
+  Electrons, sum over the basins          :      10.000008
+  Electrons in the wavefunction           : 10
+  Largest |L(A)|                          : 1.95E-05 (H3)
+  Sum of L(A)                             : -6.66E-06
+
+  TIMING CPU  :: QTAIM critical points                             0.28 s
+  TIMING WALL :: QTAIM critical points                             0.09 s
+  TIMING CPU  :: QTAIM basins                                     32.79 s
+  TIMING WALL :: QTAIM basins                                     11.40 s
+
+  Sum of atomic overlaps, largest error   : 7.12E-04 (from the analytic overlap S)
+
+  ------------------------
+    BOND CRITICAL POINTS
+  ------------------------
+
+  Density and Laplacian in au, distances in Angstrom
+
+  Atoms                rho    lap(rho)    ellip.    path (A)    dist (A)
+  O1    - H2      0.188468   -0.367899    0.0507    1.192066    1.190118
+  O1    - H3      0.188468   -0.367899    0.0507    1.192066    1.190118
+
+  TIMING CPU  :: Atomic definition                                34.05 s
+  TIMING WALL :: Atomic definition                                11.63 s
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : QTAIM (real space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom          QTAIM    Mulliken
+  -------------------------------
+    1  O     8.481117    8.045576
+    2  H     0.759449    0.977212
+    3  H     0.759442    0.977212
+  -------------------------------
+  Total     10.000008   10.000000
+
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.           QTAIM    Mulliken
+  ---------------------------------
+    1          8.481117    8.045576
+    2          1.518892    1.954424
+  ---------------------------------
+  Total       10.000008   10.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom          QTAIM    Mulliken
+  -------------------------------
+    1  O    -0.481117   -0.045576
+    2  H     0.240551    0.022788
+    3  H     0.240558    0.022788
+  -------------------------------
+  Total     -0.000008    0.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.           QTAIM    Mulliken
+  ---------------------------------
+    1         -0.481117   -0.045576
+    2          0.481108    0.045576
+  ---------------------------------
+  Total       -0.000008    0.000000
+
+  --------------------
+    SPIN POPULATIONS
+  --------------------
+
+  Atom          QTAIM    Mulliken
+  -------------------------------
+    1  O     1.180638    0.934712
+    2  H     0.409641    0.532644
+    3  H     0.409691    0.532644
+  -------------------------------
+  Total      1.999970    2.000000
+
+  -----------------------------
+    FRAGMENT SPIN POPULATIONS
+  -----------------------------
+
+  Frag.           QTAIM    Mulliken
+  ---------------------------------
+    1          1.180638    0.934712
+    2          0.819333    1.065288
+  ---------------------------------
+  Total        1.999970    2.000000
+
+  ---------------------
+    BOND ORDER MATRIX
+  ---------------------
+
+  -------------------------------------------
+                 1  O        2  H        3  H
+  -------------------------------------------
+    1  O     7.796541    0.684654    0.684569
+    2  H     0.684654    0.325097    0.184044
+    3  H     0.684569    0.184044    0.325113
+  -------------------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom          QTAIM
+  -------------------
+    1  O     2.410420
+    2  H     1.031056
+    3  H     1.031062
+  -------------------
+
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.           QTAIM
+  ---------------------
+    1          2.410420
+    2          2.062118
+  ---------------------
+  Total        4.472538
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom          QTAIM
+  -------------------
+    1  O     1.369223
+    2  H     0.868697
+    3  H     0.868613
+  -------------------
+
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.           QTAIM
+  ---------------------
+    1          1.369223
+    2          1.737310
+  ---------------------
+  Total        3.106533
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom          QTAIM
+  -------------------
+    1  O     1.041198
+    2  H     0.162358
+    3  H     0.162450
+  -------------------
+
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.           QTAIM
+  ---------------------
+    1          1.041198
+    2          0.324808
+  ---------------------
+  Total        1.366005
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          7.796541    1.369223
+    2          1.369223    0.834253
+  ---------------------------------
+  Total (diagonal and one triangle)       :      10.000017
+
+  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING WALL :: Population analysis                               0.00 s
+
+  -----------------------------
+    DOING LOCAL SPIN ANALYSIS
+  -----------------------------
+
+  Wavefunction                            : single determinant
+
+  ----------------------------------
+    EFFECTIVELY UNPAIRED ELECTRONS
+  ----------------------------------
+
+  Atom          QTAIM
+  -------------------
+    1  O     1.235105
+    2  H     0.387635
+    3  H     0.387683
+  -------------------
+  Total unpaired electrons N_D            :       2.010423
+
+  -------------------------------
+    FRAGMENT UNPAIRED ELECTRONS
+  -------------------------------
+
+  Frag.           QTAIM
+  ---------------------
+    1          1.235105
+    2          0.775318
+  ---------------------
+  Total        2.010423
+
+  -----------------------------
+    S^2 DECOMPOSITION (a=3/4)
+  -----------------------------
+
+  -------------------------------------------
+                 1  O        2  H        3  H
+  -------------------------------------------
+    1  O     1.014488    0.096679    0.096695
+    2  H     0.096679    0.292090    0.009866
+    3  H     0.096695    0.009866    0.292124
+  -------------------------------------------
+  Total <S^2>                             :       2.005182
+
+  --------------------------------------
+    FRAGMENT S^2 DECOMPOSITION (a=3/4)
+  --------------------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          1.014488    0.193375
+    2          0.193375    0.603945
+  ---------------------------------
+  Total (all elements)                    :       2.005182
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : QTAIM (real space)
+  Densities                               : alpha and beta separately
+  EFO occupation cutoff                   :        0.00100
+
+  -----------------
+    ALPHA DENSITY
+  -----------------
+
+  Fragment 1
+  Net occupation                          :        4.83088
+  Net       1.0000   0.9897   0.9856   0.9763   0.6975   0.1817
+  Gross occupation                        :        4.83088
+  Gross     1.0000   0.9897   0.9856   0.9763   0.6975   0.1817
+  Fit (%)    99.97    94.20    92.87    91.61    79.53    48.77
+  Left out by the cutoff (net)            :        0.00000
+  Left out by the cutoff (gross)          :        0.00000
+
+  Fragment 2
+  Net occupation                          :        1.16911
+  Net       0.8182   0.3025   0.0237   0.0144   0.0103
+  Gross occupation                        :        1.16911
+  Gross     0.8182   0.3025   0.0237   0.0144   0.0103
+  Fit (%)    75.86    68.91    46.06    40.98    43.14
+  Left out by the cutoff (net)            :        0.00000
+  Left out by the cutoff (gross)          :        0.00000
+
+  ------------------------
+    EOS, ALPHA ELECTRONS
+  ------------------------
+
+  EFOs in the assignment                  : 11
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       5.00      0.697         0.182
+      2       1.00      0.818         0.303
+  -----------------------------------------
+  Reliability index R (%)                 :         89.498
+
+  ----------------
+    BETA DENSITY
+  ----------------
+
+  Fragment 1
+  Net occupation                          :        3.65024
+  Net       1.0000   0.9884   0.9176   0.7443
+  Gross occupation                        :        3.65024
+  Gross     1.0000   0.9884   0.9176   0.7443
+  Fit (%)    99.97    93.70    88.54    80.50
+  Left out by the cutoff (net)            :        0.00000
+  Left out by the cutoff (gross)          :        0.00000
+
+  Fragment 2
+  Net occupation                          :        0.34978
+  Net       0.2558   0.0824   0.0116
+  Gross occupation                        :        0.34978
+  Gross     0.2558   0.0824   0.0116
+  Fit (%)    66.74    61.76    41.86
+  Left out by the cutoff (net)            :        0.00000
+  Left out by the cutoff (gross)          :        0.00000
+
+  -----------------------
+    EOS, BETA ELECTRONS
+  -----------------------
+
+  EFOs in the assignment                  : 7
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       4.00      0.744             -
+      2       0.00          -         0.256
+  -----------------------------------------
+  Reliability index R (%)                 :         98.851
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1            -1.00
+      2             1.00
+  ----------------------
+  Total             0.00
+  Overall reliability index R (%)         :         89.498
+
+  EFO file (.fchk)                        : H2O-T-B3LYP-QTAIM-EOS-EFOs.fchk
+  Unweighted EFO file (.fchk)             : not written with QTAIM
+  A viewer cannot cut the orbitals to the QTAIM basins. The EFO file holds each
+  EFO times its basin fitted in the basis set, an approximation (Fit (%) above).
+
+  TIMING CPU  :: EFFAO computation                                 2.01 s
+  TIMING WALL :: EFFAO computation                                 0.35 s
+  TIMING CPU  :: EOS analysis                                      0.05 s
+  TIMING WALL :: EOS analysis                                      0.01 s
+
+  ...Normal Termination of APOST-3D...

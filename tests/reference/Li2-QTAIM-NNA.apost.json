@@ -1,0 +1,56 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.1",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0",
+    "version_date": "2026-11-12"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "Hartree-Fock",
+    "n_basis_functions": 44,
+    "n_electrons": 6,
+    "n_alpha": 3,
+    "n_beta": 3,
+    "energy_au": -1.4869992154522210E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nQTAIM\n#\n",
+    "atomic_definition": {
+      "keyword": "QTAIM",
+      "name": "QTAIM basins of the density",
+      "short_name": "QTAIM",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [3, 3],
+    "symbols": ["Li", "Li"],
+    "nuclear_charges": [3.0000000000000000E+000, 3.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 2.5256189700000000E+000],
+      [3.0929911799999999E-016, 0.0000000000000000E+000, -2.5256189700000000E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "Li2-QTAIM-NNA",
+    "input_file": "Li2-QTAIM-NNA.inp",
+    "wavefunction_file": "Li2-QTAIM-NNA.fchk",
+    "date": "2026-12-18T15:49:04+01:00",
+    "id": "2026-12-18T15:49:04+01:00/012b",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "Density maxima do not match the nuclei"
+  }
+}

@@ -13,10 +13,17 @@ each test lands.
 
 ---
 
-## Scope: QTAIM is excluded, on purpose
+## QTAIM
 
-`main.f` stops immediately when `QTAIM` is requested (`This version can
-not do QTAIM`). There is nothing to test until it is revived.
+Basin grids from the zero-flux surfaces (`qtaim.f`), outside the matrix
+below. Covered: closed-shell EOS, DOINT and the missing unweighted EFO
+file (`H2O-QTAIM-EOS`), combined grids, GEOS and OSLO
+(`CH3F-QTAIM-GEOS-OSLO`), UKS with SPIN and EOS (`H2O-T-B3LYP-QTAIM`),
+ECP core densities (`HI-ECP-G16-QTAIM`), CASSCF RDMs
+(`LiH-35-CAS22-QTAIM`), a ring critical point and the results-file
+`qtaim` block (`B2H6-QTAIM`, 146 rays). Every QTAIM test sets `"abs_tol":
+2e-4`: the surfaces are bisected to 1e-3 bohr, so a build with other
+floating-point instructions moves charges by up to 2e-5.
 
 ---
 
@@ -52,7 +59,9 @@ Don't write tests expecting these to work:
   (`LiH-35-CAS22-AIMALL-INT`, `H2O-MP2-DENS2-AIMALL-INT`). Its runs on
   AIMAll `.int` files stay out of the suite (AIMAll output in a public
   repository): checked by hand before a change.
-- `QTAIM`: stop, see above.
+- `QTAIM` + `ENPART`, `CUBE`, `DFT-DM1`, `SCATT-FACT` or `ELCOUNT`: stop
+  (`H2O-QTAIM-ENPART`, `H2O-QTAIM-CUBE`). A non-nuclear attractor:
+  stop (`Li2-QTAIM-NNA`).
 
 ---
 
