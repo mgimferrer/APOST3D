@@ -9,7 +9,11 @@ cancel to almost zero (free valences of 1e-6, a total <S^2> of 1e-10)
 differ between machines by ~1e-10, far below the printed digits
 (--rtol 0 asks for identical values). Values in kcal/mol (keys ending in
 _kcal, e.g. integration errors, differences of energies of hundreds of
-au) get the same absolute tolerance converted: 1e-8 au = 6.3e-6 kcal/mol.
+au) get the same absolute tolerance converted: 1e-8 au = 6.3e-6 kcal/mol,
+and values in percent (keys ending in _percent) 100 times it. A test
+whose numbers depend on the compiler's code generation (QTAIM: a basin
+surface is bisected to 1e-3 bohr) gives a larger absolute tolerance in
+its manifest entry ("abs_tol"), passed here as atol.
 Two values are only defined to round-off and have their own tolerance
 (LOOSE): fit_percent (how a degenerate pair of EFOs is split is
 arbitrary, and so is the fit of each) to 1e-4 %, and ENPART's damping (a
@@ -48,27 +52,32 @@ def load(path):
         raise ValueError(f"{Path(path).name}: not valid JSON ({exc})")
 
 
-def _atol(path, rtol):
-    """Absolute tolerance of the value at path: 1e-8 au, in kcal/mol for
-    keys ending in _kcal; 0 when identical values are asked for."""
+def _atol(path, rtol, atol=ATOL):
+    """Absolute tolerance of the value at path: atol (au), in kcal/mol for
+    keys ending in _kcal, in percent for keys ending in _percent; 0 when
+    identical values are asked for."""
     if not rtol:
         return 0.0
-    if path and isinstance(path[-1], str) and path[-1].endswith("_kcal"):
-        return ATOL * KCAL
-    return ATOL
+    key = next((p for p in reversed(path) if isinstance(p, str)), "")
+    if key.endswith("_kcal"):
+        return atol * KCAL
+    if key.endswith("_percent"):
+        return atol * 100.0
+    return atol
 
 
-def _tolerances(path, rtol):
+def _tolerances(path, rtol, atol=ATOL):
     """rel_tol and abs_tol of the value at path (identical values when
     rtol is 0)."""
     key = next((p for p in reversed(path) if isinstance(p, str)), None)
     if rtol and key in LOOSE:
         rel, abs_ = LOOSE[key]
-        return {"rel_tol": max(rel, rtol), "abs_tol": max(abs_, _atol(path, rtol))}
-    return {"rel_tol": rtol, "abs_tol": _atol(path, rtol)}
+        return {"rel_tol": max(rel, rtol),
+                "abs_tol": max(abs_, _atol(path, rtol, atol))}
+    return {"rel_tol": rtol, "abs_tol": _atol(path, rtol, atol)}
 
 
-def diff(a, b, rtol, path=(), out=None, limit=20):
+def diff(a, b, rtol, path=(), out=None, limit=20, atol=ATOL):
     """List of 'path: reason' strings, at most limit of them."""
     if out is None:
         out = []
@@ -82,13 +91,13 @@ def diff(a, b, rtol, path=(), out=None, limit=20):
                 out.append(f"{where.rstrip('/')}/{k}: only in "
                            f"{'new' if k in b else 'reference'}")
             else:
-                diff(a[k], b[k], rtol, path + (k,), out, limit)
+                diff(a[k], b[k], rtol, path + (k,), out, limit, atol)
     elif isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
             out.append(f"{where}: {len(a)} items in reference, {len(b)} in new")
         else:
             for i, (x, y) in enumerate(zip(a, b)):
-                diff(x, y, rtol, path + (i,), out, limit)
+                diff(x, y, rtol, path + (i,), out, limit, atol)
     elif isinstance(a, bool) or isinstance(b, bool) or isinstance(a, str) \
             or isinstance(b, str) or a is None or b is None:
         if a != b or type(a) is not type(b):
@@ -99,7 +108,7 @@ def diff(a, b, rtol, path=(), out=None, limit=20):
     elif isinstance(a, (int, float)) and isinstance(b, (int, float)):
         if type(a) is not type(b):
             out.append(f"{where}: {a!r} in reference, {b!r} in new (type)")
-        elif not math.isclose(a, b, **_tolerances(path, rtol)):
+        elif not math.isclose(a, b, **_tolerances(path, rtol, atol)):
             out.append(f"{where}: {a!r} in reference, {b!r} in new")
     else:
         out.append(f"{where}: {type(a).__name__} in reference, "
@@ -107,9 +116,9 @@ def diff(a, b, rtol, path=(), out=None, limit=20):
     return out
 
 
-def compare_files(ref, new, rtol=RTOL):
+def compare_files(ref, new, rtol=RTOL, atol=ATOL):
     """List of differences (empty when the files agree)."""
-    return diff(load(ref), load(new), rtol)
+    return diff(load(ref), load(new), rtol, atol=atol)
 
 
 def main():

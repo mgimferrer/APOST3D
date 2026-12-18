@@ -408,11 +408,11 @@ def evaluate_file_check(rundir: Path, check: dict) -> dict:
 
 
 def full_output_check(ref_file: Path, out_file: Path, ulps: float,
-                      strict: bool) -> dict:
+                      strict: bool, abs_tol: float = 1e-8) -> dict:
     """
     Compare the whole output with the stored reference .apost. Status "warn"
     (a note, not a failure) when only layout/wording differs at the default
-    level.
+    level. abs_tol: two values this close are equal (the test's "abs_tol").
     """
     label = "Full output vs reference" + (" (strict)" if strict else "")
     result = {"label": label, "type": "full"}
@@ -420,7 +420,7 @@ def full_output_check(ref_file: Path, out_file: Path, ulps: float,
         result["status"] = "error"
         result["message"] = f"no reference file {ref_file.name}"
         return result
-    res = compare_files(ref_file, out_file, ulps, strict)
+    res = compare_files(ref_file, out_file, ulps, strict, abs_tol)
     if res["failed"]:
         result["status"] = "fail"
     elif res["text_diffs"]:
@@ -460,10 +460,12 @@ def results_file_check(json_file: Path, expected_rc: int) -> dict:
     return result
 
 
-def json_reference_check(ref_file: Path, json_file: Path) -> dict:
+def json_reference_check(ref_file: Path, json_file: Path,
+                         atol: float = compare_json.ATOL) -> dict:
     """
     Compare the results file with tests/reference/<name>.apost.json: same
-    structure, text and integers, reals within compare_json.RTOL.
+    structure, text and integers, reals within compare_json.RTOL or atol
+    (the test's "abs_tol").
     """
     result = {"label": "Results file vs reference", "type": "json"}
     if not ref_file.exists():
@@ -475,7 +477,8 @@ def json_reference_check(ref_file: Path, json_file: Path) -> dict:
         result["message"] = "no results file to compare"
         return result
     try:
-        diffs = compare_json.compare_files(ref_file, json_file)
+        diffs = compare_json.compare_files(ref_file, json_file,
+                                           atol=atol)
     except ValueError as exc:
         result["status"] = "fail"
         result["message"] = str(exc)
@@ -595,10 +598,14 @@ def run_test(test: dict, binary: Path, input_dir: Path, nthreads: str,
         check_results.append(results_file_check(json_file,
                                                 test.get("expected_rc", 0)))
         if ref_dir is not None:
+            # a test whose numbers depend on the compiler's code
+            # generation declares a larger absolute tolerance
+            abs_tol = test.get("abs_tol", 1e-8)
             check_results.append(full_output_check(ref_dir / f"{name}.apost",
-                                                   outfile, ulps, strict))
+                                                   outfile, ulps, strict,
+                                                   abs_tol))
             check_results.append(json_reference_check(
-                ref_dir / f"{name}.apost.json", json_file))
+                ref_dir / f"{name}.apost.json", json_file, abs_tol))
 
         n_fail = sum(1 for r in check_results if r["status"] in ("fail", "error"))
 

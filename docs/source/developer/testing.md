@@ -37,11 +37,19 @@ Each test is checked in three ways:
   say how the run ended, and match `tests/reference/<name>.apost.json`
   (`tests/compare_json.py`: same structure, text and integers, reals
   within a relative 1e-9 or an absolute 1e-8 au, 6.3e-6 for values in
-  kcal/mol, and the thread count, date and run id are ignored). Two
+  kcal/mol and 1e-6 for values in percent, and the thread count, date and
+  run id are ignored). Two
   values defined only to round-off have their own tolerance: `fit_percent`
   to 1e-4 % (the split of a degenerate pair of EFOs is arbitrary) and
   ENPART's `damping` to 1e-6 relative. See
   [Results file (JSON)](json-output.md).
+- A test whose numbers depend on the compiler's code generation sets
+  its own absolute tolerance, `"abs_tol"` in its manifest entry, used
+  in place of 1e-8 in both comparisons. The QTAIM tests use 2e-4: each
+  basin surface is found by bisection to 1e-3 bohr, so a build with other
+  floating-point instructions (`ARCH=native` with fused multiply-add, Apple
+  M1) moves charges by up to 2e-5 and bond orders and OSLO values by up
+  to 7e-5. Two generic builds (gfortran 12 and 13) give identical numbers.
 
 The full-output comparison has two levels:
 
@@ -303,6 +311,7 @@ names headers every file must have (e.g. `"Beta MO coefficients"`).
 
 A test must exit with code 0. A test of an expected stop declares the
 code of the stop in its entry, next to `timeout`: `"expected_rc": 1` (the
-code of every `STOP`). `"orbital_reference": true` keeps the test's
+code of every `STOP`). `"abs_tol"` sets the test's absolute tolerance
+(see above). `"orbital_reference": true` keeps the test's
 orbital files as references (see [Updating the
 references](#updating-the-references)).
