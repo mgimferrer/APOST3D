@@ -2666,12 +2666,13 @@
       end do
 
 !! L(A) in the table: of the first grid, the integration quality as     !!
-!! AIMAll prints it (a combined basin has L(A) = 0 by construction)     !!
+!! AIMAll prints it (a combined basin has L(A) = 0 by construction).    !!
+!! Radii to 3 decimals: the surface is bisected to surf_tol, 1e-3 bohr  !!
       write(*,'(a)') ''
       write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
      +  '       L(A)'
       do ia=1,natoms
-        write(*,'(2x,a6,3f12.4,es11.2)') lab(ia),at_r(1:3,ia),at_g(1,ia)
+        write(*,'(2x,a6,3f12.3,es11.2)') lab(ia),at_r(1:3,ia),at_g(1,ia)
       end do
       ntot=sum(at_fail)
       write(*,'(a)') ''
