@@ -42,6 +42,12 @@
 !!   cp_reset         -- empties the list of critical points               !!
 !!   sym3_eig         -- eigenvalues and eigenvectors of a 3x3 symmetric   !!
 !!                       matrix                                            !!
+!! Topology (output and results file):                                   !!
+!!   cp_rings         -- the atoms around each ring and cage point         !!
+!!   cp_descend       -- downhill path from a ring critical point          !!
+!!   qtaim_topology_print -- the bond, ring and cage critical point tables !!
+!!   qtaim_json       -- the qtaim block of the results file               !!
+!!   qtp_bond_list    -- the bond critical points, sorted by atom pair     !!
 !! Basin grid (integration over the atoms):                               !!
 !!   generic_rotation -- fixed rotation that turns the rays and test       !!
 !!                       points off the coordinate planes                  !!
@@ -1274,7 +1280,7 @@
       character(len=8), allocatable :: lab(:)
       character(len=300) :: cline
       character(len=4) :: ctype
-      integer :: i,j,k,n,a1,a2,b1,b2,nrc,nr,nc,ll
+      integer :: i,j,k,n,a1,a2,nrc,nr,nc,ll
       double precision :: ell,dist
 
       allocate(iz(natoms),zeff(natoms),lab(natoms),ib(ncp))
@@ -1284,27 +1290,7 @@
       end do
 
 !! bond critical points with both ends, by atom pair !!
-      n=0
-      do i=1,ncp
-        if(cp_sig(i).ne.-1) cycle
-        if(any(cp_ends(:,i).eq.0)) cycle
-        if(cp_atom(cp_ends(1,i)).eq.0.or.cp_atom(cp_ends(2,i)).eq.0)
-     +    cycle
-        n=n+1
-        ib(n)=i
-      end do
-      do j=2,n
-        i=ib(j)
-        call qtp_pair(i,a1,a2)
-        k=j-1
-        do while(k.ge.1)
-          call qtp_pair(ib(k),b1,b2)
-          if(b1.lt.a1.or.(b1.eq.a1.and.b2.le.a2)) exit
-          ib(k+1)=ib(k)
-          k=k-1
-        end do
-        ib(k+1)=i
-      end do
+      call qtp_bond_list(n,ib)
 
       call print_box('BOND CRITICAL POINTS')
       write(*,'(2x,a)') 'Density and Laplacian in au, distances in '//
@@ -1363,6 +1349,174 @@
         end do
       end if
       deallocate(iz,zeff,lab,ib)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qtp_bond_list
+!! The bond critical points whose two ends are nuclear attractors, sorted
+!! by atom pair, as the output and the results file list them.
+!! arguments:
+!!   n  (out) number of points
+!!   ib (out) (ncp) their numbers in qtaim_mod, 1..n
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qtp_bond_list(n,ib)
+      use qtaim_mod
+      implicit none
+      integer, intent(out) :: n,ib(*)
+      integer :: i,j,k,a1,a2,b1,b2
+
+      n=0
+      do i=1,ncp
+        if(cp_sig(i).ne.-1) cycle
+        if(any(cp_ends(:,i).eq.0)) cycle
+        if(cp_atom(cp_ends(1,i)).eq.0.or.cp_atom(cp_ends(2,i)).eq.0)
+     +    cycle
+        n=n+1
+        ib(n)=i
+      end do
+      do j=2,n
+        i=ib(j)
+        call qtp_pair(i,a1,a2)
+        k=j-1
+        do while(k.ge.1)
+          call qtp_pair(ib(k),b1,b2)
+          if(b1.lt.a1.or.(b1.eq.a1.and.b2.le.a2)) exit
+          ib(k+1)=ib(k)
+          k=k-1
+        end do
+        ib(k+1)=i
+      end do
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: qtaim_json
+!! The qtaim block of the results file: the bond critical points (atoms,
+!! position, rho, its Laplacian, ellipticity, bond path length and the
+!! distance between the attractors, in bohr), rho at them as an atom x
+!! atom matrix (null for a pair without one, the largest when a pair has
+!! more than one) and the ring and cage critical points (position, rho,
+!! Laplacian, the atoms around them or null when not determined).
+!! arguments: none (reads qtaim_mod)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine qtaim_json()
+      use basis_set, only: natoms
+      use json_mod
+      use qtaim_mod
+      implicit none
+      integer, allocatable :: ib(:),ipair(:)
+      double precision, allocatable :: pos(:,:),v(:),rmat(:,:)
+      logical, allocatable :: lok(:,:)
+      integer :: i,j,n,a1,a2,isig,nsel
+      character(len=24) :: ckey
+
+      if(.not.json_is_open()) return
+      allocate(ib(ncp),pos(ncp,3),v(ncp),ipair(2))
+      call json_begin_object('qtaim')
+      call json_value('scheme','QTAIM')
+
+!! bond critical points, by atom pair !!
+      call qtp_bond_list(n,ib)
+      call json_begin_object('bond_critical_points')
+      call json_value('n',n)
+      call json_begin_array('atoms')
+      do j=1,n
+        call qtp_pair(ib(j),ipair(1),ipair(2))
+        call json_vector('',ipair,2)
+      end do
+      call json_end()
+      do j=1,n
+        pos(j,:)=cp_xyz(:,ib(j))
+      end do
+      call json_matrix('position_bohr',pos,n,3,ncp)
+      v(1:n)=cp_rho(ib(1:n))
+      call json_vector('rho',v,n)
+      v(1:n)=cp_lap(ib(1:n))
+      call json_vector('laplacian',v,n)
+      do j=1,n
+        v(j)=cp_eig(1,ib(j))/cp_eig(2,ib(j))-1.0d0
+      end do
+      call json_vector('ellipticity',v,n)
+      v(1:n)=cp_bpl(ib(1:n))
+      call json_vector('bond_path_length_bohr',v,n)
+      do j=1,n
+        v(j)=norm2(cp_xyz(:,cp_ends(1,ib(j)))-cp_xyz(:,cp_ends(2,ib(j))))
+      end do
+      call json_vector('distance_bohr',v,n)
+      call json_end()
+
+!! rho at the bond critical points, atom x atom !!
+      allocate(rmat(natoms,natoms),lok(natoms,natoms))
+      rmat=0.0d0
+      lok=.false.
+      do j=1,n
+        call qtp_pair(ib(j),a1,a2)
+        if(lok(a1,a2).and.rmat(a1,a2).ge.cp_rho(ib(j))) cycle
+        rmat(a1,a2)=cp_rho(ib(j))
+        rmat(a2,a1)=cp_rho(ib(j))
+        lok(a1,a2)=.true.
+        lok(a2,a1)=.true.
+      end do
+      call json_begin_object('atoms')
+      call json_begin_object('bcp_rho')
+      call json_begin_array('values')
+      do i=1,natoms
+        call json_vector_or_null('',rmat(i,:),lok(i,:),natoms)
+      end do
+      call json_end()
+      call json_value('symmetric',.true.)
+      call json_value('diagonal','none')
+      call json_value('off_diagonal','density at the bond critical '//
+     +  'point')
+      call json_end()
+      call json_index('bcp_rho','atom_matrix','Density at the bond '//
+     +  'critical points (QTAIM)','au',6,' ',.false.,' ')
+      call json_end()
+
+!! ring and cage critical points !!
+      do isig=1,3,2
+        if(isig.eq.1) ckey='ring_critical_points'
+        if(isig.eq.3) ckey='cage_critical_points'
+        nsel=0
+        do i=1,ncp
+          if(cp_sig(i).ne.isig) cycle
+          nsel=nsel+1
+          ib(nsel)=i
+        end do
+        call json_begin_object(trim(ckey))
+        call json_value('n',nsel)
+        call json_begin_array('atoms')
+        do j=1,nsel
+          i=ib(j)
+          if(.not.allocated(cp_nring)) then
+            call json_null('')
+          else if(cp_nring(i).lt.0) then
+            call json_null('')
+          else
+            call json_vector('',cp_ring(1:cp_nring(i),i),cp_nring(i))
+          end if
+        end do
+        call json_end()
+        do j=1,nsel
+          pos(j,:)=cp_xyz(:,ib(j))
+        end do
+        call json_matrix('position_bohr',pos,nsel,3,ncp)
+        v(1:nsel)=cp_rho(ib(1:nsel))
+        call json_vector('rho',v,nsel)
+        v(1:nsel)=cp_lap(ib(1:nsel))
+        call json_vector('laplacian',v,nsel)
+        call json_end()
+      end do
+
+      call json_end()
+      deallocate(ib,pos,v,ipair,rmat,lok)
 
       end
 

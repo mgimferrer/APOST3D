@@ -76,7 +76,7 @@ This page is the reference for its content.
 | Key | Content |
 |---|---|
 | `text` | the whole input file, as written |
-| `atomic_definition` | `keyword` (`"TFVC"`, `"MULLIKEN"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
+| `atomic_definition` | `keyword` (`"TFVC"`, `"MULLIKEN"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
 
 ### `molecule`
 
@@ -101,8 +101,10 @@ as their list.
 ### `atomic_weights`
 
 Written with the real-space atomic definitions `BECKE`, `BECKE-RHO` and
-`TFVC`, and absent with Hilbert-space atoms, `HIRSH` and `HIRSH-IT`, and in a
-run that stops before its atoms are set up. With the coordinates of
+`TFVC`, and absent with Hilbert-space atoms, `HIRSH`, `HIRSH-IT`, `QTAIM`
+and `AIMALL-INT`, and in a run that stops before its atoms are set up. A
+QTAIM basin is bounded by the zero-flux surfaces of the density, found
+numerically: there is no formula a reader could evaluate. With the coordinates of
 `molecule` it defines the weight w_A(r) of every atom, so a reader can
 rebuild the weight of a fragment, w_F = Σ_{A∈F} w_A, anywhere in space.
 
@@ -163,7 +165,7 @@ An atom x atom or fragment x fragment matrix is an object:
 
 | Key | Content |
 |---|---|
-| `values` | the full square matrix, a list of rows (also when symmetric) |
+| `values` | the full square matrix, a list of rows (also when symmetric). An element without a value is `null` (only in [`qtaim`](#qtaim): a pair of atoms without a bond critical point) |
 | `symmetric` | `true` when the matrix is symmetric |
 | `diagonal`, `off_diagonal` | what the elements are, as a short noun for a legend (`"localization index"`, `"bond order"`, `"local spin"`, `"spin coupling"`): the same layout means different things in different analyses |
 | `total`, `total_rule` | when the output prints a total: its value, and how it is formed (`"diagonal and one triangle"` or `"all elements"`) |
@@ -372,6 +374,26 @@ the reference energies, `integration_error_kcal`. All values are the
 final ones, after the zero-error correction when it was applied. The
 matrices of `VERBOSE 1` are not written.
 
+### `qtaim`
+
+Written with `QTAIM` (not with `AIMALL-INT`, which reads AIMAll's basins
+and finds no critical points): the critical points of the density that
+the output lists. Positions are in bohr, in the frame of
+`molecule.coordinates_bohr`. The output prints the distances in Angstrom.
+
+| Key | Content |
+|---|---|
+| `scheme` | `"QTAIM"` |
+| `bond_critical_points` | `n`, and one entry per point, sorted by atom pair as in the output: `atoms` (the two atoms, `[A, B]` with A < B), `position_bohr` (`[x, y, z]`), `rho` and `laplacian` (the density and its Laplacian, au), `ellipticity` (λ1/λ2 − 1, the two negative eigenvalues of the Hessian), `bond_path_length_bohr` (along the two gradient paths) and `distance_bohr` (between the two attractors) |
+| `atoms` | `bcp_rho`: a [matrix object](#matrix-objects) with the density at the bond critical point of each pair, `null` on the diagonal and for a pair without one (the largest value when a pair has more than one) |
+| `ring_critical_points`, `cage_critical_points` | `n`, and one entry per point, in the order of the output: `atoms` (the atoms around it, a list that follows the ring, or `null` when the output says "not determined"), `position_bohr`, `rho`, `laplacian` |
+
+A bond path is a curve, and only its length is written: a visualizer
+can draw it as two straight lines, nucleus to bond critical point to
+nucleus. The attractor of an H atom can lie up to about 0.1 bohr
+from its nucleus (Gaussian basis sets have no cusp), so `distance_bohr`
+can differ slightly from the distance between the nuclei.
+
 ## Index
 
 `index` lists every quantity a program can show without knowing the
@@ -400,6 +422,10 @@ analysis).
 `schema_version` is `"major.minor"`. A new key or block increases the
 minor number. A renamed or removed key, or a change of meaning, increases
 the major number. Version 1.0 is the schema of APOST-3D 5.0.
+
+| Version | Changes |
+|---|---|
+| 1.1 | the [`qtaim`](#qtaim) block, `null` elements in matrix objects (only `qtaim.atoms.bcp_rho`), the atomic definitions `QTAIM` and `AIMALL-INT` |
 
 ## Checking a change
 
