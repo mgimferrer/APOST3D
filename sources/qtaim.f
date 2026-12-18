@@ -2445,6 +2445,7 @@
       use integration_grid, only: nrad, nang, th, ph, w, core_moved
       use elements_mod, only: element_symbol
       use output_mod, only: print_value
+      use timing_mod, only: get_wall_time, print_timer
       use qtaim_mod
       implicit none
       type qg_block
@@ -2461,12 +2462,12 @@
       double precision, parameter :: pi=3.14159265358979324d0
       integer :: ia,i,j,ib,ig,ng,ntrace,nfail,nmulti,ntr,nfl,nmu
       integer :: ntot,ncount(-3:3),ip,ka,itmp,nin,nout,npa,ipa
-      integer, allocatable :: iord(:),at_n(:,:)
+      integer, allocatable :: iord(:),at_fail(:)
       double precision, allocatable :: at_r(:,:),at_g(:,:),tcore(:,:)
       double precision :: xlin,xpin,xdum,xlg(qg_ngrid),xpg(qg_ngrid),
      +  lg(qg_ngrid),cw(qg_ngrid),xerr
       integer :: k
-      integer(8) :: t0,t1,rate,tb0,tb1
+      double precision :: tc0,tc1,tc2,tw0,tw1,tw2
       integer :: rho_lwork
       integer :: nat,igr,ifg,nocc,nalf,nb,kop
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -2491,7 +2492,7 @@
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
       allocate(iz(natoms),zeff(natoms),lab(natoms),iord(natoms),
-     +  at_r(4,natoms),at_n(3,natoms),at_g(2*qg_ngrid+1,natoms),
+     +  at_r(3,natoms),at_fail(natoms),at_g(2*qg_ngrid+1,natoms),
      +  blk(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
       do ia=1,natoms
@@ -2499,14 +2500,16 @@
       end do
 
       call print_box('QTAIM ATOMIC BASINS')
-      call system_clock(t0,rate)
+      call cpu_time(tc0)
+      call get_wall_time(tw0)
       call rho_factor_setup()
       call rho_core_setup()
       call cp_search()
       call cp_check()
       call beta_setup()
       call cp_rings()
-      call system_clock(t1)
+      call cpu_time(tc1)
+      call get_wall_time(tw1)
       ncount=0
       do i=1,ncp
         ncount(cp_sig(i))=ncount(cp_sig(i))+1
@@ -2515,9 +2518,6 @@
       call print_value('Bond critical points',ncount(-1))
       call print_value('Ring critical points',ncount(1))
       call print_value('Cage critical points',ncount(3))
-      write(cbuf,'(f10.1)') dble(t1-t0)/dble(rate)
-      call print_value('Critical points and beta-spheres',
-     +  trim(adjustl(cbuf)),'s')
       call print_value('Rays per atom',nang)
       call print_value('Points per ray, inner sphere',qg_nin)
       call print_value('Points per ray, basin',qg_nout)
@@ -2556,9 +2556,8 @@
 !! electrons of the k-th ECP atom in the basin of A                       !!
       allocate(tcore(max(1,ncore_atoms),natoms))
       tcore=0.0d0
-      call system_clock(tb0)
 !$OMP PARALLEL PRIVATE(ka,ia,i,ig,ng,ip,ipa,npa,rin,rin2,pt,rho,g,hs,
-!$OMP+  t0,t1,rmin,rmax,rmn,rmx,nmulti,ntrace,nfail,nmu,ntr,nfl,xlin,
+!$OMP+  rmin,rmax,rmn,rmx,nmulti,ntrace,nfail,nmu,ntr,nfl,xlin,
 !$OMP+  xpin,xdum,xlg,xpg,lg,cw,xerr,work,rend,tcr,ncr,ro,wo,ri,wi,tcg,
 !$OMP+  tcin)
       allocate(work(rho_lwork()),rend(nang),tcr(surf_maxcross,nang),
@@ -2567,7 +2566,6 @@
 !$OMP DO SCHEDULE(DYNAMIC,1)
       do ka=1,natoms
         ia=iord(ka)
-        call system_clock(t0)
 
 !! first grid: the surface, the inner sphere and the basin points !!
         call qg_outer(ia,dirs(1,1,1),gx,gw,nrad,rin,ro(1,1),wo(1,1),
@@ -2604,7 +2602,6 @@
           do ig=2,ng
             call qg_outer(ia,dirs(1,1,ig),gx,gw,nrad,rin2,ro(1,ig),
      +        wo(1,ig),rmn,rmx,nmu,ntr,nfl,rend,tcr,ncr,work)
-            ntrace=ntrace+ntr
             nfail=nfail+nfl
             call qg_sums(ia,nout,nang,dirs(1,1,ig),ro(1,ig),wo(1,ig),
      +        .true.,xlg(ig),xpg(ig),tcg(1,ig),work)
@@ -2630,7 +2627,6 @@
           end do
           ipa=ipa+nout
         end do
-        call system_clock(t1)
 
         if(rmin.gt.1.0d10) rmin=0.0d0
         qg_lagr(ia)=xlin
@@ -2651,15 +2647,13 @@
         at_r(1,ia)=rin
         at_r(2,ia)=rmin
         at_r(3,ia)=rmax
-        at_r(4,ia)=dble(t1-t0)/dble(rate)
-        at_n(1,ia)=nmulti
-        at_n(2,ia)=ntrace
-        at_n(3,ia)=nfail
+        at_fail(ia)=nfail
       end do
 !$OMP END DO
       deallocate(work,rend,tcr,ncr,ro,wo,ri,wi,tcg,tcin)
 !$OMP END PARALLEL
-      call system_clock(tb1)
+      call cpu_time(tc2)
+      call get_wall_time(tw2)
 
 !! the basin grid, atom after atom, for prenumint !!
       allocate(qg_p(3,sum(qg_npts)),qg_w(sum(qg_npts)))
@@ -2675,15 +2669,12 @@
 !! AIMAll prints it (a combined basin has L(A) = 0 by construction)     !!
       write(*,'(a)') ''
       write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
-     +  '  multi rays     paths  failed   time (s)       L(A)'
+     +  '       L(A)'
       do ia=1,natoms
-        write(*,'(2x,a6,3f12.4,i12,i10,i8,f11.1,es11.2)') lab(ia),
-     +    at_r(1:3,ia),at_n(1:3,ia),at_r(4,ia),at_g(1,ia)
+        write(*,'(2x,a6,3f12.4,es11.2)') lab(ia),at_r(1:3,ia),at_g(1,ia)
       end do
-      ntot=sum(at_n(3,:))
+      ntot=sum(at_fail)
       write(*,'(a)') ''
-      write(cbuf,'(f10.1)') dble(tb1-tb0)/dble(rate)
-      call print_value('Basins, wall time',trim(adjustl(cbuf)),'s')
       call print_value('Grid points',sum(qg_npts))
 
 !! the combined basins: L(A) of each grid, the weights and the error of !!
@@ -2778,7 +2769,12 @@
         write(*,'(2x,a)') '  More rays (# GRID ANGULAR) may help'
       end if
 
-      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_n,at_g,tcore,blk)
+      write(*,'(a)') ''
+      call print_timer('QTAIM critical points',tc1-tc0,tw1-tw0)
+      call print_timer('QTAIM basins',tc2-tc1,tw2-tw1)
+
+      deallocate(dirs,gx,gw,iz,zeff,lab,iord,at_r,at_fail,at_g,tcore,
+     +  blk)
 
       end
 
