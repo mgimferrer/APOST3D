@@ -156,9 +156,12 @@ file gives everything needed to rebuild w_F
 ([`atomic_weights`](../developer/json-output.md#atomic_weights)). The
 output names both files at the end of EOS and GEOS.
 
-The unweighted file is not written with `HIRSH` and `HIRSH-IT`, whose
-weights the results file does not give (the output says so), nor with
-Hilbert-space schemes, whose EFOs are already exact in the first file.
+The unweighted file is not written with `HIRSH`, `HIRSH-IT` and
+`QTAIM`, whose weights the results file does not give (the output says
+so), nor with Hilbert-space schemes, whose EFOs are already exact in the
+first file. A QTAIM basin ends sharply at its surface, which a basis set
+cannot follow: the fits of the first file are lower than with TFVC, and
+`Fit (%)` tells by how much.
 
 **In APOST3Dview.** With `BECKE`, `BECKE-RHO` or `TFVC` atoms,
 APOST3Dview reads the unweighted file and multiplies each orbital by its

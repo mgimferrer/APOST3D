@@ -2107,7 +2107,8 @@
 !! Whether the EOS/GEOS EFOs are also written before the multiplication
 !! by the fragment weight (-unweighted.fchk): real-space atoms whose
 !! weights the results file gives (BECKE, BECKE-RHO, TFVC), so that a
-!! reader can multiply them by w_F itself.
+!! reader can multiply them by w_F itself. Not with QTAIM: a basin is
+!! known only through its surfaces, no reader can rebuild its weight.
 !! author: MGimf
 !! ----------------------------------------------------------------------
       logical function efo_unweighted()
@@ -2118,7 +2119,7 @@
       common /iops/iopt
       common /erf/aerf,ierf
       efo_unweighted=imulli.eq.0.and.iopt(6).eq.0.and.ierf.ne.1
-     +  .and.iaimint.eq.0
+     +  .and.iaimint.eq.0.and.iopt(16).eq.0
       end
 
 !! ***** !!
@@ -2162,6 +2163,13 @@
         cfile=trim(name0)//trim(ctype)//'-unweighted.fchk'
         cfile=cfile(index(cfile,'/',back=.true.)+1:)
         call print_value('Unweighted EFO file (.fchk)',trim(cfile))
+      else if(iopt(16).ne.0) then
+        call print_value('Unweighted EFO file (.fchk)',
+     +    'not written with QTAIM')
+        write(*,'(2x,a)') 'A viewer cannot cut the orbitals to the '//
+     +    'QTAIM basins. The EFO file holds each'
+        write(*,'(2x,a)') 'EFO times its basin fitted in the basis '//
+     +    'set, an approximation (Fit (%) above).'
       else if(iopt(6).ne.0) then
         call print_value('Unweighted EFO file (.fchk)',
      +    'not written with Hirshfeld atoms')
