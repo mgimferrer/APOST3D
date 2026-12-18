@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
         orbitals (NAO)
@@ -107,4 +108,6 @@
   Spin density                            : built from the MOs
   Doubly occupied MOs                     : 5
   SCF energy (au)                         :     -76.0505886
+  A cube file holds an EFO times the weight of its fragment at every cube point. A QTAIM
+  basin is known only through its surfaces, so the cube points have no weight.
 STOP Cant do CUBE with QTAIM

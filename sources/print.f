@@ -159,6 +159,7 @@
       write(*,'(a)') '        Hirshfeld, Theor. Chim. Acta 44 129 1977'
       write(*,'(a)') '        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007'
       write(*,'(a)') '        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013'
+      write(*,'(a)') '        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990'
       write(*,'(a)') ''
       write(*,'(a)') '      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic'
       write(*,'(a)') '        orbitals (NAO)'

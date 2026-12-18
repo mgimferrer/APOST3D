@@ -192,8 +192,13 @@
 !! weights) and no DFT-DM1 (its own grid)                            !!
       if(iaimint.eq.1.and.icube.ne.0)
      +  call apost_stop('Cant do CUBE with AIMALL-INT')
-      if(iqtaim.eq.1.and.icube.ne.0)
-     +  call apost_stop('Cant do CUBE with QTAIM')
+      if(iqtaim.eq.1.and.icube.ne.0) then
+        write(*,'(2x,a)') 'A cube file holds an EFO times the weight '//
+     +    'of its fragment at every cube point. A QTAIM'
+        write(*,'(2x,a)') 'basin is known only through its surfaces, '//
+     +    'so the cube points have no weight.'
+        call apost_stop('Cant do CUBE with QTAIM')
+      end if
       if(iqtaim.eq.1.and.idftdm1.ne.0)
      +  call apost_stop('Cant do DFT-DM1 with QTAIM')
 !! SCATT-FACT and ELCOUNT read the radial shells of an atom-centered grid !!
@@ -220,7 +225,14 @@
 !! POLAR integrates the atomic dipoles with the real-space weights !!
       if(imulli.ne.0.and.ipolar.ne.0)
      +  call apost_stop('POLAR needs a real-space AIM (e.g. TFVC)')
-      if(iqtaim.ne.0.and.ienpart.ne.0) call apost_stop('Cant do ENPART with QTAIM')
+      if(iqtaim.ne.0.and.ienpart.ne.0) then
+        write(*,'(2x,a)') 'ENPART integrates the energy terms on '//
+     +    'atom-centered grids with the atomic weights'
+        write(*,'(2x,a)') 'at every point. QTAIM basins have no such '//
+     +    'weights, so an energy partition on them'
+        write(*,'(2x,a)') 'is not available.'
+        call apost_stop('Cant do ENPART with QTAIM')
+      end if
 !! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
 !! of a single determinant and no grid: no other density, no position  !!
 !! integrals over the basins                                            !!

@@ -48,8 +48,8 @@
     "job_name": "H2O-QTAIM-ENPART",
     "input_file": "H2O-QTAIM-ENPART.inp",
     "wavefunction_file": "H2O-QTAIM-ENPART.fchk",
-    "date": "2026-12-18T15:49:04+01:00",
-    "id": "2026-12-18T15:49:04+01:00/3d67",
+    "date": "2026-12-18T16:34:34+01:00",
+    "id": "2026-12-18T16:34:34+01:00/6dd2",
     "threads": 8,
     "status": "stopped",
     "stop_message": "Cant do ENPART with QTAIM"
