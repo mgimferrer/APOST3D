@@ -1755,7 +1755,9 @@
 !! (|grad rho| below 1e-12 or a step below 1e-8 bohr) is either on a bond
 !! or ring point, pushed 1e-4 bohr along its positive-curvature
 !! direction, or at a maximum that is no known attractor (istat 2, the
-!! point returned for its caller to locate).
+!! point returned for its caller to locate). A path that turns back within
+!! an accepted step, with three negative curvatures and a Newton step
+!! below 1e-3 bohr, is at such a maximum too.
 !! arguments:
 !!   x0    (in)    (3) starting point (bohr)
 !!   x     (out)   (3) end of the path
@@ -1776,7 +1778,7 @@
       integer, intent(out) :: iend,istat,nstep
       double precision, intent(inout) :: work(*)
       double precision, parameter :: hmin=1.0d-8, hmax=0.3d0,
-     +  smax=50.0d0
+     +  smax=50.0d0, dnewt=1.0d-3
       integer, parameter :: maxstep=20000, maxpush=20
 !! Dormand-Prince 5(4): nodes, stages, 5th-order weights and the error
 !! weights (5th minus 4th order)
@@ -1854,6 +1856,20 @@
         if(en.le.gp_tol) then
           x=xn
           s=s+h
+!! the direction turned back within an accepted step: the path has gone !!
+!! past a maximum that is no known attractor. It would swing about it,  !!
+!! since a unit direction never gets small there. The maximum is a      !!
+!! Newton step away                                                     !!
+          if(dot_product(k1,k7).lt.0.0d0) then
+            call rho_at_point(x,2,rho,g,hs,work)
+            call sym3_eig(hs,b,u)
+            if(b(3).lt.0.0d0) then
+              if(norm2(matmul(transpose(u),g)/b).lt.dnewt) then
+                istat=2
+                return
+              end if
+            end if
+          end if
         end if
 !! next step: the usual factor (tol/err)^(1/5), limited to 0.2-5 !!
         if(en.gt.0.0d0) then
