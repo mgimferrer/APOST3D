@@ -62,7 +62,8 @@ Don't write tests expecting these to work:
 - `QTAIM` + `ENPART`, `POLAR`, `CUBE`, `DFT-DM1`, `SCATT-FACT` or
   `ELCOUNT`: stop (`H2O-QTAIM-ENPART`, `H2O-QTAIM-POLAR`,
   `H2O-QTAIM-CUBE`). A non-nuclear attractor:
-  stop (`Li2-QTAIM-NNA`).
+  stop (`Li2-QTAIM-NNA`, at the bond midpoint, and `B2-QTAIM-NNA`, away
+  from it).
 
 ---
 

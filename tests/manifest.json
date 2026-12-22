@@ -7047,6 +7047,45 @@
       ]
     },
     {
+      "name": "B2-QTAIM-NNA",
+      "description": "Triplet B2, UPBE0/def2-SVP at 1.63 A from pySCF (utils/apost3d.py): two flat non-nuclear attractors 0.30 bohr apart, on either side of the bond midpoint, so only the gradient paths from the bond point between them find them. The run must stop after naming both.",
+      "tags": [
+        "dft",
+        "uks",
+        "qtaim",
+        "pyscf",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Attractor on one side named",
+          "type": "present",
+          "pattern": "Non-nuclear attractor at .*  0\\.15205\\) bohr, density"
+        },
+        {
+          "label": "Attractor on the other side named",
+          "type": "present",
+          "pattern": "Non-nuclear attractor at .* -0\\.15205\\) bohr, density"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Density maxima do not match the nuclei"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
       "name": "H2O-QTAIM-ENPART",
       "description": "Water (the H2O-DOINT file), QTAIM with ENPART: an energy partition on the basins is not available. The run must stop before any grid is built.",
       "tags": [
