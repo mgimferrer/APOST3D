@@ -59,8 +59,9 @@ Don't write tests expecting these to work:
   (`LiH-35-CAS22-AIMALL-INT`, `H2O-MP2-DENS2-AIMALL-INT`). Its runs on
   AIMAll `.int` files stay out of the suite (AIMAll output in a public
   repository): checked by hand before a change.
-- `QTAIM` + `ENPART`, `CUBE`, `DFT-DM1`, `SCATT-FACT` or `ELCOUNT`: stop
-  (`H2O-QTAIM-ENPART`, `H2O-QTAIM-CUBE`). A non-nuclear attractor:
+- `QTAIM` + `ENPART`, `POLAR`, `CUBE`, `DFT-DM1`, `SCATT-FACT` or
+  `ELCOUNT`: stop (`H2O-QTAIM-ENPART`, `H2O-QTAIM-POLAR`,
+  `H2O-QTAIM-CUBE`). A non-nuclear attractor:
   stop (`Li2-QTAIM-NNA`).
 
 ---

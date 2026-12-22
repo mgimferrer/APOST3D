@@ -7103,6 +7103,35 @@
           "pattern": "QTAIM ATOMIC BASINS"
         }
       ]
+    },
+    {
+      "name": "H2O-QTAIM-POLAR",
+      "description": "Water (the H2O-DOINT file), QTAIM with POLAR: the atomic dipoles on QTAIM basins are not yet checked against AIMAll's. The run must stop before any grid is built.",
+      "tags": [
+        "h2o",
+        "qtaim",
+        "polar",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "POLAR"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Cant do POLAR with QTAIM"
+        },
+        {
+          "label": "No basins",
+          "type": "absent",
+          "pattern": "QTAIM ATOMIC BASINS"
+        }
+      ]
     }
   ]
 }
