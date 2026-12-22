@@ -26,6 +26,7 @@ libopenblas-dev cmake python3 curl`), then
 git clone https://github.com/mgimferrer/APOST3D.git
 cd APOST3D
 bash make_compile.sh      # builds everything, including libxc
+ulimit -s unlimited       # stack memory for the tests and the program
 make test                 # checks the build
 ```
 

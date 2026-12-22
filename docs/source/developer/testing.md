@@ -7,6 +7,7 @@ stored references. It is the way to check a new build and the safety net
 when changing the code.
 
 ```bash
+ulimit -s unlimited       # once per terminal: the ENPART tests need more than 8 MB of stack
 make test                 # build if needed, then run every test (8 threads, fewer on a smaller machine)
 make test NTHREADS=4      # same, with 4 threads
 make test-strict          # layout and wording differences fail too
