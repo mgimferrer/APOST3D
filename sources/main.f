@@ -233,6 +233,14 @@
         write(*,'(2x,a)') 'is not available.'
         call apost_stop('Cant do ENPART with QTAIM')
       end if
+!! POLAR on QTAIM basins: the atomic dipoles are not yet checked !!
+!! against AIMAll's                                               !!
+      if(iqtaim.eq.1.and.iaimint.eq.0.and.ipolar.ne.0) then
+        write(*,'(2x,a)') 'POLAR with QTAIM atoms is not available yet: '//
+     +    'its atomic dipoles on the basins'
+        write(*,'(2x,a)') 'have not been checked against those of AIMAll.'
+        call apost_stop('Cant do POLAR with QTAIM')
+      end if
 !! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
 !! of a single determinant and no grid: no other density, no position  !!
 !! integrals over the basins                                            !!
