@@ -51,6 +51,9 @@ printed at the top of the output:
   Grid points                             : 29200
 ```
 
+`QTAIM` builds its own grid along rays that follow each basin, 590 rays
+of 80 points by default (see [QTAIM atoms](qtaim.md)).
+
 A different grid is set in the input, in the optional
 [`# GRID` block](../input/grid.md):
 

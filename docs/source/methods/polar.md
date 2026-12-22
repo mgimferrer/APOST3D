@@ -57,7 +57,8 @@ dipole, $\boldsymbol\mu\cdot\mathbf F$.
 ## Requirements and input
 
 - A real-space atomic definition (e.g. `TFVC`): with a Hilbert-space
-  scheme the run stops.
+  scheme the run stops, and with [QTAIM atoms](../guide/qtaim.md) too,
+  until their atomic dipoles are checked against those of AIMAll.
 - A Hartree-Fock or KS-DFT wavefunction: with a correlated wavefunction
   the run stops.
 - `POLAR` switches the whole output to 13 decimals (as `FULLPRECISION`),

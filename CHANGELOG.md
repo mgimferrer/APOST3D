@@ -8,6 +8,16 @@ the documentation page with the details. The full history is in
 
 ### New
 
+- **QTAIM atoms**: `QTAIM` in `# METHOD` finds and integrates Bader's
+  basins, with the bond, ring and cage critical points, for every
+  analysis but ENPART, POLAR and CUBE, ECP atoms included. See
+  [QTAIM atoms](docs/source/guide/qtaim.md).
+- **AIMAll's basins**: `AIMALL-INT` runs the analyses on the `.int` files
+  of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
+- **Grid presets**: `PRESET` in `# GRID` names a whole grid, for QTAIM so
+  far. See [# GRID](docs/source/input/grid.md).
+- **Results file 1.1**: a `qtaim` block with the critical points. See
+  [Results file](docs/source/developer/json-output.md#qtaim).
 - **Larger angular grids**: `ANGULAR` and `ANGULAR_2E` in `# GRID` take
   every Lebedev-Laikov grid up to 5810 points (974 before). See
   [# GRID](docs/source/input/grid.md).

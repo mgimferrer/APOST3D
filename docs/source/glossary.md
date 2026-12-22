@@ -24,6 +24,11 @@ TFVC
   Topological fuzzy Voronoi cells: the recommended real-space scheme,
   close to Bader's QTAIM atoms at a fraction of the cost.
 
+QTAIM
+  Quantum theory of atoms in molecules (Bader): an atom is the basin of a
+  maximum of the electron density, bounded by zero-flux surfaces. See
+  [QTAIM atoms](guide/qtaim.md).
+
 Fragment
   A group of atoms treated as a unit (`DOFRAGS`). See [Fragments](guide/fragments.md).
 

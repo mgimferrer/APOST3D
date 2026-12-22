@@ -76,7 +76,8 @@ A last FOLI close to 1 means the last orbital is well localized.
   with every atom in a fragment. The run stops otherwise.
 - A **real-space atomic definition** in `# METHOD` (use `TFVC`): the
   spread matrix is integrated on its grid. The run stops with a
-  Hilbert-space scheme there.
+  Hilbert-space scheme there, and with `AIMALL-INT`, which has no grid
+  (`QTAIM` works).
 - A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
   which fragment each OSLO belongs to (the fragment populations in the
   FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`). Without one,

@@ -140,8 +140,14 @@ atom numbers in `# FRAGMENTS`, or end with `-1` for the remaining atoms
 
 **`STOP Invalid angular grid`**, **`STOP Invalid radial grid`**
 The line above names the value: the angular points must be a Lebedev grid
-(the list is printed), the radial points between 1 and 500. See
-[# GRID](input/grid.md).
+(the list is printed), the radial points between 1 and 500. With `QTAIM`,
+`RADIAL` is the number of points per ray and must be even and at least
+12. See [# GRID](input/grid.md).
+
+**`STOP Invalid grid preset`**
+`PRESET` in `# GRID` names a grid that doesn't exist (the line above
+lists `DEFAULT`, `LARGE` and `VERYLARGE`), or is given with an atomic
+definition other than `QTAIM`, the only one with presets so far.
 
 **`STOP Renamed block in the input`**
 The line above names the old block and its new name.
@@ -215,10 +221,44 @@ line above the stop says what is wrong. See also
 and the line above lists them. Keep one: each run uses a single
 [atomic definition](guide/aim.md).
 
-**`STOP This version can not do QTAIM`**
-QTAIM is not available. Use `TFVC`, which gives very similar results.
+**`STOP Density maxima do not match the nuclei`**
+`QTAIM` found a density maximum away from the nuclei (a non-nuclear
+attractor), or a nucleus without one. The lines above give its position.
+Non-nuclear attractors are not supported yet: use `TFVC`. See
+[QTAIM atoms](guide/qtaim.md#non-nuclear-attractors).
+
+**`STOP No core density for an ECP atom`**
+An atom carries an ECP whose core size has no core density in APOST-3D
+(the line above lists the sizes available for the element). `QTAIM`
+needs it to find the basins. See [ECP atoms](guide/qtaim.md#ecp-atoms).
+
+**`STOP AIMALL-INT: .int file missing`**, and the other `AIMALL-INT:`
+stops about its files
+`AIMALL-INT` reads `<jobname>_atomicfiles/` as AIMAll writes it, one
+`.int` file per atom. The line above names the file. The other stops
+mean that the files and the `.fchk` file come from different
+calculations (other atoms, other orbitals, restricted against
+unrestricted), or that a file is incomplete. See
+[AIMAll's basins](guide/qtaim.md#aimalls-basins-aimall-int).
+
+**`STOP AIMALL-INT reads single-determinant wavefunctions only`**,
+**`STOP AIMALL-INT needs DENS 1: the .int files hold the SCF orbitals`**,
+**`STOP AIMALL-INT: non-nuclear attractor`**
+The `.int` files hold the occupied orbitals of a single determinant, on
+one basin per nucleus. Use `QTAIM` for a correlated wavefunction.
 
 ## Analyses
+
+**`STOP Cant do ENPART with QTAIM`**, **`STOP Cant do CUBE with QTAIM`**,
+**`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**,
+**`STOP Cant do OSLO with AIMALL-INT`**
+These analyses need the weight of each atom at the points of their own
+grids, or integrals over the basins that the `.int` files of AIMAll
+don't hold. See [QTAIM atoms](guide/qtaim.md#requirements-and-input).
+
+**`STOP Cant do POLAR with QTAIM`**
+The atomic dipoles of POLAR on QTAIM basins have not been checked
+against those of AIMAll yet. Use `TFVC` for POLAR.
 
 **`STOP GEOS/EFFAO-U need a real-space AIM (e.g. TFVC)`**,
 **`STOP ENPART needs a real-space AIM (e.g. TFVC)`**,

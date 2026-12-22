@@ -16,13 +16,14 @@ recommended. How to choose is explained in
 | `HIRSH-IT` | Iterative Hirshfeld (needs a `densoutput` file) | real space |
 | `BECKE-RHO` | Becke atoms with radii from the density (superseded by `TFVC`) | real space |
 | `BECKE` | Becke atoms with fixed empirical radii | real space |
+| `QTAIM` | Bader's basins of the density, found by APOST-3D ([QTAIM atoms](../guide/qtaim.md)) | real space |
+| `AIMALL-INT` | Bader's basins read from the `.int` files of AIMAll ([AIMAll's basins](../guide/qtaim.md#aimalls-basins-aimall-int)) | real space |
 | `MULLIKEN` | Mulliken | Hilbert space |
 | `LOWDIN` | Löwdin | Hilbert space |
 | `LOWDIN-DAVIDSON` | Löwdin-Davidson | Hilbert space |
 | `NAO-BASIS` | Natural atomic orbitals (needs a `jobname.nao` file) | Hilbert space |
 
-`MULLI` is accepted as `MULLIKEN`. `QTAIM` is not available in this
-version: the run stops if it is requested.
+`MULLI` is accepted as `MULLIKEN`.
 
 The empirical atomic radii (used by `BECKE`, and by `TFVC` and
 `BECKE-RHO` for distant atom pairs) can be
@@ -42,10 +43,10 @@ number of the following can be added:
 | `EFFAO-U` | Effective atomic/fragment orbitals of the paired and unpaired densities | real-space scheme |
 | `EOS` | [Effective oxidation states](../methods/eos.md) | `DOFRAGS` |
 | `GEOS` | [Generalized effective oxidation states](../methods/geos.md) | real-space scheme, `DOFRAGS` |
-| `OSLO` | [Oxidation states from localized orbitals](../methods/oslo.md) | real-space scheme, `DOFRAGS`, a `# OSLO` block, single determinant |
+| `OSLO` | [Oxidation states from localized orbitals](../methods/oslo.md) | real-space scheme (not `AIMALL-INT`), `DOFRAGS`, a `# OSLO` block, single determinant |
 | `SPIN` | [Local spin analysis](../methods/spin.md) | `DM 2` for correlated wavefunctions |
-| `ENPART` | [Energy partitioning](../methods/enpart.md) (IQA) | real-space scheme, a `# ENPART` block, `DM 2` for correlated wavefunctions |
-| `POLAR` | [Dipole moment decomposition](../methods/polar.md) | real-space scheme, HF or KS-DFT |
+| `ENPART` | [Energy partitioning](../methods/enpart.md) (IQA) | real-space scheme (not `QTAIM` or `AIMALL-INT`), a `# ENPART` block, `DM 2` for correlated wavefunctions |
+| `POLAR` | [Dipole moment decomposition](../methods/polar.md) | real-space scheme (not `QTAIM` or `AIMALL-INT` yet), HF or KS-DFT |
 
 Only one effective-orbital analysis (`EFFAO`, `UEFFAO`, `EFFAO-U`, `EOS`
 or `GEOS`) is done per run: with more than one, the run does the one
@@ -57,7 +58,7 @@ kinds).
 | Keyword | Value | Default | Description |
 | ------- | ----- | ------- | ----------- |
 | `DOFRAGS` | | off | Group atoms into fragments, defined in a [`# FRAGMENTS`](fragments.md) block. Without it, every atom is a fragment. |
-| `CUBE` | | off | Write cube files of effective orbitals, selected in a [`# CUBE`](cube.md) block. |
+| `CUBE` | | off | Write cube files of effective orbitals, selected in a [`# CUBE`](cube.md) block. Not with `QTAIM` or `AIMALL-INT`. |
 | `DM` | 1 or 2 | 0 | Read the 1-RDM (`DM 1`) or the 1- and 2-RDMs (`DM 2`) of a correlated wavefunction from the files of a [`# DM`](dm.md) block. `DM 2` also switches on `SPIN`. |
 | `DENS` | integer *n* | 1 | Use the *n*-th density of the `.fchk` file (1 is the SCF density, e.g. 2 for an MP2 or CI density that Gaussian writes after it with `density=current`). With *n* above 1 the output lists the densities found, and the wavefunction must be restricted: with an unrestricted or ROHF one the run stops. The orbitals stay the SCF ones, so ENPART and OSLO, which use them, stop with *n* above 1. Q-Chem files work differently, see [Q-Chem](../guide/wavefunctions.md#q-chem). |
 | `QCHEM` | | off | The `.fchk` file comes from Q-Chem. Needed for the `.fchk` files of EOS and GEOS orbitals, which follow the layout of the input file (OSLO's `.fchk` file works without it). |

@@ -8,8 +8,14 @@ keywords you want to change.
 | ------- | ----- | ------- | ----------- |
 | `RADIAL` | integer | 40 (150 with ENPART or POLAR) | Radial points per atom of the **one-electron grid**, used by every real-space analysis (populations, EFFAO, EOS, GEOS, OSLO, SPIN, POLAR) and by the one-electron and DFT exchange-correlation terms of ENPART. 1 to 500. |
 | `ANGULAR` | integer | 146 (590 with ENPART or POLAR) | Angular (Lebedev-Laikov) points per radial shell of the one-electron grid. Must be one of 6, 14, 26, 38, 50, 74, 86, 110, 146, 170, 194, 230, 266, 302, 350, 434, 590, 770, 974, 1202, 1454, 1730, 2030, 2354, 2702, 3074, 3470, 3890, 4334, 4802, 5294, 5810. Any other value stops the run with a message. |
+| `PRESET` | name | | A whole grid by name, for `QTAIM` only so far: `DEFAULT`, `LARGE` or `VERYLARGE` (see [QTAIM atoms](../guide/qtaim.md#requirements-and-input)). `RADIAL` and `ANGULAR` override it. |
 | `RADIAL_2E` | integer | 150 | Radial points per atom of the **two-electron grid** of [ENPART](../methods/enpart.md). |
 | `ANGULAR_2E` | integer | 590 | Angular points of the two-electron grid, from the same list as `ANGULAR`. |
+
+With `QTAIM` the one-electron grid follows the basins: `ANGULAR` is the
+number of rays per atom (default 590) and `RADIAL` the number of points
+per ray (default 80), half inside the inner sphere and half beyond it, so
+it must be even and at least 12. See [QTAIM atoms](../guide/qtaim.md).
 
 The defaults of the one-electron grid are enough for populations, bond
 orders and effective orbitals with `TFVC`, and `RADIAL 150` with

@@ -17,6 +17,11 @@ relevant references at the top.
 - P. Salvador and E. Ramos-Cordoba, *J. Chem. Phys.*, **2013**, 139,
   071103. DOI: [10.1063/1.4817543](https://doi.org/10.1063/1.4817543)
 
+**QTAIM** ([QTAIM atoms](guide/qtaim.md))
+
+- R. F. W. Bader, *Atoms in Molecules: A Quantum Theory*, Oxford
+  University Press, Oxford, **1990**.
+
 ## Analyses
 
 **Atomic and overlap populations, bond orders and valences**
