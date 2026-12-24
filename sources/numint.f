@@ -462,71 +462,45 @@
       common /iops/iopt(200)
       dimension wp(itotps),chp(itotps,ndim),omp(itotps)
       dimension ibaspoint(itotps),sat(ndim,ndim,nat0),omp2(itotps,nat0)
+!! points of each BLAS product: enough for its speed, few enough for a !!
+!! small copy of the basis functions                                   !!
+      parameter(nblock=2000)
+      allocatable wblk(:),scr(:,:)
 
-!! iopt flags used by this routine !!
-      imulli = iopt(5)
-      ihirsh = iopt(6)
       iallpo = iopt(7)
-      ieffao = iopt(12)
-      icube  = iopt(13)
 
+      sat=0.0d0
+      allocate(wblk(nblock),scr(nblock,ndim))
 
-      do mu=1,ndim
-        do nu=1,ndim
-          do icenter=1,nat
-            sat(nu,mu,icenter)=0.0d0               
-          end do
-        end do
-      end do
-
-      if(iallpo.eq.0) then
-
-!! parallel over (icenter,mu): each (icenter,mu,nu) triple accumulates !!
-!! its own reduction into the local x and writes only its own          !!
-!! sat(mu,nu,icenter)/sat(nu,mu,icenter)                               !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,mu,nu,ifut,x)
-        do icenter=1,nat
-          do mu=1,ndim
-            do nu=1,mu
-              x=ZERO
-              do ifut=ipt0(icenter)+1,ipt0(icenter+1)
-                x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)
-              end do
-              sat(mu,nu,icenter)=x
-              sat(nu,mu,icenter)=x
-            enddo
-          enddo
-        enddo
-!$OMP END PARALLEL DO
-      end if
-
-      if(iallpo.eq.1) then
-
-!! same reasoning as above -- each triple writes only its own sat entry !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,mu,nu,jcenter,jfut,x)
-        do icenter=1,nat
-          do mu=1,ndim
-            do nu=1, mu
-              x=0.d0
-              do jcenter=1,nat
-                do jfut=ipt0(jcenter)+1,ipt0(jcenter+1)
-                  x=x+wp(jfut)*chp(jfut,mu)*chp(jfut,nu)*omp(jfut)*omp2(jfut,icenter)
-                end do
-              end do
-              sat(mu,nu,icenter)=sat(mu,nu,icenter)+x
+!! blocks of points, one after the other: the BLAS product inside      !!
+!! add_weighted_overlap uses the threads                               !!
+      do icenter=1,nat
+        if(iallpo.eq.0) then
+          jfirst=icenter
+          jlast=icenter
+        else
+          jfirst=1
+          jlast=nat
+        end if
+        do jcenter=jfirst,jlast
+          do ifut=ipt0(jcenter)+1,ipt0(jcenter+1),nblock
+            npt=min(nblock,ipt0(jcenter+1)-ifut+1)
+            do k=1,npt
+              wblk(k)=wp(ifut+k-1)*omp2(ifut+k-1,icenter)
+              if(iallpo.eq.1) wblk(k)=wblk(k)*omp(ifut+k-1)
             end do
+            call add_weighted_overlap(npt,ndim,itotps,chp(ifut,1),wblk,
+     +        nblock,scr,sat(1,1,icenter))
           end do
         end do
-!$OMP END PARALLEL DO
-      end if
-
-      do mu=1,ndim
-        do nu=1,mu 
-          do icenter=1,nat
+!! the two halves of the product can differ in the last digit !!
+        do mu=1,ndim
+          do nu=1,mu-1
             sat(nu,mu,icenter)=sat(mu,nu,icenter)
           end do
         end do
       end do
+      deallocate(wblk,scr)
 
 !! the atomic weights add up to 1 at every point, so the atomic overlap !!
 !! matrices must add up to the analytic overlap S: the largest          !!
@@ -549,6 +523,43 @@
      +  'the atomic overlaps poorly; a larger # GRID may be needed'
 
       return 
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! subroutine: add_weighted_overlap                                      !!
+!! purpose: adds sum_k w(k) f(k,mu) f(k,nu) over a block of grid points  !!
+!!   to s, for every pair of functions, with one BLAS product (threaded).!!
+!! arguments:                                                            !!
+!!   npt  (in)    -- number of points in the block                       !!
+!!   ndim (in)    -- number of functions                                 !!
+!!   ldf  (in)    -- leading dimension of f                              !!
+!!   f    (in)    -- values of the functions, from the block's first     !!
+!!                   point                                               !!
+!!   w    (in)    -- weight of each point of the block, any sign         !!
+!!   lds  (in)    -- leading dimension of scr, at least npt              !!
+!!   scr  (work)  -- (lds,ndim) work array                               !!
+!!   s    (inout) -- (ndim,ndim) the sums are added here                 !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+      subroutine add_weighted_overlap(npt,ndim,ldf,f,w,lds,scr,s)
+      implicit none
+      integer, intent(in) :: npt,ndim,ldf,lds
+      real*8, intent(in) :: f(ldf,*),w(npt)
+      real*8, intent(inout) :: scr(lds,ndim),s(ndim,ndim)
+      integer :: k,mu
+
+!$OMP PARALLEL DO PRIVATE(mu,k)
+      do mu=1,ndim
+        do k=1,npt
+          scr(k,mu)=w(k)*f(k,mu)
+        end do
+      end do
+!$OMP END PARALLEL DO
+      call dgemm('T','N',ndim,ndim,npt,1.0d0,f,ldf,scr,lds,1.0d0,s,
+     +  ndim)
+
       end
 
 !! ***** !!
