@@ -12,6 +12,7 @@
 !!   dpoints         -- Laplacian of every basis function at every grid    !!
 !!                       point                                             !!
 !!   density_points  -- electron density at every grid point              !!
+!!   density_list    -- electron density at any list of points            !!
 !! AO->MO transform helpers (shared by enpart.f/enpart_dft.f, replacing    !!
 !! a hardcoded loop once duplicated across both):                          !!
 !!   ao_to_mo_grid   -- transforms AO grid values to MO grid values        !!
@@ -223,6 +224,40 @@
 !$OMP END PARALLEL DO
       end do
       deallocate(scr)
+
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! subroutine: density_list                                              !!
+!! purpose: electron density at any list of points, in blocks: fpoints,  !!
+!!   then density_points. For one point there is functxyz (wat.f).       !!
+!! arguments:                                                            !!
+!!   npts (in)  -- number of points                                      !!
+!!   ldp  (in)  -- leading dimension of pts                              !!
+!!   pts  (in)  -- (ldp,3) xyz coordinates of the points                 !!
+!!   rho  (out) -- density at each point                                 !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+      subroutine density_list(npts,ldp,pts,rho)
+      use basis_set, only: nbasis
+      use ao_matrices, only: p
+      implicit none
+      integer, intent(in) :: npts,ldp
+      real*8, intent(in) :: pts(ldp,3)
+      real*8, intent(out) :: rho(npts)
+      integer, parameter :: nblock=2000
+      real*8, allocatable :: f(:)
+      integer :: k0,npt
+
+      allocate(f(min(nblock,npts)*nbasis))
+      do k0=0,npts-1,nblock
+        npt=min(nblock,npts-k0)
+        call fpoints(npt,ldp,pts(k0+1,1),npt,f)
+        call density_points(npt,nbasis,f,p,rho(k0+1))
+      end do
+      deallocate(f)
 
       end
 

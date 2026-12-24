@@ -6,6 +6,7 @@
 !!   sbecke          -- Becke/erf cell function                           !!
 !! TFVC atomic-radius setup (run once per job, before the grid is used):  !!
 !!   khi             -- picks each atom pair's TFVC radius-dividing point !!
+!!   khi_extremum    -- the extremum of the density that divides a pair   !!
 !!   prepar          -- Koga empirical atomic radii + distance matrix     !!
 !!   json_cell_weights -- profile, stiffness and radius ratios for the    !!
 !!                      results file                                      !!
@@ -154,9 +155,11 @@
 !! is far apart or (inewbec=1) the midpoint is occupied by a third atom,  !!
 !! and can read/write the whole achi matrix from/to radmat.inp            !!
 !! (iradmat=iopt(48)=2/1) instead of recomputing it. Prints one summary   !!
-!! line per atom pair.                                                    !!
+!! line per atom pair. The densities of many pairs are computed together  !!
+!! (density_list): first 51 points along each axis, then 41 around the    !!
+!! extremum chosen in them (khi_extremum).                                !!
 !! arguments: none (nat/coord/achi/atr/dist via COMMON)                   !!
-!! author: Mayer, PSalse                                                  !!
+!! author: Mayer, PSalse, MGimf                                           !!
 !! ********************************************************************** !!
       subroutine khi
       use basis_set, only : coord
@@ -169,8 +172,10 @@
       common /qat/qat(maxat,2),qsat(maxat,2)
       common /atomrad/atr(maxat),dist(maxat,maxat)
       common /achi/achi(maxat,maxat),ibcp
-      dimension rho(82),kmin(10),kmax(10)
-      character*200 cnote
+!! ndiv: intervals of the first scan, nsubdiv: of the second !!
+      parameter(ndiv=50,nsubdiv=40)
+      allocatable rho(:,:),pts(:,:),ipair(:,:),kc(:),maxflg(:)
+      character*200, allocatable :: cnote(:)
 
       inewbec=iopt(31)
       iradmat=iopt(48)
@@ -193,12 +198,11 @@
       write(*,'(2x,a)') 'Using density along atom pairs to set atomic radii'
       write(*,'(a)') ''
 
-!! O(nat^2) atom pairs, each doing a handful of O(igr^2) functxyz() density        !!
-!! evaluations -- a one-time setup cost, not currently parallelized (not worth it) !!
+!! the pairs whose axis is scanned; the others get their ratio here !!
+      npair=0
+      allocate(ipair(2,nat*(nat-1)/2))
       do iatom=1,nat-1
         do 100 jatom=iatom+1,nat
-
-          cnote=' '
 
           if(inewbec.eq.1) then
             rijx2=(coord(1,jatom)+coord(1,iatom))/2.0d0
@@ -226,145 +230,89 @@
 
           end if
 
-          rijx=coord(1,jatom)-coord(1,iatom)
-          rijy=coord(2,jatom)-coord(2,iatom)
-          rijz=coord(3,jatom)-coord(3,iatom)
-
-          ndiv=50
-
-          if(ndiv.gt.80)call apost_stop(' khi: too many subdivisions (160)')
-          step=1.d0/(dfloat(ndiv))
-      
-          do k=1,ndiv+1
-            xabs=coord(1,iatom)+step*dfloat(k-1)*rijx
-            yabs=coord(2,iatom)+step*dfloat(k-1)*rijy
-            zabs=coord(3,iatom)+step*dfloat(k-1)*rijz
-            rho(k)=functxyz(xabs,yabs,zabs)
-          enddo
-
-          ncmin=0
-          ncmax=0
-          maxflg=0
-          do k=2,ndiv
-            if(rho(k).lt.rho(k-1).and.rho(k).lt.rho(k+1))then 
-              ncmin=ncmin+1
-              kmin(ncmin)=k
-            endif    
-            if(rho(k).gt.rho(k-1).and.rho(k).gt.rho(k+1))then 
-              ncmax=ncmax+1
-              kmax(ncmax)=k
-            endif    
-          enddo
-
-!! note if there are maxima or no minima along the interatomic axis !!
-          if(ncmax.ne.0.or.ncmin.eq.0)then
-            write(cnote,'(i0,a,i0,a)') ncmax,' max / ',ncmin,' min extrema'
-          endif
-
-!! simplest case: 0 max and 1 min !!
-          if(ncmax.eq.0.and.ncmin.eq.1)then
-            kc=kmin(1)
-            goto 7
-          endif
-
-!! flag for pseudopotential !!
-          ipseudo=0
-          if(int(zn(iatom)).ne.iznuc(iatom).or.int(zn(jatom)).ne.iznuc(jatom))then
-            if(len_trim(cnote).gt.0) then
-              cnote=trim(cnote)//'; pseudopotential present'
-            else
-              cnote='pseudopotential present'
-            end if
-            ipseudo=1
-          end if
-
-!! case: there is one more minima than maxima or vice versa !!
-          if(ipseudo.eq.0.and.ncmax.ne.0.and.abs(ncmin-ncmax).eq.1) then
-            kmc=mod(ncmax,2)
-            if(kmc.ne.0) then
-              kc=kmax((ncmax+1)/2)
-              maxflg=1
-              cnote=trim(cnote)//'; using central maximum as dividing point'
-            else
-              kc=kmin((ncmin+1)/2)
-              maxflg=0
-              cnote=trim(cnote)//'; using central minimum as dividing point'
-            end if
-            go to 7
-          end if
-
-!! Final crash... Never achieved it with a "proper" wavefunction !!
-          if(len_trim(cnote).gt.0) then
-            cnote=trim(cnote)//'; inconsistent extrema'
-          else
-            cnote='inconsistent extrema'
-          end if
-
-          ijx=ndiv
-          iix=ndiv/2
-          do i=1,ncmin
-            if(abs(kmin(i)-ndiv/2).lt.ijx) then
-              iix=kmin(i)
-              ijx=abs(kmin(i)-ndiv/2)
-              maxflg=0
-            end if
-          end do
-          do i=1,ncmax
-            if(abs(kmax(i)-ndiv/2).lt.ijx) then
-              iix=kmax(i)
-              ijx=abs(kmax(i)-ndiv/2)
-              maxflg=1
-            end if
-          end do
-          kc=iix
-          if(maxflg.eq.1) then
-            cnote=trim(cnote)//', selecting maximum closest to midpoint'
-          else
-            cnote=trim(cnote)//', selecting minimum closest to midpoint'
-          end if
-
-  7   continue
-
-          nsubdiv=40
-          substep=2.d0/dfloat(ndiv*nsubdiv)
-
-          do k=1,nsubdiv+1
-            xabs=coord(1,iatom)+(step*dfloat(kc-2)+substep*dfloat(k-1))*rijx
-            yabs=coord(2,iatom)+(step*dfloat(kc-2)+substep*dfloat(k-1))*rijy
-            zabs=coord(3,iatom)+(step*dfloat(kc-2)+substep*dfloat(k-1))*rijz
-            rho(k)=functxyz(xabs,yabs,zabs)
-          enddo
-
-          do k=2,nsubdiv
-            kc1=k
-            if(maxflg.eq.0.and.rho(k).lt.rho(k-1).and.rho(k).lt.rho(k+1))  goto 17
-            if(maxflg.eq.1.and.rho(k).gt.rho(k-1).and.rho(k).gt.rho(k+1))  goto 17
-          enddo
-          if(dist(iatom,jatom).gt.10.0d0) then
-            write(*,'(2x,a,i3,a,i3,a)') 'Atom pair ',iatom,' - ',jatom,
-     +        ' : no density extremum found, atoms too far apart, using 1:1 ratio'
-            achi(iatom,jatom)=1.0d0
-            achi(jatom,iatom)=1.0d0
-            go to 100
-          else
-            call apost_stop('No extremum of density found')
-          end if
-
-  17  continue
-          ri=(step*dfloat(kc-2)+substep*dfloat(kc1-1))
-          rj=1.d0-ri
-          achi(iatom,jatom)=ri/rj
-          achi(jatom,iatom)=rj/ri
-
-          if(len_trim(cnote).gt.0) write(*,'(2x,a,i3,a,i3,a,a)')
-     +      'Atom pair ',iatom,' - ',jatom,' : ',trim(adjustl(cnote))
-          write(*,'(2x,a,i3,a,i3,a,i0,a,f8.5)') 'Atom pair ',iatom,' - ',
-     +      jatom,' : subdivision ',kc1,', ratio ',achi(iatom,jatom)
-          if(ri.ge.0.90d0.or.ri.le.0.10) write(*,'(2x,a)')
-     +      'WARNING: large polarization for this atom pair, please check'
-
+          npair=npair+1
+          ipair(1,npair)=iatom
+          ipair(2,npair)=jatom
   100   continue
       end do
+
+      step=1.d0/(dfloat(ndiv))
+      substep=2.d0/dfloat(ndiv*nsubdiv)
+      npts=(ndiv+1)*npair
+      allocate(rho(ndiv+1,npair),pts(npts,3))
+      allocate(kc(npair),maxflg(npair),cnote(npair))
+
+!! first scan: the whole axis of each pair !!
+      do ip=1,npair
+        do k=1,ndiv+1
+          do ixyz=1,3
+            pts((ip-1)*(ndiv+1)+k,ixyz)=coord(ixyz,ipair(1,ip))
+     +        +step*dfloat(k-1)*(coord(ixyz,ipair(2,ip))
+     +        -coord(ixyz,ipair(1,ip)))
+          end do
+        end do
+      end do
+      call density_list(npts,npts,pts,rho)
+      do ip=1,npair
+        iatom=ipair(1,ip)
+        jatom=ipair(2,ip)
+        ipseudo=0
+        if(int(zn(iatom)).ne.iznuc(iatom).or.
+     +    int(zn(jatom)).ne.iznuc(jatom)) ipseudo=1
+        call khi_extremum(ndiv,rho(1,ip),ipseudo,kc(ip),maxflg(ip),
+     +    cnote(ip))
+      end do
+      deallocate(rho,pts)
+
+!! second scan: the two intervals around the extremum of each pair !!
+      npts=(nsubdiv+1)*npair
+      allocate(rho(nsubdiv+1,npair),pts(npts,3))
+      do ip=1,npair
+        do k=1,nsubdiv+1
+          do ixyz=1,3
+            pts((ip-1)*(nsubdiv+1)+k,ixyz)=coord(ixyz,ipair(1,ip))
+     +        +(step*dfloat(kc(ip)-2)+substep*dfloat(k-1))
+     +        *(coord(ixyz,ipair(2,ip))-coord(ixyz,ipair(1,ip)))
+          end do
+        end do
+      end do
+      call density_list(npts,npts,pts,rho)
+
+      do 200 ip=1,npair
+        iatom=ipair(1,ip)
+        jatom=ipair(2,ip)
+        do k=2,nsubdiv
+          kc1=k
+          if(maxflg(ip).eq.0.and.rho(k,ip).lt.rho(k-1,ip).and.
+     +      rho(k,ip).lt.rho(k+1,ip)) goto 17
+          if(maxflg(ip).eq.1.and.rho(k,ip).gt.rho(k-1,ip).and.
+     +      rho(k,ip).gt.rho(k+1,ip)) goto 17
+        end do
+        if(dist(iatom,jatom).gt.10.0d0) then
+          write(*,'(2x,a,i3,a,i3,a)') 'Atom pair ',iatom,' - ',jatom,
+     +      ' : no density extremum found, atoms too far apart, using 1:1 ratio'
+          achi(iatom,jatom)=1.0d0
+          achi(jatom,iatom)=1.0d0
+          go to 200
+        else
+          call apost_stop('No extremum of density found')
+        end if
+
+  17    continue
+        ri=(step*dfloat(kc(ip)-2)+substep*dfloat(kc1-1))
+        rj=1.d0-ri
+        achi(iatom,jatom)=ri/rj
+        achi(jatom,iatom)=rj/ri
+
+        if(len_trim(cnote(ip)).gt.0) write(*,'(2x,a,i3,a,i3,a,a)')
+     +    'Atom pair ',iatom,' - ',jatom,' : ',trim(adjustl(cnote(ip)))
+        write(*,'(2x,a,i3,a,i3,a,i0,a,f8.5)') 'Atom pair ',iatom,' - ',
+     +    jatom,' : subdivision ',kc1,', ratio ',achi(iatom,jatom)
+        if(ri.ge.0.90d0.or.ri.le.0.10) write(*,'(2x,a)')
+     +    'WARNING: large polarization for this atom pair, please check'
+  200 continue
+      deallocate(rho,pts,ipair,kc,maxflg,cnote)
+
       if(iradmat.eq.1) then
         open(unit=45,file='radmat.inp')
         write(45,*) nat
@@ -372,6 +320,109 @@
       end if
   101 continue
       return
+      end
+
+!! ***** !!
+
+!! ********************************************************************** !!
+!! subroutine: khi_extremum                                               !!
+!! purpose: the extremum of the density along the axis of an atom pair    !!
+!! that divides the two atoms: the minimum if there is one and no         !!
+!! maximum, else the central one of several, else the closest to the      !!
+!! midpoint.                                                              !!
+!! arguments:                                                             !!
+!!   ndiv    (in)  -- number of intervals of the scan                     !!
+!!   rho     (in)  -- density at its ndiv+1 points                        !!
+!!   ipseudo (in)  -- 1 if one of the two atoms has a pseudopotential     !!
+!!   kc      (out) -- point of the extremum                               !!
+!!   maxflg  (out) -- 1 if it is a maximum, 0 a minimum                   !!
+!!   cnote   (out) -- remark for the output, blank in the simplest case   !!
+!! author: Mayer, PSalse                                                  !!
+!! ********************************************************************** !!
+      subroutine khi_extremum(ndiv,rho,ipseudo,kc,maxflg,cnote)
+      implicit real*8(a-h,o-z)
+      dimension rho(ndiv+1),kmin(ndiv),kmax(ndiv)
+      character*200 cnote
+
+      cnote=' '
+      ncmin=0
+      ncmax=0
+      maxflg=0
+      do k=2,ndiv
+        if(rho(k).lt.rho(k-1).and.rho(k).lt.rho(k+1))then 
+          ncmin=ncmin+1
+          kmin(ncmin)=k
+        endif    
+        if(rho(k).gt.rho(k-1).and.rho(k).gt.rho(k+1))then 
+          ncmax=ncmax+1
+          kmax(ncmax)=k
+        endif    
+      enddo
+
+!! note if there are maxima or no minima along the interatomic axis !!
+      if(ncmax.ne.0.or.ncmin.eq.0)then
+        write(cnote,'(i0,a,i0,a)') ncmax,' max / ',ncmin,' min extrema'
+      endif
+
+!! simplest case: 0 max and 1 min !!
+      if(ncmax.eq.0.and.ncmin.eq.1)then
+        kc=kmin(1)
+        return
+      endif
+
+      if(ipseudo.eq.1) then
+        if(len_trim(cnote).gt.0) then
+          cnote=trim(cnote)//'; pseudopotential present'
+        else
+          cnote='pseudopotential present'
+        end if
+      end if
+
+!! case: there is one more minima than maxima or vice versa !!
+      if(ipseudo.eq.0.and.ncmax.ne.0.and.abs(ncmin-ncmax).eq.1) then
+        kmc=mod(ncmax,2)
+        if(kmc.ne.0) then
+          kc=kmax((ncmax+1)/2)
+          maxflg=1
+          cnote=trim(cnote)//'; using central maximum as dividing point'
+        else
+          kc=kmin((ncmin+1)/2)
+          maxflg=0
+          cnote=trim(cnote)//'; using central minimum as dividing point'
+        end if
+        return
+      end if
+
+!! Final crash... Never achieved it with a "proper" wavefunction !!
+      if(len_trim(cnote).gt.0) then
+        cnote=trim(cnote)//'; inconsistent extrema'
+      else
+        cnote='inconsistent extrema'
+      end if
+
+      ijx=ndiv
+      iix=ndiv/2
+      do i=1,ncmin
+        if(abs(kmin(i)-ndiv/2).lt.ijx) then
+          iix=kmin(i)
+          ijx=abs(kmin(i)-ndiv/2)
+          maxflg=0
+        end if
+      end do
+      do i=1,ncmax
+        if(abs(kmax(i)-ndiv/2).lt.ijx) then
+          iix=kmax(i)
+          ijx=abs(kmax(i)-ndiv/2)
+          maxflg=1
+        end if
+      end do
+      kc=iix
+      if(maxflg.eq.1) then
+        cnote=trim(cnote)//', selecting maximum closest to midpoint'
+      else
+        cnote=trim(cnote)//', selecting minimum closest to midpoint'
+      end if
+
       end
 
 !! ***** !!
