@@ -24,67 +24,30 @@
       dimension sat(nbasis,nbasis,natoms),val(maxat,3)
 
       dimension rindex(maxat,maxat),tindex(maxat),diag(maxat)
-      allocatable tt(:,:,:)
-      allocate(tt(nbasis,nbasis,natoms))
+      allocatable rr(:,:)
 
-!! P*S^A matrix products, contracted into the R-index trace below. !!
-      do iat=1,natoms
-        do mu=1,nbasis
-          do nu=1,nbasis
-            x=0.d0
-            do itau=1,nbasis
-              x=x+p(mu,itau)*sat(itau,nu,iat)
-            enddo
-            tt(mu,nu,iat)=x
-          enddo
-        enddo
-      enddo
+      allocate(rr(natoms,natoms))
+      rr=0.d0
+      call bond_order_traces(p,sat,nbasis,natoms,rr)
 
-      do iat=1,natoms
-        do ibt=iat,natoms
-          x=0.d0
-          do mu=1,nbasis
-            do nu=1,nbasis
-              x=x+tt(mu,nu,iat)*tt(nu,mu,ibt)
-            enddo
-          enddo
-          rindex(iat,ibt)=x
-          rindex(ibt,iat)=x
-        enddo
 !! diag(iat) is taken before the Ps term below: the total valence      !!
 !! follows Mayer's open-shell definition (from P only), while the bond  !!
 !! orders get the Ps term, so the one-center spin part shows up as the  !!
 !! free valence (total valence minus the sum of bond orders).           !!
-        diag(iat)=rindex(iat,iat)
+      do iat=1,natoms
+        diag(iat)=rr(iat,iat)
       enddo
 
 !! Ps contribution: open-shell single determinant, or the 1-RDM of a !!
 !! correlated wavefunction (zero for a singlet)                      !!
-      if(kop.ne.0.or.icorr.ne.0) then
-        do iat=1,natoms
-          do mu=1,nbasis
-            do nu=1,nbasis
-              x=0.d0
-              do itau=1,nbasis
-                x=x+ps(mu,itau)*sat(itau,nu,iat)
-              enddo
-              tt(mu,nu,iat)=x
-            enddo
-          enddo
+      if(kop.ne.0.or.icorr.ne.0) call bond_order_traces(ps,sat,nbasis,
+     +  natoms,rr)
+
+      do iat=1,natoms
+        do ibt=1,natoms
+          rindex(iat,ibt)=rr(iat,ibt)
         enddo
-        do iat=1,natoms
-          do ibt=iat,natoms
-            x=0.d0
-            do mu=1,nbasis
-              do nu=1,nbasis
-                x=x+tt(mu,nu,iat)*tt(nu,mu,ibt)
-              enddo
-            enddo
-            rindex(iat,ibt)=rindex(iat,ibt)+x
-            rindex(ibt,iat)=rindex(iat,ibt)
-          enddo
-        enddo
-      endif
+      enddo
 
 !! bo keeps the bond orders; di starts as a copy and is replaced by the !!
 !! 2-RDM delocalization indices in a correlated local spin analysis     !!
@@ -140,12 +103,52 @@
       call print_atom_table('FREE VALENCES',' ',
      +  'FRAGMENT FREE VALENCES',diag)
 
-      deallocate(tt)
+      deallocate(rr)
 
       return
       end
 
-      
+!! ----------------------------------------------------------------------
+!! subroutine: bond_order_traces
+!! Adds Tr(D S^A D S^B) of every atom pair to rr, the building block of
+!! the bond orders and localization indices, for any matrix D in the
+!! basis functions (P, Ps, or one from natural orbitals). It is the sum
+!! of the elements of (D S^A D)^T times those of S^B, so S^A need not be
+!! symmetric (Mulliken). The matrix products are BLAS calls, which use
+!! the threads.
+!! arguments:
+!!   d    (in)     (ndim,ndim) matrix D
+!!   sat  (in)     (ndim*ndim,nat0) atomic overlap matrices S^A
+!!   ndim (in)     number of basis functions
+!!   nat0 (in)     number of atoms
+!!   rr   (inout)  (nat0,nat0) the traces are added here
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine bond_order_traces(d,sat,ndim,nat0,rr)
+      implicit none
+      integer, intent(in) :: ndim,nat0
+      real*8, intent(in) :: d(ndim,ndim),sat(ndim*ndim,nat0)
+      real*8, intent(inout) :: rr(nat0,nat0)
+      real*8, allocatable :: scr(:,:),u(:,:),x(:)
+      integer :: iat,ibt
+
+      allocate(scr(ndim,ndim),u(ndim,ndim),x(nat0))
+      do iat=1,nat0
+!! u = (D S^A D)^T, then its product with S^B for every atom B >= A !!
+        call dgemm('T','T',ndim,ndim,ndim,1.0d0,sat(1,iat),ndim,d,ndim,
+     +    0.0d0,scr,ndim)
+        call dgemm('T','N',ndim,ndim,ndim,1.0d0,d,ndim,scr,ndim,0.0d0,
+     +    u,ndim)
+        call dgemv('T',ndim*ndim,nat0-iat+1,1.0d0,sat(1,iat),ndim*ndim,
+     +    u,1,0.0d0,x(iat),1)
+        do ibt=iat,nat0
+          rr(iat,ibt)=rr(iat,ibt)+x(ibt)
+          rr(ibt,iat)=rr(iat,ibt)
+        end do
+      end do
+      deallocate(scr,u,x)
+
+      end
 
 !! ----------------------------------------------------------------------
 !! subroutine: opop
