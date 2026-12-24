@@ -2441,9 +2441,15 @@
 !! fins), so the charge of a basin scatters with the grid, and over
 !! rotations of the grid its error is proportional to L(A). A basin with
 !! |L(A)| above qg_ltol is therefore integrated beyond the inner sphere
-!! on qg_ngrid grids turned by grid_rotation as well, combined with the
-!! smallest weights that make L(A) zero (qg_combine): about ten times
-!! smaller charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). Its
+!! on more grids, turned by grid_rotation, combined with the smallest
+!! weights that make L(A) zero (qg_combine): about ten times smaller
+!! charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). When the L(A)
+!! of the grids lie on one side of zero, close together, the weights are
+!! large with both signs and multiply the noise of the grids. So grids
+!! are added, from qg_nmin up to qg_ngrid, until the sum of the squared
+!! weights is at most qg_cwmax (0.5: the noise of the mean of two grids).
+!! Chosen on 501 molecules against AIMAll: every charge within 1e-2, for
+!! 14 % more grids of rays than with 3 grids for every such basin. Its
 !! block of the grid holds the points of every grid with their weights,
 !! so every later integration uses the combination.
 !! Warnings only where the analysis may suffer: |L(A)| above qg_warn,
@@ -2508,7 +2514,7 @@
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
       allocate(iz(natoms),zeff(natoms),lab(natoms),iord(natoms),
-     +  at_r(3,natoms),at_fail(natoms),at_g(2*qg_ngrid+1,natoms),
+     +  at_r(3,natoms),at_fail(natoms),at_g(5,natoms),
      +  blk(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
       do ia=1,natoms
@@ -2539,7 +2545,7 @@
       call print_value('Points per ray, basin',qg_nout)
 
 !! the Lebedev directions turned off the coordinate planes, and turned !!
-!! by two other rotations for the basins that need more grids          !!
+!! by other rotations for the basins that need more grids              !!
       do ig=1,qg_ngrid
         call grid_rotation(ig,rot)
         do i=1,nang
@@ -2609,21 +2615,24 @@
         lg(1)=xlin+xlg(1)
 
 !! a poorly integrated basin: the part beyond the inner sphere again on !!
-!! the turned grids, combined so that L(A) is zero                      !!
+!! turned grids, combined so that L(A) is zero, one more grid while the  !!
+!! weights are large                                                     !!
         ng=1
         cw(1)=1.0d0
         xerr=0.0d0
         if(abs(lg(1)).gt.qg_ltol) then
-          ng=qg_ngrid
-          do ig=2,ng
+          do ig=2,qg_ngrid
             call qg_outer(ia,dirs(1,1,ig),gx,gw,nrad,rin2,ro(1,ig),
      +        wo(1,ig),rmn,rmx,nmu,ntr,nfl,rend,tcr,ncr,work)
             nfail=nfail+nfl
             call qg_sums(ia,nout,nang,dirs(1,1,ig),ro(1,ig),wo(1,ig),
      +        .true.,xlg(ig),xpg(ig),tcg(1,ig),work)
             lg(ig)=xlin+xlg(ig)
+            ng=ig
+            if(ng.lt.qg_nmin) cycle
+            call qg_combine(ng,lg,xpg,cw,xerr)
+            if(sum(cw(1:ng)**2).le.qg_cwmax) exit
           end do
-          call qg_combine(ng,lg,xpg,cw,xerr)
         end if
 
 !! the atom's block: the inner sphere, then the basin points of each grid !!
@@ -2656,10 +2665,11 @@
         end do
         qg_npts(ia)=npa
         qg_ngr(ia)=ng
-        at_g(:,ia)=0.0d0
-        at_g(1:ng,ia)=lg(1:ng)
-        at_g(qg_ngrid+1:qg_ngrid+ng,ia)=cw(1:ng)
-        at_g(2*qg_ngrid+1,ia)=xerr
+        at_g(1,ia)=lg(1)
+        at_g(2,ia)=minval(lg(1:ng))
+        at_g(3,ia)=maxval(lg(1:ng))
+        at_g(4,ia)=sum(cw(1:ng)**2)
+        at_g(5,ia)=xerr
         at_r(1,ia)=rin
         at_r(2,ia)=rmin
         at_r(3,ia)=rmax
@@ -2694,24 +2704,24 @@
       write(*,'(a)') ''
       call print_value('Grid points',sum(qg_npts))
 
-!! the combined basins: L(A) of each grid, the weights and the error of !!
-!! the electrons estimated from the scatter about the fitted line       !!
+!! the combined basins: grids used, range of their L(A), sum of the      !!
+!! squared weights and the error of the electrons estimated from the     !!
+!! scatter about the fitted line                                         !!
       if(any(qg_ngr.gt.1)) then
         write(*,'(a)') ''
         write(cbuf,'(es8.1)') qg_ltol
-        write(*,'(2x,a,i0,a)') 'Basins with |L(A)| above '//
-     +    trim(adjustl(cbuf))//': ',qg_ngrid,' grids of turned rays '//
-     +    'beyond the inner sphere,'
-        write(*,'(2x,a)') 'combined with the smallest weights that '//
-     +    'make L(A) zero'
+        write(*,'(2x,a,i0,a,i0,a)') 'Basins with |L(A)| above '//
+     +    trim(adjustl(cbuf))//': ',qg_nmin,' to ',qg_ngrid,
+     +    ' grids of turned rays'
+        write(*,'(2x,a)') 'beyond the inner sphere, combined with the '//
+     +    'smallest weights w that make L(A) zero'
         write(*,'(a)') ''
-        write(*,'(2x,a)') ' Atom      L(A) of each grid'//
-     +    '                weights              error (e)'
+        write(*,'(2x,a)') ' Atom   grids   lowest L(A)  highest L(A)'//
+     +    '   sum w**2   error (e)'
         do ia=1,natoms
           if(qg_ngr(ia).eq.1) cycle
-          write(*,'(2x,a6,3es11.2,3f8.3,es13.2)') lab(ia),
-     +      at_g(1:qg_ngrid,ia),at_g(qg_ngrid+1:2*qg_ngrid,ia),
-     +      at_g(2*qg_ngrid+1,ia)
+          write(*,'(2x,a6,i7,2es14.2,f11.3,es12.2)') lab(ia),
+     +      qg_ngr(ia),at_g(2:5,ia)
         end do
       end if
 
@@ -2767,7 +2777,7 @@
       end if
       clist=''
       do ia=1,natoms
-        if(at_g(2*qg_ngrid+1,ia).gt.qg_warn.and.len_trim(clist).lt.180)
+        if(at_g(5,ia).gt.qg_warn.and.len_trim(clist).lt.180)
      +    clist=trim(clist)//' '//trim(lab(ia))
       end do
       if(len_trim(clist).gt.0) then
@@ -3164,17 +3174,23 @@
 !! angles drawn once at random), for the basins integrated on several
 !! grids.
 !! arguments:
-!!   ig  (in)  the grid (1 to 3)
+!!   ig  (in)  the grid (1 to qg_ngrid)
 !!   rot (out) (3,3) the rotation matrix
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine grid_rotation(ig,rot)
+      use qtaim_mod, only: qg_ngrid
       implicit none
       integer, intent(in) :: ig
       double precision, intent(out) :: rot(3,3)
-      double precision, parameter :: ang(3,2)=reshape((/
+      double precision, parameter :: ang(3,qg_ngrid-1)=reshape((/
      +  5.0055056568d0,2.6524744984d0,4.7767273778d0,
-     +  2.1778774186d0,2.1444658786d0,0.0778641872d0/),(/3,2/))
+     +  2.1778774186d0,2.1444658786d0,0.0778641872d0,
+     +  3.2797216321d0,2.2311314398d0,6.0349666537d0,
+     +  1.8197699182d0,2.1320109193d0,4.4247439204d0,
+     +  4.1555923076d0,0.6766482531d0,0.1692487727d0,
+     +  2.4138182395d0,2.0860899803d0,1.5857739798d0,
+     +  3.1516625298d0,1.1970240807d0,5.3176344554d0/),(/3,qg_ngrid-1/))
       double precision :: a,b,c,rza(3,3),ryb(3,3),rzc(3,3)
 
       if(ig.le.1) then

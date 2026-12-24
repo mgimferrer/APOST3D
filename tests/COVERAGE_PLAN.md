@@ -21,9 +21,10 @@ file (`H2O-QTAIM-EOS`), combined grids, GEOS and OSLO
 (`CH3F-QTAIM-GEOS-OSLO`), UKS with SPIN and EOS (`H2O-T-B3LYP-QTAIM`),
 ECP core densities (`HI-ECP-G16-QTAIM`), CASSCF RDMs
 (`LiH-35-CAS22-QTAIM`), a ring critical point and the results-file
-`qtaim` block (`B2H6-QTAIM`, 146 rays). Every QTAIM test sets `"abs_tol":
-2e-4`: the surfaces are bisected to 1e-3 bohr, so a build with other
-floating-point instructions moves charges by up to 2e-5.
+`qtaim` block (`B2H6-QTAIM`, 170 rays, basins on 3 and on 5 combined
+grids). Every QTAIM test sets `"abs_tol": 2e-4`: the surfaces are
+bisected to 1e-3 bohr, so a build with other floating-point instructions
+moves charges by up to 2e-5.
 
 ---
 

@@ -666,15 +666,18 @@
 !! directions, each with qg_nin Gauss-Legendre points inside the inner
 !! sphere and qg_nout shared out over the stretches of the ray inside the
 !! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x). A basin
-!! whose |L(A)| is above qg_ltol gets qg_ngrid grids of turned rays for its
+!! whose |L(A)| is above qg_ltol gets more grids of turned rays for its
 !! part beyond the inner sphere, combined with the smallest weights (sum
-!! 1) that make L(A) zero
+!! 1) that make L(A) zero: qg_nmin grids, and one more at a time, up to
+!! qg_ngrid, while the sum of the squared weights is above qg_cwmax
 !! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
 !!               atom after atom, for prenumint
 !! qg_npts    -> (natoms) points of each atom
-!! qg_ngr     -> (natoms) grids combined for each atom (1 or qg_ngrid)
+!! qg_ngr     -> (natoms) grids combined for each atom (1, or qg_nmin to
+!!               qg_ngrid)
    INTEGER :: qg_nang=590, qg_nin=40, qg_nout=40
-   INTEGER, PARAMETER :: qg_ngrid=3
+   INTEGER, PARAMETER :: qg_nmin=3, qg_ngrid=8
+   DOUBLE PRECISION, PARAMETER :: qg_cwmax=0.5d0
    DOUBLE PRECISION :: qg_rm=0.5d0, qg_ltol=1.0d-3
    DOUBLE PRECISION, ALLOCATABLE :: qg_p(:,:), qg_w(:)
    INTEGER, ALLOCATABLE :: qg_npts(:), qg_ngr(:)

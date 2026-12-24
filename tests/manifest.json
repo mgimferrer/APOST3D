@@ -6947,7 +6947,7 @@
     },
     {
       "name": "B2H6-QTAIM",
-      "description": "Diborane, PBE0-D3BJ/def2-TZVP from Gaussian 16, QTAIM at 146 rays: two B-H-B bridges close one ring critical point (B1 H3 B2 H4), written to the results file with the bond critical points. The B basins are integrated on combined grids.",
+      "description": "Diborane, PBE0-D3BJ/def2-TZVP from Gaussian 16, QTAIM at 170 rays: two B-H-B bridges close one ring critical point (B1 H3 B2 H4), written to the results file with the bond critical points. The basins of B and of the bridging H are integrated on combined grids: 3 are enough for B, H needs 5 before the sum of the squared weights is at most 0.5.",
       "tags": [
         "dft",
         "rks",
@@ -6992,10 +6992,24 @@
           "pattern": "Ring\\s+1\\s+\\S+\\s+\\S+\\s+B1 H3 B2 H4"
         },
         {
+          "label": "Grids combined for B1",
+          "section": "Basins with \\|L\\(A\\)\\| above",
+          "pattern": "B1\\s+(\\d+)\\s",
+          "ref": 3.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "Grids combined for H3",
+          "section": "Basins with \\|L\\(A\\)\\| above",
+          "pattern": "H3\\s+(\\d+)\\s",
+          "ref": 5.0,
+          "tol_abs": 0.0
+        },
+        {
           "label": "B QTAIM atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+B\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.785482,
+          "ref": 1.788689,
           "tol_abs": 0.0002
         },
         {

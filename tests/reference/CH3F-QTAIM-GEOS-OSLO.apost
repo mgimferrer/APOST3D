@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 12
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -137,8 +137,8 @@
      2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
      2.00000
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.04 s
+  TIMING CPU  :: Initialization                                    0.07 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -170,21 +170,21 @@
 
   Grid points                             : 283200
 
-  Basins with |L(A)| above 1.0E-03: 3 grids of turned rays beyond the inner sphere,
-  combined with the smallest weights that make L(A) zero
+  Basins with |L(A)| above 1.0E-03: 3 to 8 grids of turned rays
+  beyond the inner sphere, combined with the smallest weights w that make L(A) zero
 
-   Atom      L(A) of each grid                weights              error (e)
-  C1       1.46E-03  -1.22E-03   3.56E-04   0.265   0.410   0.325     1.74E-05
+   Atom   grids   lowest L(A)  highest L(A)   sum w**2   error (e)
+  C1          3     -1.22E-03      1.46E-03      0.344    1.74E-05
 
   Electrons, sum over the basins          :      17.999932
   Electrons in the wavefunction           : 18
   Largest |L(A)|                          : 6.11E-06 (F2)
   Sum of L(A)                             : -2.44E-06
 
-  TIMING CPU  :: QTAIM critical points                             0.39 s
-  TIMING WALL :: QTAIM critical points                             0.08 s
-  TIMING CPU  :: QTAIM basins                                     72.97 s
-  TIMING WALL :: QTAIM basins                                     34.66 s
+  TIMING CPU  :: QTAIM critical points                             0.33 s
+  TIMING WALL :: QTAIM critical points                             0.06 s
+  TIMING CPU  :: QTAIM basins                                     49.23 s
+  TIMING WALL :: QTAIM basins                                     21.65 s
 
   Sum of atomic overlaps, largest error   : 7.42E-04 (from the analytic overlap S)
 
@@ -200,8 +200,8 @@
   C1    - H4      0.269547   -0.978701    0.0528    1.084759    1.084421
   C1    - H5      0.269613   -0.979238    0.0527    1.084631    1.084294
 
-  TIMING CPU  :: Atomic definition                                74.58 s
-  TIMING WALL :: Atomic definition                                34.92 s
+  TIMING CPU  :: Atomic definition                                50.70 s
+  TIMING WALL :: Atomic definition                                21.83 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -470,8 +470,8 @@
   A viewer cannot cut the orbitals to the QTAIM basins. The EFO file holds each
   EFO times its basin fitted in the basis set, an approximation (Fit (%) above).
 
-  TIMING CPU  :: EFFAO computation                                 2.73 s
-  TIMING WALL :: EFFAO computation                                 0.45 s
+  TIMING CPU  :: EFFAO computation                                 2.78 s
+  TIMING WALL :: EFFAO computation                                 0.30 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 
@@ -764,7 +764,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     1.19 s
-  TIMING WALL :: OSLO analysis                                     1.12 s
+  TIMING CPU  :: OSLO analysis                                     1.14 s
+  TIMING WALL :: OSLO analysis                                     1.04 s
 
   ...Normal Termination of APOST-3D...
