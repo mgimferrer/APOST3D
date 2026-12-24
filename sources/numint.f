@@ -11,6 +11,7 @@
 !!   rpoints         -- integration weight of every grid point             !!
 !!   dpoints         -- Laplacian of every basis function at every grid    !!
 !!                       point                                             !!
+!!   density_points  -- electron density at every grid point              !!
 !! AO->MO transform helpers (shared by enpart.f/enpart_dft.f, replacing    !!
 !! a hardcoded loop once duplicated across both):                          !!
 !!   ao_to_mo_grid   -- transforms AO grid values to MO grid values        !!
@@ -125,21 +126,7 @@
       end if
       call fpoints(chp,pcoord)
 
-!! building rho: parallel over grid points: each ifut only reads the    !!
-!! shared, read-only density matrix p and its own row chp(ifut,:), and  !!
-!! writes only its own rho(ifut)                                        !!
-!$OMP PARALLEL DO PRIVATE(ifut,mu,nu,x)
-      do ifut=1,itotps
-        x=0.0d0
-        do mu=1,igr
-          do nu=mu+1,igr
-            x=x+p(mu,nu)*chp(ifut,mu)*chp(ifut,nu)*2.0d0
-          end do
-          x=x+p(mu,mu)*chp(ifut,mu)*chp(ifut,mu)
-        end do
-        rho(ifut)=x
-      end do
-!$OMP END PARALLEL DO
+      call density_points(itotps,igr,chp,p,rho)
 
 !! QTAIM: every point of an atom's basin grid is all that atom's !!
       if(iqtaim.eq.1) then
@@ -183,6 +170,57 @@
       end if
 
       return
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! subroutine: density_points                                            !!
+!! purpose: electron density at every grid point, rho(k) = sum_mu,nu     !!
+!!   p(mu,nu) f(k,mu) f(k,nu). Blocks of points, one after the other:    !!
+!!   f*p is one BLAS product (threaded), then one sum over functions per !!
+!!   point.                                                              !!
+!! arguments:                                                            !!
+!!   npts (in)  -- number of grid points                                 !!
+!!   ndim (in)  -- number of basis functions                             !!
+!!   f    (in)  -- (npts,ndim) value of each function at each point      !!
+!!   p    (in)  -- (ndim,ndim) density matrix, only its upper triangle   !!
+!!                 is read                                               !!
+!!   rho  (out) -- density at each point                                 !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+      subroutine density_points(npts,ndim,f,p,rho)
+      implicit none
+      integer, intent(in) :: npts,ndim
+      real*8, intent(in) :: f(npts,ndim),p(ndim,ndim)
+      real*8, intent(out) :: rho(npts)
+!! points of each BLAS product, and of each piece of the sums !!
+      integer, parameter :: nblock=2000,npiece=100
+      real*8, allocatable :: scr(:,:)
+      integer :: k0,k1,k2,k,npt,mu
+
+      allocate(scr(nblock,ndim))
+      do k0=0,npts-1,nblock
+        npt=min(nblock,npts-k0)
+        call dsymm('R','U',npt,ndim,1.0d0,p,ndim,f(k0+1,1),npts,0.0d0,
+     +    scr,nblock)
+!! each piece of points writes only its own rho !!
+!$OMP PARALLEL DO PRIVATE(k1,k2,mu,k)
+        do k1=1,npt,npiece
+          k2=min(k1+npiece-1,npt)
+          do k=k1,k2
+            rho(k0+k)=0.0d0
+          end do
+          do mu=1,ndim
+            do k=k1,k2
+              rho(k0+k)=rho(k0+k)+scr(k,mu)*f(k0+k,mu)
+            end do
+          end do
+        end do
+!$OMP END PARALLEL DO
+      end do
+      deallocate(scr)
+
       end
 
 !! ***** !!
