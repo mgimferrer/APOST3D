@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -131,8 +131,8 @@
      2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
      2.00000
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.06 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -345,7 +345,7 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      18.001005
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -407,14 +407,15 @@
   EFOs in the assignment                  : 17
 
   Ideal assignment                        : 9 electron pairs, 0 unpaired electrons
-  RMSD of the ideal assignment            :        0.13283
+  d_occ of the ideal assignment           :        0.56356
 
-  Pairs moved to the unpaired density (kept while the RMSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired     RMSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      1  1.6233      0    0.0000      0    0.0000  0.39516  rejected
+    1      1  1.6233      0    0.0000      0    0.0000  2.19333  rejected
   -----------------------------------------------------------------------
-  RMSD of the electron assignment         :        0.13283
+  d_occ of the electron assignment        :        0.56356
+  Delta d_occ (runner-up)                 :        1.62977
 
   --------------------------
     GEOS, PAIRED ELECTRONS
@@ -454,7 +455,7 @@
   EFO file (.fchk)                        : CH3F-GEOS-GEOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : CH3F-GEOS-GEOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.28 s
+  TIMING CPU  :: EFFAO computation                                 0.29 s
   TIMING WALL :: EFFAO computation                                 0.04 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s

@@ -16,11 +16,44 @@ the documentation page with the details. The full history is in
   of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, for QTAIM so
   far. See [# GRID](docs/source/input/grid.md).
-- **Results file 1.1**: a `qtaim` block with the critical points. See
+- **Results file 1.3**: a `qtaim` block with the critical points and the
+  integration quality of each basin. See
   [Results file](docs/source/developer/json-output.md#qtaim).
 - **Larger angular grids**: `ANGULAR` and `ANGULAR_2E` in `# GRID` take
   every Lebedev-Laikov grid up to 5810 points (974 before). See
   [# GRID](docs/source/input/grid.md).
+
+## [5.0.2] — 2026-12-15
+
+### Changed
+
+- **GEOS**: the quantity printed as RSD in 5.0.1 is the occupation
+  distance d_occ, and its gap to the runner-up Delta d_occ: new labels
+  (`d_occ of the electron assignment`, `Delta d_occ (runner-up)`, try
+  column `d_occ`), every value unchanged. See
+  [GEOS](docs/source/methods/geos.md#checking-the-result).
+- **Results file 1.2**: `rsd` and `delta_rsd` of the `geos` block renamed
+  `d_occ` and `delta_d_occ`, `rmsd` unchanged. See
+  [Results file](docs/source/developer/json-output.md#geos).
+
+## [5.0.1] — 2026-12-15
+
+### Changed
+
+- **GEOS**: the deviation of the EFO occupations from the electron
+  assignment, RSD_occ, is no longer divided by the number of electrons
+  (`RSD` in place of `RMSD` in the output), and ΔRSD_occ, the gap to the
+  runner-up assignment, is printed after it. The oxidation states do not
+  change. See [GEOS](docs/source/methods/geos.md#checking-the-result).
+- **Results file 1.1**: `rsd` and `delta_rsd` in the `geos` block, `rmsd`
+  keeps its 1.0 value. See
+  [Results file](docs/source/developer/json-output.md#geos).
+
+### Fixed
+
+- **GEOS**: an electron assigned where there is no EFO (a try on a
+  closed shell, whose unpaired density is empty) counts in RSD_occ as
+  occupation 0. It was left out, which lowered the RSD of that try.
 
 ## [5.0] — 2026-11-12
 

@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 24
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -116,8 +116,8 @@
   # METHOD
   Atomic definition                       : QTAIM
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.22 s
+  TIMING CPU  :: Initialization                                    0.35 s
+  TIMING WALL :: Initialization                                    0.06 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -153,10 +153,10 @@
   ECP core electrons outside I2           :         0.0000
   The charges count the ECP core electrons in the basins where they lie
 
-  TIMING CPU  :: QTAIM critical points                             0.13 s
-  TIMING WALL :: QTAIM critical points                             0.05 s
-  TIMING CPU  :: QTAIM basins                                     11.97 s
-  TIMING WALL :: QTAIM basins                                      6.64 s
+  TIMING CPU  :: QTAIM critical points                             1.57 s
+  TIMING WALL :: QTAIM critical points                             0.14 s
+  TIMING CPU  :: QTAIM basins                                     11.79 s
+  TIMING WALL :: QTAIM basins                                      6.30 s
 
   Sum of atomic overlaps, largest error   : 4.22E-04 (from the analytic overlap S)
 
@@ -169,8 +169,8 @@
   Atoms                rho    lap(rho)    ellip.    path (A)    dist (A)
   H1    - I2      0.150411   -0.031214    0.0000    1.586621    1.586621
 
-  TIMING CPU  :: Atomic definition                                12.40 s
-  TIMING WALL :: Atomic definition                                 6.73 s
+  TIMING CPU  :: Atomic definition                                14.19 s
+  TIMING WALL :: Atomic definition                                 6.49 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -243,7 +243,7 @@
     2  I     0.000432
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
-  TIMING WALL :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.22 s
+  TIMING WALL :: Population analysis                               0.01 s
 
   ...Normal Termination of APOST-3D...

@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -138,8 +138,8 @@
      2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
      2.00000   2.00000   2.00000   2.00000
 
-  TIMING CPU  :: Initialization                                    0.13 s
-  TIMING WALL :: Initialization                                    0.04 s
+  TIMING CPU  :: Initialization                                    0.25 s
+  TIMING WALL :: Initialization                                    0.06 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -172,7 +172,7 @@
 
   Sum of atomic overlaps, largest error   : 3.22E-03 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.50 s
+  TIMING CPU  :: Atomic definition                                 0.49 s
   TIMING WALL :: Atomic definition                                 0.07 s
 
   -----------------------------
@@ -378,7 +378,7 @@
   ---------------------------------------------------------------------
   Total (diagonal and one triangle)       :      88.001380
 
-  TIMING CPU  :: Population analysis                               0.03 s
+  TIMING CPU  :: Population analysis                               0.04 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -515,14 +515,15 @@
   EFOs in the assignment                  : 116
 
   Ideal assignment                        : 44 electron pairs, 0 unpaired electrons
-  RMSD of the ideal assignment            :        0.14308
+  d_occ of the ideal assignment           :        1.34223
 
-  Pairs moved to the unpaired density (kept while the RMSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired     RMSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      2  1.5773      0    0.0000      0    0.0000  0.21613  rejected
+    1      2  1.5773      0    0.0000      0    0.0000  2.47201  rejected
   -----------------------------------------------------------------------
-  RMSD of the electron assignment         :        0.14308
+  d_occ of the electron assignment        :        1.34223
+  Delta d_occ (runner-up)                 :        1.12978
 
   --------------------------
     GEOS, PAIRED ELECTRONS
@@ -571,8 +572,8 @@
   EFO file (.fchk)                        : PdCl4-GEOS-ORCA-GEOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : PdCl4-GEOS-ORCA-GEOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 3.11 s
-  TIMING WALL :: EFFAO computation                                 0.51 s
+  TIMING CPU  :: EFFAO computation                                 3.18 s
+  TIMING WALL :: EFFAO computation                                 0.58 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

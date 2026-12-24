@@ -1,10 +1,10 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.1",
+  "schema_version": "1.3",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0",
-    "version_date": "2026-11-12"
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
   },
   "wavefunction": {
     "formalism": "restricted",
@@ -331,9 +331,9 @@
     "job_name": "LiH-35-CAS22-QTAIM",
     "input_file": "LiH-35-CAS22-QTAIM.inp",
     "wavefunction_file": "LiH-35-CAS22-QTAIM.fchk",
-    "date": "2026-12-24T15:46:26+01:00",
-    "id": "2026-12-24T15:46:26+01:00/b818",
-    "threads": 8,
+    "date": "2026-12-24T15:54:38+01:00",
+    "id": "2026-12-24T15:54:38+01:00/b7ff",
+    "threads": 24,
     "status": "normal",
     "stop_message": null
   }

@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 24
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -117,8 +117,8 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
   One-electron grid (# GRID)              : 40 x 5810
 
-  TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.17 s
+  TIMING CPU  :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -143,8 +143,8 @@
 
   Sum of atomic overlaps, largest error   : 3.33E-04 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 1.66 s
-  TIMING WALL :: Atomic definition                                 0.24 s
+  TIMING CPU  :: Atomic definition                                 1.89 s
+  TIMING WALL :: Atomic definition                                 0.12 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -223,7 +223,7 @@
     3  H     0.000019
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

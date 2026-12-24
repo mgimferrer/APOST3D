@@ -450,9 +450,10 @@
 !! fragments, sorted by gross occupation; starts from every electron
 !! paired (except the |Na-Nb| unpaired ones) and moves one pair at a
 !! time to the two most occupied unpaired EFOs while that lowers the
-!! RMSD between occupations and assigned electrons; prints both
-!! channels, the oxidation states and R, and orders the EFOs (negative
-!! paired ones last) for the .fchk file.
+!! occupation distance d_occ between occupations and assigned electrons
+!! (and Delta d_occ to the runner-up); prints both channels, the oxidation
+!! states and R, and orders the EFOs (negative paired ones last) for
+!! the .fchk file.
 !! arguments:
 !!   iup0     (in)   (2,icufr) EFOs kept per channel and fragment
 !!   up0gro   (in)   (2,igr,icufr) their gross occupations
@@ -731,60 +732,67 @@
      +  ' unpaired electrons'
       call print_value('Ideal assignment',trim(cval))
 
-!! RMSD between the actual pooled occupations and this ideal assignment !!
-      xrmsd=ZERO
+!! d_occ: occupation distance (Euclidean, no 1/N) between the actual    !!
+!! pooled occupations and this ideal assignment. An electron in a slot  !!
+!! past the channel's last EFO (no EFO there, e.g. the empty unpaired   !!
+!! density of a closed shell) counts as occupation zero.                !!
+      xdocc=ZERO
       do icase=1,2
-        do ii=1,lorb(icase)
-          xx1=(elec2(ii,icase)-elec_id(ii,icase))
-          xx1=xx1*xx1
-          xrmsd=xrmsd+xx1
+        do ii=1,ilorb
+          xx1=-elec_id(ii,icase)
+          if(ii.le.lorb(icase)) xx1=elec2(ii,icase)-elec_id(ii,icase)
+          xdocc=xdocc+xx1*xx1
         end do
       end do
-      xrmsd=xrmsd/REAL(nalf+nb)
-      xrmsd=dsqrt(xrmsd)
-      call print_value('RMSD of the ideal assignment',xrmsd,5)
+      xdocc=dsqrt(xdocc)
+      call print_value('d_occ of the ideal assignment',xdocc,5)
 
 !! iteratively move the least-occupied paired electron pair to the two  !!
 !! most-occupied unpaired slots, keeping the move only while it lowers  !!
-!! the RMSD. code stops at the first move that doesn't help.            !!
+!! d_occ. code stops at the first move that doesn't help.               !!
       ALLOCATE(tmp_elec_id(ilorb,2))
       tmp_elec_id=elec_id
       if(npair.gt.0) then
         write(*,'(a)') ''
         write(*,'(2x,a)') 'Pairs moved to the unpaired density '//
-     +    '(kept while the RMSD decreases):'
+     +    '(kept while d_occ decreases):'
         write(*,'(2x,a)') 'Try  Frag.  Paired  Frag.  Unpaired  '//
-     +    'Frag.  Unpaired     RMSD  Result'
+     +    'Frag.  Unpaired    d_occ  Result'
         write(*,'(2x,a)') repeat('-',71)
       end if
+!! runner-up: the neighbouring assignment, one pair more or less split, !!
+!! i.e. the lower of d_occ before the last accepted move and d_occ of   !!
+!! the rejected try. Undefined (negative) while no move was tried.      !!
+      xrunner=-ONE
       itry=0
       do while(npair.gt.0)
         tmp_elec_id(npair,1)=ZERO
         tmp_elec_id(nunp+1,2)=ONE
         tmp_elec_id(nunp+2,2)=ONE
 
-        xrmsd2=ZERO
+        xdocc2=ZERO
         do icase=1,2
-          do ii=1,lorb(icase)
-            xx1=(elec2(ii,icase)-tmp_elec_id(ii,icase))
-            xx1=xx1*xx1
-            xrmsd2=xrmsd2+xx1
+          do ii=1,ilorb
+            xx1=-tmp_elec_id(ii,icase)
+            if(ii.le.lorb(icase)) xx1=elec2(ii,icase)-tmp_elec_id(ii,icase)
+            xdocc2=xdocc2+xx1*xx1
           end do
         end do
-        xrmsd2=xrmsd2/REAL(nalf+nb)
-        xrmsd2=dsqrt(xrmsd2)
+        xdocc2=dsqrt(xdocc2)
 
         itry=itry+1
-        if((xrmsd2-xrmsd).lt.ZERO) then
+        if((xdocc2-xdocc).lt.ZERO) then
           write(*,100) itry,iorbat(npair,1),elec2(npair,1),
      +      iorbat(nunp+1,2),elec2(nunp+1,2),iorbat(nunp+2,2),
-     +      elec2(nunp+2,2),xrmsd2,'accepted'
+     +      elec2(nunp+2,2),xdocc2,'accepted'
           elec_id=tmp_elec_id
-          xrmsd=xrmsd2
+          xrunner=xdocc
+          xdocc=xdocc2
         else
           write(*,100) itry,iorbat(npair,1),elec2(npair,1),
      +      iorbat(nunp+1,2),elec2(nunp+1,2),iorbat(nunp+2,2),
-     +      elec2(nunp+2,2),xrmsd2,'rejected'
+     +      elec2(nunp+2,2),xdocc2,'rejected'
+          if(xrunner.lt.ZERO.or.xdocc2.lt.xrunner) xrunner=xdocc2
           go to 69
         end if
 
@@ -793,7 +801,12 @@
       end do
 69    continue
       if(itry.gt.0) write(*,'(2x,a)') repeat('-',71)
-      call print_value('RMSD of the electron assignment',xrmsd,5)
+      call print_value('d_occ of the electron assignment',xdocc,5)
+      if(xrunner.ge.ZERO) then
+        call print_value('Delta d_occ (runner-up)',xrunner-xdocc,5)
+      else
+        call print_value('Delta d_occ (runner-up)',repeat(' ',13)//'-')
+      end if
       DEALLOCATE(tmp_elec_id)
 
 !! electrons assigned to each fragment, split by paired/unpaired for    !!
@@ -975,7 +988,7 @@
       call print_efo_files('-GEOS-EFOs')
 
 !! results file: the negative paired EFOs (last orbitals of the Alpha  !!
-!! block of the .fchk), per-fragment results, overall R, RMSD, file    !!
+!! block of the .fchk), per-fragment results, overall R, d_occ, file   !!
       allocate(ifr(nneg),icol(nneg),xn(nneg),xg(nneg),xf(nneg))
       do jj=1,nneg
         ifr(jj)=neg_frg(jj)
@@ -1037,9 +1050,23 @@
       call json_value('reliability_percent',confi2)
       call json_index('reliability_percent','scalar','Reliability '//
      +  'index R ('//trim(cshort)//')','%',3,'total',.false.,' ')
-      call json_value('rmsd',xrmsd)
+!! rmsd keeps its schema 1.0 meaning, d_occ/sqrt(N) !!
+      call json_value('rmsd',xdocc/dsqrt(DBLE(nalf+nb)))
       call json_index('rmsd','scalar','RMSD of the GEOS electron '//
      +  'assignment ('//trim(cshort)//')',' ',5,' ',.false.,' ')
+      call json_value('d_occ',xdocc)
+      call json_index('d_occ','scalar','Occupation distance d_occ of '//
+     +  'the GEOS electron assignment ('//trim(cshort)//')',' ',5,' ',
+     +  .false.,' ')
+!! delta_d_occ is null, and not in the index, when no move was tried !!
+      if(xrunner.ge.ZERO) then
+        call json_value('delta_d_occ',xrunner-xdocc)
+        call json_index('delta_d_occ','scalar','Delta d_occ of the '//
+     +    'GEOS electron assignment, runner-up ('//trim(cshort)//')',
+     +    ' ',5,' ',.false.,' ')
+      else
+        call json_null('delta_d_occ')
+      end if
 !! AIMALL-INT: no EFO file (no grid) !!
       if(iaimint.eq.0) then
         cfile=trim(name0)//'-GEOS-EFOs.fchk'

@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 24
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -125,7 +125,7 @@
   Fragment  3 :   3
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.12 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -160,10 +160,10 @@
   Largest |L(A)|                          : 6.97E-05 (H3)
   Sum of L(A)                             : -8.05E-05
 
-  TIMING CPU  :: QTAIM critical points                             0.18 s
-  TIMING WALL :: QTAIM critical points                             0.06 s
-  TIMING CPU  :: QTAIM basins                                     11.12 s
-  TIMING WALL :: QTAIM basins                                      3.92 s
+  TIMING CPU  :: QTAIM critical points                             1.39 s
+  TIMING WALL :: QTAIM critical points                             0.11 s
+  TIMING CPU  :: QTAIM basins                                     11.22 s
+  TIMING WALL :: QTAIM basins                                      3.93 s
 
   Sum of atomic overlaps, largest error   : 3.71E-04 (from the analytic overlap S)
 
@@ -177,8 +177,8 @@
   O1    - H2      0.343116   -2.073517    0.0245    0.913399    0.913326
   O1    - H3      0.343116   -2.073517    0.0245    0.913399    0.913326
 
-  TIMING CPU  :: Atomic definition                                11.61 s
-  TIMING WALL :: Atomic definition                                 4.02 s
+  TIMING CPU  :: Atomic definition                                13.04 s
+  TIMING WALL :: Atomic definition                                 4.06 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -333,7 +333,7 @@
   ---------------------------------------------
   Total (diagonal and one triangle)       :       9.999988
 
-  TIMING CPU  :: Population analysis                               0.02 s
+  TIMING CPU  :: Population analysis                               0.05 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -414,9 +414,9 @@
   A viewer cannot cut the orbitals to the QTAIM basins. The EFO file holds each
   EFO times its basin fitted in the basis set, an approximation (Fit (%) above).
 
-  TIMING CPU  :: EFFAO computation                                 0.45 s
-  TIMING WALL :: EFFAO computation                                 0.07 s
-  TIMING CPU  :: EOS analysis                                      0.02 s
+  TIMING CPU  :: EFFAO computation                                 0.60 s
+  TIMING WALL :: EFFAO computation                                 0.02 s
+  TIMING CPU  :: EOS analysis                                      0.05 s
   TIMING WALL :: EOS analysis                                      0.00 s
 
   ...Normal Termination of APOST-3D...

@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -132,7 +132,7 @@
      2.00000   2.00000   2.00000   1.00000   1.00000
 
   TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.17 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -440,14 +440,15 @@
   EFOs in the assignment                  : 13
 
   Ideal assignment                        : 3 electron pairs, 2 unpaired electrons
-  RMSD of the ideal assignment            :        0.63145
+  d_occ of the ideal assignment           :        1.78602
 
-  Pairs moved to the unpaired density (kept while the RMSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired     RMSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      1  0.9352      2    0.0512      3    0.0512  0.76857  rejected
+    1      1  0.9352      2    0.0512      3    0.0512  2.17385  rejected
   -----------------------------------------------------------------------
-  RMSD of the electron assignment         :        0.63145
+  d_occ of the electron assignment        :        1.78602
+  Delta d_occ (runner-up)                 :        0.38783
 
   --------------------------
     GEOS, PAIRED ELECTRONS
@@ -490,8 +491,8 @@
   EFO file (.fchk)                        : CH2-T-ROHF-GEOS-ORCA-GEOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : CH2-T-ROHF-GEOS-ORCA-GEOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.19 s
-  TIMING WALL :: EFFAO computation                                 0.02 s
+  TIMING CPU  :: EFFAO computation                                 0.26 s
+  TIMING WALL :: EFFAO computation                                 0.03 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

@@ -1,10 +1,10 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.1",
+  "schema_version": "1.3",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0",
-    "version_date": "2026-11-12"
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
   },
   "wavefunction": {
     "formalism": "restricted",
@@ -48,9 +48,9 @@
     "job_name": "H2O-QTAIM-ENPART",
     "input_file": "H2O-QTAIM-ENPART.inp",
     "wavefunction_file": "H2O-QTAIM-ENPART.fchk",
-    "date": "2026-12-18T16:34:34+01:00",
-    "id": "2026-12-18T16:34:34+01:00/6dd2",
-    "threads": 8,
+    "date": "2026-12-24T15:55:06+01:00",
+    "id": "2026-12-24T15:55:06+01:00/101f",
+    "threads": 24,
     "status": "stopped",
     "stop_message": "Cant do ENPART with QTAIM"
   }

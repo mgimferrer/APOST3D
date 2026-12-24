@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 24
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -136,7 +136,7 @@
      2.00000   1.54688   0.45312
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -170,10 +170,10 @@
   Largest |L(A)|                          : 4.13E-06 (Li1)
   Sum of L(A)                             : 5.60E-06
 
-  TIMING CPU  :: QTAIM critical points                             0.09 s
-  TIMING WALL :: QTAIM critical points                             0.03 s
-  TIMING CPU  :: QTAIM basins                                      6.13 s
-  TIMING WALL :: QTAIM basins                                      3.21 s
+  TIMING CPU  :: QTAIM critical points                             0.93 s
+  TIMING WALL :: QTAIM critical points                             0.07 s
+  TIMING CPU  :: QTAIM basins                                      6.25 s
+  TIMING WALL :: QTAIM basins                                      3.22 s
 
   Sum of atomic overlaps, largest error   : 4.44E-05 (from the analytic overlap S)
 
@@ -186,8 +186,8 @@
   Atoms                rho    lap(rho)    ellip.    path (A)    dist (A)
   Li1   - H2      0.003893   -0.000078    0.0000    3.499810    3.499810
 
-  TIMING CPU  :: Atomic definition                                 6.36 s
-  TIMING WALL :: Atomic definition                                 3.26 s
+  TIMING CPU  :: Atomic definition                                 7.45 s
+  TIMING WALL :: Atomic definition                                 3.31 s
 
   ---------------------------------
     POST-HARTREE-FOCK CALCULATION

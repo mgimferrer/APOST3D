@@ -6,7 +6,7 @@
                   / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
                  /_/  |_/_/    \____//____//_/     /____/_____/
 
-                        Version 5   --   12 November 2026
+                        Version 5   --   15 December 2026
                          --------------------------------
 
       Real-space and Hilbert-space tools for wave function analysis
@@ -323,7 +323,7 @@
   ---------------------------------
   Total (diagonal and one triangle)       :       3.569214
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -395,14 +395,15 @@
   ------------------------------------------
 
   Ideal assignment                        : 2 electron pairs, 0 unpaired electrons
-  RMSD of the ideal assignment            :        0.52124
+  d_occ of the ideal assignment           :        1.04249
 
-  Pairs moved to the unpaired density (kept while the RMSD decreases):
-  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired     RMSD  Result
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      2  1.1040      2    0.4203      1    0.2226  0.74442  rejected
+    1      2  1.1040      2    0.4203      1    0.2226  1.48885  rejected
   -----------------------------------------------------------------------
-  RMSD of the electron assignment         :        0.52124
+  d_occ of the electron assignment        :        1.04249
+  Delta d_occ (runner-up)                 :        0.44636
 
   --------------------------
     GEOS, PAIRED ELECTRONS

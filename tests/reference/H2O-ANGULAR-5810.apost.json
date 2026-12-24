@@ -1,10 +1,10 @@
 {
   "schema": "apost3d-results",
-  "schema_version": "1.1",
+  "schema_version": "1.3",
   "program": {
     "name": "APOST-3D",
-    "version": "5.0",
-    "version_date": "2026-11-12"
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
   },
   "wavefunction": {
     "formalism": "restricted",
@@ -180,9 +180,9 @@
     "job_name": "H2O-ANGULAR-5810",
     "input_file": "H2O-ANGULAR-5810.inp",
     "wavefunction_file": "H2O-ANGULAR-5810.fchk",
-    "date": "2026-11-24T22:31:47+01:00",
-    "id": "2026-11-24T22:31:47+01:00/bf2c",
-    "threads": 8,
+    "date": "2026-12-24T15:52:20+01:00",
+    "id": "2026-12-24T15:52:20+01:00/e315",
+    "threads": 24,
     "status": "normal",
     "stop_message": null
   }
