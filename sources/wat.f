@@ -1,8 +1,8 @@
 !! ********************************************************************** !!
 !! ATOMIC WEIGHT FUNCTIONS -- Becke, Hirshfeld(-I), TFVC                  !!
 !! Becke/TFVC weight kernels                                              !!
-!!   wat             -- normalized atomic weight at a point               !!
-!!   pp              -- unnormalized weight (product over cell functions) !!
+!!   wat_all         -- normalized weights of all the atoms at a point    !!
+!!   wat             -- the same, for one atom                            !!
 !!   sbecke          -- Becke/erf cell function                           !!
 !! TFVC atomic-radius setup (run once per job, before the grid is used):  !!
 !!   khi             -- picks each atom pair's TFVC radius-dividing point !!
@@ -28,71 +28,72 @@
 !! ***** !!
 
 !! ********************************************************************* !!
-!! function: wat                                                         !!
-!! purpose: normalized Becke/TFVC atomic weight of atom ii at point      !!
-!! (x,y,z): pp(ii)/sum_j pp(j). Thread-safe (pure function of its        !!
-!! arguments plus read-only geometry COMMON) -- called from OMP          !!
-!! integration-grid loops in numint.f.                                   !!
-!! arguments: ii (atom index), x,y,z (point coordinates)                 !!
-!! author: Mayer, PSalse                                                 !!
+!! subroutine: wat_all                                                   !!
+!! purpose: normalized Becke/TFVC atomic weights of all the atoms at     !!
+!! point (x,y,z). The unnormalized weight of an atom is the product over !!
+!! all the other atoms j of the cell function sbecke() at the scaled     !!
+!! coordinate along the axis of the pair, with the TFVC radius ratio     !!
+!! achi(i,j) (ibcp=1) or the plain ratio of the atomic radii. Thread-    !!
+!! safe (only reads the geometry COMMON): called from OMP loops.         !!
+!! arguments: x,y,z (in, point), w(nat) (out, weight of each atom)       !!
+!! author: Mayer, PSalse, MGimf                                          !!
 !! ********************************************************************* !!
-      function wat(ii,x,y,z)
-      implicit real*8 (a-h,o-z)
-      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
-
-      sum=0.d0
-      do i=1,nat
-        p=pp(i,x,y,z)
-        sum=sum+p
-        if(i.eq.ii)ww=p
-      enddo
-      wat=ww/sum
-      return
-      end
-
-!! ***** !!
-
-!! ********************************************************************** !!
-!! function: pp                                                           !!
-!! purpose: unnormalized Becke/TFVC weight of atom ii at point (x,y,z) -- !!
-!! product over all other atoms j of the cell function sbecke() evaluated !!
-!! at the scaled coordinate along the ii-j axis, using the TFVC radius    !!
-!! ratio achi(ii,j) (ibcp=1) or the plain atomic-radius ratio otherwise.  !!
-!! arguments: ii (atom index), x,y,z (point coordinates)                  !!
-!! author: Mayer, PSalse                                                  !!
-!! ********************************************************************** !!
-      function pp(ii,x,y,z)
+      subroutine wat_all(x,y,z,w)
       implicit real*8 (a-h,o-z)
       include 'parameter.h'
       common /atomrad/atr(maxat),dist(maxat,maxat)
       common /coord/ coord(3,maxat),zn(maxat),iznuc(maxat)
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /achi/achi(maxat,maxat),ibcp
-
-      dimension r(maxat)
-
-      RR(x,y,z)=dsqrt(x**2+y**2+z**2)
+      dimension w(nat),r(maxat)
 
       do i=1,nat
-        r(i)=RR(x-coord(1,i),y-coord(2,i),z-coord(3,i))
-      enddo
-      p=1.d0
-      do j=1,nat
-        if(j.ne.ii) then
-          if (ibcp.eq.1) then
-            chi=achi(ii,j)
-          else
-            chi=atr(ii)/atr(j)
-          endif
-          amu=(r(ii)-r(j))/dist(ii,j)
-
-!! chi is passed explicitly (not via COMMON) so that pp/sbecke stay        !!
-!! safe to call from a parallel (OMP) region                               !!
-          p=p*sbecke(amu,chi)
-        end if
+        r(i)=dsqrt((x-coord(1,i))**2+(y-coord(2,i))**2
+     +    +(z-coord(3,i))**2)
       end do
-      pp=p
-      return
+
+      sum=0.d0
+      do i=1,nat
+        p=1.d0
+        do j=1,nat
+          if(j.ne.i) then
+            if(ibcp.eq.1) then
+              chi=achi(i,j)
+            else
+              chi=atr(i)/atr(j)
+            end if
+!! chi is passed explicitly (not via COMMON) so that sbecke stays safe !!
+!! to call from a parallel (OMP) region                                !!
+            p=p*sbecke((r(i)-r(j))/dist(i,j),chi)
+          end if
+        end do
+        w(i)=p
+        sum=sum+p
+      end do
+      do i=1,nat
+        w(i)=w(i)/sum
+      end do
+
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! function: wat                                                         !!
+!! purpose: normalized Becke/TFVC atomic weight of atom ii at point      !!
+!! (x,y,z). For several atoms at the same point call wat_all, which      !!
+!! costs the same as one call of this function.                          !!
+!! arguments: ii (atom index), x,y,z (point coordinates)                 !!
+!! author: Mayer, PSalse                                                 !!
+!! ********************************************************************* !!
+      function wat(ii,x,y,z)
+      implicit real*8 (a-h,o-z)
+      include 'parameter.h'
+      dimension w(maxat)
+
+      call wat_all(x,y,z,w)
+      wat=w(ii)
+
       end
 
 !! ***** !!
@@ -494,8 +495,8 @@
       allocatable ch(:)
 
 !! This type of loop, also present in dfunctxyz/d2functxyz/orbxyz) has been !!
-!! deliberately not OMP-parallelized -- like pp()/sbecke(). The reason is   !!
-!! that it must stay callable from an already-parallel caller               !!
+!! deliberately not OMP-parallelized -- like wat_all()/sbecke(). The reason !!
+!! is that it must stay callable from an already-parallel caller            !!
 !! (e.g. a per-grid-point OMP loop in print.f's cube generators) without    !!
 !! nesting a second OMP region...                                           !!
       allocate (ch(igr))
@@ -859,7 +860,7 @@
 !! (BECKE, BECKE-RHO, TFVC) to the results file: the profile of sbecke   !!
 !! (Becke's size adjustment, or the TFVC one when inewbec=iopt(31)/=0),  !!
 !! the stiffness k=iopt(25) and the radius ratio chi(A,B) of every atom  !!
-!! pair exactly as pp() takes it (achi with ibcp=1, else the atomic-     !!
+!! pair exactly as wat_all takes it (achi with ibcp=1, else the atomic-  !!
 !! radius ratio; 1 on the diagonal, unused), so that a reader can        !!
 !! rebuild w_A(r). Called once, after khi.                               !!
 !! arguments: none (atr/achi/iopt via COMMON)                            !!

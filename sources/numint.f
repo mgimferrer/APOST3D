@@ -71,6 +71,7 @@
       common /iops/iopt(200)
       dimension wp(itotps),chp(itotps,ndim),omp(itotps),rho(itotps)
       dimension pcoord(itotps,3),ibaspoint(itotps),omp2(itotps,nat0)
+      dimension wall(maxat)
 
 !! iopt flags used by this routine !!
       imulli = Iopt(5)
@@ -145,23 +146,25 @@
 !! building aim weights for all gridpoints, parallel over (icenter,k).   !!
 !! ifut is computed from icenter/k (a serial "ifut=ifut+1" isn't safe    !!
 !! split across threads); each iteration writes only its own             !!
-!! omp(ifut)/omp2(ifut,:), and wat()/wathirsh() are themselves            !!
+!! omp(ifut)/omp2(ifut,:), and wat_all()/wathirsh() are themselves        !!
 !! thread-safe (chi is a passed argument, no shared mutable state).      !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,k,ifut,xx0,yy0,zz0,jcenter)
+!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,k,ifut,xx0,yy0,zz0,
+!$OMP&  jcenter,wall)
       do icenter=1,nat
         do k=1,iatps
           ifut=(icenter-1)*iatps+k
           xx0=pcoord(ifut,1)
           yy0=pcoord(ifut,2)
           zz0=pcoord(ifut,3)
+          call wat_all(xx0,yy0,zz0,wall)
+          omp(ifut)=wall(icenter)
           do jcenter=1,nat
             if(ihirsh.ne.0) then
               omp2(ifut,jcenter)=wathirsh(jcenter,xx0,yy0,zz0)
             else
-              omp2(ifut,jcenter)=wat(jcenter,xx0,yy0,zz0)
+              omp2(ifut,jcenter)=wall(jcenter)
             end if
           end do
-          omp(ifut)=wat(icenter,xx0,yy0,zz0)
         enddo
       enddo
 !$OMP END PARALLEL DO
