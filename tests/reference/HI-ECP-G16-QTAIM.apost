@@ -117,7 +117,7 @@
   Atomic definition                       : QTAIM
 
   TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING WALL :: Initialization                                    0.22 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -153,10 +153,10 @@
   ECP core electrons outside I2           :         0.0000
   The charges count the ECP core electrons in the basins where they lie
 
-  TIMING CPU  :: QTAIM critical points                             0.14 s
-  TIMING WALL :: QTAIM critical points                             0.06 s
-  TIMING CPU  :: QTAIM basins                                     14.93 s
-  TIMING WALL :: QTAIM basins                                      8.11 s
+  TIMING CPU  :: QTAIM critical points                             0.13 s
+  TIMING WALL :: QTAIM critical points                             0.05 s
+  TIMING CPU  :: QTAIM basins                                     11.97 s
+  TIMING WALL :: QTAIM basins                                      6.64 s
 
   Sum of atomic overlaps, largest error   : 4.22E-04 (from the analytic overlap S)
 
@@ -169,8 +169,8 @@
   Atoms                rho    lap(rho)    ellip.    path (A)    dist (A)
   H1    - I2      0.150411   -0.031214    0.0000    1.586621    1.586621
 
-  TIMING CPU  :: Atomic definition                                15.41 s
-  TIMING WALL :: Atomic definition                                 8.21 s
+  TIMING CPU  :: Atomic definition                                12.40 s
+  TIMING WALL :: Atomic definition                                 6.73 s
 
   -----------------------------
     DOING POPULATION ANALYSIS

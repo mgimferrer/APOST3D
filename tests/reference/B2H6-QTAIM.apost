@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 12
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -117,8 +117,8 @@
   Atomic definition                       : QTAIM
   One-electron grid (# GRID)              : default x 170
 
-  TIMING CPU  :: Initialization                                    0.25 s
-  TIMING WALL :: Initialization                                    0.20 s
+  TIMING CPU  :: Initialization                                    0.08 s
+  TIMING WALL :: Initialization                                    0.06 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -167,10 +167,10 @@
   Largest |L(A)|                          : 1.07E-05 (H7)
   Sum of L(A)                             : -6.95E-06
 
-  TIMING CPU  :: QTAIM critical points                             1.03 s
-  TIMING WALL :: QTAIM critical points                             0.17 s
-  TIMING CPU  :: QTAIM basins                                     82.82 s
-  TIMING WALL :: QTAIM basins                                     20.17 s
+  TIMING CPU  :: QTAIM critical points                             1.04 s
+  TIMING WALL :: QTAIM critical points                             0.19 s
+  TIMING CPU  :: QTAIM basins                                     96.16 s
+  TIMING WALL :: QTAIM basins                                     23.55 s
 
   Sum of atomic overlaps, largest error   : 2.17E-02 (from the analytic overlap S)
 
@@ -199,8 +199,8 @@
   Point             rho    lap(rho)   Atoms
   Ring   1     0.116353   -0.053495   B1 H3 B2 H4
 
-  TIMING CPU  :: Atomic definition                                86.32 s
-  TIMING WALL :: Atomic definition                                20.64 s
+  TIMING CPU  :: Atomic definition                                99.54 s
+  TIMING WALL :: Atomic definition                                24.12 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -322,7 +322,7 @@
     8  H     0.006460
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.06 s
+  TIMING CPU  :: Population analysis                               0.04 s
   TIMING WALL :: Population analysis                               0.01 s
 
   ...Normal Termination of APOST-3D...

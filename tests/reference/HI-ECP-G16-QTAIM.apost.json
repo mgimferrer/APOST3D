@@ -67,7 +67,10 @@
           "symmetric": true,
           "diagonal": "none",
           "off_diagonal": "density at the bond critical point"
-        }
+        },
+        "l_omega": [-4.6134246656226452E-007, 9.8432926925795527E-005],
+        "grids": [1, 1],
+        "electrons_error": [null, null]
       },
       "ring_critical_points": {
         "n": 0,
@@ -222,8 +225,8 @@
     "job_name": "HI-ECP-G16-QTAIM",
     "input_file": "HI-ECP-G16-QTAIM.inp",
     "wavefunction_file": "HI-ECP-G16-QTAIM.fchk",
-    "date": "2026-12-18T16:03:53+01:00",
-    "id": "2026-12-18T16:03:53+01:00/5ccd",
+    "date": "2026-12-24T15:46:19+01:00",
+    "id": "2026-12-24T15:46:19+01:00/2240",
     "threads": 8,
     "status": "normal",
     "stop_message": null

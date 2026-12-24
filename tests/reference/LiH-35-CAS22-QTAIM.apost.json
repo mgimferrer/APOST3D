@@ -67,7 +67,10 @@
           "symmetric": true,
           "diagonal": "none",
           "off_diagonal": "density at the bond critical point"
-        }
+        },
+        "l_omega": [4.1278697987048862E-006, 1.4697427812848662E-006],
+        "grids": [1, 1],
+        "electrons_error": [null, null]
       },
       "ring_critical_points": {
         "n": 0,
@@ -328,8 +331,8 @@
     "job_name": "LiH-35-CAS22-QTAIM",
     "input_file": "LiH-35-CAS22-QTAIM.inp",
     "wavefunction_file": "LiH-35-CAS22-QTAIM.fchk",
-    "date": "2026-12-18T16:04:01+01:00",
-    "id": "2026-12-18T16:04:01+01:00/d70f",
+    "date": "2026-12-24T15:46:26+01:00",
+    "id": "2026-12-24T15:46:26+01:00/b818",
     "threads": 8,
     "status": "normal",
     "stop_message": null

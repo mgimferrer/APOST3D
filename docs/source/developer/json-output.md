@@ -385,7 +385,7 @@ the output lists. Positions are in bohr, in the frame of
 |---|---|
 | `scheme` | `"QTAIM"` |
 | `bond_critical_points` | `n`, and one entry per point, sorted by atom pair as in the output: `atoms` (the two atoms, `[A, B]` with A < B), `position_bohr` (`[x, y, z]`), `rho` and `laplacian` (the density and its Laplacian, au), `ellipticity` (λ1/λ2 − 1, the two negative eigenvalues of the Hessian), `bond_path_length_bohr` (along the two gradient paths) and `distance_bohr` (between the two attractors) |
-| `atoms` | `bcp_rho`: a [matrix object](#matrix-objects) with the density at the bond critical point of each pair, `null` on the diagonal and for a pair without one (the largest value when a pair has more than one) |
+| `atoms` | `bcp_rho`: a [matrix object](#matrix-objects) with the density at the bond critical point of each pair, `null` on the diagonal and for a pair without one (the largest value when a pair has more than one). The integration quality of each basin, as in the output: `l_omega` (its integrated Laplacian $L(\Omega)$ on the first grid, au, 0 for an exact basin), `grids` (the grids combined, 1 when the first is good enough) and `electrons_error` (the estimated error of its electrons, `null` with one grid) |
 | `ring_critical_points`, `cage_critical_points` | `n`, and one entry per point, in the order of the output: `atoms` (the atoms around it, a list that follows the ring, or `null` when the output says "not determined"), `position_bohr`, `rho`, `laplacian` |
 
 A bond path is a curve, and only its length is written: a visualizer
@@ -425,7 +425,7 @@ the major number. Version 1.0 is the schema of APOST-3D 5.0.
 
 | Version | Changes |
 |---|---|
-| 1.1 | the [`qtaim`](#qtaim) block, `null` elements in matrix objects (only `qtaim.atoms.bcp_rho`), the atomic definitions `QTAIM` and `AIMALL-INT` |
+| 1.1 | the [`qtaim`](#qtaim) block, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `QTAIM` and `AIMALL-INT` |
 
 ## Checking a change
 

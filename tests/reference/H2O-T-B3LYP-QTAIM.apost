@@ -131,8 +131,8 @@
      2.00000   1.99969   1.99944   1.99824   1.00000   1.00000   0.00176   0.00056
      0.00031
 
-  TIMING CPU  :: Initialization                                    0.08 s
-  TIMING WALL :: Initialization                                    0.04 s
+  TIMING CPU  :: Initialization                                    0.09 s
+  TIMING WALL :: Initialization                                    0.22 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -167,10 +167,10 @@
   Largest |L(A)|                          : 1.95E-05 (H3)
   Sum of L(A)                             : -6.66E-06
 
-  TIMING CPU  :: QTAIM critical points                             0.28 s
-  TIMING WALL :: QTAIM critical points                             0.09 s
-  TIMING CPU  :: QTAIM basins                                     32.79 s
-  TIMING WALL :: QTAIM basins                                     11.40 s
+  TIMING CPU  :: QTAIM critical points                             0.23 s
+  TIMING WALL :: QTAIM critical points                             0.07 s
+  TIMING CPU  :: QTAIM basins                                     25.55 s
+  TIMING WALL :: QTAIM basins                                      8.87 s
 
   Sum of atomic overlaps, largest error   : 7.12E-04 (from the analytic overlap S)
 
@@ -184,8 +184,8 @@
   O1    - H2      0.188468   -0.367899    0.0507    1.192066    1.190118
   O1    - H3      0.188468   -0.367899    0.0507    1.192066    1.190118
 
-  TIMING CPU  :: Atomic definition                                34.05 s
-  TIMING WALL :: Atomic definition                                11.63 s
+  TIMING CPU  :: Atomic definition                                26.60 s
+  TIMING WALL :: Atomic definition                                 9.06 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -508,8 +508,8 @@
   A viewer cannot cut the orbitals to the QTAIM basins. The EFO file holds each
   EFO times its basin fitted in the basis set, an approximation (Fit (%) above).
 
-  TIMING CPU  :: EFFAO computation                                 2.01 s
-  TIMING WALL :: EFFAO computation                                 0.35 s
+  TIMING CPU  :: EFFAO computation                                 2.02 s
+  TIMING WALL :: EFFAO computation                                 0.40 s
   TIMING CPU  :: EOS analysis                                      0.05 s
   TIMING WALL :: EOS analysis                                      0.01 s
 

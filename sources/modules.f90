@@ -685,11 +685,16 @@
 !! qg_lagr    -> (natoms) L(A) = -1/4 of the integral of the Laplacian of
 !!               the density (with the core densities) over the basin, zero
 !!               for an exact zero-flux basin
+!! qg_lagr1   -> (natoms) L(A) of the first grid, the measure of quality (a
+!!               combined basin has qg_lagr = 0 by construction)
+!! qg_err     -> (natoms) estimated error of the electrons of a combined
+!!               basin (qg_combine), 0 for the others
 !! qg_pop     -> (natoms) valence electrons in the basin
 !! qg_warn    -> |L(A)| above which a warning is printed, and the least
 !!               |sum of qg_pop - electrons| that prints one
 !! qg_warn_at -> that sum may also reach qg_warn_at per atom
    DOUBLE PRECISION, ALLOCATABLE :: qg_lagr(:), qg_pop(:)
+   DOUBLE PRECISION, ALLOCATABLE :: qg_lagr1(:), qg_err(:)
    DOUBLE PRECISION, PARAMETER :: qg_warn=1.0d-2, qg_warn_at=1.0d-3
    END MODULE qtaim_mod
 

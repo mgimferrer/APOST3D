@@ -1401,8 +1401,11 @@
 !! position, rho, its Laplacian, ellipticity, bond path length and the
 !! distance between the attractors, in bohr), rho at them as an atom x
 !! atom matrix (null for a pair without one, the largest when a pair has
-!! more than one) and the ring and cage critical points (position, rho,
-!! Laplacian, the atoms around them or null when not determined).
+!! more than one), the integration quality of each basin (L(A) of the
+!! first grid, the grids combined, the estimated error of the electrons
+!! or null for a single grid) and the ring and cage critical points
+!! (position, rho, Laplacian, the atoms around them or null when not
+!! determined).
 !! arguments: none (reads qtaim_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -1478,6 +1481,12 @@
       call json_end()
       call json_index('bcp_rho','atom_matrix','Density at the bond '//
      +  'critical points (QTAIM)','au',6,' ',.false.,' ')
+
+!! integration quality of the basins !!
+      call json_vector('l_omega',qg_lagr1,natoms)
+      call json_vector('grids',qg_ngr,natoms)
+      call json_vector_or_null('electrons_error',qg_err,qg_ngr.gt.1,
+     +  natoms)
       call json_end()
 
 !! ring and cage critical points !!
@@ -2457,7 +2466,8 @@
 !! electrons off by more than qg_warn or qg_warn_at per atom. The atoms
 !! run in parallel (OpenMP, heaviest first), each basin on one thread, so
 !! the numbers are the same at any thread count. Fills qg_p, qg_w,
-!! qg_npts, qg_ngr, qg_lagr and qg_pop and prints a summary per atom.
+!! qg_npts, qg_ngr, qg_lagr, qg_lagr1, qg_err and qg_pop and prints a
+!! summary per atom.
 !! arguments: none (atoms from basis_set, grid from integration_grid,
 !!   fills qtaim_mod)
 !! author: MGimf
@@ -2506,15 +2516,16 @@
       nout=qg_nout*nang
       if(allocated(qg_p)) deallocate(qg_p,qg_w,qg_npts,qg_ngr)
       allocate(qg_npts(natoms),qg_ngr(natoms))
-      if(allocated(qg_lagr)) deallocate(qg_lagr,qg_pop)
-      allocate(qg_lagr(natoms),qg_pop(natoms))
+      if(allocated(qg_lagr)) deallocate(qg_lagr,qg_pop,qg_lagr1,qg_err)
+      allocate(qg_lagr(natoms),qg_pop(natoms),qg_lagr1(natoms),
+     +  qg_err(natoms))
       allocate(dirs(3,nang,qg_ngrid),gx(nrad,nrad),gw(nrad,nrad))
 !! Gauss-Legendre nodes and weights of every order a stretch can take !!
       do j=1,nrad
         call gauss_legendre(j,gx(1,j),gw(1,j))
       end do
       allocate(iz(natoms),zeff(natoms),lab(natoms),iord(natoms),
-     +  at_r(3,natoms),at_fail(natoms),at_g(5,natoms),
+     +  at_r(3,natoms),at_fail(natoms),at_g(3,natoms),
      +  blk(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
       do ia=1,natoms
@@ -2665,11 +2676,11 @@
         end do
         qg_npts(ia)=npa
         qg_ngr(ia)=ng
-        at_g(1,ia)=lg(1)
-        at_g(2,ia)=minval(lg(1:ng))
-        at_g(3,ia)=maxval(lg(1:ng))
-        at_g(4,ia)=sum(cw(1:ng)**2)
-        at_g(5,ia)=xerr
+        qg_lagr1(ia)=lg(1)
+        qg_err(ia)=xerr
+        at_g(1,ia)=minval(lg(1:ng))
+        at_g(2,ia)=maxval(lg(1:ng))
+        at_g(3,ia)=sum(cw(1:ng)**2)
         at_r(1,ia)=rin
         at_r(2,ia)=rmin
         at_r(3,ia)=rmax
@@ -2698,7 +2709,7 @@
       write(*,'(2x,a)') ' Atom    r inner   r surf min   r surf max'//
      +  '       L(A)'
       do ia=1,natoms
-        write(*,'(2x,a6,3f12.3,es11.2)') lab(ia),at_r(1:3,ia),at_g(1,ia)
+        write(*,'(2x,a6,3f12.3,es11.2)') lab(ia),at_r(1:3,ia),qg_lagr1(ia)
       end do
       ntot=sum(at_fail)
       write(*,'(a)') ''
@@ -2721,7 +2732,7 @@
         do ia=1,natoms
           if(qg_ngr(ia).eq.1) cycle
           write(*,'(2x,a6,i7,2es14.2,f11.3,es12.2)') lab(ia),
-     +      qg_ngr(ia),at_g(2:5,ia)
+     +      qg_ngr(ia),at_g(1:3,ia),qg_err(ia)
         end do
       end if
 
@@ -2777,7 +2788,7 @@
       end if
       clist=''
       do ia=1,natoms
-        if(at_g(5,ia).gt.qg_warn.and.len_trim(clist).lt.180)
+        if(qg_err(ia).gt.qg_warn.and.len_trim(clist).lt.180)
      +    clist=trim(clist)//' '//trim(lab(ia))
       end do
       if(len_trim(clist).gt.0) then
