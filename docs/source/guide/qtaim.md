@@ -52,15 +52,21 @@ $$L(\Omega) = -\frac{1}{4}\int_\Omega \nabla^2\rho(\mathbf r)\,d\mathbf r ,$$
 
 which is zero for an exact basin (Gauss's theorem with the zero-flux
 condition at its surface). A basin whose $|L(\Omega)|$ is above 10⁻³ is
-integrated twice more beyond the inner sphere, with the rays turned, and
-the three grids are combined with the smallest weights that make
-$L(\Omega)$ zero. Its charge then improves by about a factor of ten.
+integrated again beyond the inner sphere, on more grids with the rays
+turned, and the grids are combined with the smallest weights that make
+$L(\Omega)$ zero. Three grids are the least. When their $L(\Omega)$ are
+close together and on one side of zero, the weights $w$ are large and
+amplify the error of each grid, so grids are added, up to eight, until
+$\sum w^2 \le 0.5$. The charge of such a basin improves by about a factor
+of ten.
 
-With the default grid, the charges agree with those of AIMAll within
-about 2 × 10⁻³ e on the validation set (up to 98 atoms, transition-metal
-complexes and ECP atoms included), and the delocalization indices within
-about 4 × 10⁻³. A lanthanide with a large core differs more (Gd: 6 × 10⁻³ e),
-from the shape of its core density.
+With the default grid, every charge agrees with that of AIMAll within
+10⁻² e on 467 molecules of up to 120 atoms (main-group molecules,
+noncovalent complexes, transition-metal and lanthanide complexes), but
+for one atom that AIMAll integrates poorly. Half of the atoms are within
+10⁻⁴ and 99 % within 1.3 × 10⁻³. The delocalization indices were compared
+on a smaller set, and agree within about 4 × 10⁻³. For some elements with
+an ECP the charges can't be compared, see [ECP atoms](#ecp-atoms).
 
 ## Requirements and input
 
@@ -83,8 +89,9 @@ A preset names a whole grid:
 | `LARGE` | 2030 | 40 + 40 |
 | `VERYLARGE` | 5810 | 80 + 80 |
 
-`ANGULAR` and `RADIAL` override the preset. The presets are provisional
-and will be tuned on a benchmark of molecules of different kinds.
+`ANGULAR` and `RADIAL` override the preset. `DEFAULT` is meant for
+charges within 10⁻² e, and most are much closer. Fewer rays are not
+recommended: with 302, some charges are off by more than 10⁻² e.
 
 Analyses:
 
@@ -138,17 +145,17 @@ and `r surf max` the nearest and farthest points of its surface (bohr),
 and `L(A)` its integrated Laplacian on the first grid. The sum of the
 electrons of all basins should match the wavefunction.
 
-A basin integrated on combined grids is listed with the $L(\Omega)$ of
-each grid, the weights of the combination and the estimated error of
-its electrons:
+A basin integrated on combined grids is listed with the number of grids,
+the lowest and highest $L(\Omega)$ among them, the sum of the squared
+weights and the estimated error of its electrons:
 
 % source: tests/reference/CH3F-QTAIM-GEOS-OSLO.apost
 ```text
-  Basins with |L(A)| above 1.0E-03: 3 grids of turned rays beyond the inner sphere,
-  combined with the smallest weights that make L(A) zero
+  Basins with |L(A)| above 1.0E-03: 3 to 8 grids of turned rays
+  beyond the inner sphere, combined with the smallest weights w that make L(A) zero
 
-   Atom      L(A) of each grid                weights              error (e)
-  C1       1.46E-03  -1.22E-03   3.56E-04   0.265   0.410   0.325     1.74E-05
+   Atom   grids   lowest L(A)  highest L(A)   sum w**2   error (e)
+  C1          3     -1.22E-03      1.46E-03      0.344    1.74E-05
 ```
 
 The output warns when $|L(\Omega)|$ or the estimated error of a basin is
@@ -223,6 +230,14 @@ core in a neighbouring basin counts for that neighbour, as in AIMAll:
   ECP core electrons outside I2           :         0.0000
   The charges count the ECP core electrons in the basins where they lie
 ```
+
+The charges of some heavy atoms differ from those that AIMAll gives for
+a `.wfx` file of Gaussian 16, because the core densities differ. For W,
+Gaussian's holds 11.4 of the 60 core electrons beyond 1 bohr, against 1.5
+in the all-electron atom and in the table of APOST-3D, and the charge of
+W differs by about 0.5 e. The difference reaches 5 × 10⁻² e for Re and
+La, is about 10⁻² for Hf, Ta, Os and Tc, and typically below 5 × 10⁻³ for
+the other elements tested.
 
 The populations, localization and delocalization indices, and the
 EFO-based analyses use the orbitals, so they hold the valence electrons
