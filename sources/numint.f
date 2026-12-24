@@ -7,7 +7,7 @@
 !!                       becke/tfvc/hirshfeld atomic weights (omp/omp2)    !!
 !! Grid-point evaluators called from prenumint (and, for dpoints, from     !!
 !! enpart.f/enpart_phf.f directly):                                        !!
-!!   fpoints         -- basis-function values at every grid point          !!
+!!   fpoints         -- basis-function values at a list of points         !!
 !!   rpoints         -- integration weight of every grid point             !!
 !!   dpoints         -- Laplacian of every basis function at every grid    !!
 !!                       point                                             !!
@@ -125,7 +125,7 @@
         enddo
         call rpoints(wp)
       end if
-      call fpoints(chp,pcoord)
+      call fpoints(itotps,itotps,pcoord,itotps,chp)
 
       call density_points(itotps,igr,chp,p,rho)
 
@@ -316,50 +316,105 @@
 
 !! ********************************************************************* !!
 !! subroutine: fpoints                                                   !!
-!! purpose: evaluates every basis function at every numerical-grid       !!
-!!   point (chp(irun,iact)), contracting each primitive Gaussian over    !!
-!!   its shell. called once per iteration from prenumint, right after    !!
-!!   the grid coordinates (pcoord) are built.                            !!
+!! purpose: value of every basis function at a list of points. The       !!
+!!   exponential of a primitive is computed once for all the Cartesian   !!
+!!   components of its shell (they follow each other in the list of      !!
+!!   primitives), and the powers of x, y and z once per atom.            !!
 !! arguments:                                                            !!
-!!   chp    (out) -- value of each basis function at each grid point     !!
-!!   pcoord (in)  -- xyz coordinates of each grid point                  !!
-!! author: PSalse                                                        !!
+!!   npts (in)  -- number of points                                      !!
+!!   ldp  (in)  -- leading dimension of pts                              !!
+!!   pts  (in)  -- (ldp,3) xyz coordinates of the points                 !!
+!!   ldf  (in)  -- leading dimension of f                                !!
+!!   f    (out) -- (ldf,nbasis) value of each function at each point     !!
+!! author: PSalse, MGimf                                                 !!
 !! ********************************************************************* !!
-      subroutine fpoints(chp,pcoord)
-      use basis_set
-      use integration_grid
-      IMPLICIT REAL*8(A-H,O-Z)
-      include 'parameter.h'
-      dimension chp(ipt0(natoms+1),nbasis),pcoord(ipt0(natoms+1),3)
+      subroutine fpoints(npts,ldp,pts,ldf,f)
+      use basis_set, only: natoms,nbasis,numprim,nlm,expp,coefpb,
+     +  nprimbas,iptoat,ihold,coord
+      implicit none
+      integer, intent(in) :: npts,ldp,ldf
+      real*8, intent(in) :: pts(ldp,3)
+      real*8, intent(out) :: f(ldf,nbasis)
+!! points of each block, small enough for the cache !!
+      integer, parameter :: nblock=100
+      real*8, allocatable :: r2(:,:),ex(:,:),pw(:,:,:)
+      integer, allocatable :: iex(:),ipex(:)
+      integer :: nex,lmax,ip,ie,k0,npt,k,i,l,iat,iatp,iact,ix
+      real*8 :: c
 
-      itotps=ipt0(natoms+1)
-
-!! parallel over grid points: each irun only reads shared, read-only     !!
-!! basis-set data and its own pcoord(irun,:), and writes only its own    !!
-!! chp(irun,:) -- no dependency between iterations.                      !!
-!$OMP PARALLEL DO PRIVATE(irun,iact,iactat,x,y,z,rr,f,k,ipr,nn,ll,mm)
-      do irun=1,itotps
-         do iact=1,nbasis
-          iactat=ihold(iact)
-          x=pcoord(irun,1)-coord(1,iactat)
-          y=pcoord(irun,2)-coord(2,iactat)
-          z=pcoord(irun,3)-coord(3,iactat)
-          rr=dsqrt(x**2.0d0+y**2.0d0+z**2.0d0)
-          f=0.d0
-          k=1
-          do while(nprimbas(k,iact).ne.0)
-           ipr=nprimbas(k,iact)
-           nn=nlm(ipr,1)
-           ll=nlm(ipr,2)
-           mm=nlm(ipr,3)
-           f=f+(x**nn)*(y**ll)*(z**mm)*dexp(-expp(ipr)*(rr**2))*coefpb(ipr,iact)
-           k=k+1
-          enddo
-          chp(irun,iact)=f
-         enddo
+!! iex: exponential of each primitive, ipex: first primitive of each one !!
+      allocate(iex(numprim),ipex(numprim))
+      nex=0
+      do ip=1,numprim
+        if(ip.eq.1) then
+          nex=1
+          ipex(1)=1
+        else if(iptoat(ip).ne.iptoat(ip-1).or.expp(ip).ne.expp(ip-1))
+     +    then
+          nex=nex+1
+          ipex(nex)=ip
+        end if
+        iex(ip)=nex
       end do
-!$OMP END PARALLEL DO
-      return
+      lmax=maxval(nlm(1:numprim,1:3))
+
+!! parallel over blocks of points: each one writes only its own points !!
+!$OMP PARALLEL PRIVATE(r2,ex,pw,k0,npt,k,i,l,iat,iatp,iact,ix,ip,ie,c)
+      allocate(r2(nblock,natoms),ex(nblock,nex),pw(nblock,0:lmax,3))
+!$OMP DO
+      do k0=0,npts-1,nblock
+        npt=min(nblock,npts-k0)
+        do iat=1,natoms
+          do k=1,npt
+            r2(k,iat)=(pts(k0+k,1)-coord(1,iat))**2
+     +        +(pts(k0+k,2)-coord(2,iat))**2
+     +        +(pts(k0+k,3)-coord(3,iat))**2
+          end do
+        end do
+        do ie=1,nex
+          iat=iptoat(ipex(ie))
+          c=expp(ipex(ie))
+          do k=1,npt
+            ex(k,ie)=dexp(-c*r2(k,iat))
+          end do
+        end do
+
+        iatp=0
+        do iact=1,nbasis
+          iat=ihold(iact)
+          if(iat.ne.iatp) then
+            do ix=1,3
+              do k=1,npt
+                pw(k,0,ix)=1.0d0
+              end do
+              do l=1,lmax
+                do k=1,npt
+                  pw(k,l,ix)=pw(k,l-1,ix)*(pts(k0+k,ix)-coord(ix,iat))
+                end do
+              end do
+            end do
+            iatp=iat
+          end if
+          do k=1,npt
+            f(k0+k,iact)=0.0d0
+          end do
+          i=1
+          do while(nprimbas(i,iact).ne.0)
+            ip=nprimbas(i,iact)
+            c=coefpb(ip,iact)
+            do k=1,npt
+              f(k0+k,iact)=f(k0+k,iact)+c*pw(k,nlm(ip,1),1)
+     +          *pw(k,nlm(ip,2),2)*pw(k,nlm(ip,3),3)*ex(k,iex(ip))
+            end do
+            i=i+1
+          end do
+        end do
+      end do
+!$OMP END DO
+      deallocate(r2,ex,pw)
+!$OMP END PARALLEL
+      deallocate(iex,ipex)
+
       end
 
 !! ***** !!
