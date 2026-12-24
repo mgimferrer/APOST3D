@@ -246,70 +246,44 @@
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
       dimension sat(igr,igr,nat)
       dimension bonew(maxat,maxat)
-      allocatable scr(:,:),satmo(:,:,:),u_no(:)
+      allocatable d(:,:),scr(:,:),rr(:,:)
 
       idofr = iopt(40)
 
-      allocate(scr(igr,igr))
-      allocate(satmo(igr,igr,nat))
-      allocate(u_no(norb))
-
-!! S^A in the NO basis !!
-      do iat=1,nat
+!! both terms are Tr(D S^A D S^B), with D = sum_i f_i c_i c_i^T: !!
+!! f_i = n_i in the first and sqrt(u_i) in the second            !!
+      allocate(d(igr,igr),scr(igr,norb),rr(nat,nat))
+      rr=0.0d0
+      do iterm=1,2
         do i=1,norb
-          do nu=1,igr
-            x=0.0d0
-            do mu=1,igr
-              x=x+c_no(mu,i)*sat(mu,nu,iat)
-            end do
-            scr(i,nu)=x
+          f=occ_no(i,i)
+          if(iterm.eq.2) then
+            u=2.0d0*occ_no(i,i)-occ_no(i,i)**2.0d0
+            f=0.0d0
+            if(u.gt.TOL) f=dsqrt(u)
+          end if
+          do mu=1,igr
+            scr(mu,i)=f*c_no(mu,i)
           end do
         end do
-        do i=1,norb
-          do j=1,norb
-            x=0.0d0
-            do nu=1,igr
-              x=x+c_no(nu,j)*scr(i,nu)
-            end do
-            satmo(i,j,iat)=x
-          end do
-        end do
+        call dgemm('N','T',igr,igr,norb,1.0d0,scr,igr,c_no,igr,0.0d0,
+     +    d,igr)
+        call bond_order_traces(d,sat,igr,nat,rr)
       end do
 
-      do i=1,norb
-        u_no(i)=2.0d0*occ_no(i,i)-occ_no(i,i)**2.0d0
-      end do
-
-!! satmo(i,j,jat) is read with its indices exchanged (satmo(j,i,jat)) !!
-!! relative to the naive iat/jat-symmetric form                       !!
       xbonew=0.0d0
       do iat=1,nat
         do jat=iat,nat
-          yy=0.0d0
-          do i=1,norb
-            do j=1,norb
-              yy=yy+occ_no(i,i)*occ_no(j,j)*satmo(i,j,iat)*satmo(j,i,jat)
-            end do
-          end do
-          xx=0.0d0
-          do i=1,norb
-            if(u_no(i).gt.TOL) then
-              uno12=dsqrt(u_no(i))
-              do j=1,norb
-                if(u_no(j).gt.TOL) xx=xx+uno12*dsqrt(u_no(j))*satmo(i,j,iat)*satmo(j,i,jat)
-              end do
-            end if
-          end do
           if(iat.eq.jat) then
-            bonew(iat,jat)= (yy+xx)/2.0d0
+            bonew(iat,jat)=rr(iat,jat)/2.0d0
           else
-            bonew(iat,jat)= yy+xx
-            bonew(jat,iat)= bonew(iat,jat)
+            bonew(iat,jat)=rr(iat,jat)
+            bonew(jat,iat)=rr(iat,jat)
           end if
           xbonew=xbonew+bonew(iat,jat)
         end do
       end do
-      deallocate(scr,satmo,u_no)
+      deallocate(d,scr,rr)
 
       ndec=6
       if(iaccur.ne.0) ndec=13
