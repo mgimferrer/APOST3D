@@ -24,11 +24,11 @@ orders and effective orbitals with `TFVC`, and `RADIAL 150` with
 two-electron grid sets both the accuracy and the cost of ENPART (see
 [ENPART](../methods/enpart.md#grids-and-cost)).
 
-Memory and time grow with the number of grid points, because the value
-of every basis function is kept at every point. The angular grids above
-974 points are for special cases: `ANGULAR 5810` has 6 times the points
-of 974 and 10 times those of 590, and with ENPART it is rarely
-affordable.
+Time grows with the number of grid points. Memory grows much more slowly,
+except with ENPART, which keeps the value of every basis function at every
+point. The angular grids above 974 points are for special cases:
+`ANGULAR 5810` has 6 times the points of 974 and 10 times those of 590, and
+with ENPART it is rarely affordable.
 
 Example, a finer one-electron grid for a population analysis:
 

@@ -23,6 +23,13 @@ the documentation page with the details. The full history is in
   every Lebedev-Laikov grid up to 5810 points (974 before). See
   [# GRID](docs/source/input/grid.md).
 
+### Changed
+
+- **Speed and memory**: every real-space analysis is faster and needs less
+  memory, most of all for large molecules. With about 100 atoms on a
+  150 x 590 grid, a population analysis takes minutes instead of hours. See
+  [# GRID](docs/source/input/grid.md).
+
 ## [5.0.2] — 2026-12-15
 
 ### Changed
