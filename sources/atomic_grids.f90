@@ -25,7 +25,10 @@
 !! density is almost spherical and far from it there is little of it, so
 !! these shells need fewer angular points. The number depends on r/xi,
 !! with xi = m4_scale long for every quadrature, and is the same for all
-!! the elements (prune_edge, prune_points, prune_outer).
+!! the elements (prune_edge, prune_points, prune_outer). For the shells
+!! near the nucleus xi is at most prune_near times the distance to the
+!! nearest atom: with a very diffuse basis function they would reach into
+!! the bonds, where the density is not spherical.
 !! ----------------------------------------------------------------------
 
    MODULE atomic_grids
@@ -43,10 +46,11 @@
 
 !! pruning: angular points up to 0.2, 0.5 and 1 xi, all of them up to   !!
 !! 8 xi, and beyond the largest Lebedev-Laikov grid with at most 60 % of !!
-!! them. Chosen on molecules of all kinds with def2 basis sets           !!
+!! them. Chosen on molecules of all kinds with def2 basis sets. For the  !!
+!! first three xi is at most prune_near x distance to the nearest atom    !!
    double precision, parameter :: prune_edge(4)=(/0.2d0,0.5d0,1.0d0,8.0d0/)
    integer, parameter :: prune_points(3)=(/26,86,302/)
-   double precision, parameter :: prune_outer=0.60d0
+   double precision, parameter :: prune_outer=0.60d0, prune_near=0.50d0
 
    CONTAINS
 
@@ -63,7 +67,8 @@
    SUBROUTINE atom_radial_grids(nat0)
    use integration_grid, only: nrad,nang,xr,wr,rad_r,rad_w,rad_n,radial_quad,iprune
    integer, intent(in) :: nat0
-   double precision :: short,long
+   double precision, external :: nearest_nucleus
+   double precision :: short,long,xi,xi_near
    integer :: iat,k
 
    if(allocated(rad_r)) deallocate(rad_r,rad_w,rad_n)
@@ -77,8 +82,10 @@
        call atom_lengths(iat,short,long)
        call radial_points(radial_quad,nrad,short,long,rad_r(1,iat),rad_w(1,iat))
        if(iprune.eq.1) then
+         xi=m4_scale*long
+         xi_near=min(xi,prune_near*nearest_nucleus(iat))
          do k=1,nrad
-           rad_n(k,iat)=shell_points(rad_r(k,iat)/(m4_scale*long),nang)
+           rad_n(k,iat)=shell_points(rad_r(k,iat),xi,xi_near,nang)
          end do
        end if
      end if
@@ -154,25 +161,29 @@
 !! function: shell_points
 !! Angular points of a shell with pruning.
 !! arguments:
-!!   x     (in)  distance of the shell to the nucleus, in units of xi
-!!   nfull (in)  angular points of the shells that are not pruned
+!!   r       (in)  distance of the shell to the nucleus (bohr)
+!!   xi      (in)  length that sets where the outer shells start (bohr)
+!!   xi_near (in)  the same for the shells near the nucleus (bohr)
+!!   nfull   (in)  angular points of the shells that are not pruned
 !! author: MGimf
 !! ----------------------------------------------------------------------
-   INTEGER FUNCTION shell_points(x,nfull)
+   INTEGER FUNCTION shell_points(r,xi,xi_near,nfull)
    use integration_grid, only: leved
-   double precision, intent(in) :: x
+   double precision, intent(in) :: r,xi,xi_near
    integer, intent(in) :: nfull
    integer :: i
 
    shell_points=nfull
+   if(r.ge.prune_edge(4)*xi) then
+     shell_points=max(leved(1),maxval(leved,mask=leved.le.prune_outer*nfull))
+     return
+   end if
    do i=1,3
-     if(x.lt.prune_edge(i)) then
+     if(r.lt.prune_edge(i)*xi_near) then
        shell_points=min(nfull,prune_points(i))
        return
      end if
    end do
-   if(x.ge.prune_edge(4)) shell_points=max(leved(1), &
-     maxval(leved,mask=leved.le.prune_outer*nfull))
 
    END FUNCTION shell_points
 

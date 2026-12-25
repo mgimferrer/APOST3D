@@ -87,8 +87,10 @@ root of its exponent):
 | 1 to 8 | `ANGULAR` |
 | above 8 | the largest Lebedev-Laikov grid with at most 60 % of `ANGULAR` (350 for 590, 434 for 974) |
 
-No shell has more points than `ANGULAR`. The rule is the same for all the
-elements, and it removes about half of the points of the grid with almost
+In the first three rows ξ is never larger than half the distance to the
+nearest atom, so that very diffuse basis functions don't take these rows
+into the bonds. No shell has more points than `ANGULAR`. The rule is the
+same for all the elements, and it removes about half of the points of the grid with almost
 no change in the results. `PRUNING OFF` gives every shell `ANGULAR` points,
 to check it on your system.
 

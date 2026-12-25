@@ -7560,6 +7560,57 @@
       ]
     },
     {
+      "name": "LiH-PRUNING-DIFFUSE",
+      "description": "LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 x 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei (47652 points without this limit).",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Quadrature named",
+          "type": "present",
+          "pattern": "Radial quadrature +: M4 .Treutler-Ahlrichs."
+        },
+        {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 49296.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Li TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.630845,
+          "tol_abs": 1e-06
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.630845,
+          "tol_abs": 1e-06
+        },
+        {
+          "label": "Sum of the TFVC charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 1e-06
+        }
+      ]
+    },
+    {
       "name": "CH3F-HIRSH-IT-M4",
       "description": "Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms and overlap populations on a pruned M4 grid of 75 x 302 points: shells with different numbers of angular points.",
       "tags": [

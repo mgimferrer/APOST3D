@@ -16,6 +16,8 @@
 !!                       point                                             !!
 !!   density_points  -- electron density at every grid point              !!
 !!   density_list    -- electron density at any list of points            !!
+!!   nearest_nucleus -- distance from an atom to its nearest neighbour,    !!
+!!                       for the pruning of the grid (atomic_grids.f90)    !!
 !! AO->MO transform helpers (shared by enpart.f/enpart_dft.f, replacing    !!
 !! a hardcoded loop once duplicated across both):                          !!
 !!   ao_to_mo_grid   -- transforms AO grid values to MO grid values        !!
@@ -908,6 +910,30 @@
       end do
       write(*,'(2x,a42,f6.3,a3,e22.12)') 'Electron density integrated on sphere of R',Rmax,' :',xx
       write(*,'(2x,a43,f6.3,a3,e22.12)') 'Integrated anisotropy of rho on sphere of R',Rmax,' :',xanis
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: nearest_nucleus
+!! Distance from an atom to its nearest neighbour (bohr), for the pruning
+!! of atomic_grids.f90. A single atom gets a distance beyond any grid.
+!! arguments:
+!!   iat (in)  atom
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      double precision function nearest_nucleus(iat)
+      implicit double precision(a-h,o-z)
+      include 'parameter.h'
+      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+      common /coord/ coord(3,maxat),zn(maxat),iznuc(maxat)
+
+      nearest_nucleus=1.0d3
+      do jat=1,nat
+        if(jat.ne.iat) nearest_nucleus=min(nearest_nucleus,
+     +    sqrt(sum((coord(:,jat)-coord(:,iat))**2)))
+      end do
 
       end
 
