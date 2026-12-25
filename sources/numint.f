@@ -92,6 +92,7 @@
 !! author: PSalse, ERaco, MGimf                                          !!
 !! ********************************************************************* !!
       subroutine grid_setup(itotps,nat0,wp,omp,omp2,rho,pcoord,iiter)
+      use atomic_grids, only: atom_radial_grids
       use basis_set, only: coord
       use integration_grid
       use qtaim_mod, only: qg_p, qg_w
@@ -131,13 +132,14 @@
           wp(ifut)=qg_w(ifut)
         end do
       else
+        call atom_radial_grids(nat)
         ifut=1
         do icenter=1,nat
           do k=1,nrad 
             do i=1,nang 
               thx=th(i)
               fix=ph(i)
-              rr=xr(k)
+              rr=rad_r(k,icenter)
               xabs0=rr*dsin(thx)*dcos(fix)
               yabs0=rr*dsin(thx)*dsin(fix)
               zabs0=rr*dcos(thx)
@@ -503,7 +505,7 @@
       irun=1
       do icenter=1,natoms
         do kk=1,Nrad
-          xxr=wr(kk)*xr(kk)*xr(kk)
+          xxr=rad_w(kk,icenter)*rad_r(kk,icenter)*rad_r(kk,icenter)
           do i=1,Nang
             wp(irun)=w(i)*xxr*4.d0*Pi
             irun=irun+1

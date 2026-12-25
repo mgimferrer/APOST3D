@@ -151,13 +151,14 @@ endif
 
 ## OBJECTS (all under $(OBJDIR))
 MOD_OBJ   = $(OBJDIR)/modules.o
+GRID_OBJ  = $(OBJDIR)/atomic_grids.o
 QUAD_OBJ  = $(OBJDIR)/Lebedev-Laikov.o
 
 ## SOURCE LIST: the .f files of sources/. filter keeps the match
 ## case-sensitive, so Lebedev-Laikov.F (own rule below) stays out even on
 ## case-insensitive file systems.
 SRC_LIST  := $(filter %.f,$(wildcard $(SRCDIR)/*.f))
-OBJ_LIST  := $(MOD_OBJ) \
+OBJ_LIST  := $(MOD_OBJ) $(GRID_OBJ) \
              $(addprefix $(OBJDIR)/,$(notdir $(SRC_LIST:.f=.o)))
 # Everything but the main program, for utilities that call program routines
 OBJ_LIST_NOMAIN := $(filter-out $(OBJDIR)/main.o,$(OBJ_LIST))
@@ -221,6 +222,10 @@ $(MOD_OBJ): $(SRCDIR)/modules.f90 | $(OBJDIR)
 	$(FC) -c $(FFLAGS) $(LIBXC_INC) -J$(OBJDIR) \
 	  $(SRCDIR)/modules.f90 -o $@
 
+# Modules of the atomic grids, which use those of modules.f90
+$(OBJDIR)/%.o: $(SRCDIR)/%.f90 $(MOD_OBJ)
+	$(FC) -c $(FFLAGS) -I$(OBJDIR) -J$(OBJDIR) $< -o $@
+
 ## input2.f compiled WITHOUT -ffast-math to avoid floating-point parsing issues
 # Depends on modules.o so that a stale/incompatible .mod (e.g. left over from
 # a different gfortran version) forces a recompile instead of a confusing
@@ -232,7 +237,7 @@ $(OBJDIR)/input2.o: $(SRCDIR)/input2.f $(SRCDIR)/parameter.h $(MOD_OBJ)
 
 ## GENERAL RULE for all other .f sources
 # Depends on modules.o for the same reason as input2.o above (see comment).
-$(OBJDIR)/%.o: $(SRCDIR)/%.f $(SRCDIR)/parameter.h $(MOD_OBJ)
+$(OBJDIR)/%.o: $(SRCDIR)/%.f $(SRCDIR)/parameter.h $(MOD_OBJ) $(GRID_OBJ)
 	$(FC) -c $(FFLAGS) $(LIBXC_INC) -I$(OBJDIR) $< -o $@
 
 ## UTILS OBJECTS

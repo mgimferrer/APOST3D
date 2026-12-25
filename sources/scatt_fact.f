@@ -102,7 +102,7 @@
             iifut=iifut+1
           end do
           rho_sph(irad)=xxav
-          xrhoA2=xrhoA2+wr(irad)*xr(irad)*xr(irad)*rho_sph(irad)
+          xrhoA2=xrhoA2+rad_w(irad,icenter)*rad_r(irad,icenter)**2*rho_sph(irad)
         end do
         xrhoA2=xrhoA2*FOUR*pi
 
@@ -120,10 +120,10 @@
           xx=xx*angtoau
           do irad=1,nrad
             if(sval(iisval).lt.10d-8) then
-              xfxA=xfxA+wr(irad)*xr(irad)*xr(irad)*rho_sph(irad)
+              xfxA=xfxA+rad_w(irad,icenter)*rad_r(irad,icenter)**2*rho_sph(irad)
             else
-              xft=DSIN(xx*xr(irad))/(xx*xr(irad))
-              xfxA=xfxA+wr(irad)*xr(irad)*xr(irad)*rho_sph(irad)*xft
+              xft=DSIN(xx*rad_r(irad,icenter))/(xx*rad_r(irad,icenter))
+              xfxA=xfxA+rad_w(irad,icenter)*rad_r(irad,icenter)**2*rho_sph(irad)*xft
             end if
           end do
           fxA(iisval)=xfxA*FOUR*pi

@@ -829,7 +829,7 @@
               ifut=ifut+1
               thx=th(nn)
               fix=ph(nn)
-              rr=xr(k)
+              rr=rad_r(k,icenter)
               xabs0=rr*dsin(thx)*dcos(fix)
               yabs0=rr*dsin(thx)*dsin(fix)
               zabs0=rr*dcos(thx)
@@ -884,7 +884,7 @@
             ifut=ifut+1
             thx=th(nn)
             fix=ph(nn)
-            rr=xr(k)
+            rr=rad_r(k,icenter)
             xabs0=rr*dsin(thx)*dcos(fix)
             yabs0=rr*dsin(thx)*dsin(fix)
             zabs0=rr*dcos(thx)

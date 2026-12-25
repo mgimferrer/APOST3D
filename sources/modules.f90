@@ -710,6 +710,9 @@
    1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
    DOUBLE PRECISION,dimension(maxang):: th,ph,w
    DOUBLE PRECISION,dimension(500):: wr,xr  
+!! radial points and weights of each atom, (nrad,natoms), of the grid    !!
+!! that grid_setup built last (atom_radial_grids, atomic_grids.f90)      !!
+   DOUBLE PRECISION, ALLOCATABLE :: rad_r(:,:), rad_w(:,:)
 !! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
 !! its named preset (PRESET, blank = none; QTAIM only so far); set by     !!
 !! read_input.f's read_grid, used by build_integration_grid               !!
@@ -733,8 +736,8 @@
 ! th(nang) -> theta: angular coordinate for a given angular plane of points
 ! ph(nang) -> phi: angular coordinate for a given angular plane of points
 ! w(nang) -> Lebedev weight of each angular point
-! wr(nrad) -> mathematical weight of a given radial surface
-! xr(nrad) -> distance from grid center to a given radial surface
+! wr(nrad) -> radial weights built by quad, the same for all atoms
+! xr(nrad) -> radial points built by quad, the same for all atoms
 
    CONTAINS
 
