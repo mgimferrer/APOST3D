@@ -17,8 +17,9 @@ Two keywords of `# METHOD` give QTAIM atoms:
 
 Every analysis of the run then uses these atoms, as with any other
 [atomic definition](aim.md#which-analyses-work-with-which-scheme). A
-QTAIM run costs much more than a TFVC run: seconds for a small molecule,
-minutes for a few tens of atoms, hours for about a hundred. TFVC gives
+QTAIM run costs much more than a TFVC run. With the default grid, def2-TZVP
+and 24 cores, about 50 atoms take half an hour, 60 to 80 atoms one to two
+hours, and about 100 atoms two to eight hours. TFVC gives
 charges and bond orders close to the QTAIM ones at a fraction of the
 cost, so QTAIM is the choice when the analysis must be on Bader's atoms
 themselves.
@@ -91,7 +92,11 @@ A preset names a whole grid:
 
 `ANGULAR` and `RADIAL` override the preset. `DEFAULT` is meant for
 charges within 10⁻² e, and most are much closer. Fewer rays are not
-recommended: with 302, some charges are off by more than 10⁻² e.
+recommended: with 302, some charges are off by more than 10⁻² e. `LARGE`
+is a check of a doubtful result rather than a more accurate default: on
+24 molecules its charges were on average hardly closer to AIMAll's than
+those of `DEFAULT`, since basins with $|L(\Omega)|$ below 10⁻³ are not
+combined with either grid.
 
 Analyses:
 
@@ -161,7 +166,11 @@ weights and the estimated error of its electrons:
 The output warns when $|L(\Omega)|$ or the estimated error of a basin is
 above 10⁻², when the summed electrons differ from the wavefunction's by
 more than 10⁻² (10⁻³ per atom in large systems), and when gradient paths
-failed. More rays (`ANGULAR`, or a larger preset) usually help.
+failed. More rays (`ANGULAR`, or a larger preset) usually help, but not
+for failed paths: diffuse basis functions can leave a false density
+maximum far from the molecule (ρ below 10⁻⁶), where some paths end. Its
+electrons are negligible, so the charges are not affected when the summed
+electrons are right.
 
 The bond critical points come next, one line per pair of bonded atoms:
 
