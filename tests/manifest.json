@@ -7561,7 +7561,7 @@
     },
     {
       "name": "LiH-PRUNING-DIFFUSE",
-      "description": "LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 x 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei (47652 points without this limit).",
+      "description": "LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 x 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei.",
       "tags": [
         "tfvc",
         "populations",
@@ -7584,7 +7584,7 @@
         {
           "label": "Grid points",
           "pattern": "Grid points +: (\\d+)",
-          "ref": 49296.0,
+          "ref": 49584.0,
           "tol_abs": 0.5
         },
         {

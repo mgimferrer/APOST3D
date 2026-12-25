@@ -142,7 +142,7 @@
   Radial quadrature                       : M4 (Treutler-Ahlrichs)
   Radial scale                            : per atom, from its basis functions
   Pruning                                 : 26 to 590 angular points per shell
-  Grid points                             : 49296
+  Grid points                             : 49584
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -156,7 +156,7 @@
   Sum of atomic overlaps, largest error   : 3.86E-05 (from the analytic overlap S)
 
   TIMING CPU  :: Atomic definition                                 0.06 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS

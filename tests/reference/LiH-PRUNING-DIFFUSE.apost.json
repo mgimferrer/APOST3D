@@ -61,15 +61,15 @@
         "matrix": {
           "values": [
             [2.0650968775772691E+000, 3.8344070192624191E-001],
-            [3.8344070192624191E-001, 1.1202730118054216E+000]
+            [3.8344070192624191E-001, 1.1202730118054212E+000]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order"
         },
-        "valence_total": [6.0811608384978300E-001, 1.0211441484299182E+000],
+        "valence_total": [6.0811608384978300E-001, 1.0211441484299191E+000],
         "valence_bonded": [3.8344070192624191E-001, 3.8344070192624191E-001],
-        "valence_free": [2.2467538192354108E-001, 6.3770344650367627E-001]
+        "valence_free": [2.2467538192354108E-001, 6.3770344650367716E-001]
       }
     }
   },
@@ -177,8 +177,8 @@
     "job_name": "LiH-PRUNING-DIFFUSE",
     "input_file": "LiH-PRUNING-DIFFUSE.inp",
     "wavefunction_file": "LiH-PRUNING-DIFFUSE.fchk",
-    "date": "2026-12-25T19:54:25+01:00",
-    "id": "2026-12-25T19:54:25+01:00/8277",
+    "date": "2026-12-25T19:57:03+01:00",
+    "id": "2026-12-25T19:57:03+01:00/78e1",
     "threads": 4,
     "status": "normal",
     "stop_message": null

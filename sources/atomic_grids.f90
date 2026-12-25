@@ -159,7 +159,9 @@
 
 !! ----------------------------------------------------------------------
 !! function: shell_points
-!! Angular points of a shell with pruning.
+!! Angular points of a shell with pruning. A shell on a limit belongs to
+!! the region outside it, whatever the last digit of r (with an odd number
+!! of radial points the middle one of M4 is at xi).
 !! arguments:
 !!   r       (in)  distance of the shell to the nucleus (bohr)
 !!   xi      (in)  length that sets where the outer shells start (bohr)
@@ -171,15 +173,16 @@
    use integration_grid, only: leved
    double precision, intent(in) :: r,xi,xi_near
    integer, intent(in) :: nfull
+   double precision, parameter :: on_edge=1.0d0-1.0d-10
    integer :: i
 
    shell_points=nfull
-   if(r.ge.prune_edge(4)*xi) then
+   if(r.ge.prune_edge(4)*xi*on_edge) then
      shell_points=max(leved(1),maxval(leved,mask=leved.le.prune_outer*nfull))
      return
    end if
    do i=1,3
-     if(r.lt.prune_edge(i)*xi_near) then
+     if(r.lt.prune_edge(i)*xi_near*on_edge) then
        shell_points=min(nfull,prune_points(i))
        return
      end if
