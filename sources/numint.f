@@ -79,7 +79,7 @@
 !!   all its own atom's (omp = 1, omp2 = 1 for its atom, 0 for the       !!
 !!   others).                                                            !!
 !! arguments:                                                            !!
-!!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
+!!   itotps    (in)  -- total number of grid points                      !!
 !!   nat0      (in)  -- number of atoms (leading dim of omp2)            !!
 !!   wp        (out) -- integration weight of each grid point            !!
 !!   omp       (out) -- becke/tfvc weight of each point for its own atom !!
@@ -114,8 +114,9 @@
       ibcp   = Iopt(14)
       iqtaim = Iopt(16)
 
-      iatps=Nang*NRad
-!! the atom blocks of this grid (ipt0), used by every later integration !!
+!! the shells of every atom, then the atom blocks of this grid (ipt0), !!
+!! used by every later integration                                      !!
+      if(iqtaim.ne.1) call atom_radial_grids(nat)
       call set_atom_blocks(nat)
       if(ipt0(nat+1).ne.itotps) call apost_stop('grid_setup: grid '//
      +  'arrays of another size')
@@ -132,13 +133,12 @@
           wp(ifut)=qg_w(ifut)
         end do
       else
-        call atom_radial_grids(nat)
         ifut=1
         do icenter=1,nat
           do k=1,nrad 
-            do i=1,nang 
-              thx=th(i)
-              fix=ph(i)
+            do i=1,rad_n(k,icenter)
+              thx=ang_th(i,rad_set(k,icenter))
+              fix=ang_ph(i,rad_set(k,icenter))
               rr=rad_r(k,icenter)
               xabs0=rr*dsin(thx)*dcos(fix)
               yabs0=rr*dsin(thx)*dsin(fix)
@@ -156,7 +156,7 @@
             enddo
           enddo
         enddo
-        call rpoints(wp)
+        call rpoints(itotps,wp)
       end if
       call density_list(itotps,itotps,pcoord,rho)
 
@@ -174,16 +174,13 @@
         return
       end if
 
-!! building aim weights for all gridpoints, parallel over (icenter,k).   !!
-!! ifut is computed from icenter/k (a serial "ifut=ifut+1" isn't safe    !!
-!! split across threads); each iteration writes only its own             !!
-!! omp(ifut)/omp2(ifut,:), and wat_all()/wathirsh() are themselves        !!
-!! thread-safe (chi is a passed argument, no shared mutable state).      !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,k,ifut,xx0,yy0,zz0,
-!$OMP&  jcenter,wall)
+!! building aim weights for all gridpoints, parallel over the points of  !!
+!! each atom; each iteration writes only its own omp(ifut)/omp2(ifut,:), !!
+!! and wat_all()/wathirsh() are themselves thread-safe (chi is a passed  !!
+!! argument, no shared mutable state).                                   !!
       do icenter=1,nat
-        do k=1,iatps
-          ifut=(icenter-1)*iatps+k
+!$OMP PARALLEL DO PRIVATE(ifut,xx0,yy0,zz0,jcenter,wall)
+        do ifut=ipt0(icenter)+1,ipt0(icenter+1)
           xx0=pcoord(ifut,1)
           yy0=pcoord(ifut,2)
           zz0=pcoord(ifut,3)
@@ -197,10 +194,10 @@
             end if
           end do
         enddo
-      enddo
 !$OMP END PARALLEL DO
+      enddo
       if(ihirsh.eq.2) then
-        call wathirshit3(rho,iatps,wp,omp2,nat0,iiter)
+        call wathirshit3(itotps,rho,wp,pcoord,omp2,nat0,iiter)
       end if
 
       return
@@ -490,24 +487,23 @@
 !!   (radial quadrature weight times angular weight times 4*pi*r^2,      !!
 !!   folded into wr). called once per iteration from grid_setup.         !!
 !! arguments:                                                            !!
-!!   wp (out) -- integration weight of each grid point                   !!
+!!   itotps (in)  -- number of grid points                               !!
+!!   wp     (out) -- integration weight of each grid point               !!
 !! author: PSalse                                                        !!
 !! ********************************************************************* !!
-      subroutine rpoints(wp)
+      subroutine rpoints(itotps,wp)
       use basis_set
       use integration_grid
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
-      dimension wp(nang*nrad*natoms)
-
-      iatps=nrad*nang
+      dimension wp(itotps)
 
       irun=1
       do icenter=1,natoms
         do kk=1,Nrad
           xxr=rad_w(kk,icenter)*rad_r(kk,icenter)*rad_r(kk,icenter)
-          do i=1,Nang
-            wp(irun)=w(i)*xxr*4.d0*Pi
+          do i=1,rad_n(kk,icenter)
+            wp(irun)=ang_w(i,rad_set(kk,icenter))*xxr*4.d0*Pi
             irun=irun+1
           end do
         end do
@@ -601,7 +597,7 @@
 !!   atoms that need them and not kept.                                  !!
 !! arguments:                                                            !!
 !!   ndim      (in)  -- number of basis functions (leading dim of sat)   !!
-!!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
+!!   itotps    (in)  -- total number of grid points                      !!
 !!   nat0      (in)  -- number of atoms (leading dim of omp2/sat)        !!
 !!   wp        (in)  -- integration weight of each grid point            !!
 !!   omp       (in)  -- becke/tfvc weight of each point for its own atom !!

@@ -1,8 +1,10 @@
 !! ----------------------------------------------------------------------
 !! ATOMIC GRIDS -- the radial points of every atom of the atom-centered
-!! grid (rad_r, rad_w of integration_grid). The angular part comes from
-!! quad (quad.f).
-!!   atom_radial_grids -- radial points and weights of every atom
+!! grid (rad_r, rad_w of integration_grid) and the angular grid of each
+!! of its shells (rad_n, rad_set, ang_th, ang_ph, ang_w).
+!!   atom_radial_grids -- radial points and weights of every atom, and the
+!!                        angular grid of every shell
+!!   load_angular_grids -- the angular grids that the shells use
 !!   radial_points     -- the points of one atom, for any quadrature
 !!   atom_lengths      -- shortest and longest length of the basis
 !!                        functions of an atom
@@ -35,20 +37,22 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: atom_radial_grids
-!! Fills the radial points of every atom, nrad each, for the grid that
-!! grid_setup is about to build. LEGACY: the points of quad for all atoms.
+!! Fills the radial points of every atom, nrad each, and the angular grid
+!! of every shell, for the grid that grid_setup is about to build. LEGACY:
+!! the points of quad for all atoms. Every shell has nang points.
 !! arguments:
 !!   nat0 (in)  number of atoms
 !! author: MGimf
 !! ----------------------------------------------------------------------
    SUBROUTINE atom_radial_grids(nat0)
-   use integration_grid, only: nrad,xr,wr,rad_r,rad_w,radial_quad
+   use integration_grid, only: nrad,nang,xr,wr,rad_r,rad_w,rad_n,radial_quad
    integer, intent(in) :: nat0
    double precision :: short,long
    integer :: iat
 
-   if(allocated(rad_r)) deallocate(rad_r,rad_w)
-   allocate(rad_r(nrad,nat0),rad_w(nrad,nat0))
+   if(allocated(rad_r)) deallocate(rad_r,rad_w,rad_n)
+   allocate(rad_r(nrad,nat0),rad_w(nrad,nat0),rad_n(nrad,nat0))
+   rad_n=nang
    do iat=1,nat0
      if(radial_quad.eq.'LEGACY') then
        rad_r(:,iat)=xr(1:nrad)
@@ -58,8 +62,40 @@
        call radial_points(radial_quad,nrad,short,long,rad_r(1,iat),rad_w(1,iat))
      end if
    end do
+   call load_angular_grids()
 
    END SUBROUTINE atom_radial_grids
+
+!! ----------------------------------------------------------------------
+!! subroutine: load_angular_grids
+!! The Lebedev-Laikov grids that rad_n asks for, each one once (ang_th,
+!! ang_ph, ang_w), and which of them every shell uses (rad_set).
+!! arguments: none (data in integration_grid)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   SUBROUTINE load_angular_grids()
+   use integration_grid, only: leved,rad_n,rad_set,ang_th,ang_ph,ang_w
+   integer :: i,is,nset,nmax
+
+   nset=0
+   do i=1,size(leved)
+     if(any(rad_n.eq.leved(i))) nset=nset+1
+   end do
+   nmax=maxval(rad_n)
+   if(allocated(rad_set)) deallocate(rad_set)
+   if(allocated(ang_th)) deallocate(ang_th,ang_ph,ang_w)
+   allocate(rad_set(size(rad_n,1),size(rad_n,2)))
+   allocate(ang_th(nmax,nset),ang_ph(nmax,nset),ang_w(nmax,nset))
+   is=0
+   do i=1,size(leved)
+     if(any(rad_n.eq.leved(i))) then
+       is=is+1
+       where(rad_n.eq.leved(i)) rad_set=is
+       call lebedev_angles(leved(i),ang_th(1,is),ang_ph(1,is),ang_w(1,is))
+     end if
+   end do
+
+   END SUBROUTINE load_angular_grids
 
 !! ----------------------------------------------------------------------
 !! subroutine: radial_points

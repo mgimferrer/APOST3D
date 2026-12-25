@@ -728,10 +728,10 @@
 !! persist/restore pop(:) via hirshit.pop (iopt(48)=1/2) to skip          !!
 !! reconverging on a repeat run. iiter=0 just (re)builds whi from the     !!
 !! already-current pop(:) with no iteration.                              !!
-!! arguments: rho,iatps,wp,whi,nat,iiter                                  !!
+!! arguments: itotps (number of points),rho,wp,pcoord,whi,nat,iiter        !!
 !! author:                                                                !!
 !! ********************************************************************** !!
-      SUBROUTINE wathirshit3(rho,iatps,wp,whi,nat,iiter)
+      SUBROUTINE wathirshit3(itotps,rho,wp,pcoord,whi,nat,iiter)
       use integration_grid
       use output_mod
       IMPLICIT REAL*8(A-H,O-Z)
@@ -746,9 +746,9 @@
       double precision, dimension(nat) :: error
       logical, dimension(nat) :: lclamp
       dimension ipollas(0:6)
-      double precision, dimension(nat*iatps) :: rho
-      double precision, dimension(nat*iatps,nat) :: whi
-      double precision, dimension(nat*iatps) :: wp
+      double precision, dimension(itotps) :: rho,wp
+      double precision, dimension(itotps,nat) :: whi
+      double precision, dimension(itotps,3) :: pcoord
 
       ipollas(0)=5
       ipollas(1)=5
@@ -787,7 +787,7 @@
         xmaxerr=0.0d0
         do ii=1,nat
           xx=0.0d0
-          do ifut=iatps*(ii-1)+1,iatps*ii     
+          do ifut=ipt0(ii)+1,ipt0(ii+1)
             xx=xx+wp(ifut)*rho(ifut)*whi(ifut,ii)
           END DO
           pop(ii)=xx    
@@ -822,25 +822,10 @@
         end do
         write(*,'(2x,i5,es16.2,f18.6)') nconv,xmaxerr,xxp
 
-        ifut=0
         DO icenter=1, nat
-          do k =1,nrad
-            do nn=1,nang
-              ifut=ifut+1
-              thx=th(nn)
-              fix=ph(nn)
-              rr=rad_r(k,icenter)
-              xabs0=rr*dsin(thx)*dcos(fix)
-              yabs0=rr*dsin(thx)*dsin(fix)
-              zabs0=rr*dcos(thx)
-              xabs=dcos(phb)*xabs0+dsin(phb)*yabs0
-              yabs=-dcos(pha)*dsin(phb)*xabs0+dcos(pha)*dcos(phb)*yabs0+dsin(pha)*zabs0
-              zabs=dsin(pha)*dsin(phb)*xabs0-dsin(pha)*dcos(phb)*yabs0+dcos(pha)*zabs0
-              xabs=xabs+coord(1,icenter)
-              yabs=yabs+coord(2,icenter)
-              zabs=zabs+coord(3,icenter)
-              whi(ifut,icenter)=wathirsh2(icenter,xabs,yabs,zabs) 
-            END DO
+          do ifut=ipt0(icenter)+1,ipt0(icenter+1)
+            whi(ifut,icenter)=wathirsh2(icenter,pcoord(ifut,1),
+     +        pcoord(ifut,2),pcoord(ifut,3))
           END DO
         END DO
 
@@ -877,27 +862,10 @@
 !! recompute the weights for every atom at the converged populations.    !!
 !! independent per grid point/atom pair: a candidate for OMP, as is the  !!
 !! weight update inside the cycle (both serial for now)                  !!
-      ifut=0
-      DO icenter=1, nat
-        do k =1,nrad
-          do nn=1,nang
-            ifut=ifut+1
-            thx=th(nn)
-            fix=ph(nn)
-            rr=rad_r(k,icenter)
-            xabs0=rr*dsin(thx)*dcos(fix)
-            yabs0=rr*dsin(thx)*dsin(fix)
-            zabs0=rr*dcos(thx)
-            xabs=dcos(phb)*xabs0+dsin(phb)*yabs0
-            yabs=-dcos(pha)*dsin(phb)*xabs0+dcos(pha)*dcos(phb)*yabs0+dsin(pha)*zabs0
-            zabs=dsin(pha)*dsin(phb)*xabs0-dsin(pha)*dcos(phb)*yabs0+dcos(pha)*zabs0
-            xabs=xabs+coord(1,icenter)
-            yabs=yabs+coord(2,icenter)
-            zabs=zabs+coord(3,icenter)
-            do jcenter=1,nat
-              whi(ifut,jcenter)=wathirsh2(jcenter,xabs,yabs,zabs) 
-            END DO
-          END DO
+      DO ifut=1,itotps
+        do jcenter=1,nat
+          whi(ifut,jcenter)=wathirsh2(jcenter,pcoord(ifut,1),
+     +      pcoord(ifut,2),pcoord(ifut,3))
         END DO
       END DO
 

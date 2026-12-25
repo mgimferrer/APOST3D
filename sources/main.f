@@ -698,7 +698,7 @@
         CALL NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,pcoord)
       end if
 
-      call population_print_overlap(wp,omp,omp2,rho)
+      call population_print_overlap(itotps,wp,omp,omp2,rho)
       call json_populations()
 
 !! Bond orders and valences !!

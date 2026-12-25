@@ -14,7 +14,7 @@
 !!   Fourier-transforms it at a fixed table of scattering angles (sval)  !!
 !!   into X-ray scattering factors (fxA), written to <name>.xrsf.        !!
 !! arguments (all read-only):                                            !!
-!!   itotps (in) -- total number of grid points (nat*iatps)              !!
+!!   itotps (in) -- total number of grid points                          !!
 !!   wp     (in) -- integration weight of each grid point                !!
 !!   rho    (in) -- electron density at each grid point                  !!
 !!   omp2   (in) -- becke/tfvc (or hirshfeld) weight of each point for    !!
@@ -55,7 +55,7 @@
      +           0.60d0, 0.65d0, 0.70d0, 0.80d0, 0.90d0, 1.00d0, 1.10d0, 1.20d0, 1.30d0, 1.40d0,
      +           1.50d0, 1.60d0, 1.70d0, 1.80d0, 1.90d0, 2.00d0/
 
-      iatps = nrad*nang
+      iatps = maxval(ipt0(2:nat+1)-ipt0(1:nat))
       isval = 56
       write(*,'(2x,a,1x,i0,1x,a,1x,i0)') 'Radial points:',nrad,'Angular points:',nang
       write(*,*)
@@ -82,13 +82,11 @@
 !! rho^A in real space (non-spherical), from the fuzzy-atom-weighted rho !!
         xrhoA=ZERO
         iifut=1
-        do ifut=iatps*(icenter-1)+1,iatps*icenter
+        do ifut=ipt0(icenter)+1,ipt0(icenter+1)
           rho_at(iifut)=omp2(ifut,icenter)*rho(ifut)
           xrhoA=xrhoA+wp(ifut)*rho_at(iifut)
           iifut=iifut+1
         end do
-
-        if(iifut-1.ne.iatps) call apost_stop('scattering_factors: vector dimension mismatch (iifut =/ iatps)')
 
 !! spherize rho^A: average over the angular grid at each radial shell    !!
 !! (angular weights sum to 1), then integrate the spherized density as a !!
@@ -97,8 +95,8 @@
         iifut=1
         do irad=1,nrad
           xxav=ZERO
-          do iang=1,nang
-            xxav=xxav+w(iang)*rho_at(iifut)
+          do iang=1,rad_n(irad,icenter)
+            xxav=xxav+ang_w(iang,rad_set(irad,icenter))*rho_at(iifut)
             iifut=iifut+1
           end do
           rho_sph(irad)=xxav

@@ -158,13 +158,14 @@
 !! with ALLPOINTS rho is weighted once and every pair is summed over the
 !! whole grid.
 !! arguments:
+!!   itotps (in)   number of grid points
 !!   wp   (in)     (itotps) integration weights
 !!   omp  (in)     (itotps) Becke weight of each point (ALLPOINTS only)
 !!   omp2 (in)     (itotps,natoms) atomic weight w_A of each point
 !!   rho  (inout)  (itotps) density; ALLPOINTS rescales it in place
 !! author:
 !! ----------------------------------------------------------------------
-      subroutine opop(wp,omp,omp2,rho)
+      subroutine opop(itotps,wp,omp,omp2,rho)
       use basis_set, only: natoms
       use ao_matrices
       use integration_grid
@@ -175,13 +176,9 @@
       common /ovpop/ op(maxat,maxat),bo(maxat,maxat),di(maxat,maxat),totq
       common /iops/ iopt(200)
       common /achi/ achi(maxat,maxat),ibcp
-      dimension wp(nrad*nang*natoms),rho(nrad*nang*natoms)
-      dimension omp(nrad*nang*natoms),omp2(nrad*nang*natoms,natoms)
+      dimension wp(itotps),rho(itotps),omp(itotps),omp2(itotps,natoms)
 
       iallpo=iopt(7)
-
-      iatps=nrad*nang
-      itotps=iatps*natoms
 
 !! not parallelized: called once per calculation on a small (natoms^2) !!
 !! matrix, negligible next to the numerical-integration hot paths.     !!
@@ -194,7 +191,7 @@
       if(iallpo.eq.0) then
 !! default scheme: each atom integrated over its own grid points !!
         do icenter=1,natoms
-          do ifut=iatps*(icenter-1)+1,iatps*icenter
+          do ifut=ipt0(icenter)+1,ipt0(icenter+1)
             do jcenter=icenter,natoms
               op(icenter,jcenter)=op(icenter,jcenter)+wp(ifut)*rho(ifut)*omp2(ifut,icenter)*omp2(ifut,jcenter)
             enddo
@@ -203,10 +200,8 @@
       else if(iallpo.eq.1) then
 !! ALLPOINTS scheme: pre-weight rho once, then re-sum it over the full !!
 !! grid for every atom pair.                                          !!
-        do kcenter=1,natoms
-          do ifut=iatps*(kcenter-1)+1,iatps*kcenter
-            rho(ifut)=wp(ifut)*omp(ifut)*rho(ifut)
-          enddo
+        do ifut=1,itotps
+          rho(ifut)=wp(ifut)*omp(ifut)*rho(ifut)
         enddo
         do ifut=1,itotps
           do icenter=1,natoms
@@ -598,10 +593,11 @@
 !! matrix, built here (opop in real space, mull_opop for Mulliken).
 !! Without OPOP only the diagonal of op is set, to the populations.
 !! arguments:
+!!   itotps (in)  number of grid points
 !!   wp,omp,omp2,rho (in)  integration grid and density, for opop
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine population_print_overlap(wp,omp,omp2,rho)
+      subroutine population_print_overlap(itotps,wp,omp,omp2,rho)
       use basis_set, only: natoms
       use integration_grid
       use input_options_mod, only: idofr,imulli,iopop,icorr
@@ -611,8 +607,7 @@
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
       common /qat/qat(maxat,2),qsat(maxat,2)
       common /ovpop/op(maxat,maxat),bo(maxat,maxat),di(maxat,maxat),totq
-      dimension wp(nrad*nang*natoms),rho(nrad*nang*natoms)
-      dimension omp(nrad*nang*natoms),omp2(nrad*nang*natoms,natoms)
+      dimension wp(itotps),rho(itotps),omp(itotps),omp2(itotps,natoms)
 
       if(kop.ne.0.OR.(icas.eq.1.and.nalf.ne.nb.and.icorr.ne.0)) then
         tc1=0.d0
@@ -630,7 +625,7 @@
           op(i,i)=qat(i,1)
         end do
       else if(imulli.ne.1) then
-        call opop(wp,omp,omp2,rho)
+        call opop(itotps,wp,omp,omp2,rho)
       else
         call mull_opop()
       end if

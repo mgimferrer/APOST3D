@@ -713,6 +713,12 @@
 !! radial points and weights of each atom, (nrad,natoms), of the grid    !!
 !! that grid_setup built last (atom_radial_grids, atomic_grids.f90)      !!
    DOUBLE PRECISION, ALLOCATABLE :: rad_r(:,:), rad_w(:,:)
+!! angular points of each shell of each atom, rad_n(nrad,natoms), and    !!
+!! the angular grid they are: the points i=1,rad_n(k,A) of shell k are    !!
+!! at the angles ang_th(i,is), ang_ph(i,is) with weights ang_w(i,is),     !!
+!! is=rad_set(k,A)                                                       !!
+   INTEGER, ALLOCATABLE :: rad_n(:,:), rad_set(:,:)
+   DOUBLE PRECISION, ALLOCATABLE :: ang_th(:,:), ang_ph(:,:), ang_w(:,:)
 !! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
 !! its named preset (PRESET, blank = none; QTAIM only so far); set by     !!
 !! read_input.f's read_grid, used by build_integration_grid               !!
@@ -747,8 +753,8 @@
 !! ********************************************************************* !!
 !! subroutine: set_atom_blocks                                           !!
 !! purpose: the first point of every atom's block in the grid that       !!
-!! grid_setup builds (ipt0): nrad*nang points per atom, or the points of !!
-!! each QTAIM basin (qg_npts) once qtaim_grid has built them.            !!
+!! grid_setup builds (ipt0): the points of all its shells (rad_n), or     !!
+!! those of each QTAIM basin (qg_npts) once qtaim_grid has built them.    !!
 !! arguments:                                                            !!
 !!   nat0 (in) -- number of atoms                                        !!
 !! author: MGimf                                                         !!
@@ -764,7 +770,7 @@
      if(allocated(qg_npts)) then
        ipt0(i+1)=ipt0(i)+qg_npts(i)
      else
-       ipt0(i+1)=ipt0(i)+nrad*nang
+       ipt0(i+1)=ipt0(i)+sum(rad_n(:,i))
      end if
    end do
    END SUBROUTINE set_atom_blocks
