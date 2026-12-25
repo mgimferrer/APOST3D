@@ -2449,13 +2449,13 @@
 !! The surface radius is not a smooth function of the direction (ridges,
 !! fins), so the charge of a basin scatters with the grid, and over
 !! rotations of the grid its error is proportional to L(A). A basin with
-!! |L(A)| above qg_ltol is therefore integrated beyond the inner sphere
-!! on more grids, turned by grid_rotation, combined with the smallest
-!! weights that make L(A) zero (qg_combine): about ten times smaller
-!! charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). When the L(A)
-!! of the grids lie on one side of zero, close together, the weights are
-!! large with both signs and multiply the noise of the grids. So grids
-!! are added, from qg_nmin up to qg_ngrid, until the sum of the squared
+!! |L(A)| above qg_ltol (from the PRESET) is therefore integrated beyond
+!! the inner sphere on more grids, turned by grid_rotation, combined with
+!! the smallest weights that make L(A) zero (qg_combine): about ten times
+!! smaller charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). When
+!! the L(A) of the grids lie on one side of zero, close together, the
+!! weights are large with both signs and multiply the noise of the grids.
+!! So grids are added, from qg_nmin up to qg_ngrid, until the sum of the squared
 !! weights is at most qg_cwmax (0.5: the noise of the mean of two grids).
 !! Chosen on 501 molecules against AIMAll: every charge within 1e-2, for
 !! 14 % more grids of rays than with 3 grids for every such basin. Its

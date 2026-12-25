@@ -52,8 +52,9 @@ The quality of each basin is checked with its integrated Laplacian,
 $$L(\Omega) = -\frac{1}{4}\int_\Omega \nabla^2\rho(\mathbf r)\,d\mathbf r ,$$
 
 which is zero for an exact basin (Gauss's theorem with the zero-flux
-condition at its surface). A basin whose $|L(\Omega)|$ is above 10⁻³ is
-integrated again beyond the inner sphere, on more grids with the rays
+condition at its surface). A basin whose $|L(\Omega)|$ is above a limit
+(10⁻³ with the default grid, see [the presets](#requirements-and-input))
+is integrated again beyond the inner sphere, on more grids with the rays
 turned, and the grids are combined with the smallest weights that make
 $L(\Omega)$ zero. Three grids are the least. When their $L(\Omega)$ are
 close together and on one side of zero, the weights $w$ are large and
@@ -84,19 +85,35 @@ number of rays per atom and `RADIAL` the number of points per ray (half
 in the inner sphere, half in the rest of the basin, so it must be even).
 A preset names a whole grid:
 
-| `PRESET` | Rays | Points per ray |
-|---|---|---|
-| `DEFAULT` | 590 | 40 + 40 |
-| `LARGE` | 2030 | 40 + 40 |
-| `VERYLARGE` | 5810 | 80 + 80 |
+| `PRESET` | Rays | Points per ray | Grids combined when $\lvert L(\Omega)\rvert$ is above |
+|---|---|---|---|
+| `DEFAULT` | 590 | 40 + 40 | 10⁻³ |
+| `LARGE` | 2030 | 40 + 40 | 2 × 10⁻⁴ |
+| `VERYLARGE` | 5810 | 80 + 80 | 2 × 10⁻⁴ |
 
-`ANGULAR` and `RADIAL` override the preset. `DEFAULT` is meant for
-charges within 10⁻² e, and most are much closer. Fewer rays are not
-recommended: with 302, some charges are off by more than 10⁻² e. `LARGE`
-is a check of a doubtful result rather than a more accurate default: on
-24 molecules its charges were on average hardly closer to AIMAll's than
-those of `DEFAULT`, since basins with $|L(\Omega)|$ below 10⁻³ are not
-combined with either grid.
+`ANGULAR` and `RADIAL` override the rays and points of the preset, and
+the limit in the last column stays that of the preset. More rays alone
+hardly improve the charges: below the limit, the error of a charge
+follows the $L(\Omega)$ that is left. For more accuracy, use a larger
+preset rather than `ANGULAR`.
+
+`DEFAULT` is meant for charges within 10⁻² e, and most are much closer.
+Fewer rays are not recommended: with 302, some charges are off by more
+than 10⁻² e.
+
+`LARGE` is meant for charges within 10⁻³ e. On 24 molecules of up to 40
+atoms (405 atoms), 99 % of its charges were within 7 × 10⁻⁴ of AIMAll's
+(1.1 × 10⁻³ with `DEFAULT`), and the sum of the charges was off by at
+most about 10⁻³ (5 × 10⁻³ with `DEFAULT`). Three atoms were off by more
+than 10⁻³, the worst by 4 × 10⁻³ in a molecule where AIMAll's own charges
+add up to 6 × 10⁻³ too much. `LARGE` follows about four times as many paths
+as `DEFAULT`. The molecules of 22 to 40 atoms took between 20 minutes and
+about three hours on 24 cores. One basin runs on one core, so in a small
+molecule a single difficult basin can set the time.
+
+`VERYLARGE` is for checks on small molecules. On 7 molecules of up to 10
+atoms its charges were as close to AIMAll's as those of `LARGE`, for up
+to about four times the time.
 
 Analyses:
 
@@ -166,11 +183,10 @@ weights and the estimated error of its electrons:
 The output warns when $|L(\Omega)|$ or the estimated error of a basin is
 above 10⁻², when the summed electrons differ from the wavefunction's by
 more than 10⁻² (10⁻³ per atom in large systems), and when gradient paths
-failed. More rays (`ANGULAR`, or a larger preset) usually help, but not
-for failed paths: diffuse basis functions can leave a false density
-maximum far from the molecule (ρ below 10⁻⁶), where some paths end. Its
-electrons are negligible, so the charges are not affected when the summed
-electrons are right.
+failed. A larger preset usually helps, but not for failed paths: diffuse
+basis functions can leave a false density maximum far from the molecule
+(ρ below 10⁻⁶), where some paths end. Its electrons are negligible, so
+the charges are not affected when the summed electrons are right.
 
 The bond critical points come next, one line per pair of bonded atoms:
 
@@ -309,7 +325,8 @@ viewer can't rebuild, and the output says so.
 
 - `Electrons, sum over the basins` within 10⁻³ of the wavefunction's for
   small molecules (larger systems accumulate more).
-- `Largest |L(A)|` below 10⁻³, or a combined basin with a small `error`.
+- `Largest |L(A)|` below the limit of the preset, or a combined basin
+  with a small `error`.
 - `Sum of atomic overlaps, largest error` small, as for any real-space
   definition (see [Atoms in molecules](aim.md#real-space-schemes)).
 - A doubtful charge or bond order: repeat with a larger `PRESET` and
