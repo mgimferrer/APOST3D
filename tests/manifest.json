@@ -7212,7 +7212,7 @@
     },
     {
       "name": "H2O-TFVC-M4",
-      "description": "Water (the H2O-DOINT file), TFVC populations with the M4 radial quadrature (QUADRATURE M4 in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the M4 radial quadrature (QUADRATURE M4 in # GRID), 75 x 146 points, radial scale from the basis functions of each atom, pruned shells (the default).",
       "tags": [
         "tfvc",
         "populations",
@@ -7233,10 +7233,16 @@
           "pattern": "Radial quadrature +: M4 .Treutler-Ahlrichs."
         },
         {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 22230.0,
+          "tol_abs": 0.5
+        },
+        {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176136,
+          "ref": -1.176107,
           "tol_abs": 2e-05
         },
         {
@@ -7250,14 +7256,14 @@
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 6.1e-05,
+          "ref": 9e-05,
           "tol_abs": 2e-05
         }
       ]
     },
     {
       "name": "H2O-TFVC-LEGENDRE",
-      "description": "Water (the H2O-DOINT file), TFVC populations with the Gauss-Legendre radial quadrature (QUADRATURE LEGENDRE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the Gauss-Legendre radial quadrature (QUADRATURE LEGENDRE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom, pruned shells (the default).",
       "tags": [
         "tfvc",
         "populations",
@@ -7278,10 +7284,16 @@
           "pattern": "Radial quadrature +: Gauss-Legendre"
         },
         {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 21870.0,
+          "tol_abs": 0.5
+        },
+        {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.17613,
+          "ref": -1.176085,
           "tol_abs": 2e-05
         },
         {
@@ -7295,14 +7307,14 @@
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 6.7e-05,
+          "ref": 0.000112,
           "tol_abs": 2e-05
         }
       ]
     },
     {
       "name": "H2O-TFVC-DE",
-      "description": "Water (the H2O-DOINT file), TFVC populations with the double exponential radial quadrature (QUADRATURE DE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the double exponential radial quadrature (QUADRATURE DE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom, pruned shells (the default).",
       "tags": [
         "tfvc",
         "populations",
@@ -7323,10 +7335,16 @@
           "pattern": "Radial quadrature +: double exponential"
         },
         {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 22230.0,
+          "tol_abs": 0.5
+        },
+        {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176139,
+          "ref": -1.176107,
           "tol_abs": 2e-05
         },
         {
@@ -7340,7 +7358,7 @@
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 5.9e-05,
+          "ref": 9.2e-05,
           "tol_abs": 2e-05
         }
       ]
@@ -7414,6 +7432,211 @@
           "label": "No population analysis",
           "type": "absent",
           "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRUNING-OFF",
+      "description": "Water (the H2O-DOINT file), the H2O-TFVC-M4 grid with PRUNING OFF in # GRID: 146 angular points in every shell.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR",
+        "GRID/PRUNING"
+      ],
+      "checks": [
+        {
+          "label": "Quadrature named",
+          "type": "present",
+          "pattern": "Radial quadrature +: M4 .Treutler-Ahlrichs."
+        },
+        {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 32850.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "No pruning",
+          "type": "present",
+          "pattern": "Pruning +: no"
+        },
+        {
+          "label": "O TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.176136,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.588099,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Sum of the TFVC charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 6.1e-05,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRUNING-BAD",
+      "description": "Water (the H2O-DOINT file), PRUNING YES in # GRID, neither ON nor OFF: the run must stop while reading the input.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/PRUNING"
+      ],
+      "checks": [
+        {
+          "label": "Bad value named",
+          "type": "present",
+          "pattern": "PRUNING takes ON or OFF, not YES"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid PRUNING"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRUNING-LEGACY",
+      "description": "Water (the H2O-DOINT file), PRUNING ON in # GRID with the LEGACY radial points, which are never pruned: the run must stop while reading the input.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "TFVC",
+        "GRID/PRUNING"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "PRUNING needs one of the radial quadratures"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid PRUNING"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-HIRSH-IT-M4",
+      "description": "Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms and overlap populations on a pruned M4 grid of 75 x 302 points: shells with different numbers of angular points.",
+      "tags": [
+        "dft",
+        "rks",
+        "hirsh-it",
+        "populations",
+        "grid"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "densoutput"
+      ],
+      "keywords": [
+        "HIRSH-IT",
+        "OPOP",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 69630.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Iterations converged",
+          "type": "absent",
+          "pattern": "not converged"
+        },
+        {
+          "label": "Iterations to convergence",
+          "pattern": "Iterations to convergence\\s*:\\s*(\\d+)",
+          "ref": 32.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "C Hirshfeld-I atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.001217,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F Hirshfeld-I atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.169468,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H3 Hirshfeld-I atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "3\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.056098,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Sum of the Hirshfeld-I charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.4e-05,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-F overlap population",
+          "section": "OVERLAP POPULATION",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.390924,
+          "tol_abs": 2e-05
         }
       ]
     }

@@ -1,0 +1,211 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 36,
+    "n_electrons": 18,
+    "n_alpha": 9,
+    "n_beta": 9,
+    "energy_au": -1.3973340090377860E+002,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nHIRSH-IT\nOPOP\n#\n# GRID\nQUADRATURE M4\nRADIAL 75\nANGULAR 302\n#\n",
+    "atomic_definition": {
+      "keyword": "HIRSH-IT",
+      "name": "Iterative Hirshfeld",
+      "short_name": "Hirshfeld-I",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 5,
+    "atomic_numbers": [6, 9, 1, 1, 1],
+    "symbols": ["C", "F", "H", "H", "H"],
+    "nuclear_charges": [6.0000000000000000E+000, 9.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [-1.1837362000000000E+000, -1.7045329600000000E-004, -4.6166009199999999E-005],
+      [1.4254071699999999E+000, 1.2564788999999999E-004, -1.4569788399999999E-005],
+      [-1.9095055700000001E+000, 1.1177286099999999E+000, -1.6271658400000000E+000],
+      [-1.9089952699999999E+000, 8.5088943900000003E-001, 1.7814404699999999E+000],
+      [-1.9077465300000001E+000, -1.9687261599999999E+000, -1.5386645199999999E-001]
+    ]
+  },
+  "fragments": [],
+  "analyses": {
+    "populations": {
+      "scheme": "HIRSH-IT",
+      "atoms": {
+        "electrons": [5.9987830966805396E+000, 9.1694681478171347E+000, 9.4390158555441561E-001, 9.4395194034377528E-001, 9.4388135466187395E-001],
+        "charges": [1.2169033194604495E-003, -1.6946814781713471E-001, 5.6098414445584388E-002, 5.6048059656224725E-002, 5.6118645338126050E-002]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [6.1168621367277192E+000, 9.3044835101265466E+000, 8.5956758480520956E-001, 8.5957361436622304E-001, 8.5951315286834384E-001],
+          "charges": [-1.1686213672771917E-001, -3.0448351012654662E-001, 1.4043241519479044E-001, 1.4042638563377696E-001, 1.4048684713165616E-001]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "HIRSH-IT",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [3.8562577218034160E+000, 1.4069796423717587E+000, 9.5932818606813042E-001, 9.5939098627406971E-001, 9.5934937904353057E-001],
+            [1.4069796423717587E+000, 8.3051635924134004E+000, 1.0717462410160160E-001, 1.0719478276042450E-001, 1.0724684614600277E-001],
+            [9.5932818606813042E-001, 1.0717462410160160E-001, 3.3478954689039442E-001, 7.5886733467513193E-002, 7.5845332259013090E-002],
+            [9.5939098627406971E-001, 1.0719478276042450E-001, 7.5886733467513193E-002, 3.3479830141561345E-001, 7.5820227606927082E-002],
+            [9.5934937904353057E-001, 1.0724684614600277E-001, 7.5845332259013090E-002, 7.5820227606927082E-002, 3.3474638993464290E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [4.2850507497542472E+000, 1.7286091108074686E+000, 1.2182240773280424E+000, 1.2183072778563235E+000, 1.2182699294544621E+000],
+        "valence_bonded": [4.2850481937574898E+000, 1.7285958953797875E+000, 1.2182348758962582E+000, 1.2182927301089346E+000, 1.2182617850554736E+000],
+        "valence_free": [2.5559967573585141E-006, 1.3215427681068093E-005, -1.0798568215841797E-005, 1.4547747388959920E-005, 8.1443989885521262E-006]
+      },
+      "overlap_populations": {
+        "atoms": {
+          "matrix": {
+            "values": [
+              [4.6485603915048133E+000, 3.9092418919282207E-001, 3.1974997430583618E-001, 3.1975023790092832E-001, 3.1979830377616852E-001],
+              [3.9092418919282207E-001, 8.7341938426695691E+000, 1.4776547683871159E-002, 1.4787574620287134E-002, 1.4806587083552451E-002],
+              [3.1974997430583618E-001, 1.4776547683871159E-002, 5.7684249196875392E-001, 1.6283220249471084E-002, 1.6254218676484435E-002],
+              [3.1975023790092832E-001, 1.4787574620287134E-002, 1.6283220249471084E-002, 5.7686727126088555E-001, 1.6259003414002812E-002],
+              [3.1979830377616852E-001, 1.4806587083552451E-002, 1.6254218676484435E-002, 1.6259003414002812E-002, 5.7676561180698671E-001]
+            ],
+            "symmetric": true,
+            "diagonal": "self overlap population",
+            "off_diagonal": "overlap population"
+          }
+        }
+      }
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.overlap_populations.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/overlap_populations/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Overlap populations (Hirshfeld-I)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "CH3F-HIRSH-IT-M4",
+    "input_file": "CH3F-HIRSH-IT-M4.inp",
+    "wavefunction_file": "CH3F-HIRSH-IT-M4.fchk",
+    "date": "2026-12-25T15:05:45+01:00",
+    "id": "2026-12-25T15:05:45+01:00/e8e5",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}
