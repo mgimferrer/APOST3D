@@ -579,6 +579,8 @@
       else
 
 !! Prepare for numerical integrations !!
+!! ELCOUNT needs the same angular points in every shell !!
+        if(ielcount.eq.1) iprune=0
         call build_integration_grid(ienpart, ipolar, iqtaim)
 
 !! kept to rebuild this grid after ENPART/DFT-DM1 replace it !!

@@ -647,7 +647,7 @@
       subroutine read_grid(ienpart,idftdm1,iqtaim,ipolar)
       use atomic_grids, only: radial_names
       use integration_grid, only: check_grid, nrad_in, nang_in,
-     +  grid_preset, radial_quad
+     +  grid_preset, radial_quad, iprune
       use input_options_mod, only: igrid2e, irot2e
       implicit real*8(a-h,o-z)
       integer, intent(in) :: ienpart, idftdm1, iqtaim, ipolar
@@ -745,6 +745,22 @@
         if(nrad_in.eq.1.and.radial_quad.eq.'DE') call apost_stop(
      +    ' QUADRATURE DE needs at least 2 radial points')
       end if
+
+!! pruning of the angular grids (PRUNING, expert): on with the radial  !!
+!! quadratures of QUADRATURE, never with LEGACY                          !!
+      call grid_name("PRUNING",igridblk,cword)
+      if(cword.ne.' '.and.cword.ne.'ON'.and.cword.ne.'OFF') then
+        write(*,'(2x,a)') '# GRID: PRUNING takes ON or OFF, not '//
+     +    trim(cword)
+        call apost_stop(' Invalid PRUNING')
+      end if
+      if(cword.eq.'ON'.and.radial_quad.eq.'LEGACY') then
+        write(*,'(2x,a)') '# GRID: PRUNING needs one of the radial '//
+     +    'quadratures of QUADRATURE, e.g. QUADRATURE M4'
+        call apost_stop(' Invalid PRUNING')
+      end if
+      iprune=0
+      if(radial_quad.ne.'LEGACY'.and.cword.ne.'OFF') iprune=1
 
 !! two-electron grid !!
       ndefr=150

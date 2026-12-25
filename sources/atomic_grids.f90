@@ -6,9 +6,11 @@
 !!                        angular grid of every shell
 !!   load_angular_grids -- the angular grids that the shells use
 !!   radial_points     -- the points of one atom, for any quadrature
+!!   shell_points      -- angular points of a shell, from its distance
 !!   atom_lengths      -- shortest and longest length of the basis
 !!                        functions of an atom
-!!   print_radial_quad -- the quadrature and its scale, in the output
+!!   print_atomic_grid -- builds the grid of the atoms and describes it in
+!!                        the output
 !!
 !! The quadratures of QUADRATURE in # GRID (their formulas are in
 !! radial_grids.f90). The scale of an atom comes from the basis functions
@@ -18,6 +20,12 @@
 !!   M4        xi = m4_scale long
 !!   LEGENDRE  r0 = leg_scale long^leg_power
 !!   DE        from de_first short to de_last long
+!!
+!! Pruning (PRUNING in # GRID, not with LEGACY): near the nucleus the
+!! density is almost spherical and far from it there is little of it, so
+!! these shells need fewer angular points. The number depends on r/xi,
+!! with xi = m4_scale long for every quadrature, and is the same for all
+!! the elements (prune_edge, prune_points, prune_outer).
 !! ----------------------------------------------------------------------
 
    MODULE atomic_grids
@@ -33,22 +41,30 @@
    double precision, parameter :: leg_scale=0.60d0, leg_power=0.75d0
    double precision, parameter :: de_first=0.03d0, de_last=5.0d0
 
+!! pruning: angular points up to 0.2, 0.5 and 1 xi, all of them up to   !!
+!! 8 xi, and beyond the largest Lebedev-Laikov grid with at most 60 % of !!
+!! them. Chosen on molecules of all kinds with def2 basis sets           !!
+   double precision, parameter :: prune_edge(4)=(/0.2d0,0.5d0,1.0d0,8.0d0/)
+   integer, parameter :: prune_points(3)=(/26,86,302/)
+   double precision, parameter :: prune_outer=0.60d0
+
    CONTAINS
 
 !! ----------------------------------------------------------------------
 !! subroutine: atom_radial_grids
 !! Fills the radial points of every atom, nrad each, and the angular grid
 !! of every shell, for the grid that grid_setup is about to build. LEGACY:
-!! the points of quad for all atoms. Every shell has nang points.
+!! the points of quad for all atoms. Every shell has nang points, or fewer
+!! with pruning (iprune=1).
 !! arguments:
 !!   nat0 (in)  number of atoms
 !! author: MGimf
 !! ----------------------------------------------------------------------
    SUBROUTINE atom_radial_grids(nat0)
-   use integration_grid, only: nrad,nang,xr,wr,rad_r,rad_w,rad_n,radial_quad
+   use integration_grid, only: nrad,nang,xr,wr,rad_r,rad_w,rad_n,radial_quad,iprune
    integer, intent(in) :: nat0
    double precision :: short,long
-   integer :: iat
+   integer :: iat,k
 
    if(allocated(rad_r)) deallocate(rad_r,rad_w,rad_n)
    allocate(rad_r(nrad,nat0),rad_w(nrad,nat0),rad_n(nrad,nat0))
@@ -60,6 +76,11 @@
      else
        call atom_lengths(iat,short,long)
        call radial_points(radial_quad,nrad,short,long,rad_r(1,iat),rad_w(1,iat))
+       if(iprune.eq.1) then
+         do k=1,nrad
+           rad_n(k,iat)=shell_points(rad_r(k,iat)/(m4_scale*long),nang)
+         end do
+       end if
      end if
    end do
    call load_angular_grids()
@@ -130,6 +151,32 @@
    END SUBROUTINE radial_points
 
 !! ----------------------------------------------------------------------
+!! function: shell_points
+!! Angular points of a shell with pruning.
+!! arguments:
+!!   x     (in)  distance of the shell to the nucleus, in units of xi
+!!   nfull (in)  angular points of the shells that are not pruned
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   INTEGER FUNCTION shell_points(x,nfull)
+   use integration_grid, only: leved
+   double precision, intent(in) :: x
+   integer, intent(in) :: nfull
+   integer :: i
+
+   shell_points=nfull
+   do i=1,3
+     if(x.lt.prune_edge(i)) then
+       shell_points=min(nfull,prune_points(i))
+       return
+     end if
+   end do
+   if(x.ge.prune_edge(4)) shell_points=max(leved(1), &
+     maxval(leved,mask=leved.le.prune_outer*nfull))
+
+   END FUNCTION shell_points
+
+!! ----------------------------------------------------------------------
 !! subroutine: atom_lengths
 !! Shortest and longest length (1/sqrt(exponent)) of the primitives
 !! centred on an atom. An atom without basis functions gets 1 and 3 bohr.
@@ -157,19 +204,25 @@
    END MODULE atomic_grids
 
 !! ----------------------------------------------------------------------
-!! subroutine: print_radial_quad
-!! Prints the radial quadrature and where its scale comes from. Outside
-!! the module, so that build_integration_grid (modules.f90) can call it.
+!! subroutine: print_atomic_grid
+!! Builds the points of every atom (atom_radial_grids) and prints the
+!! quadrature, where its scale comes from, the pruning and the number of
+!! points. Outside the module, so that build_integration_grid
+!! (modules.f90) can call it. Not for LEGACY.
 !! arguments:
-!!   name (in)  quadrature, one of radial_names but LEGACY
+!!   nat0 (in)  number of atoms
 !! author: MGimf
 !! ----------------------------------------------------------------------
-   SUBROUTINE print_radial_quad(name)
+   SUBROUTINE print_atomic_grid(nat0)
+   use atomic_grids, only: atom_radial_grids
+   use integration_grid, only: radial_quad,iprune,rad_n
    use output_mod, only: print_value
    implicit none
-   character(len=12), intent(in) :: name
+   integer, intent(in) :: nat0
+   character(len=40) :: cval
 
-   select case(trim(name))
+   call atom_radial_grids(nat0)
+   select case(trim(radial_quad))
    case('M4')
      call print_value('Radial quadrature','M4 (Treutler-Ahlrichs)')
    case('LEGENDRE')
@@ -178,5 +231,13 @@
      call print_value('Radial quadrature','double exponential')
    end select
    call print_value('Radial scale','per atom, from its basis functions')
+   if(iprune.eq.1) then
+     write(cval,'(i0,a,i0,a)') minval(rad_n),' to ',maxval(rad_n), &
+       ' angular points per shell'
+     call print_value('Pruning',trim(cval))
+   else
+     call print_value('Pruning','no')
+   end if
+   call print_value('Grid points',sum(rad_n))
 
-   END SUBROUTINE print_radial_quad
+   END SUBROUTINE print_atomic_grid

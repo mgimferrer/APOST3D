@@ -727,6 +727,9 @@
 !! radial quadrature of the one-electron grid (QUADRATURE in # GRID), one !!
 !! of radial_names in atomic_grids.f90; LEGACY: the points of quad        !!
    CHARACTER(len=12) :: radial_quad='LEGACY'
+!! 1 = fewer angular points near the nucleus and far from it (PRUNING in !!
+!! # GRID, shell_points in atomic_grids.f90); never with LEGACY          !!
+   INTEGER :: iprune=0
 !! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
 !! grid_setup built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
@@ -778,7 +781,8 @@
 !! ********************************************************************* !!
 !! function: grid_points                                                 !!
 !! purpose: the number of points of the grid grid_setup will build: the !!
-!! sum of the QTAIM basins' points once qtaim_grid has built them, else  !!
+!! sum of the QTAIM basins' points once qtaim_grid has built them, that  !!
+!! of the shells of all atoms (rad_n) with a new radial quadrature, else !!
 !! nrad*nang per atom.                                                   !!
 !! arguments:                                                            !!
 !!   nat0 (in) -- number of atoms                                        !!
@@ -789,6 +793,8 @@
    integer, intent(in) :: nat0
    if(allocated(qg_npts)) then
      grid_points=sum(qg_npts(1:nat0))
+   else if(radial_quad.ne.'LEGACY') then
+     grid_points=sum(rad_n(:,1:nat0))
    else
      grid_points=nat0*nrad*nang
    end if
@@ -880,9 +886,10 @@
      write(cr0,'(f7.3)') rr00
      call print_value('r0',trim(adjustl(cr0)),'bohr')
    else
-     call print_radial_quad(radial_quad)
+     call print_atomic_grid(nat)
    end if
-   if(iqtaim.ne.1) call print_value('Grid points',nrad*nang*nat)
+   if(iqtaim.ne.1.and.radial_quad.eq.'LEGACY') &
+     call print_value('Grid points',nrad*nang*nat)
 
    call quad(nrad,nang)
 
