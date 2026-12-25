@@ -304,7 +304,7 @@
 !!   itotps (in)  number of grid points
 !!   ndim   (in)  number of basis functions
 !!   omp    (in)  (itotps) weight of each point for its own atom
-!!   chp    (in)  (itotps,ndim) basis functions at the points
+!!   pcoord (in)  (itotps,3) coordinates of the points
 !!   sat    (in)  (ndim,ndim,nat) atomic overlap matrices
 !!   wp     (in)  (itotps) integration weights
 !!   omp2   (in)  (itotps,nat) atomic weights of each point
@@ -312,7 +312,7 @@
 !!   icase  (in)  0 total density, 1 alpha, 2 beta
 !! author: PSalse, ERaco, MGimf
 !! ----------------------------------------------------------------------
-      subroutine ueffao3d_frag(itotps,ndim,omp,chp,sat,wp,omp2,pk,icase)
+      subroutine ueffao3d_frag(itotps,ndim,omp,pcoord,sat,wp,omp2,pk,icase)
 
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0,p0coef,p0fit,p0rawcoef
@@ -330,14 +330,14 @@
       common /atlist/iatlist(maxat),icuat
       common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
 
-      dimension chp(itotps,ndim),omp(itotps),omp2(itotps,nat)
+      dimension pcoord(itotps,3),omp(itotps),omp2(itotps,nat)
       dimension wp(itotps)
       dimension sat(ndim,ndim,nat)
       dimension pk(ndim,ndim)
 
       allocatable :: s0(:,:),sm(:,:),c0(:,:),splus(:,:),pp0(:,:)
       allocatable :: s0all(:)
-      allocatable :: scr(:)
+      allocatable :: scr(:),wnet(:)
       allocatable :: Sinv(:,:),cprojfrag(:,:),xfitfrag(:)
       allocatable :: occn(:),fitp(:)
 
@@ -352,7 +352,7 @@
         call print_box('BETA DENSITY')
       end if
 
-      ALLOCATE(scr(itotps),occn(ndim),fitp(ndim))
+      ALLOCATE(scr(itotps),wnet(itotps),occn(ndim),fitp(ndim))
       ALLOCATE(s0(ndim,ndim),s0all(ndim),sm(ndim,ndim),splus(ndim,ndim))
       ALLOCATE(c0(ndim,ndim),pp0(ndim,ndim))
 
@@ -383,24 +383,10 @@
 
 !! net AO overlap block (s0) of the fragment, integrated over every   !!
 !! grid point of the molecule                                        !!
-
-!! parallel over mu: each mu writes only its own s0(mu,*)/s0(*,mu), no  !!
-!! two mu iterations collide. nu nested serial (bounds depend on mu).   !!
-!! wp/chp/scr/omp shared read-only, x private. dominant cost here.      !!
-!$OMP PARALLEL DO PRIVATE(mu,nu,jcenter,ifut,x)
-        do mu=1,ndim
-          do nu=1,mu
-            x=ZERO
-            do jcenter=1,nat
-              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
-                x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*scr(ifut)*scr(ifut)*omp(ifut)
-              end do
-            end do
-            s0(mu,nu)=x
-            s0(nu,mu)=x
-          end do
+        do ifut=1,itotps
+          wnet(ifut)=wp(ifut)*scr(ifut)*scr(ifut)*omp(ifut)
         end do
-!$OMP END PARALLEL DO
+        call weighted_overlap(itotps,itotps,pcoord,wnet,ndim,s0)
         end if
 
 !! S^-1/2 and S^+1/2 of the fragment overlap block !!
@@ -480,7 +466,7 @@
 !! AIMALL-INT: no grid to reproject on, no fit (the EFOs are not      !!
 !! written to a .fchk file)                                           !!
         if(imaxo.gt.0.and.iaimint.eq.0) then
-          call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+          call reproject_efos_ao(igr,itotps,pcoord,wp,omp,scr,Sinv,
      +      c0,1,imaxo,cprojfrag,xfitfrag)
         else if(imaxo.gt.0) then
           cprojfrag(:,1:imaxo)=c0(:,1:imaxo)
@@ -511,7 +497,7 @@
       end do !! end of the per-fragment loop !!
       if(ieos.eq.0) call json_efo_channel(icase,.true.,.true.)
 
-      DEALLOCATE(scr,s0,sm,c0,splus,pp0,s0all,occn,fitp)
+      DEALLOCATE(scr,wnet,s0,sm,c0,splus,pp0,s0all,occn,fitp)
       DEALLOCATE(Sinv,cprojfrag,xfitfrag)
 
       end
@@ -1272,7 +1258,7 @@
 !! arguments: as ueffao3d_frag
 !! author:
 !! ----------------------------------------------------------------------
-      subroutine ueffao3d(itotps,ndim,omp,chp,sat,wp,omp2,pk,icase)
+      subroutine ueffao3d(itotps,ndim,omp,pcoord,sat,wp,omp2,pk,icase)
 
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
@@ -1289,13 +1275,13 @@
       common /iops/iopt(200)
       common /atlist/iatlist(maxat),icuat
 
-      dimension chp(itotps,ndim),omp(itotps),omp2(itotps,nat)
+      dimension pcoord(itotps,3),omp(itotps),omp2(itotps,nat)
       dimension wp(itotps)
       dimension sat(ndim,ndim,nat)
       dimension pk(ndim,ndim)
 
       allocatable :: s0(:,:),sm(:,:),c0(:,:),splus(:,:),pp0(:,:)
-      allocatable :: s0all(:),occn(:)
+      allocatable :: s0all(:),occn(:),wnet(:)
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
@@ -1312,7 +1298,7 @@
       if(icuat.ne.nat) nat0=icuat
 
       ALLOCATE(s0(ndim,ndim),s0all(ndim),sm(ndim,ndim),splus(ndim,ndim))
-      ALLOCATE(c0(ndim,ndim),pp0(ndim,ndim),occn(ndim))
+      ALLOCATE(c0(ndim,ndim),pp0(ndim,ndim),occn(ndim),wnet(itotps))
 
 !! per-atom loop kept serial on purpose: icuat/nat0 can be small on a    !!
 !! large system (or a DOATOMS-restricted handful) -- the O(igr^2)/O(igr^3)!!
@@ -1325,24 +1311,12 @@
         if(iaimint.eq.1) then
           s0=sat(:,:,icenter)
         else
-!! net AO overlap block (s0) at this atom, ALLPOINTS integration.        !!
-!! parallel over mu: each mu writes only its own s0(mu,*)/s0(*,mu), no   !!
-!! two mu iterations collide. nu nested serial (bounds depend on mu).    !!
-!! wp/chp/omp/omp2 shared read-only, x private. dominant cost here.      !!
-!$OMP PARALLEL DO PRIVATE(mu,nu,jcenter,ifut,x)
-        do mu=1,ndim
-          do nu=1,mu
-            x=ZERO
-            do jcenter=1,nat
-              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
-                x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)*omp2(ifut,icenter)*omp(ifut)
-              end do
-            end do
-            s0(mu,nu)=x
-            s0(nu,mu)=x
-          end do
+!! net AO overlap block (s0) at this atom, integrated over every grid !!
+!! point of the molecule                                             !!
+        do ifut=1,itotps
+          wnet(ifut)=wp(ifut)*omp2(ifut,icenter)*omp2(ifut,icenter)*omp(ifut)
         end do
-!$OMP END PARALLEL DO
+        call weighted_overlap(itotps,itotps,pcoord,wnet,ndim,s0)
         end if
 
 !! S^-1/2 and S^+1/2 of the atomic overlap block !!

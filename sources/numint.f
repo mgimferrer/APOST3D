@@ -25,6 +25,11 @@
 !!   numint_sat      -- per-atom AO overlap matrix (sat), each atom on its !!
 !!                       own grid or on all of them (iallpo). The basis    !!
 !!                       functions are computed block by block, not stored !!
+!!   weighted_overlap     -- overlap of the basis functions with any      !!
+!!                       weight at the points: the net overlaps of EOS,    !!
+!!                       EFFAO and GEOS, the spread matrices of OSLO       !!
+!!   add_weighted_overlap -- the same for one block of points, added      !!
+!!                       (one BLAS product), for both routines above      !!
 !! Hirshfeld/Hirshfeld-Iterative promolecular density support:             !!
 !!   spline          -- cubic-spline second-derivative setup for a         !!
 !!                       tabulated free-atom radial density profile,       !!
@@ -683,6 +688,48 @@
      +  'the atomic overlaps poorly; a larger # GRID may be needed'
 
       return 
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! subroutine: weighted_overlap                                          !!
+!! purpose: s(mu,nu) = sum_k w(k) f_mu(r_k) f_nu(r_k) over a list of     !!
+!!   points, for every pair of basis functions. The functions are        !!
+!!   computed in blocks of points (fpoints), used and not kept.          !!
+!! arguments:                                                            !!
+!!   npts (in)  -- number of points                                      !!
+!!   ldp  (in)  -- leading dimension of pts                              !!
+!!   pts  (in)  -- (ldp,3) xyz coordinates of the points                 !!
+!!   w    (in)  -- weight of each point, any sign                        !!
+!!   ndim (in)  -- number of basis functions                             !!
+!!   s    (out) -- (ndim,ndim) the sums, exactly symmetric               !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+      subroutine weighted_overlap(npts,ldp,pts,w,ndim,s)
+      implicit none
+      integer, intent(in) :: npts,ldp,ndim
+      real*8, intent(in) :: pts(ldp,3),w(npts)
+      real*8, intent(out) :: s(ndim,ndim)
+      integer, parameter :: nblock=2000
+      real*8, allocatable :: f(:,:),scr(:,:)
+      integer :: k0,npt,mu,nu
+
+      allocate(f(nblock,ndim),scr(nblock,ndim))
+      s=0.0d0
+      do k0=0,npts-1,nblock
+        npt=min(nblock,npts-k0)
+        call fpoints(npt,ldp,pts(k0+1,1),nblock,f)
+        call add_weighted_overlap(npt,ndim,nblock,f,w(k0+1),nblock,scr,s)
+      end do
+!! the two halves of the product can differ in the last digit !!
+      do mu=1,ndim
+        do nu=1,mu-1
+          s(nu,mu)=s(mu,nu)
+        end do
+      end do
+      deallocate(f,scr)
+
       end
 
 !! ***** !!

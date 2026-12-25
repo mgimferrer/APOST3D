@@ -22,14 +22,14 @@
 !!   itotps (in)  number of grid points
 !!   ndim   (in)  number of basis functions
 !!   omp    (in)  (itotps) weight of each point for its own atom
-!!   chp    (in)  (itotps,ndim) basis functions at the points
+!!   pcoord (in)  (itotps,3) coordinates of the points
 !!   sat    (in)  (ndim,ndim,nat) atomic overlap matrices
 !!   wp     (in)  (itotps) integration weights
 !!   omp2   (in)  (itotps,nat) atomic weights of each point
 !!   iueos  (in)  1: GEOS (assignment and .fchk); 0: EFFAO-U
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine effao3d_u(itotps,ndim,omp,chp,sat,wp,omp2,iueos)
+      subroutine effao3d_u(itotps,ndim,omp,pcoord,sat,wp,omp2,iueos)
 
       use basis_set
       use ao_matrices
@@ -51,12 +51,12 @@
       common /iops/iopt(200)
       common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
 
-      dimension chp(itotps,ndim),omp(itotps),omp2(itotps,nat),wp(itotps)
+      dimension pcoord(itotps,3),omp(itotps),omp2(itotps,nat),wp(itotps)
       dimension sat(ndim,ndim,nat)
 
       allocatable :: Pno(:,:),Uno(:,:)
       allocatable :: S0(:,:),Sm(:,:),Splus(:,:),c0(:,:),pp0(:,:)
-      allocatable :: scr(:),s0all(:)
+      allocatable :: scr(:),s0all(:),wnet(:)
       allocatable :: iup0(:,:),up0net(:,:,:),up0gro(:,:,:),up0coef(:,:,:,:)
       allocatable :: up0fit(:,:,:)
       character*20 ckey,cspace
@@ -108,7 +108,7 @@
         end do
       end do
 
-      ALLOCATE(scr(itotps))
+      ALLOCATE(scr(itotps),wnet(itotps))
       ALLOCATE(S0(igr,igr),s0all(igr),Sm(igr,igr),Splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),occn(igr),fitp(igr))
       if(iueos.eq.1) ALLOCATE(iup0(2,icufr),up0net(2,igr,icufr),up0gro(2,igr,icufr),
@@ -161,23 +161,12 @@
             end do
           end do
 
-!! net AO overlap block (S0), ALLPOINTS integration. parallel over mu:  !!
-!! each mu writes only its own S0(mu,*)/S0(*,mu), no two mu iterations  !!
-!! collide. wp/chp/scr/omp shared read-only, xx private.                !!
-!$OMP PARALLEL DO PRIVATE(mu,nu,jcenter,ifut,xx)
-          do mu=1,igr
-            do nu=1,mu
-              xx=ZERO
-              do jcenter=1,nat
-                do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
-                  xx=xx+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*scr(ifut)*scr(ifut)*omp(ifut)
-                end do
-              end do
-              S0(mu,nu)=xx
-              S0(nu,mu)=xx
-            end do
+!! net AO overlap block (S0), integrated over every grid point of the !!
+!! molecule                                                          !!
+          do ifut=1,itotps
+            wnet(ifut)=wp(ifut)*scr(ifut)*scr(ifut)*omp(ifut)
           end do
-!$OMP END PARALLEL DO
+          call weighted_overlap(itotps,itotps,pcoord,wnet,igr,S0)
           end if
           call build_Smp(igr,S0,Sm,Splus,0)
 
@@ -273,7 +262,7 @@
 !! parallel over ii: each EFO writes only its own column of the xneg_*,  !!
 !! cneg and cnegraw arrays; c0/sat/pp0/cprojfrag shared, read-only.      !!
             if(iaimint.eq.0) then
-              call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+              call reproject_efos_ao(igr,itotps,pcoord,wp,omp,scr,Sinv,
      +          c0,igr-ineg+1,igr,cprojfrag,xfitfrag)
             else
               cprojfrag(:,igr-ineg+1:igr)=c0(:,igr-ineg+1:igr)
@@ -311,7 +300,7 @@
 !! .fchk); Fit (%) = 100*(1-xfit), per EFO                               !!
           if(iueos.eq.1.and.imaxo.gt.0) then
             if(iaimint.eq.0) then
-              call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+              call reproject_efos_ao(igr,itotps,pcoord,wp,omp,scr,Sinv,
      +          c0,1,imaxo,cprojfrag,xfitfrag)
             else
               cprojfrag(:,1:imaxo)=c0(:,1:imaxo)

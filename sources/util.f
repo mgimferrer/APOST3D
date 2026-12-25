@@ -259,7 +259,7 @@
 !! arguments:                                                            !!
 !!   igr    (in)  -- basis size                                          !!
 !!   itotps (in)  -- total grid points                                   !!
-!!   chp    (in)  -- basis-function values at each grid point            !!
+!!   pcoord (in)  -- (itotps,3) xyz coordinates of the grid points     !!
 !!   wp     (in)  -- integration weight of each grid point               !!
 !!   omp    (in)  -- own-atom weight of each grid point (multi-center    !!
 !!                   quadrature factor)                                  !!
@@ -273,51 +273,43 @@
 !!                   for column ilo ... xfit(ihi-ilo+1) for column ihi   !!
 !! author: MGimf                                                         !!
 !! ********************************************************************* !!
-        subroutine reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
+        subroutine reproject_efos_ao(igr,itotps,pcoord,wp,omp,scr,Sinv,
      +    c0,ilo,ihi,cproj,xfit)
         implicit real*8(a-h,o-z)
         include 'parameter.h'
         integer, intent(in) :: igr,itotps,ilo,ihi
-        dimension chp(itotps,igr),wp(itotps),omp(itotps),scr(itotps)
+        dimension pcoord(itotps,3),wp(itotps),omp(itotps),scr(itotps)
         dimension Sinv(igr,igr),c0(igr,igr),cproj(igr,igr),xfit(igr)
-        allocatable :: efoval(:,:),bvec(:,:)
+!! points of each BLAS product !!
+        parameter(nblock=2000)
+        allocatable :: f(:,:),efoval(:,:),proj(:,:),bvec(:,:)
+        allocatable :: xres(:),xtarget(:)
 
         nn=ihi-ilo+1
         if(nn.le.0) return
 
-        ALLOCATE(efoval(itotps,nn),bvec(igr,nn))
-
-!! EFO(r) at every grid point, for every target column in the block.     !!
-!! parallel over ifut: each point independent, writes only its own row;  !!
-!! c0/chp shared read-only.                                               !!
-!$OMP PARALLEL DO PRIVATE(ifut,jj,iorb,mu,xx)
-        do ifut=1,itotps
-          do jj=1,nn
-            iorb=ilo+jj-1
-            xx=ZERO
-            do mu=1,igr
-              xx=xx+c0(mu,iorb)*chp(ifut,mu)
-            end do
-            efoval(ifut,jj)=xx
-          end do
-        end do
-!$OMP END PARALLEL DO
+        ALLOCATE(f(nblock,igr),efoval(nblock,nn),proj(nblock,nn))
+        ALLOCATE(bvec(igr,nn),xres(nn),xtarget(nn))
 
 !! b_mu = integral of chi_mu*EFO*w_F, same multi-center quadrature       !!
 !! (wp*omp) as the caller's S0 -- without omp every atom's grid would    !!
-!! count all space once, overcounting ~nat-fold.                         !!
-!! parallel over mu: each mu writes only its own row of bvec.             !!
-!$OMP PARALLEL DO PRIVATE(mu,jj,ifut,xx)
-        do mu=1,igr
+!! count all space once, overcounting ~nat-fold. In blocks of points:    !!
+!! the basis functions, the EFOs, their part of b (threads in fpoints    !!
+!! and in the BLAS products).                                            !!
+        bvec=ZERO
+        do k0=0,itotps-1,nblock
+          npt=min(nblock,itotps-k0)
+          call fpoints(npt,itotps,pcoord(k0+1,1),nblock,f)
+          call dgemm('N','N',npt,nn,igr,ONE,f,nblock,c0(1,ilo),igr,ZERO,
+     +      efoval,nblock)
           do jj=1,nn
-            xx=ZERO
-            do ifut=1,itotps
-              xx=xx+wp(ifut)*omp(ifut)*chp(ifut,mu)*efoval(ifut,jj)*scr(ifut)
+            do k=1,npt
+              efoval(k,jj)=efoval(k,jj)*wp(k0+k)*omp(k0+k)*scr(k0+k)
             end do
-            bvec(mu,jj)=xx
           end do
+          call dgemm('T','N',igr,nn,npt,ONE,f,nblock,efoval,nblock,ONE,
+     +      bvec,igr)
         end do
-!$OMP END PARALLEL DO
 
         do jj=1,nn
           iorb=ilo+jj-1
@@ -330,29 +322,31 @@
           end do
         end do
 
-!! fit quality per EFO, ||residual||/||target|| on the same quadrature.  !!
-!! Threaded over grid points, not EFOs (often only 1-2 per call):        !!
-!! xres/xtarget are genuine reductions; cproj/chp/efoval/scr read-only.  !!
-        do jj=1,nn
-          iorb=ilo+jj-1
-          xres=ZERO
-          xtarget=ZERO
-!$OMP PARALLEL DO PRIVATE(ifut,mu,xproj,xtv) REDUCTION(+:xres,xtarget)
-          do ifut=1,itotps
-            xproj=ZERO
-            do mu=1,igr
-              xproj=xproj+cproj(mu,iorb)*chp(ifut,mu)
+!! fit quality per EFO, ||residual||/||target|| on the same quadrature: !!
+!! a second pass over the blocks, with the projected EFOs too           !!
+        xres=ZERO
+        xtarget=ZERO
+        do k0=0,itotps-1,nblock
+          npt=min(nblock,itotps-k0)
+          call fpoints(npt,itotps,pcoord(k0+1,1),nblock,f)
+          call dgemm('N','N',npt,nn,igr,ONE,f,nblock,c0(1,ilo),igr,ZERO,
+     +      efoval,nblock)
+          call dgemm('N','N',npt,nn,igr,ONE,f,nblock,cproj(1,ilo),igr,
+     +      ZERO,proj,nblock)
+          do jj=1,nn
+            do k=1,npt
+              xtv=efoval(k,jj)*scr(k0+k)
+              xres(jj)=xres(jj)+wp(k0+k)*omp(k0+k)*(proj(k,jj)-xtv)**2
+              xtarget(jj)=xtarget(jj)+wp(k0+k)*omp(k0+k)*xtv**2
             end do
-            xtv=efoval(ifut,jj)*scr(ifut)
-            xres=xres+wp(ifut)*omp(ifut)*(xproj-xtv)**2
-            xtarget=xtarget+wp(ifut)*omp(ifut)*xtv**2
           end do
-!$OMP END PARALLEL DO
+        end do
+        do jj=1,nn
           xfit(jj)=ZERO
-          if(xtarget.gt.1.0d-8) xfit(jj)=dsqrt(xres/xtarget)
+          if(xtarget(jj).gt.1.0d-8) xfit(jj)=dsqrt(xres(jj)/xtarget(jj))
         end do
 
-        DEALLOCATE(efoval,bvec)
+        DEALLOCATE(f,efoval,proj,bvec,xres,xtarget)
         end
 
 
