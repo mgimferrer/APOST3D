@@ -631,7 +631,8 @@
 !!   one-electron grid of every real-space analysis (into nrad_in/       !!
 !!   nang_in, 0 = the default of build_integration_grid; with QTAIM,     !!
 !!   RADIAL = points per ray, even, at least 12), PRESET (grid_preset:   !!
-!!   DEFAULT, LARGE or VERYLARGE, QTAIM only so far), RADIAL_2E/         !!
+!!   DEFAULT, LARGE or VERYLARGE, not for the analyses with a grid of    !!
+!!   their own nor the atoms without one), RADIAL_2E/                    !!
 !!   ANGULAR_2E for the two-electron grid of ENPART and DFT-DM1          !!
 !!   (/modgrid/). The two-electron rotation angles come from a table of  !!
 !!   calibrated angular grids, or from the expert ROTATION_2E. Old       !!
@@ -647,11 +648,12 @@
       subroutine read_grid(ienpart,idftdm1,iqtaim,ipolar)
       use atomic_grids, only: radial_names
       use integration_grid, only: check_grid, nrad_in, nang_in,
-     +  grid_preset, radial_quad, iprune
-      use input_options_mod, only: igrid2e, irot2e
+     +  grid_preset, radial_quad, iprune, preset_column, preset_quad
+      use input_options_mod, only: igrid2e, irot2e, imulli, iaimint
       implicit real*8(a-h,o-z)
       integer, intent(in) :: ienpart, idftdm1, iqtaim, ipolar
       character linea*80, cword*12
+      character ckey*20, cname*60, cshort*12, cspace*8
       common /modgrid/nrad22,nang22,rr0022,phb12,phb22
 
 !! old spellings: the grid lived in the command line and in a # GRID     !!
@@ -705,27 +707,39 @@
         end if
       end if
 
-!! named grid (PRESET): DEFAULT, LARGE or VERYLARGE, QTAIM only so far !!
-!! (build_integration_grid holds their sizes)                          !!
+!! named grid (PRESET): one of preset_names, whose sizes depend on the !!
+!! atomic definition (tables in integration_grid, modules.f90). Not for !!
+!! the atoms without a grid nor the analyses with one of their own      !!
       call grid_name("PRESET",igridblk,grid_preset)
       if(len_trim(grid_preset).gt.0) then
-        if(iqtaim.eq.0) then
-          write(*,'(2x,a)') '# GRID: PRESET is only available with '//
-     +      'QTAIM for now'
-          call apost_stop(' Invalid grid preset')
-        end if
-        if(grid_preset.ne.'DEFAULT'.and.grid_preset.ne.'LARGE'.and.
-     +    grid_preset.ne.'VERYLARGE') then
+        if(preset_column(grid_preset).eq.0) then
           write(*,'(2x,a)') '# GRID: PRESET '//trim(grid_preset)//
      +      ' is not a grid preset: use DEFAULT, LARGE or VERYLARGE'
           call apost_stop(' Invalid grid preset')
         end if
+        if(imulli.ge.1.or.iaimint.eq.1) then
+          call atomic_definition_names(ckey,cname,cshort,cspace)
+          write(*,'(2x,a)') '# GRID: PRESET has no use with '//
+     +      trim(ckey)//', which needs no integration grid: remove it'
+          call apost_stop(' Invalid grid preset')
+        end if
+        if(ienpart.eq.1.or.ipolar.eq.1.or.idftdm1.eq.1) then
+          write(*,'(2x,a)') '# GRID: PRESET is not available with '//
+     +      'ENPART, POLAR or DFTDM1, which use a grid of their own'
+          write(*,'(2x,a)') '(150 x 590 by default): remove it, set '//
+     +      'RADIAL and ANGULAR, or run the other analyses in '//
+     +      'another input'
+          call apost_stop(' Invalid grid preset')
+        end if
       end if
 
-!! radial quadrature (QUADRATURE, expert). The analyses with a grid of !!
-!! their own keep it: ENPART, POLAR, DFT-DM1 and QTAIM                  !!
+!! radial quadrature (QUADRATURE, expert), that of the presets with    !!
+!! PRESET. The analyses with a grid of their own keep it: ENPART,       !!
+!! POLAR, DFT-DM1 and QTAIM                                             !!
       call grid_name("QUADRATURE",igridblk,cword)
       radial_quad='LEGACY'
+      if(len_trim(grid_preset).gt.0.and.iqtaim.eq.0)
+     +  radial_quad=preset_quad
       if(len_trim(cword).gt.0) then
         if(all(radial_names.ne.cword)) then
           write(*,'(2x,a,20(1x,a))') '# GRID: QUADRATURE '//

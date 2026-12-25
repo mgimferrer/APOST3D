@@ -11,6 +11,7 @@
 !!                        functions of an atom
 !!   print_atomic_grid -- builds the grid of the atoms and describes it in
 !!                        the output
+!!   grid_to_json      -- the grid for the results file
 !!
 !! The quadratures of QUADRATURE in # GRID (their formulas are in
 !! radial_grids.f90). The scale of an atom comes from the basis functions
@@ -255,3 +256,31 @@
    call print_value('Grid points',sum(rad_n))
 
    END SUBROUTINE print_atomic_grid
+
+!! ----------------------------------------------------------------------
+!! subroutine: grid_to_json
+!! Hands the one-electron grid of the run (integration_grid) to the
+!! results file (json_mod).
+!! arguments:
+!!   iqtaim (in)  1 for the rays of the QTAIM basins, 0 for shells
+!!   npts   (in)  grid points of all the atoms
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   SUBROUTINE grid_to_json(iqtaim,npts)
+   use integration_grid, only: nrad,nang,radial_quad,iprune,grid_preset, &
+     preset_names
+   use json_mod, only: json_grid
+   implicit none
+   integer, intent(in) :: iqtaim,npts
+   character(len=12) :: name
+
+   name=grid_preset
+   if(iqtaim.eq.1) then
+     if(len_trim(name).eq.0) name=preset_names(1)
+     call json_grid('basin rays',name,' ',nrad,nang,.false.,npts)
+   else
+     call json_grid('atom shells',name,radial_quad,nrad,nang, &
+       iprune.eq.1,npts)
+   end if
+
+   END SUBROUTINE grid_to_json

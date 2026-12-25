@@ -596,6 +596,7 @@
         end if
 
         itotps=grid_points(nat)
+        call grid_to_json(iqtaim,itotps)
         allocate (wp(itotps),omp(itotps),omp2(itotps,nat))
         allocate (rho(itotps))
         allocate (pcoord(itotps,3),ibaspoint(itotps))
