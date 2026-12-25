@@ -151,7 +151,7 @@ endif
 
 ## OBJECTS (all under $(OBJDIR))
 MOD_OBJ   = $(OBJDIR)/modules.o
-GRID_OBJ  = $(OBJDIR)/atomic_grids.o
+GRID_OBJ  = $(OBJDIR)/radial_grids.o $(OBJDIR)/atomic_grids.o
 QUAD_OBJ  = $(OBJDIR)/Lebedev-Laikov.o
 
 ## SOURCE LIST: the .f files of sources/. filter keeps the match
@@ -225,6 +225,9 @@ $(MOD_OBJ): $(SRCDIR)/modules.f90 | $(OBJDIR)
 # Modules of the atomic grids, which use those of modules.f90
 $(OBJDIR)/%.o: $(SRCDIR)/%.f90 $(MOD_OBJ)
 	$(FC) -c $(FFLAGS) -I$(OBJDIR) -J$(OBJDIR) $< -o $@
+
+# atomic_grids uses the module radial_grids
+$(OBJDIR)/atomic_grids.o: $(OBJDIR)/radial_grids.o
 
 ## input2.f compiled WITHOUT -ffast-math to avoid floating-point parsing issues
 # Depends on modules.o so that a stale/incompatible .mod (e.g. left over from

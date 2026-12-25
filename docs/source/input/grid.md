@@ -52,6 +52,27 @@ The INPUT SUMMARY at the top of the output shows the grids taken from
 `# GRID`, and for ENPART the two-electron grid and its rotation angles
 with where they come from.
 
+## Advanced: radial quadrature
+
+| Keyword | Value | Default | Description |
+| ------- | ----- | ------- | ----------- |
+| `QUADRATURE` | name | `LEGACY` | Radial points of the one-electron grid: `LEGACY`, `M4`, `LEGENDRE` or `DE`. |
+
+`LEGACY` places the same radial points around every atom: half of them
+within 0.5 bohr of the nucleus. The other three adapt the points to each
+atom, from the smallest exponent of the basis functions centered on it (and
+the largest one for `DE`), with the same recipe for all the elements:
+
+- `M4`: the M4 map of [Treutler and Ahlrichs](https://doi.org/10.1063/1.469408).
+  It needs the fewest points for the same accuracy.
+- `LEGENDRE`: Gauss-Legendre points, as `LEGACY`, with a scale for each atom.
+- `DE`: the double exponential formula of
+  [Mitani](https://doi.org/10.1007/s00214-011-0985-x).
+
+`RADIAL` and `ANGULAR` set the number of points as usual. ENPART, POLAR and
+QTAIM atoms have radial points of their own, so `QUADRATURE` stops the run
+with them.
+
 ## Advanced: rotation angles and radial scaling
 
 ENPART integrates the one-center two-electron terms with a copy of the

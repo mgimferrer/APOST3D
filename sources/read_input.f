@@ -339,7 +339,7 @@
       call unavailable_keyword("# METHOD","READINT")
 
 !! integration grids (# GRID, optional), once the analyses are known !!
-      call read_grid(ienpart,idftdm1,iqtaim)
+      call read_grid(ienpart,idftdm1,iqtaim,ipolar)
 
 !! a static field in the .fchk ends the WAVEFUNCTION SUMMARY !!
       call field_misc(ifield)
@@ -641,14 +641,16 @@
 !!   ienpart, idftdm1 (in) -- analyses using the two-electron grid      !!
 !!     (default 150 x 590)                                               !!
 !!   iqtaim (in) -- QTAIM atoms (basin grid: PRESET, RADIAL per ray)     !!
+!!   ipolar (in) -- POLAR, which keeps its own grid (no QUADRATURE)      !!
 !! author: MGimf                                                         !!
 !! ********************************************************************* !!
-      subroutine read_grid(ienpart,idftdm1,iqtaim)
+      subroutine read_grid(ienpart,idftdm1,iqtaim,ipolar)
+      use atomic_grids, only: radial_names
       use integration_grid, only: check_grid, nrad_in, nang_in,
-     +  grid_preset
+     +  grid_preset, radial_quad
       use input_options_mod, only: igrid2e, irot2e
       implicit real*8(a-h,o-z)
-      integer, intent(in) :: ienpart, idftdm1, iqtaim
+      integer, intent(in) :: ienpart, idftdm1, iqtaim, ipolar
       character linea*80, cword*12
       common /modgrid/nrad22,nang22,rr0022,phb12,phb22
 
@@ -705,20 +707,7 @@
 
 !! named grid (PRESET): DEFAULT, LARGE or VERYLARGE, QTAIM only so far !!
 !! (build_integration_grid holds their sizes)                          !!
-      grid_preset=' '
-      ii=0
-      if(igridblk.eq.1) call find_block(16,"# GRID",ii)
-      do while(ii.eq.1)
-        read(16,"(a80)",end=20) linea
-        if(index(linea,"#").ne.0) exit
-        call keyword_value(linea,"PRESET",ipos)
-        if(ipos.gt.0) then
-          read(linea(ipos:),*,iostat=ios) cword
-          if(ios.ne.0) call bad_value("# GRID","PRESET",linea)
-          grid_preset=cword
-        end if
-      end do
-20    continue
+      call grid_name("PRESET",igridblk,grid_preset)
       if(len_trim(grid_preset).gt.0) then
         if(iqtaim.eq.0) then
           write(*,'(2x,a)') '# GRID: PRESET is only available with '//
@@ -731,6 +720,30 @@
      +      ' is not a grid preset: use DEFAULT, LARGE or VERYLARGE'
           call apost_stop(' Invalid grid preset')
         end if
+      end if
+
+!! radial quadrature (QUADRATURE, expert). The analyses with a grid of !!
+!! their own keep it: ENPART, POLAR, DFT-DM1 and QTAIM                  !!
+      call grid_name("QUADRATURE",igridblk,cword)
+      radial_quad='LEGACY'
+      if(len_trim(cword).gt.0) then
+        if(all(radial_names.ne.cword)) then
+          write(*,'(2x,a,20(1x,a))') '# GRID: QUADRATURE '//
+     +      trim(cword)//' is not a radial quadrature, use one of',
+     +      (trim(radial_names(i)),i=1,size(radial_names))
+          call apost_stop(' Invalid radial quadrature')
+        end if
+        radial_quad=cword
+        if(radial_quad.ne.'LEGACY'.and.(ienpart.eq.1.or.ipolar.eq.1
+     +    .or.idftdm1.eq.1.or.iqtaim.eq.1)) then
+          write(*,'(2x,a)') '# GRID: QUADRATURE is not available '//
+     +      'with ENPART, POLAR, DFTDM1 or QTAIM, which use their own'
+          write(*,'(2x,a)') 'radial points: remove it, or run the '//
+     +      'other analyses in another input'
+          call apost_stop(' Invalid radial quadrature')
+        end if
+        if(nrad_in.eq.1.and.radial_quad.eq.'DE') call apost_stop(
+     +    ' QUADRATURE DE needs at least 2 radial points')
       end if
 
 !! two-electron grid !!
@@ -790,6 +803,41 @@
           end if
         end if
       end if
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: grid_name
+!! Reads a keyword of # GRID whose value is a name (PRESET, QUADRATURE).
+!! arguments:
+!!   key    (in)   keyword
+!!   iblock (in)   1 when the input has a # GRID block
+!!   name   (out)  its value, blank when the keyword is not there
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine grid_name(key,iblock,name)
+      implicit none
+      character(len=*), intent(in) :: key
+      integer, intent(in) :: iblock
+      character(len=12), intent(out) :: name
+      character(len=80) :: linea
+      integer :: ii,ipos,ios
+
+      name=' '
+      ii=0
+      if(iblock.eq.1) call find_block(16,"# GRID",ii)
+      do while(ii.eq.1)
+        read(16,"(a80)",iostat=ios) linea
+        if(ios.ne.0) exit
+        if(index(linea,"#").ne.0) exit
+        call keyword_value(linea,key,ipos)
+        if(ipos.gt.0) then
+          read(linea(ipos:),*,iostat=ios) name
+          if(ios.ne.0) call bad_value("# GRID",key,linea)
+        end if
+      end do
 
       end
 

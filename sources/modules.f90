@@ -718,6 +718,9 @@
 !! read_input.f's read_grid, used by build_integration_grid               !!
    INTEGER :: nrad_in=0, nang_in=0
    CHARACTER(len=12) :: grid_preset=' '
+!! radial quadrature of the one-electron grid (QUADRATURE in # GRID), one !!
+!! of radial_names in atomic_grids.f90; LEGACY: the points of quad        !!
+   CHARACTER(len=12) :: radial_quad='LEGACY'
 !! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
 !! grid_setup built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
@@ -867,8 +870,12 @@
    end if
    call print_value('Radial points',nrad)
    call print_value('Angular points',nang)
-   write(cr0,'(f7.3)') rr00
-   call print_value('r0',trim(adjustl(cr0)),'bohr')
+   if(radial_quad.eq.'LEGACY') then
+     write(cr0,'(f7.3)') rr00
+     call print_value('r0',trim(adjustl(cr0)),'bohr')
+   else
+     call print_radial_quad(radial_quad)
+   end if
    if(iqtaim.ne.1) call print_value('Grid points',nrad*nang*nat)
 
    call quad(nrad,nang)
