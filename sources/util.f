@@ -1,8 +1,9 @@
 !! *********************************************************************** !!
 !! LINEAR ALGEBRA -- natural orbitals, the shared symmetric eigensolver,    !!
 !! and the Lowdin-basis transform chain (build_Smp/to_lowdin_basis/         !!
-!! to_AO_basis) used throughout OSLO/DFT-DM1-NATORB/gennatural. Only        !!
-!! BLAS/LAPACK usage in the codebase (diagonalize, via dsyevd).             !!
+!! to_AO_basis) used throughout OSLO/DFT-DM1-NATORB/gennatural. The matrix  !!
+!! products are BLAS calls (dgemm), which use the threads: none of these    !!
+!! routines may be called from inside a parallel region.                    !!
 !!   gennatural      -- natural orbitals from the density matrix P, run     !!
 !!                       once per job when idono=1                         !!
 !!   diagonalize     -- symmetric eigensolver (LAPACK dsyevd), used for     !!
@@ -15,6 +16,8 @@
 !!   reproject_efos_ao -- least-squares projection of EFO*fragment-weight   !!
 !!                       onto the AO basis, for the GEOS/EOS EFO .fchk      !!
 !!   move_to         -- matrix copy (B=A), used by build_Smp                !!
+!!   symmetrize      -- lower triangle onto the upper one (build_Smp,       !!
+!!                       build_Sinv)                                        !!
 !!   solvesystem     -- linear system by Gauss-Jordan elimination (POLAR)   !!
 !! *********************************************************************** !!
 
@@ -72,23 +75,14 @@
 
 !! the natural orbitals must be orthonormal: C^T S C = 1 (reusing s0).   !!
 !! The largest deviation is round-off (about 1e-14); a warning is        !!
-!! printed only above 1e-5. O(igr^3) but run once per job.               !!
+!! printed only above 1e-5.                                              !!
+!! s0 = C^T S C in two products, splus as work array                     !!
+      call dgemm('T','N',igr,igr,igr,1.0d0,c_no,igr,s,igr,0.0d0,splus,igr)
+      call dgemm('N','N',igr,igr,igr,1.0d0,splus,igr,c_no,igr,0.0d0,s0,igr)
       dmax=0.0d0
-      do i=1,igr
-        do j=1,igr
-          xx=0.0d0
-          do k=1,igr
-            xx=xx+c_no(k,i)*s(k,j)
-          end do
-          s0(i,j)=xx
-        end do
-      end do
-      do i=1,igr
-        do j=1,igr
-          xx=0.0d0
-          do k=1,igr
-            xx=xx+s0(i,k)*c_no(k,j)
-          end do
+      do j=1,igr
+        do i=1,igr
+          xx=s0(i,j)
           if(i.eq.j) xx=xx-1.0d0
           dmax=max(dmax,abs(xx))
         end do
@@ -120,37 +114,64 @@
         include 'parameter.h'
         integer, intent(in) :: n
         dimension s0(n,n),sm(n,n),sp(n,n)
-        allocatable :: x(:,:),s(:,:)
+        allocatable :: x(:,:),s(:,:),y(:,:)
 
-        allocate(x(n,n),s(n,n))
+        allocate(x(n,n),s(n,n),y(n,n))
 
 !! diagonalize S: x holds eigenvectors, s's diagonal holds eigenvalues   !!
         call move_to(N,s0,s)
         call diagonalize(n,n,s,x,0)
 
-!! parallelization: not done. This O(n^3) triple loop, plus the calling  !!
-!! chain's own to_lowdin_basis/to_AO_basis, is called once per fragment  !!
-!! per iteration from OSLO/DFT-DM1-NATORB -- fixing it needs a threaded/ !!
-!! BLAS eigensolver or fewer diagonalizations, a bigger, separately-     !!
-!! scoped task, not a local fix here.                                    !!
-        do i=1,n
-         do j=i,n
-           Sm(j,i)=0.0d0
-           if (ip.ne.1) Sp(j,i)=0.0d0
-           do k=1,n
-            if(s(k,k).gt.1.0d-8) then
-             xx=x(i,k)*x(j,k)
-             xs=sqrt(s(k,k))
-             Sm(j,i)=Sm(j,i)+xx/xs
-             if(ip.ne.1) Sp(j,i)=Sp(j,i)+xx*xs
-            end if
-           end do
-           Sm(i,j)=Sm(j,i)
-           if (ip.ne.1) Sp(i,j)=Sp(j,i)
-         end do
+!! S^-1/2 = Y X^T, Y = X with each column divided by the square root of    !!
+!! its eigenvalue (S^1/2: multiplied). Eigenvalues up to 1e-8 (linear      !!
+!! dependences) are left out: their columns of Y are zero                  !!
+        do k=1,n
+          xs=0.0d0
+          if(s(k,k).gt.1.0d-8) xs=1.0d0/sqrt(s(k,k))
+          do i=1,n
+            y(i,k)=x(i,k)*xs
+          end do
         end do
-        deallocate(x,s)
+        call dgemm('N','T',n,n,n,1.0d0,y,n,x,n,0.0d0,sm,n)
+        call symmetrize(n,sm)
+        if(ip.ne.1) then
+          do k=1,n
+            xs=0.0d0
+            if(s(k,k).gt.1.0d-8) xs=sqrt(s(k,k))
+            do i=1,n
+              y(i,k)=x(i,k)*xs
+            end do
+          end do
+          call dgemm('N','T',n,n,n,1.0d0,y,n,x,n,0.0d0,sp,n)
+          call symmetrize(n,sp)
+        end if
+        deallocate(x,s,y)
         return
+        end
+
+! *****
+!! ********************************************************************* !!
+!! subroutine: symmetrize                                                !!
+!! purpose: copies the lower triangle of a matrix onto the upper one.    !!
+!!   For products that are symmetric by construction, whose two halves   !!
+!!   can differ in the last digit.                                       !!
+!! arguments:                                                            !!
+!!   n (in)    -- matrix order                                           !!
+!!   a (inout) -- (n,n) matrix, exactly symmetric on return              !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+        subroutine symmetrize(n,a)
+        implicit none
+        integer, intent(in) :: n
+        real*8, intent(inout) :: a(n,n)
+        integer :: i,j
+
+        do j=1,n
+          do i=1,j-1
+            a(i,j)=a(j,i)
+          end do
+        end do
+
         end
 
 ! *****
@@ -174,36 +195,8 @@
 
         allocate (f0(n,n))
 
-!! parallelization: not done -- same O(n^3)/per-call-chain reasoning as  !!
-!! build_Smp above (part of the same bigger, separately-scoped task).    !!
-        do j=1,n
-         do i=1,n
-          xx=0.0d0
-          do k=1,n
-           xx=xx+f(i,k)*x(k,j)
-          end do
-           f0(i,j)=xx
-         end do
-        end do
-        do j=1,n
-          do i=1,n
-           f(i,j)=f0(i,j)
-          end do
-        end do
-        do j=1,n
-         do i=1,n
-          xx=0.0d0
-          do k=1,n
-           xx=xx+x(k,i)*f(k,j)
-          end do
-           f0(i,j)=xx
-         end do
-        end do
-        do j=1,n
-          do i=1,n
-           f(i,j)=f0(i,j)
-          end do
-        end do
+        call dgemm('N','N',n,n,n,1.0d0,f,n,x,n,0.0d0,f0,n)
+        call dgemm('T','N',n,n,n,1.0d0,x,n,f0,n,0.0d0,f,n)
         deallocate (f0)
         return
         end
@@ -227,25 +220,25 @@
         include 'parameter.h'
         integer, intent(in) :: igr
         dimension Sinv(igr,igr)
-        allocatable :: Seig(:,:),Uvec(:,:)
+        allocatable :: Seig(:,:),Uvec(:,:),y(:,:)
 
-        ALLOCATE(Seig(igr,igr),Uvec(igr,igr))
+        ALLOCATE(Seig(igr,igr),Uvec(igr,igr),y(igr,igr))
         Seig=s
         call diagonalize(igr,igr,Seig,Uvec,0)
 
-        do mu=1,igr
-          do nu=1,mu
-            xx=ZERO
-            do kk=1,igr
-              if(Seig(kk,kk).gt.1.0d-8)
-     +          xx=xx+Uvec(mu,kk)*Uvec(nu,kk)/Seig(kk,kk)
-            end do
-            Sinv(mu,nu)=xx
-            Sinv(nu,mu)=xx
+!! S^-1 = Y U^T, Y = U with each column divided by its eigenvalue; the    !!
+!! eigenvalues up to 1e-8 are left out, as in build_Smp                   !!
+        do kk=1,igr
+          xx=ZERO
+          if(Seig(kk,kk).gt.1.0d-8) xx=ONE/Seig(kk,kk)
+          do mu=1,igr
+            y(mu,kk)=Uvec(mu,kk)*xx
           end do
         end do
+        call dgemm('N','T',igr,igr,igr,ONE,y,igr,Uvec,igr,ZERO,Sinv,igr)
+        call symmetrize(igr,Sinv)
 
-        DEALLOCATE(Seig,Uvec)
+        DEALLOCATE(Seig,Uvec,y)
         end
 
 ! *****
@@ -441,23 +434,13 @@
 
         allocate (cx(n,n))
 
-!! parallelization: not done -- same reasoning as build_Smp/            !!
-!! to_lowdin_basis above.                                                !!
+        call dgemm('N','N',n,na,n,1.0d0,x,n,c,n,0.0d0,cx,n)
         do j=1,na
-         do i=1,n
-           cx(i,j)=0.0d0
-            do k=1,n
-             cx(i,j)=cx(i,j)+x(i,k)*c(k,j)
-            end do
-         end do
+          do i=1,n
+            c(i,j)=cx(i,j)
+          end do
         end do
- 
-        do j=1,na
-         do i=1,n
-          c(i,j)=cx(i,j)
-         end do
-        end do
- 
+
         deallocate (cx)
         return
        end

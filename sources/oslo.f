@@ -1399,21 +1399,23 @@
 
       dimension sat(igr,igr,nat)
       dimension corb(igr,igr),orbpop(norb,nat)
+      allocatable :: sc(:,:)
 
-!! corb/sat read-only; each (icenter,iorb) writes only its own slot. !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,iorb,jj,kk,xx)
+!! per atom: S^A C with one BLAS product (threaded), then the diagonal of !!
+!! C^T S^A C                                                              !!
+      ALLOCATE(sc(igr,norb))
       do icenter=1,nat
+        call dgemm('N','N',igr,norb,igr,ONE,sat(1,1,icenter),igr,corb,igr,
+     +    ZERO,sc,igr)
         do iorb=1,norb
           xx=ZERO
           do jj=1,igr
-            do kk=1,igr
-              xx=xx+corb(kk,iorb)*sat(kk,jj,icenter)*corb(jj,iorb)
-            end do
+            xx=xx+corb(jj,iorb)*sc(jj,iorb)
           end do
           orbpop(iorb,icenter)=xx
         end do
       end do
-!$OMP END PARALLEL DO
+      DEALLOCATE(sc)
 
       end
 
