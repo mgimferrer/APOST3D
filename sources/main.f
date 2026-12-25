@@ -596,7 +596,7 @@
 
         itotps=grid_points(nat)
         allocate (wp(itotps),omp(itotps),omp2(itotps,nat))
-        allocate (chp(itotps,ndim),rho(itotps))
+        allocate (rho(itotps))
         allocate (pcoord(itotps,3),ibaspoint(itotps))
 
 ! init populations to zero
@@ -622,7 +622,15 @@
         if(ihirsh.eq.1.or.ihirsh.eq.2.or.ielcount.eq.1) call makeatdens
  
         iiter=1
-        call prenumint(ndim,itotps,nat,wp,omp,omp2,chp,rho,pcoord,ibaspoint,iiter)
+        call grid_setup(itotps,nat,wp,omp,omp2,rho,pcoord,iiter)
+
+!! the basis functions at every point are kept only for the analyses     !!
+!! that use them many times (a large array: points x basis functions)   !!
+        if(ienpart.eq.1.or.ieoscent.eq.1.or.ieffao.ne.0.or.ioslo.eq.1)
+     +    then
+          allocate (chp(itotps,ndim))
+          call fpoints(itotps,itotps,pcoord,itotps,chp)
+        end if
 
 !! OS from localized MOs (centroids) !!
         if(ieoscent.eq.1) then
@@ -637,7 +645,7 @@
 
 !! Integrate atomic overlap by default !!
         allocate (sat(ndim,ndim,nat))
-        call numint_sat(ndim,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+        call numint_sat(ndim,itotps,nat,wp,omp,omp2,pcoord,ibaspoint,sat)
 !! QTAIM: the bond, ring and cage critical points !!
         if(iqtaim.eq.1) then
           call qtaim_topology_print()
@@ -689,7 +697,7 @@
 
       if(ielcount.eq.1) then
         iatps=nang*nrad
-        CALL NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,chp)
+        CALL NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,pcoord)
       end if
 
       call population_print_overlap(wp,omp,omp2,rho)

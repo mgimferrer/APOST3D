@@ -671,7 +671,7 @@
 !! 1) that make L(A) zero: qg_nmin grids, and one more at a time, up to
 !! qg_ngrid, while the sum of the squared weights is above qg_cwmax
 !! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
-!!               atom after atom, for prenumint
+!!               atom after atom, for grid_setup
 !! qg_npts    -> (natoms) points of each atom
 !! qg_ngr     -> (natoms) grids combined for each atom (1, or qg_nmin to
 !!               qg_ngrid)
@@ -716,7 +716,7 @@
    INTEGER :: nrad_in=0, nang_in=0
    CHARACTER(len=12) :: grid_preset=' '
 !! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
-!! prenumint built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
+!! grid_setup built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
    INTEGER, ALLOCATABLE :: ipt0(:)
 !! ECP core electrons moved into each atom's domain when an atomic      !!
@@ -741,7 +741,7 @@
 !! ********************************************************************* !!
 !! subroutine: set_atom_blocks                                           !!
 !! purpose: the first point of every atom's block in the grid that       !!
-!! prenumint builds (ipt0): nrad*nang points per atom, or the points of  !!
+!! grid_setup builds (ipt0): nrad*nang points per atom, or the points of !!
 !! each QTAIM basin (qg_npts) once qtaim_grid has built them.            !!
 !! arguments:                                                            !!
 !!   nat0 (in) -- number of atoms                                        !!
@@ -765,7 +765,7 @@
 
 !! ********************************************************************* !!
 !! function: grid_points                                                 !!
-!! purpose: the number of points of the grid prenumint will build: the  !!
+!! purpose: the number of points of the grid grid_setup will build: the !!
 !! sum of the QTAIM basins' points once qtaim_grid has built them, else  !!
 !! nrad*nang per atom.                                                   !!
 !! arguments:                                                            !!

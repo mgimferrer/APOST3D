@@ -53,7 +53,7 @@
 !!                       points off the coordinate planes                  !!
 !!   grid_rotation    -- the rotations of the grids of a combined basin    !!
 !!   qtaim_grid       -- builds the rays and radial points of every atom   !!
-!!                       (qtaim_mod), once per run, for prenumint          !!
+!!                       (qtaim_mod), once per run, for grid_setup         !!
 !!   qg_outer         -- surface and basin points of one grid of rays      !!
 !!   qg_sums          -- L(A), electrons and core electrons over points    !!
 !!   qg_combine       -- weights of the grids that make L(A) zero          !!
@@ -2423,7 +2423,7 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: qtaim_grid
-!! Builds the basin grid of every atom, once per run, for prenumint: the
+!! Builds the basin grid of every atom, once per run, for grid_setup: the
 !! density as a sum of squares and the core densities of the ECP atoms,
 !! the critical points (stops on a non-nuclear attractor), the
 !! beta-spheres, and the atomic surface along rays from each nucleus in
@@ -2692,7 +2692,7 @@
       call cpu_time(tc2)
       call get_wall_time(tw2)
 
-!! the basin grid, atom after atom, for prenumint !!
+!! the basin grid, atom after atom, for grid_setup !!
       allocate(qg_p(3,sum(qg_npts)),qg_w(sum(qg_npts)))
       ip=0
       do ia=1,natoms
@@ -3049,7 +3049,7 @@
 !! The radial points of one stretch [a,b] of a ray: n Gauss-Legendre
 !! points in x of the mapping r = qg_rm (1+x)/(1-x), each weighted by
 !! 4 pi wang (the Lebedev weight) times dr/dx r^2. Written with stride
-!! nang (prenumint's order: radial index outside the angular one). An
+!! nang (grid_setup's order: radial index outside the angular one). An
 !! empty stretch (b <= a) gets its points at a with zero weight.
 !! arguments:
 !!   a, b   (in)  ends of the stretch (bohr)

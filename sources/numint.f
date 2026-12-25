@@ -2,10 +2,13 @@
 !! NUMERICAL INTEGRATION CORE -- grid construction, AO/density evaluation, !!
 !! atomic-orbital overlap integration                                      !!
 !! Per-iteration grid/density driver:                                      !!
-!!   prenumint       -- builds the grid (pcoord), AO values (chp, via      !!
-!!                       fpoints/rpoints), electron density (rho), and     !!
-!!                       becke/tfvc/hirshfeld atomic weights (omp/omp2)    !!
-!! Grid-point evaluators called from prenumint (and, for dpoints, from     !!
+!!   grid_setup      -- builds the grid (pcoord, wp), the electron         !!
+!!                       density (rho) and the becke/tfvc/hirshfeld       !!
+!!                       atomic weights (omp/omp2)                         !!
+!!   prenumint       -- grid_setup, plus the values of every basis         !!
+!!                       function at every point (chp): only for ENPART,   !!
+!!                       DFT-DM1 and OS-CENTROID, which use them again     !!
+!! Grid-point evaluators called from grid_setup (and, for dpoints, from     !!
 !! enpart.f/enpart_phf.f directly):                                        !!
 !!   fpoints         -- basis-function values at a list of points         !!
 !!   rpoints         -- integration weight of every grid point             !!
@@ -20,7 +23,8 @@
 !! Atomic-orbital overlap integration (runs by default for every           !!
 !! calculation that isn't Hilbert-space Mulliken/Lowdin/NAO):              !!
 !!   numint_sat      -- per-atom AO overlap matrix (sat), each atom on its !!
-!!                       own grid or on all of them (iallpo)               !!
+!!                       own grid or on all of them (iallpo). The basis    !!
+!!                       functions are computed block by block, not stored !!
 !! Hirshfeld/Hirshfeld-Iterative promolecular density support:             !!
 !!   spline          -- cubic-spline second-derivative setup for a         !!
 !!                       tabulated free-atom radial density profile,       !!
@@ -36,42 +40,63 @@
 
 !! ********************************************************************* !!
 !! subroutine: prenumint                                                 !!
+!! purpose: grid_setup, plus the value of every basis function at every  !!
+!!   grid point, kept in memory (itotps x ndim numbers). For the         !!
+!!   analyses that use these values many times: ENPART, DFT-DM1 and      !!
+!!   OS-CENTROID. All the others call grid_setup and compute the basis   !!
+!!   functions in blocks of points when they need them (fpoints).        !!
+!! arguments: as grid_setup, and                                         !!
+!!   ndim      (in)  -- number of basis functions                        !!
+!!   chp       (out) -- value of each basis function at each grid point  !!
+!!   ibaspoint (--)  -- unused                                           !!
+!! author: PSalse, ERaco, MGimf                                          !!
+!! ********************************************************************* !!
+      subroutine prenumint(ndim,itotps,nat0,wp,omp,omp2,chp,rho,pcoord,ibaspoint,iiter)
+      implicit none
+      integer, intent(in) :: ndim,itotps,nat0,ibaspoint(itotps),iiter
+      real*8, intent(out) :: wp(itotps),omp(itotps),omp2(itotps,nat0),
+     +  chp(itotps,ndim),rho(itotps),pcoord(itotps,3)
+
+      call grid_setup(itotps,nat0,wp,omp,omp2,rho,pcoord,iiter)
+      call fpoints(itotps,itotps,pcoord,itotps,chp)
+
+      end
+
+!! ***** !!
+
+!! ********************************************************************* !!
+!! subroutine: grid_setup                                                !!
 !! purpose: builds the atom-centered numerical integration grid, the     !!
-!!   value of every basis function at every grid point, the electron     !!
-!!   density at every grid point, and the becke/tfvc (or hirshfeld)      !!
-!!   atomic weight of every grid point for every atom. called once per   !!
-!!   iteration, right after build_integration_grid(); feeds numint_sat,  !!
-!!   numint_one and numint_two. QTAIM: the points and weights of the     !!
-!!   basin grid (qtaim_grid), every point all its own atom's (omp = 1,   !!
-!!   omp2 = 1 for its atom, 0 for the others).                           !!
+!!   electron density at every grid point, and the becke/tfvc (or        !!
+!!   hirshfeld) atomic weight of every grid point for every atom. called !!
+!!   once per iteration, right after build_integration_grid(). QTAIM:    !!
+!!   the points and weights of the basin grid (qtaim_grid), every point  !!
+!!   all its own atom's (omp = 1, omp2 = 1 for its atom, 0 for the       !!
+!!   others).                                                            !!
 !! arguments:                                                            !!
-!!   ndim      (in)  -- number of basis functions (leading dim of chp)   !!
 !!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
 !!   nat0      (in)  -- number of atoms (leading dim of omp2)            !!
 !!   wp        (out) -- integration weight of each grid point            !!
 !!   omp       (out) -- becke/tfvc weight of each point for its own atom !!
 !!   omp2      (out) -- becke/tfvc (or hirshfeld) weight of each point   !!
 !!                       for every atom                                  !!
-!!   chp       (out) -- value of each basis function at each grid point  !!
 !!   rho       (out) -- electron density at each grid point              !!
 !!   pcoord    (out) -- xyz coordinates of each grid point               !!
-!!   ibaspoint (--)   -- unused                                          !!
 !!   iiter     (in)  -- scf iteration counter, only read by the          !!
 !!                       hirshfeld-iterative (ihirsh=2) branch           !!
 !! author: PSalse, ERaco, MGimf                                          !!
 !! ********************************************************************* !!
-      subroutine prenumint(ndim,itotps,nat0,wp,omp,omp2,chp,rho,pcoord,ibaspoint,iiter)
+      subroutine grid_setup(itotps,nat0,wp,omp,omp2,rho,pcoord,iiter)
       use basis_set, only: coord
-      use ao_matrices
       use integration_grid
       use qtaim_mod, only: qg_p, qg_w
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
-      integer, intent(in) :: ndim,itotps,nat0
+      integer, intent(in) :: itotps,nat0
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /iops/iopt(200)
-      dimension wp(itotps),chp(itotps,ndim),omp(itotps),rho(itotps)
-      dimension pcoord(itotps,3),ibaspoint(itotps),omp2(itotps,nat0)
+      dimension wp(itotps),omp(itotps),rho(itotps)
+      dimension pcoord(itotps,3),omp2(itotps,nat0)
       dimension wall(maxat)
 
 !! iopt flags used by this routine !!
@@ -86,13 +111,13 @@
       iatps=Nang*NRad
 !! the atom blocks of this grid (ipt0), used by every later integration !!
       call set_atom_blocks(nat)
-      if(ipt0(nat+1).ne.itotps) call apost_stop('prenumint: grid '//
+      if(ipt0(nat+1).ne.itotps) call apost_stop('grid_setup: grid '//
      +  'arrays of another size')
 
 !! building pcoords: QTAIM takes the points and weights of its basin !!
 !! grid (qtaim_grid), the other definitions the atom-centered grid     !!
       if(iqtaim.eq.1) then
-        if(.not.allocated(qg_p)) call apost_stop('prenumint: no QTAIM '//
+        if(.not.allocated(qg_p)) call apost_stop('grid_setup: no QTAIM '//
      +    'basin grid')
         do ifut=1,itotps
           pcoord(ifut,1)=qg_p(1,ifut)
@@ -126,9 +151,7 @@
         enddo
         call rpoints(wp)
       end if
-      call fpoints(itotps,itotps,pcoord,itotps,chp)
-
-      call density_points(itotps,igr,chp,p,rho)
+      call density_list(itotps,itotps,pcoord,rho)
 
 !! QTAIM: every point of an atom's basin grid is all that atom's !!
       if(iqtaim.eq.1) then
@@ -458,7 +481,7 @@
 !! subroutine: rpoints                                                   !!
 !! purpose: builds the integration weight of every numerical-grid point  !!
 !!   (radial quadrature weight times angular weight times 4*pi*r^2,      !!
-!!   folded into wr). called once per iteration from prenumint.          !!
+!!   folded into wr). called once per iteration from grid_setup.         !!
 !! arguments:                                                            !!
 !!   wp (out) -- integration weight of each grid point                   !!
 !! author: PSalse                                                        !!
@@ -560,13 +583,15 @@
 !! ********************************************************************* !!
 !! subroutine: numint_sat                                                !!
 !! purpose: integrates the atomic-orbital overlap matrix per atom (sat)  !!
-!!   over the numerical grid built by prenumint. runs unconditionally    !!
+!!   over the numerical grid built by grid_setup. runs unconditionally    !!
 !!   for every calculation that does not request mulliken/lowdin/nao     !!
 !!   analysis (see main.f, "integrate atomic overlap by default") --     !!
 !!   ENPART, EOS, OSLO, bond orders and populations all consume sat.     !!
 !!   two integration schemes, selected by iallpo (from iopt): each atom  !!
 !!   on its own grid (iallpo=0) or on the grids of all atoms (iallpo=1). !!
 !!   QTAIM takes the first: its basin grids hold each atom's points only.!!
+!!   The basis functions are computed in blocks of points, used for the  !!
+!!   atoms that need them and not kept.                                  !!
 !! arguments:                                                            !!
 !!   ndim      (in)  -- number of basis functions (leading dim of sat)   !!
 !!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
@@ -575,12 +600,12 @@
 !!   omp       (in)  -- becke/tfvc weight of each point for its own atom !!
 !!   omp2      (in)  -- becke/tfvc (or hirshfeld) weight of each point   !!
 !!                       for every atom                                  !!
-!!   chp       (in)  -- value of each basis function at each grid point  !!
+!!   pcoord    (in)  -- xyz coordinates of each grid point               !!
 !!   ibaspoint (--)  -- unused                                           !!
 !!   sat       (out) -- per-atom atomic-orbital overlap matrix           !!
 !! author: PSalse                                                        !!
 !! ********************************************************************* !!
-      subroutine numint_sat(ndim,itotps,nat0,wp,omp,omp2,chp,ibaspoint,sat)
+      subroutine numint_sat(ndim,itotps,nat0,wp,omp,omp2,pcoord,ibaspoint,sat)
       use output_mod, only: print_value
       use basis_set, only :s
       use ao_matrices
@@ -591,47 +616,51 @@
       integer, intent(in):: ndim,itotps,nat0
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /iops/iopt(200)
-      dimension wp(itotps),chp(itotps,ndim),omp(itotps)
+      dimension wp(itotps),pcoord(itotps,3),omp(itotps)
       dimension ibaspoint(itotps),sat(ndim,ndim,nat0),omp2(itotps,nat0)
-!! points of each BLAS product: enough for its speed, few enough for a !!
-!! small copy of the basis functions                                   !!
+!! points of each BLAS product: enough for its speed, few enough for   !!
+!! small arrays of basis functions                                     !!
       parameter(nblock=2000)
-      allocatable wblk(:),scr(:,:)
+      allocatable wblk(:),fblk(:,:),scr(:,:)
 
       iallpo = iopt(7)
 
       sat=0.0d0
-      allocate(wblk(nblock),scr(nblock,ndim))
+      allocate(wblk(nblock),fblk(nblock,ndim),scr(nblock,ndim))
 
-!! blocks of points, one after the other: the BLAS product inside      !!
-!! add_weighted_overlap uses the threads                               !!
-      do icenter=1,nat
+!! blocks of the points of atom jcenter's grid, one after the other:   !!
+!! fpoints and the BLAS product of add_weighted_overlap use the        !!
+!! threads. Each block goes to atom jcenter, or to all (ALLPOINTS)     !!
+      do jcenter=1,nat
         if(iallpo.eq.0) then
-          jfirst=icenter
-          jlast=icenter
+          ifirst=jcenter
+          ilast=jcenter
         else
-          jfirst=1
-          jlast=nat
+          ifirst=1
+          ilast=nat
         end if
-        do jcenter=jfirst,jlast
-          do ifut=ipt0(jcenter)+1,ipt0(jcenter+1),nblock
-            npt=min(nblock,ipt0(jcenter+1)-ifut+1)
+        do ifut=ipt0(jcenter)+1,ipt0(jcenter+1),nblock
+          npt=min(nblock,ipt0(jcenter+1)-ifut+1)
+          call fpoints(npt,itotps,pcoord(ifut,1),nblock,fblk)
+          do icenter=ifirst,ilast
             do k=1,npt
               wblk(k)=wp(ifut+k-1)*omp2(ifut+k-1,icenter)
               if(iallpo.eq.1) wblk(k)=wblk(k)*omp(ifut+k-1)
             end do
-            call add_weighted_overlap(npt,ndim,itotps,chp(ifut,1),wblk,
+            call add_weighted_overlap(npt,ndim,nblock,fblk,wblk,
      +        nblock,scr,sat(1,1,icenter))
           end do
         end do
+      end do
 !! the two halves of the product can differ in the last digit !!
+      do icenter=1,nat
         do mu=1,ndim
           do nu=1,mu-1
             sat(nu,mu,icenter)=sat(mu,nu,icenter)
           end do
         end do
       end do
-      deallocate(wblk,scr)
+      deallocate(wblk,fblk,scr)
 
 !! the atomic weights add up to 1 at every point, so the atomic overlap !!
 !! matrices must add up to the analytic overlap S: the largest          !!
