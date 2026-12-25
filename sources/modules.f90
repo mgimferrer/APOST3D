@@ -666,10 +666,11 @@
 !! directions, each with qg_nin Gauss-Legendre points inside the inner
 !! sphere and qg_nout shared out over the stretches of the ray inside the
 !! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x). A basin
-!! whose |L(A)| is above qg_ltol gets more grids of turned rays for its
-!! part beyond the inner sphere, combined with the smallest weights (sum
-!! 1) that make L(A) zero: qg_nmin grids, and one more at a time, up to
-!! qg_ngrid, while the sum of the squared weights is above qg_cwmax
+!! whose |L(A)| is above qg_ltol (set by the preset) gets more grids of
+!! turned rays for its part beyond the inner sphere, combined with the
+!! smallest weights (sum 1) that make L(A) zero: qg_nmin grids, and one
+!! more at a time, up to qg_ngrid, while the sum of the squared weights is
+!! above qg_cwmax
 !! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
 !!               atom after atom, for grid_setup
 !! qg_npts    -> (natoms) points of each atom
@@ -808,7 +809,9 @@
 !! nang_in); prints the choice, then builds the grid via quad(). QTAIM   !!
 !! takes the sizes of its basin grid (qtaim_mod): those of the PRESET   !!
 !! (DEFAULT 590 rays and 40 + 40 points per ray, LARGE 2030 and 40 + 40, !!
-!! VERYLARGE 5810 and 80 + 80; provisional values), overridden by        !!
+!! VERYLARGE 5810 and 80 + 80) and the |L(A)| above which the grids of   !!
+!! a basin are combined (1e-3, 2e-4 for LARGE and VERYLARGE: below it    !!
+!! the charge error follows L(A), whatever the rays), overridden by      !!
 !! ANGULAR (rays) and RADIAL (points per ray, half of them inside the    !!
 !! beta-sphere); only the angular part (the rays) comes from quad().     !!
 !! arguments:                                                            !!
@@ -819,7 +822,7 @@
 !! ********************************************************************* !!
    SUBROUTINE build_integration_grid(ienpart, ipolar, iqtaim)
    use output_mod, only: print_value
-   use qtaim_mod, only: qg_nang, qg_nin, qg_nout
+   use qtaim_mod, only: qg_nang, qg_nin, qg_nout, qg_ltol
    character(len=12) :: cr0
    common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
 
@@ -848,14 +851,17 @@
        qg_nang=2030
        qg_nin=40
        qg_nout=40
+       qg_ltol=2.0d-4
      case('VERYLARGE')
        qg_nang=5810
        qg_nin=80
        qg_nout=80
+       qg_ltol=2.0d-4
      case default
        qg_nang=590
        qg_nin=40
        qg_nout=40
+       qg_ltol=1.0d-3
      end select
      if(nang_in.gt.0) qg_nang=nang_in
      if(nrad_in.gt.0) then

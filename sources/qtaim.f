@@ -881,7 +881,10 @@
 !! The two attractors joined by each bond critical point: the ends of the
 !! two gradient paths that leave the bond point along the eigenvector of
 !! its positive Hessian eigenvalue (the bond direction), traced from
-!! 0.02 bohr on either side (gp_trace). A path ending on a maximum that
+!! 0.02 bohr on either side (gp_trace). The sign of an eigenvector is
+!! arbitrary (it depends on the LAPACK library and the processor), so it is
+!! fixed here: otherwise two non-nuclear attractors of one bond point would
+!! be found, and printed, in either order. A path ending on a maximum that
 !! is no known attractor has found a non-nuclear attractor, which is
 !! located (cp_newton) and added. The paths run in parallel over the
 !! bond points, their ends are then taken in the order of the bond
@@ -897,6 +900,9 @@
       implicit none
 !! start of each path, along the bond direction (bohr) !!
       double precision, parameter :: dstart=0.02d0
+!! the bond direction points to the side of this vector, which lies on no
+!! symmetry element of a molecule along the axes
+      double precision, parameter :: side(3)=(/0.531d0,0.647d0,0.547d0/)
       double precision, allocatable :: work(:),xe(:,:,:),sl(:,:)
       integer, allocatable :: ie(:,:),is(:,:)
       double precision :: xn(3),xs(3),rho,g(3),h(3,3),b(3),u(3,3)
@@ -918,6 +924,7 @@
         if(all(cp_ends(:,i).ne.0)) cycle
         call rho_at_point(cp_xyz(:,i),2,rho,g,h,work)
         call sym3_eig(h,b,u)
+        if(dot_product(u(:,3),side).lt.0.0d0) u(:,3)=-u(:,3)
         do k=1,2
           xs=cp_xyz(:,i)+dble(3-2*k)*dstart*u(:,3)
           call gp_trace(xs,xe(:,k,i),ie(k,i),is(k,i),nstep,sl(k,i),
@@ -2449,13 +2456,13 @@
 !! The surface radius is not a smooth function of the direction (ridges,
 !! fins), so the charge of a basin scatters with the grid, and over
 !! rotations of the grid its error is proportional to L(A). A basin with
-!! |L(A)| above qg_ltol is therefore integrated beyond the inner sphere
-!! on more grids, turned by grid_rotation, combined with the smallest
-!! weights that make L(A) zero (qg_combine): about ten times smaller
-!! charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). When the L(A)
-!! of the grids lie on one side of zero, close together, the weights are
-!! large with both signs and multiply the noise of the grids. So grids
-!! are added, from qg_nmin up to qg_ngrid, until the sum of the squared
+!! |L(A)| above qg_ltol (from the PRESET) is therefore integrated beyond
+!! the inner sphere on more grids, turned by grid_rotation, combined with
+!! the smallest weights that make L(A) zero (qg_combine): about ten times
+!! smaller charge errors (SF6, PdCl4 2-, Mn2(CO)10 against AIMAll). When
+!! the L(A) of the grids lie on one side of zero, close together, the
+!! weights are large with both signs and multiply the noise of the grids.
+!! So grids are added, from qg_nmin up to qg_ngrid, until the sum of the squared
 !! weights is at most qg_cwmax (0.5: the noise of the mean of two grids).
 !! Chosen on 501 molecules against AIMAll: every charge within 1e-2, for
 !! 14 % more grids of rays than with 3 grids for every such basin. Its
