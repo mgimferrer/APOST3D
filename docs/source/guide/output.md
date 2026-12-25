@@ -69,13 +69,13 @@ Written into the working directory, depending on the keywords:
 |---|---|---|
 | `<jobname>.apost.json` | every run | Machine-readable results, for programs such as the APOST3Dview visualizer ([Results file](../developer/json-output.md)) |
 | `<jobname>-OSLOs.fchk` (and `<jobname>-OSLOs-preortho.fchk` with `PRINT_NONORTHO`) | `OSLO` | OSLOs as orbitals ([Visualizing orbitals](visualization.md)) |
-| `<jobname>-EOS-EFOs.fchk` | `EOS` | Effective fragment orbitals as orbitals |
-| `<jobname>-GEOS-EFOs.fchk` | `GEOS` | Paired and unpaired effective fragment orbitals |
+| `<jobname>-EOS-EFOs.fchk` | `EOS` (not with `AIMALL-INT`) | Effective fragment orbitals as orbitals |
+| `<jobname>-GEOS-EFOs.fchk` | `GEOS` (not with `AIMALL-INT`) | Paired and unpaired effective fragment orbitals |
 | `<jobname>-EOS-EFOs-unweighted.fchk`, `<jobname>-GEOS-EFOs-unweighted.fchk` | `EOS`, `GEOS` with `BECKE`, `BECKE-RHO` or `TFVC` | The same orbitals before the multiplication by the fragment's weight, for [APOST3Dview](https://github.com/mgimferrer/APOST3Dview), which applies the weight itself ([The unweighted files](visualization.md#the-unweighted-files)) |
 | `<jobname>_<scheme>..._<i>.cube` | `CUBE` | One cube file per selected effective orbital |
 | `<jobname><ext>.files`, `<jobname><ext>_<El><n>.int` | `DOINT` | Atomic overlap matrices in the MO basis, one `.int` file per atom, and the list of files |
 
 In the `DOINT` file names, `<ext>` is `fuz` (TFVC and Becke), `hir`
-(Hirshfeld), `ihi` (iterative Hirshfeld), `mul` (Mulliken) or `low`
-(Löwdin, Löwdin-Davidson, NAO), and `<El><n>` is the element symbol and
+(Hirshfeld), `ihi` (iterative Hirshfeld), `aim` (`QTAIM`, `AIMALL-INT`),
+`mul` (Mulliken) or `low` (Löwdin, Löwdin-Davidson, NAO), and `<El><n>` is the element symbol and
 atom number: e.g. `waterfuz_O1.int`.

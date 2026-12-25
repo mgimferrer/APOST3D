@@ -25,7 +25,7 @@
        subroutine quad(Nrad0,Npoints)
        use integration_grid
        implicit double precision(a-h,o-z)
-       double precision x(1000),y(1000),z(1000)
+       double precision x(maxang),y(maxang),z(maxang)
 
        r=rr00
 
@@ -62,6 +62,19 @@
        if(npoints.eq.590)   CALL LD0590(X,Y,Z,W,N)
        if(npoints.eq.770)   CALL LD0770(X,Y,Z,W,N)
        if(npoints.eq.974)   CALL LD0974(X,Y,Z,W,N)
+       if(npoints.eq.1202)  CALL LD1202(X,Y,Z,W,N)
+       if(npoints.eq.1454)  CALL LD1454(X,Y,Z,W,N)
+       if(npoints.eq.1730)  CALL LD1730(X,Y,Z,W,N)
+       if(npoints.eq.2030)  CALL LD2030(X,Y,Z,W,N)
+       if(npoints.eq.2354)  CALL LD2354(X,Y,Z,W,N)
+       if(npoints.eq.2702)  CALL LD2702(X,Y,Z,W,N)
+       if(npoints.eq.3074)  CALL LD3074(X,Y,Z,W,N)
+       if(npoints.eq.3470)  CALL LD3470(X,Y,Z,W,N)
+       if(npoints.eq.3890)  CALL LD3890(X,Y,Z,W,N)
+       if(npoints.eq.4334)  CALL LD4334(X,Y,Z,W,N)
+       if(npoints.eq.4802)  CALL LD4802(X,Y,Z,W,N)
+       if(npoints.eq.5294)  CALL LD5294(X,Y,Z,W,N)
+       if(npoints.eq.5810)  CALL LD5810(X,Y,Z,W,N)
 
        do iang=1,npoints
          xx=x(iang)

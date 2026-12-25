@@ -18,6 +18,10 @@ There are two families:
   needed, so they are fast, but the results depend on the basis set, and
   become meaningless for large basis sets with diffuse functions.
 
+**QTAIM** atoms are real-space atoms with sharp borders: Bader's basins
+of the electron density, where every point belongs to one atom. They
+have their own page, [QTAIM atoms](qtaim.md).
+
 All analyses are written in terms of atomic overlap matrices, so the same
 code serves both families. The table at the end shows which combinations
 are possible.
@@ -127,17 +131,19 @@ set or is not an NAO file (another NBO matrix).
 
 ## Which analyses work with which scheme
 
-| Analysis | Real space | Hilbert space |
-|---|---|---|
-| [Population analysis](../methods/population.md) | yes | yes |
-| [EFFAO, UEFFAO](../methods/effao.md) | yes | yes |
-| [EFFAO-U](../methods/effao.md) | yes | no |
-| [EOS](../methods/eos.md) | yes | yes |
-| [GEOS](../methods/geos.md) | yes | no |
-| [OSLO](../methods/oslo.md) | yes | only for the fragment populations, in `# OSLO` |
-| [SPIN](../methods/spin.md) | yes | yes |
-| [ENPART](../methods/enpart.md) | yes | no |
-| [POLAR](../methods/polar.md) | yes | no |
+| Analysis | Real space | Hilbert space | `QTAIM` | `AIMALL-INT` |
+|---|---|---|---|---|
+| [Population analysis](../methods/population.md) | yes | yes | yes | yes |
+| [EFFAO, UEFFAO](../methods/effao.md) | yes | yes | yes | yes |
+| [EFFAO-U](../methods/effao.md) | yes | no | yes | yes |
+| [EOS](../methods/eos.md) | yes | yes | yes | yes |
+| [GEOS](../methods/geos.md) | yes | no | yes | yes |
+| [OSLO](../methods/oslo.md) | yes | only for the fragment populations, in `# OSLO` | yes | no |
+| [SPIN](../methods/spin.md) | yes | yes | yes | yes |
+| [ENPART](../methods/enpart.md) | yes | no | no | no |
+| [POLAR](../methods/polar.md) | yes | no | not yet | no |
+
+`AIMALL-INT` reads single determinants only.
 
 ## Which one to use
 
@@ -147,3 +153,6 @@ the methods were developed and tested with. When a result is a close call
 (a low reliability index in EOS, a small Δ-FOLI in OSLO), repeating the
 analysis with a second, different scheme (e.g. `NAO-BASIS`, or `HIRSH-IT`)
 tells whether the conclusion depends on the definition of the atom.
+`QTAIM` is that second scheme when the question is about Bader's atoms
+themselves (charges, bond critical points, comparisons with AIMAll
+results), at a much higher cost.

@@ -17,8 +17,8 @@
 !!   ao_to_mo_grid_t -- same, plus returns the MO-major transpose          !!
 !! Atomic-orbital overlap integration (runs by default for every           !!
 !! calculation that isn't Hilbert-space Mulliken/Lowdin/NAO):              !!
-!!   numint_sat      -- per-atom AO overlap matrix (sat), three mutually   !!
-!!                       exclusive integration schemes (iallpo/iqtaim)     !!
+!!   numint_sat      -- per-atom AO overlap matrix (sat), each atom on its !!
+!!                       own grid or on all of them (iallpo)               !!
 !! Hirshfeld/Hirshfeld-Iterative promolecular density support:             !!
 !!   spline          -- cubic-spline second-derivative setup for a         !!
 !!                       tabulated free-atom radial density profile,       !!
@@ -39,7 +39,9 @@
 !!   density at every grid point, and the becke/tfvc (or hirshfeld)      !!
 !!   atomic weight of every grid point for every atom. called once per   !!
 !!   iteration, right after build_integration_grid(); feeds numint_sat,  !!
-!!   numint_one and numint_two.                                          !!
+!!   numint_one and numint_two. QTAIM: the points and weights of the     !!
+!!   basin grid (qtaim_grid), every point all its own atom's (omp = 1,   !!
+!!   omp2 = 1 for its atom, 0 for the others).                           !!
 !! arguments:                                                            !!
 !!   ndim      (in)  -- number of basis functions (leading dim of chp)   !!
 !!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
@@ -51,8 +53,7 @@
 !!   chp       (out) -- value of each basis function at each grid point  !!
 !!   rho       (out) -- electron density at each grid point              !!
 !!   pcoord    (out) -- xyz coordinates of each grid point               !!
-!!   ibaspoint (--)   -- qtaim basin assignment; unused here, the qtaim  !!
-!!                       grid-building block below is disabled           !!
+!!   ibaspoint (--)   -- unused                                          !!
 !!   iiter     (in)  -- scf iteration counter, only read by the          !!
 !!                       hirshfeld-iterative (ihirsh=2) branch           !!
 !! author: PSalse, ERaco, MGimf                                          !!
@@ -61,6 +62,7 @@
       use basis_set, only: coord
       use ao_matrices
       use integration_grid
+      use qtaim_mod, only: qg_p, qg_w
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       integer, intent(in) :: ndim,itotps,nat0
@@ -78,34 +80,49 @@
       ibcp   = Iopt(14)
       iqtaim = Iopt(16)
 
-      if(iqtaim.eq.1) iallpo=1
       iatps=Nang*NRad
+!! the atom blocks of this grid (ipt0), used by every later integration !!
+      call set_atom_blocks(nat)
+      if(ipt0(nat+1).ne.itotps) call apost_stop('prenumint: grid '//
+     +  'arrays of another size')
 
-!! building pcoords !!
-      ifut=1
-      do icenter=1,nat
-        do k=1,nrad 
-          do i=1,nang 
-            thx=th(i)
-            fix=ph(i)
-            rr=xr(k)
-            xabs0=rr*dsin(thx)*dcos(fix)
-            yabs0=rr*dsin(thx)*dsin(fix)
-            zabs0=rr*dcos(thx)
-            xabs=dcos(phb)*xabs0+dsin(phb)*yabs0
-            yabs=-dcos(pha)*dsin(phb)*xabs0+dcos(pha)*dcos(phb)*yabs0+dsin(pha)*zabs0
-            zabs=dsin(pha)*dsin(phb)*xabs0-dsin(pha)*dcos(phb)*yabs0+dcos(pha)*zabs0
-            xx0=xabs+coord(1,icenter)
-            yy0=yabs+coord(2,icenter)
-            zz0=zabs+coord(3,icenter)
-            pcoord(ifut,1)=xx0
-            pcoord(ifut,2)=yy0
-            pcoord(ifut,3)=zz0
-            ifut=ifut+1
+!! building pcoords: QTAIM takes the points and weights of its basin !!
+!! grid (qtaim_grid), the other definitions the atom-centered grid     !!
+      if(iqtaim.eq.1) then
+        if(.not.allocated(qg_p)) call apost_stop('prenumint: no QTAIM '//
+     +    'basin grid')
+        do ifut=1,itotps
+          pcoord(ifut,1)=qg_p(1,ifut)
+          pcoord(ifut,2)=qg_p(2,ifut)
+          pcoord(ifut,3)=qg_p(3,ifut)
+          wp(ifut)=qg_w(ifut)
+        end do
+      else
+        ifut=1
+        do icenter=1,nat
+          do k=1,nrad 
+            do i=1,nang 
+              thx=th(i)
+              fix=ph(i)
+              rr=xr(k)
+              xabs0=rr*dsin(thx)*dcos(fix)
+              yabs0=rr*dsin(thx)*dsin(fix)
+              zabs0=rr*dcos(thx)
+              xabs=dcos(phb)*xabs0+dsin(phb)*yabs0
+              yabs=-dcos(pha)*dsin(phb)*xabs0+dcos(pha)*dcos(phb)*yabs0+dsin(pha)*zabs0
+              zabs=dsin(pha)*dsin(phb)*xabs0-dsin(pha)*dcos(phb)*yabs0+dcos(pha)*zabs0
+              xx0=xabs+coord(1,icenter)
+              yy0=yabs+coord(2,icenter)
+              zz0=zabs+coord(3,icenter)
+              pcoord(ifut,1)=xx0
+              pcoord(ifut,2)=yy0
+              pcoord(ifut,3)=zz0
+              ifut=ifut+1
+            enddo
           enddo
         enddo
-      enddo
-      call rpoints(wp)
+        call rpoints(wp)
+      end if
       call fpoints(chp,pcoord)
 
 !! building rho: parallel over grid points: each ifut only reads the    !!
@@ -124,6 +141,20 @@
       end do
 !$OMP END PARALLEL DO
 
+!! QTAIM: every point of an atom's basin grid is all that atom's !!
+      if(iqtaim.eq.1) then
+        do icenter=1,nat
+          do ifut=ipt0(icenter)+1,ipt0(icenter+1)
+            omp(ifut)=1.0d0
+            do jcenter=1,nat
+              omp2(ifut,jcenter)=0.0d0
+            end do
+            omp2(ifut,icenter)=1.0d0
+          end do
+        end do
+        return
+      end if
+
 !! building aim weights for all gridpoints, parallel over (icenter,k).   !!
 !! ifut is computed from icenter/k (a serial "ifut=ifut+1" isn't safe    !!
 !! split across threads); each iteration writes only its own             !!
@@ -139,7 +170,7 @@
           do jcenter=1,nat
             if(ihirsh.ne.0) then
               omp2(ifut,jcenter)=wathirsh(jcenter,xx0,yy0,zz0)
-            else if (iqtaim.ne.1)then
+            else
               omp2(ifut,jcenter)=wat(jcenter,xx0,yy0,zz0)
             end if
           end do
@@ -150,11 +181,6 @@
       if(ihirsh.eq.2) then
         call wathirshit3(rho,iatps,wp,omp2,nat0,iiter)
       end if
-
-!! QTAIM basin assignment/Laplacian integration is not available in this !!
-!! version (QTAIM is hard-disabled, main.f:218) -- the block that used   !!
-!! to build ibaspoint and integrate the Laplacian here was removed       !!
-!! To implement it properly, we can get from older versions... a TODO.   !!
 
       return
       end
@@ -263,10 +289,9 @@
       use integration_grid
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
-      dimension chp(nrad*nang*natoms,nbasis),pcoord(nrad*nang*natoms,3)
+      dimension chp(ipt0(natoms+1),nbasis),pcoord(ipt0(natoms+1),3)
 
-      iatps=nrad*nang
-      itotps=iatps*natoms
+      itotps=ipt0(natoms+1)
 
 !! parallel over grid points: each irun only reads shared, read-only     !!
 !! basis-set data and its own pcoord(irun,:), and writes only its own    !!
@@ -408,9 +433,9 @@
 !!   for every calculation that does not request mulliken/lowdin/nao     !!
 !!   analysis (see main.f, "integrate atomic overlap by default") --     !!
 !!   ENPART, EOS, OSLO, bond orders and populations all consume sat.     !!
-!!   three mutually-exclusive integration schemes, selected by iallpo/   !!
-!!   iqtaim (from iopt): same-center only (iallpo=0), full multi-center  !!
-!!   (iallpo=1), and qtaim-basin (iqtaim=1).                             !!
+!!   two integration schemes, selected by iallpo (from iopt): each atom  !!
+!!   on its own grid (iallpo=0) or on the grids of all atoms (iallpo=1). !!
+!!   QTAIM takes the first: its basin grids hold each atom's points only.!!
 !! arguments:                                                            !!
 !!   ndim      (in)  -- number of basis functions (leading dim of sat)   !!
 !!   itotps    (in)  -- total number of grid points (nat*iatps)          !!
@@ -420,8 +445,7 @@
 !!   omp2      (in)  -- becke/tfvc (or hirshfeld) weight of each point   !!
 !!                       for every atom                                  !!
 !!   chp       (in)  -- value of each basis function at each grid point  !!
-!!   ibaspoint (in)  -- qtaim basin assignment per grid point (qtaim     !!
-!!                       branch only)                                    !!
+!!   ibaspoint (--)  -- unused                                           !!
 !!   sat       (out) -- per-atom atomic-orbital overlap matrix           !!
 !! author: PSalse                                                        !!
 !! ********************************************************************* !!
@@ -445,13 +469,8 @@
       iallpo = iopt(7)
       ieffao = iopt(12)
       icube  = iopt(13)
-      iqtaim = iopt(16)
 
-      iatps=nrad*nang
 
-      if(iqtaim.eq.1) iallpo=1
-
-!! computing atomic orbital overlap !!
       do mu=1,ndim
         do nu=1,ndim
           do icenter=1,nat
@@ -470,7 +489,7 @@
           do mu=1,ndim
             do nu=1,mu
               x=ZERO
-              do ifut=iatps*(icenter-1)+1,iatps*icenter
+              do ifut=ipt0(icenter)+1,ipt0(icenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)
               end do
               sat(mu,nu,icenter)=x
@@ -481,7 +500,7 @@
 !$OMP END PARALLEL DO
       end if
 
-      if(iallpo.eq.1.and.iqtaim.eq.0) then
+      if(iallpo.eq.1) then
 
 !! same reasoning as above -- each triple writes only its own sat entry !!
 !$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,mu,nu,jcenter,jfut,x)
@@ -490,7 +509,7 @@
             do nu=1, mu
               x=0.d0
               do jcenter=1,nat
-                do jfut=iatps*(jcenter-1)+1,iatps*jcenter
+                do jfut=ipt0(jcenter)+1,ipt0(jcenter+1)
                   x=x+wp(jfut)*chp(jfut,mu)*chp(jfut,nu)*omp(jfut)*omp2(jfut,icenter)
                 end do
               end do
@@ -499,23 +518,7 @@
           end do
         end do
 !$OMP END PARALLEL DO
-
-      else if (iqtaim.eq.1) then
-
-        do jcenter=1,nat
-          do jfut=iatps*(jcenter-1)+1,iatps*jcenter
-            icenter=ibaspoint(jfut)
-            if(icenter.ne.0)then 
-              x3=wp(jfut)*omp(jfut)
-              do mu=1,ndim
-                do nu=1, mu 
-                  sat(mu,nu,icenter)=sat(mu,nu,icenter)+chp(jfut,mu)*chp(jfut,nu)*x3
-                end do
-              end do
-            end if
-          end do
-        end do
-      end if 
+      end if
 
       do mu=1,ndim
         do nu=1,mu 

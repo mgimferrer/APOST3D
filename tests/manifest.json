@@ -4067,6 +4067,197 @@
       ]
     },
     {
+      "name": "H2O-ANGULAR-5810",
+      "description": "Water, RKS SVWN/cc-pVDZ (the H2O-DOINT file) — TFVC populations on the largest Lebedev-Laikov angular grid, 40 × 5810.",
+      "tags": [
+        "dft",
+        "tfvc",
+        "rks",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Angular points",
+          "pattern": "Angular points\\s*:\\s*(\\d+)",
+          "ref": 5810,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "O TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.176119,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.5881,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+O\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.665645,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-ANGULAR-1000",
+      "description": "Water (the H2O-DOINT file) with ANGULAR 1000 in # GRID, not a Lebedev-Laikov grid: the run must stop while reading the input and list the 32 allowed values.",
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Bad value named",
+          "type": "present",
+          "pattern": "ANGULAR 1000 is not a Lebedev-Laikov grid"
+        },
+        {
+          "label": "Largest grid listed",
+          "type": "present",
+          "pattern": "4802 5294 5810"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid angular grid"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-RADIAL-ODD",
+      "description": "Water (the H2O-DOINT file), QTAIM with RADIAL 81 in # GRID: with QTAIM, RADIAL is the number of points per ray, half inside the beta-sphere and half in the rest of the basin, so it must be even and at least 12. The run must stop while reading the input.",
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "GRID/RADIAL"
+      ],
+      "checks": [
+        {
+          "label": "Bad value named",
+          "type": "present",
+          "pattern": "RADIAL 81 must be even and at least 12 with QTAIM"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid radial grid"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-TFVC-PRESET",
+      "description": "Water (the H2O-DOINT file), TFVC with PRESET LARGE in # GRID: grid presets exist only for QTAIM so far. The run must stop while reading the input.",
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Reason named",
+          "type": "present",
+          "pattern": "PRESET is only available with QTAIM"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid grid preset"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-PRESET-BAD",
+      "description": "Water (the H2O-DOINT file), QTAIM with PRESET HUGE in # GRID, not a preset: the run must stop while reading the input and list DEFAULT, LARGE and VERYLARGE.",
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Bad value named",
+          "type": "present",
+          "pattern": "PRESET HUGE is not a grid preset"
+        },
+        {
+          "label": "Presets listed",
+          "type": "present",
+          "pattern": "DEFAULT, LARGE or VERYLARGE"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid grid preset"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
       "name": "NaBH3--UHF-DOINT",
       "description": "NaBH3-, UHF, Mulliken atoms: DOINT for an unrestricted wavefunction (alpha and beta blocks, whole matrices for Mulliken).",
       "tags": [
@@ -6337,6 +6528,685 @@
           "blocks": [
             "ECP Matrix"
           ]
+        }
+      ]
+    },
+    {
+      "name": "LiH-35-CAS22-AIMALL-INT",
+      "description": "LiH, CASSCF(2,2) (the LiH-35-CAS22 file) with AIMALL-INT: the .int files of AIMAll hold the atomic overlap matrices of the occupied orbitals of a single determinant, so a correlated wavefunction must stop before any .int file is read.",
+      "tags": [
+        "casscf",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT reads single-determinant wavefunctions only"
+        },
+        {
+          "label": "No .int file read",
+          "type": "absent",
+          "pattern": "AIMAll \\.int files"
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-DENS2-AIMALL-INT",
+      "description": "Water, RMP2/cc-pVDZ from Gaussian 16 (the H2O-MP2-DENS2 file), AIMALL-INT with DENS 2: the .int files hold the SCF orbitals, so the MP2 density must stop before any .int file is read.",
+      "tags": [
+        "h2o",
+        "rmp2",
+        "dens",
+        "gaussian",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT",
+        "DENS"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT needs DENS 1: the \\.int files hold the SCF orbitals"
+        },
+        {
+          "label": "No .int file read",
+          "type": "absent",
+          "pattern": "AIMAll \\.int files"
+        }
+      ]
+    },
+    {
+      "name": "H2O-AIMALL-INT-NOFILES",
+      "description": "Water (the H2O-DOINT file), AIMALL-INT without the H2O-AIMALL-INT-NOFILES_atomicfiles folder that AIMAll writes: the run must stop naming the first missing .int file.",
+      "tags": [
+        "h2o",
+        "expected-stop",
+        "aimall-int"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "AIMALL-INT"
+      ],
+      "checks": [
+        {
+          "label": "Missing file named",
+          "type": "present",
+          "pattern": "AIMALL-INT: no file H2O-AIMALL-INT-NOFILES_atomicfiles/o1\\.int"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP AIMALL-INT: \\.int file missing"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-EOS",
+      "orbital_reference": true,
+      "description": "Water, RKS (the H2O-DOINT file), QTAIM: critical points, basin grid and its integration quality, EOS with three fragments (O -2, H +1, H +1), DOINT .int files whose sum is the identity. No unweighted EFO file with QTAIM, the output says why.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "eos",
+        "effao",
+        "fragments",
+        "doint"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "EOS",
+        "DOFRAGS",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Bond critical points",
+          "pattern": "Bond critical points\\s*:\\s*(\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "O QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.204387,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "One .int file per atom",
+          "type": "files",
+          "glob": "*.int",
+          "count": 3
+        },
+        {
+          "label": "Largest deviation of the summed overlaps from the identity",
+          "pattern": "Sum of the overlaps, largest deviation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 7e-06,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "No unweighted EFO file",
+          "type": "files",
+          "glob": "*unweighted*",
+          "count": 0
+        },
+        {
+          "label": "Unweighted EFO file: not written, note",
+          "type": "present",
+          "pattern": "Unweighted EFO file \\(\\.fchk\\)\\s*:\\s*not written with QTAIM"
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-QTAIM-GEOS-OSLO",
+      "description": "Fluoromethane, RKS (the CH3F file), QTAIM: the C basin has |L(A)| above 1e-3 and is integrated on combined grids. GEOS and OSLO with fragments F / CH3, both F -1 and CH3 +1.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "geos",
+        "oslo",
+        "effao",
+        "fragments"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "GEOS",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "C basin on combined grids",
+          "type": "present",
+          "pattern": "Basins with \\|L\\(A\\)\\| above 1\\.0E-03"
+        },
+        {
+          "label": "C QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.595304,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "C-F bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.864686,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "F GEOS oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 GEOS oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "F OSLO oxidation state",
+          "section": "\\(OSLO\\)[\\s\\S]*FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 OSLO oxidation state",
+          "section": "\\(OSLO\\)[\\s\\S]*FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "No unweighted EFO file",
+          "type": "files",
+          "glob": "*unweighted*",
+          "count": 0
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "H2O-T-B3LYP-QTAIM",
+      "description": "Water triplet, UKS B3LYP (the H2O-T-B3LYP file), QTAIM: spin populations, local spin and unrestricted EOS with fragments O / H2.",
+      "tags": [
+        "dft",
+        "uks",
+        "qtaim",
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "SPIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "O QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.481117,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "O spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.180638,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H2 oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "HI-ECP-G16-QTAIM",
+      "description": "HI, RHF/def2-SVP with an ECP on I from Gaussian 16 (the HI-ECP-G16 file), QTAIM: the I core density from the stored table shapes the basins, and the charges count the core electrons in the basins where they lie.",
+      "tags": [
+        "hf",
+        "rhf",
+        "qtaim",
+        "ecp",
+        "gaussian"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "I QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.15382,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "H-I bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.184017,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "ECP core electrons outside I",
+          "pattern": "ECP core electrons outside I2\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "Core electrons counted where they lie",
+          "type": "present",
+          "pattern": "The charges count the ECP core electrons in the basins where they lie"
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "LiH-35-CAS22-QTAIM",
+      "description": "LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM.",
+      "tags": [
+        "casscf",
+        "pyscf",
+        "dm",
+        "qtaim",
+        "spin"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-35-CAS22-QTAIM.dm1",
+        "LiH-35-CAS22-QTAIM.dm2"
+      ],
+      "keywords": [
+        "QTAIM",
+        "SPIN",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Li QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.195437,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Li-H delocalization index",
+          "section": "EXCHANGE-CORRELATION BOND ORDER MATRIX",
+          "pattern": "1\\s+Li\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.332812,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Total unpaired electrons N_D",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 1.401839,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "B2H6-QTAIM",
+      "description": "Diborane, PBE0-D3BJ/def2-TZVP from Gaussian 16, QTAIM at 170 rays: two B-H-B bridges close one ring critical point (B1 H3 B2 H4), written to the results file with the bond critical points. The basins of B and of the bridging H are integrated on combined grids: 3 are enough for B, H needs 5 before the sum of the squared weights is at most 0.5.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "gaussian",
+        "grid"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Bond critical points",
+          "pattern": "Bond critical points\\s*:\\s*(\\d+)",
+          "ref": 8.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "Ring critical points",
+          "pattern": "Ring critical points\\s*:\\s*(\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "Cage critical points",
+          "pattern": "Cage critical points\\s*:\\s*(\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "Ring through the bridges",
+          "type": "present",
+          "pattern": "Ring\\s+1\\s+\\S+\\s+\\S+\\s+B1 H3 B2 H4"
+        },
+        {
+          "label": "Grids combined for B1",
+          "section": "Basins with \\|L\\(A\\)\\| above",
+          "pattern": "B1\\s+(\\d+)\\s",
+          "ref": 3.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "Grids combined for H3",
+          "section": "Basins with \\|L\\(A\\)\\| above",
+          "pattern": "H3\\s+(\\d+)\\s",
+          "ref": 5.0,
+          "tol_abs": 0.0
+        },
+        {
+          "label": "B QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+B\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.788689,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "rho at the bridging B-H bond critical point",
+          "section": "BOND CRITICAL POINTS",
+          "pattern": "B1\\s+-\\s+H3\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.125035,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "Li2-QTAIM-NNA",
+      "description": "Li2, RHF/6-311+G(d) at 2.673 A from Gaussian 16: the density has a maximum between the nuclei (a non-nuclear attractor), not supported yet. The run must stop after naming it.",
+      "tags": [
+        "hf",
+        "rhf",
+        "qtaim",
+        "gaussian",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Non-nuclear attractor named",
+          "type": "present",
+          "pattern": "Non-nuclear attractor at .* bohr, density"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Density maxima do not match the nuclei"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "B2-QTAIM-NNA",
+      "description": "Triplet B2, UPBE0/def2-SVP at 1.63 A from pySCF (utils/apost3d.py): two flat non-nuclear attractors 0.30 bohr apart, on either side of the bond midpoint, so only the gradient paths from the bond point between them find them. The run must stop after naming both.",
+      "tags": [
+        "dft",
+        "uks",
+        "qtaim",
+        "pyscf",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Attractor on one side named",
+          "type": "present",
+          "pattern": "Non-nuclear attractor at .*  0\\.15205\\) bohr, density"
+        },
+        {
+          "label": "Attractor on the other side named",
+          "type": "present",
+          "pattern": "Non-nuclear attractor at .* -0\\.15205\\) bohr, density"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Density maxima do not match the nuclei"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-ENPART",
+      "description": "Water (the H2O-DOINT file), QTAIM with ENPART: an energy partition on the basins is not available. The run must stop before any grid is built.",
+      "tags": [
+        "h2o",
+        "qtaim",
+        "enpart",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "ENPART"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Cant do ENPART with QTAIM"
+        },
+        {
+          "label": "No basins",
+          "type": "absent",
+          "pattern": "QTAIM ATOMIC BASINS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-CUBE",
+      "description": "Water (the H2O-DOINT file), QTAIM with EOS and CUBE: no cube files with QTAIM. The run must stop before any grid is built.",
+      "tags": [
+        "h2o",
+        "qtaim",
+        "cube",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "CUBE"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Cant do CUBE with QTAIM"
+        },
+        {
+          "label": "No basins",
+          "type": "absent",
+          "pattern": "QTAIM ATOMIC BASINS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-POLAR",
+      "description": "Water (the H2O-DOINT file), QTAIM with POLAR: the atomic dipoles on QTAIM basins are not yet checked against AIMAll's. The run must stop before any grid is built.",
+      "tags": [
+        "h2o",
+        "qtaim",
+        "polar",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "POLAR"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Cant do POLAR with QTAIM"
+        },
+        {
+          "label": "No basins",
+          "type": "absent",
+          "pattern": "QTAIM ATOMIC BASINS"
         }
       ]
     }

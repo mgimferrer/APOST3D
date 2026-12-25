@@ -2649,7 +2649,6 @@
       character*17 clab
 
       ifield=iopt(47)
-      iatps=nang*nrad
       if(iaccur.eq.0) then
         iw=12
         ndec=6
@@ -2667,7 +2666,7 @@
         y=ZERO
         z=ZERO
         pop=ZERO
-        do ip=iatps*(iat-1)+1,iatps*iat
+        do ip=ipt0(iat)+1,ipt0(iat+1)
           x=x+wp(ip)*omp2(ip,iat)*rho(ip)*pcoord(ip,1)
           y=y+wp(ip)*omp2(ip,iat)*rho(ip)*pcoord(ip,2)
           z=z+wp(ip)*omp2(ip,iat)*rho(ip)*pcoord(ip,3)

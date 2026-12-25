@@ -593,17 +593,139 @@
 
 !! ***** !!
 
+!! ----------------------------------------------------------------------
+!! module: qtaim_mod
+!! The electron density written as a sum of squares,
+!! rho(r) = sum_k rho_occ(k) phi_k(r)^2 with phi_k = sum_mu rho_vec(mu,k)
+!! chi_mu, from the eigenvectors of the density matrix P (any density in
+!! p: SCF, total UHF/UKS, correlated). Built once by rho_factor_setup
+!! (qtaim.f), read by every density evaluation of QTAIM (rho_at_point).
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE qtaim_mod
+   IMPLICIT NONE
+!! nrho_vec  -> number of eigenvectors of P kept
+!! rho_vec   -> (nbasis,nrho_vec) their AO coefficients
+!! rho_occ   -> (nrho_vec) their eigenvalues
+!! rho_vt    -> (nrho_vec,nbasis) rho_vec transposed, for the density and
+!!              gradient evaluations (one basis function at a time)
+   INTEGER :: nrho_vec=0
+   DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:), rho_vt(:,:)
+!! Core densities of the ECP atoms (rho_core_setup), added to the valence
+!! density by rho_at_point: ln(rho_core) at core_npt points uniform in
+!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
+!! ncore_atoms -> number of ECP atoms
+!! core_atom   -> (ncore_atoms) their atom numbers
+!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
+!!                tail decay rate
+!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
+   INTEGER, PARAMETER :: core_npt=300
+   INTEGER :: ncore_atoms=0
+   INTEGER, ALLOCATABLE :: core_atom(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
+!! Critical points of the density (cp_search)
+!! ncp       -> number found
+!! cp_xyz    -> (3,ncp) positions (bohr)
+!! cp_sig    -> (ncp) signature: -3 attractor, -1 bond, +1 ring, +3 cage,
+!!              0 degenerate (a Hessian eigenvalue below 1e-8)
+!! cp_atom   -> (ncp) the nucleus of a nuclear attractor, 0 otherwise
+!! cp_rho, cp_lap -> (ncp) density and Laplacian
+!! cp_eig    -> (3,ncp) Hessian eigenvalues, ascending
+!! cp_ends   -> (2,ncp) the two attractors (critical points) a bond
+!!              critical point joins, 0 for the other types
+!! cp_ph_ok  -> Poincare-Hopf relation satisfied
+!! cp_beta   -> (ncp) radius of the beta-sphere of an attractor (beta_setup),
+!!              a sphere whose every point traces back to it; 0 until set
+!!              and for the other types
+!! cp_bpl    -> (ncp) length of the bond path of a bond critical point
+!!              (bohr), the two gradient paths to its attractors; 0 for the
+!!              other types
+!! cp_nring  -> (ncp) number of atoms around a ring or cage critical point
+!!              (cp_rings), 0 for the other types, -1 when not determined
+!! cp_ring   -> (cp_maxring,ncp) those atoms: in order around a ring, by
+!!              atom number around a cage
+   INTEGER, PARAMETER :: cp_maxring=32
+   INTEGER :: ncp=0
+   LOGICAL :: cp_ph_ok=.false.
+   DOUBLE PRECISION, ALLOCATABLE :: cp_xyz(:,:), cp_rho(:), cp_lap(:)
+   DOUBLE PRECISION, ALLOCATABLE :: cp_eig(:,:), cp_beta(:), cp_bpl(:)
+   INTEGER, ALLOCATABLE :: cp_nring(:), cp_ring(:,:)
+!! Gradient paths (gp_trace): local error allowed per integration step
+!! (bohr) and the capture radius of an attractor without a beta-sphere
+   DOUBLE PRECISION :: gp_tol=1.0d-6
+   DOUBLE PRECISION, PARAMETER :: gp_rcap=0.05d0
+!! Atomic surfaces along rays (surf_atom): precision of a crossing (bohr),
+!! the density where a ray ends and its largest length (bohr), the most
+!! crossings of a ray with the atomic surface
+   DOUBLE PRECISION :: surf_tol=1.0d-3
+   DOUBLE PRECISION, PARAMETER :: surf_rhoend=1.0d-8, surf_rmax=15.0d0
+   INTEGER, PARAMETER :: surf_maxcross=5
+   INTEGER, ALLOCATABLE :: cp_sig(:), cp_atom(:), cp_ends(:,:)
+!! Basin grid (qtaim_grid): every atom's rays along qg_nang Lebedev
+!! directions, each with qg_nin Gauss-Legendre points inside the inner
+!! sphere and qg_nout shared out over the stretches of the ray inside the
+!! basin, in the variable x of the mapping r = qg_rm (1+x)/(1-x). A basin
+!! whose |L(A)| is above qg_ltol (set by the preset) gets more grids of
+!! turned rays for its part beyond the inner sphere, combined with the
+!! smallest weights (sum 1) that make L(A) zero: qg_nmin grids, and one
+!! more at a time, up to qg_ngrid, while the sum of the squared weights is
+!! above qg_cwmax
+!! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
+!!               atom after atom, for prenumint
+!! qg_npts    -> (natoms) points of each atom
+!! qg_ngr     -> (natoms) grids combined for each atom (1, or qg_nmin to
+!!               qg_ngrid)
+   INTEGER :: qg_nang=590, qg_nin=40, qg_nout=40
+   INTEGER, PARAMETER :: qg_nmin=3, qg_ngrid=8
+   DOUBLE PRECISION, PARAMETER :: qg_cwmax=0.5d0
+   DOUBLE PRECISION :: qg_rm=0.5d0, qg_ltol=1.0d-3
+   DOUBLE PRECISION, ALLOCATABLE :: qg_p(:,:), qg_w(:)
+   INTEGER, ALLOCATABLE :: qg_npts(:), qg_ngr(:)
+!! Integration quality of every basin (qtaim_grid), as AIMAll prints it
+!! qg_lagr    -> (natoms) L(A) = -1/4 of the integral of the Laplacian of
+!!               the density (with the core densities) over the basin, zero
+!!               for an exact zero-flux basin
+!! qg_lagr1   -> (natoms) L(A) of the first grid, the measure of quality (a
+!!               combined basin has qg_lagr = 0 by construction)
+!! qg_err     -> (natoms) estimated error of the electrons of a combined
+!!               basin (qg_combine), 0 for the others
+!! qg_pop     -> (natoms) valence electrons in the basin
+!! qg_warn    -> |L(A)| above which a warning is printed, and the least
+!!               |sum of qg_pop - electrons| that prints one
+!! qg_warn_at -> that sum may also reach qg_warn_at per atom
+   DOUBLE PRECISION, ALLOCATABLE :: qg_lagr(:), qg_pop(:)
+   DOUBLE PRECISION, ALLOCATABLE :: qg_lagr1(:), qg_err(:)
+   DOUBLE PRECISION, PARAMETER :: qg_warn=1.0d-2, qg_warn_at=1.0d-3
+   END MODULE qtaim_mod
+
+!! ***** !!
+
    MODULE integration_grid
    INTEGER :: Nrad,Nang
    DOUBLE PRECISION :: pha, phb, rr00
+!! the 32 Lebedev-Laikov grids (Lebedev-Laikov.F); maxang = the largest !!
+   INTEGER, PARAMETER :: maxang=5810
    DIMENSION :: leved(32)
    DATA leved/6,14,26,38,50,74,86,110,146,170,194,230,266,302,350,434,590,770,974,&
    1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
-   DOUBLE PRECISION,dimension(1000):: th,ph,w  
+   DOUBLE PRECISION,dimension(maxang):: th,ph,w
    DOUBLE PRECISION,dimension(500):: wr,xr  
-!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default; set by !!
+!! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
+!! its named preset (PRESET, blank = none; QTAIM only so far); set by     !!
 !! read_input.f's read_grid, used by build_integration_grid               !!
    INTEGER :: nrad_in=0, nang_in=0
+   CHARACTER(len=12) :: grid_preset=' '
+!! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
+!! prenumint built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
+!! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
+   INTEGER, ALLOCATABLE :: ipt0(:)
+!! ECP core electrons moved into each atom's domain when an atomic      !!
+!! definition counts the core densities where they lie (QTAIM): the    !!
+!! other atoms' cores inside it minus its own core outside it. The     !!
+!! charge printers subtract it, the populations, LI and DI stay those  !!
+!! of the orbitals. Allocated only by such a definition (qtaim_grid)   !!
+   DOUBLE PRECISION, ALLOCATABLE :: core_moved(:)
 ! Nrad -> number of radial points in the atomic grid
 ! Nang -> number of angular points in the atomic grid
 ! pha -> rotated grid for zero-error (first roration)
@@ -618,18 +740,71 @@
    CONTAINS
 
 !! ********************************************************************* !!
+!! subroutine: set_atom_blocks                                           !!
+!! purpose: the first point of every atom's block in the grid that       !!
+!! prenumint builds (ipt0): nrad*nang points per atom, or the points of  !!
+!! each QTAIM basin (qg_npts) once qtaim_grid has built them.            !!
+!! arguments:                                                            !!
+!!   nat0 (in) -- number of atoms                                        !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   SUBROUTINE set_atom_blocks(nat0)
+   use qtaim_mod, only: qg_npts
+   integer, intent(in) :: nat0
+   integer :: i
+   if(allocated(ipt0)) deallocate(ipt0)
+   allocate(ipt0(nat0+1))
+   ipt0(1)=0
+   do i=1,nat0
+     if(allocated(qg_npts)) then
+       ipt0(i+1)=ipt0(i)+qg_npts(i)
+     else
+       ipt0(i+1)=ipt0(i)+nrad*nang
+     end if
+   end do
+   END SUBROUTINE set_atom_blocks
+
+!! ********************************************************************* !!
+!! function: grid_points                                                 !!
+!! purpose: the number of points of the grid prenumint will build: the  !!
+!! sum of the QTAIM basins' points once qtaim_grid has built them, else  !!
+!! nrad*nang per atom.                                                   !!
+!! arguments:                                                            !!
+!!   nat0 (in) -- number of atoms                                        !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   INTEGER FUNCTION grid_points(nat0)
+   use qtaim_mod, only: qg_npts
+   integer, intent(in) :: nat0
+   if(allocated(qg_npts)) then
+     grid_points=sum(qg_npts(1:nat0))
+   else
+     grid_points=nat0*nrad*nang
+   end if
+   END FUNCTION grid_points
+
+!! ********************************************************************* !!
 !! subroutine: build_integration_grid                                    !!
 !! purpose: picks the atom-centered one-electron grid (radial/angular    !!
 !! points, rr00): the ENPART/POLAR high-accuracy defaults or the        !!
 !! plain ones, each overridden by # GRID's RADIAL/ANGULAR (nrad_in,      !!
-!! nang_in); prints the choice, then builds the grid via quad().         !!
+!! nang_in); prints the choice, then builds the grid via quad(). QTAIM   !!
+!! takes the sizes of its basin grid (qtaim_mod): those of the PRESET   !!
+!! (DEFAULT 590 rays and 40 + 40 points per ray, LARGE 2030 and 40 + 40, !!
+!! VERYLARGE 5810 and 80 + 80) and the |L(A)| above which the grids of   !!
+!! a basin are combined (1e-3, 2e-4 for LARGE and VERYLARGE: below it    !!
+!! the charge error follows L(A), whatever the rays), overridden by      !!
+!! ANGULAR (rays) and RADIAL (points per ray, half of them inside the    !!
+!! beta-sphere); only the angular part (the rays) comes from quad().     !!
 !! arguments:                                                            !!
 !!   ienpart, ipolar (in) -- select the high-accuracy defaults when any  !!
 !!     is set                                                            !!
+!!   iqtaim (in) -- QTAIM basin grid                                     !!
 !! author: MMO, MGimf                                                    !!
 !! ********************************************************************* !!
-   SUBROUTINE build_integration_grid(ienpart, ipolar)
+   SUBROUTINE build_integration_grid(ienpart, ipolar, iqtaim)
    use output_mod, only: print_value
+   use qtaim_mod, only: qg_nang, qg_nin, qg_nout, qg_ltol
    character(len=12) :: cr0
    common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
 
@@ -650,6 +825,35 @@
    if(nrad_in.gt.0) nrad=nrad_in
    if(nang_in.gt.0) nang=nang_in
 
+!! QTAIM: the basin grid's sizes, from the preset, then ANGULAR = rays !!
+!! per atom and RADIAL = points per ray (even, checked by read_grid)    !!
+   if(iqtaim.eq.1) then
+     select case(trim(grid_preset))
+     case('LARGE')
+       qg_nang=2030
+       qg_nin=40
+       qg_nout=40
+       qg_ltol=2.0d-4
+     case('VERYLARGE')
+       qg_nang=5810
+       qg_nin=80
+       qg_nout=80
+       qg_ltol=2.0d-4
+     case default
+       qg_nang=590
+       qg_nin=40
+       qg_nout=40
+       qg_ltol=1.0d-3
+     end select
+     if(nang_in.gt.0) qg_nang=nang_in
+     if(nrad_in.gt.0) then
+       qg_nin=nrad_in/2
+       qg_nout=nrad_in/2
+     end if
+     nrad=qg_nin+qg_nout
+     nang=qg_nang
+   end if
+
 !! Rotation angles... they are zero for one-el part, just to be consistent !!
 !! written as literals: a module subroutine can't include parameter.h  !!
 !! (see do_overlap), so ZERO is not defined here                         !!
@@ -657,11 +861,18 @@
    phb=0.0d0
 
    call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
+   if(iqtaim.eq.1) then
+     if(len_trim(grid_preset).gt.0) then
+       call print_value('Grid preset',trim(grid_preset))
+     else
+       call print_value('Grid preset','DEFAULT')
+     end if
+   end if
    call print_value('Radial points',nrad)
    call print_value('Angular points',nang)
    write(cr0,'(f7.3)') rr00
    call print_value('r0',trim(adjustl(cr0)),'bohr')
-   call print_value('Grid points',nrad*nang*nat)
+   if(iqtaim.ne.1) call print_value('Grid points',nrad*nang*nat)
 
    call quad(nrad,nang)
 
@@ -688,10 +899,10 @@
        ' must be between 1 and 500'
      call apost_stop(' Invalid radial grid')
    end if
-   if(all(leved(1:19).ne.nang0)) then
+   if(all(leved.ne.nang0)) then
      write(*,'(2x,a,a,i0,a)') where,': ANGULAR ',nang0, &
        ' is not a Lebedev-Laikov grid; use one of'
-     write(*,'(2x,19(1x,i0))') leved(1:19)
+     write(*,'(2x,16(1x,i0))') leved
      call apost_stop(' Invalid angular grid')
    end if
 
@@ -988,7 +1199,7 @@
    first(1)=.true.
    closer(1)='}'
    call json_value('schema','apost3d-results')
-   call json_value('schema_version','1.2')
+   call json_value('schema_version','1.3')
    call json_begin_object('program')
    call json_value('name','APOST-3D')
    call json_value('version',version_full)
@@ -1486,7 +1697,9 @@
    integer :: ibecke,itfvcdef
 
 !! QTAIM !!
-   integer :: iqtaim,istep,inna,imaxdist,iscreening,ipath
+!! iaimint -> AIMALL-INT: QTAIM atoms from the .int files of AIMAll (sets
+!!            iqtaim too, the grid is skipped)
+   integer :: iqtaim,iaimint
 
 !! miscellaneous / integration control !!
    integer :: iopop,idoint,ilaplacian,ielcount, &

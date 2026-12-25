@@ -1,0 +1,890 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "unrestricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 58,
+    "n_electrons": 10,
+    "n_alpha": 6,
+    "n_beta": 4,
+    "energy_au": -7.6224110796678957E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nQTAIM\nSPIN\nEOS\nDOFRAGS\n#\n# FRAGMENTS\n2\n1\n1\n-1\n#\n",
+    "atomic_definition": {
+      "keyword": "QTAIM",
+      "name": "QTAIM basins of the density",
+      "short_name": "QTAIM",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 3,
+    "atomic_numbers": [8, 1, 1],
+    "symbols": ["O", "H", "H"],
+    "nuclear_charges": [8.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [-9.8607613199999998E-032, 2.7755575600000001E-017, 9.1338680699999994E-002],
+      [3.1554436199999999E-030, 2.2198491400000000E+000, -3.6535472299999999E-001],
+      [-2.7185311500000000E-016, -2.2198491400000000E+000, -3.6535472299999999E-001]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2, 3]
+    }
+  ],
+  "analyses": {
+    "qtaim": {
+      "scheme": "QTAIM",
+      "bond_critical_points": {
+        "n": 2,
+        "atoms": [
+          [1, 2],
+          [1, 3]
+        ],
+        "position_bohr": [
+          [2.2144455022244422E-019, 1.6051964806173225E+000, -2.4773003929024537E-001],
+          [-2.2818038863898486E-016, -1.6051964806173227E+000, -2.4773003929024556E-001]
+        ],
+        "rho": [1.8846821249551771E-001, 1.8846821249551757E-001],
+        "laplacian": [-3.6789908185233233E-001, -3.6789908185233267E-001],
+        "ellipticity": [5.0671266398032211E-002, 5.0671266398031545E-002],
+        "bond_path_length_bohr": [2.2526775247841018E+000, 2.2526775247841009E+000],
+        "distance_bohr": [2.2489968283604895E+000, 2.2489968283604895E+000]
+      },
+      "atoms": {
+        "bcp_rho": {
+          "values": [
+            [null, 1.8846821249551771E-001, 1.8846821249551757E-001],
+            [1.8846821249551771E-001, null, null],
+            [1.8846821249551757E-001, null, null]
+          ],
+          "symmetric": true,
+          "diagonal": "none",
+          "off_diagonal": "density at the bond critical point"
+        },
+        "l_omega": [1.1691508038147447E-005, 1.1457795596470088E-006, -1.9499132728278967E-005],
+        "grids": [1, 1, 1],
+        "electrons_error": [null, null, null]
+      },
+      "ring_critical_points": {
+        "n": 0,
+        "atoms": [],
+        "position_bohr": [],
+        "rho": [],
+        "laplacian": []
+      },
+      "cage_critical_points": {
+        "n": 0,
+        "atoms": [],
+        "position_bohr": [],
+        "rho": [],
+        "laplacian": []
+      }
+    },
+    "populations": {
+      "scheme": "QTAIM",
+      "atoms": {
+        "electrons": [8.4811166537208766E+000, 7.5944926202539709E-001, 7.5944237696047823E-001],
+        "charges": [-4.8111665372087664E-001, 2.4055073797460291E-001, 2.4055762303952177E-001],
+        "spin": [1.1806377412218223E+000, 4.0964122894135441E-001, 4.0969133666347163E-001]
+      },
+      "fragments": {
+        "electrons": [8.4811166537208766E+000, 1.5188916389858753E+000],
+        "charges": [-4.8111665372087664E-001, 4.8110836101412469E-001],
+        "spin": [1.1806377412218223E+000, 8.1933256560482604E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [8.0455758845092493E+000, 9.7721205918340703E-001, 9.7721205918340714E-001],
+          "charges": [-4.5575884509249320E-002, 2.2787940816592966E-002, 2.2787940816592855E-002],
+          "spin": [9.3471225777859446E-001, 5.3264387014065806E-001, 5.3264387014065806E-001]
+        },
+        "fragments": {
+          "electrons": [8.0455758845092493E+000, 1.9544241183668141E+000],
+          "charges": [-4.5575884509249320E-002, 4.5575881633185822E-002],
+          "spin": [9.3471225777859446E-001, 1.0652877402813161E+000]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "QTAIM",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [7.7965409747679129E+000, 6.8465367460838600E-001, 6.8456886390975047E-001],
+            [6.8465367460838600E-001, 3.2509677122753478E-001, 1.8404377448740999E-001],
+            [6.8456886390975047E-001, 1.8404377448740999E-001, 3.2511253865153161E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [2.4104203180600887E+000, 1.0310555482117452E+000, 1.0310621589110700E+000],
+        "valence_bonded": [1.3692225385181365E+000, 8.6869744909579594E-001, 8.6861263839716041E-001],
+        "valence_free": [1.0411977795419523E+000, 1.6235809911594923E-001, 1.6244952051390960E-001]
+      },
+      "fragments": {
+        "matrix": {
+          "values": [
+            [7.7965409747679129E+000, 1.3692225385181365E+000],
+            [1.3692225385181365E+000, 8.3425308436647638E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order",
+          "total": 1.0000016597652525E+001,
+          "total_rule": "diagonal and one triangle"
+        },
+        "valence_total": [2.4104203180600887E+000, 2.0621177071228152E+000],
+        "valence_bonded": [1.3692225385181365E+000, 1.7373100874929563E+000],
+        "valence_free": [1.0411977795419523E+000, 3.2480761962985882E-001]
+      }
+    },
+    "local_spin": {
+      "scheme": "QTAIM",
+      "wavefunction": "single determinant",
+      "total_unpaired_electrons": 2.0104234903005258E+000,
+      "total_s2": 2.0051820521973327E+000,
+      "atoms": {
+        "unpaired_electrons": [1.2351053681726341E+000, 3.8763495468551740E-001, 3.8768316744237430E-001],
+        "s2": {
+          "values": [
+            [1.0144881550902771E+000, 9.6679459944816554E-002, 9.6695175441855921E-002],
+            [9.6679459944816554E-002, 2.9209005847227865E-001, 9.8655325093349108E-003],
+            [9.6695175441855921E-002, 9.8655325093349108E-003, 2.9212350284276206E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "local spin",
+          "off_diagonal": "spin coupling"
+        }
+      },
+      "fragments": {
+        "unpaired_electrons": [1.2351053681726341E+000, 7.7531812212789175E-001],
+        "s2": {
+          "values": [
+            [1.0144881550902771E+000, 1.9337463538667249E-001],
+            [1.9337463538667249E-001, 6.0394462633371049E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "local spin",
+          "off_diagonal": "spin coupling",
+          "total": 2.0051820521973327E+000,
+          "total_rule": "all elements"
+        }
+      }
+    },
+    "eos": {
+      "scheme": "QTAIM",
+      "alpha": {
+        "reliability_percent": 8.9498105228884924E+001,
+        "assignment": "integer",
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 2,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [6.9749622059060135E-001, 8.1824535425527833E-001],
+            "first_unoccupied": [1.8171230192849069E-001, 3.0251516830175212E-001]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 6,
+              "fragment": 1,
+              "occupation": 6.9749622059060135E-001
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 7,
+              "fragment": 2,
+              "occupation": 3.0251516830175212E-001
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 11,
+          "fchk_orbitals": "alpha",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "gross",
+              "title": "Gross occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "fit_percent",
+              "title": "Fit",
+              "unit": "%",
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [1],
+              [1],
+              [2],
+              [1],
+              [2],
+              [1],
+              [2],
+              [2],
+              [2]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [9.9999989578440662E-001, 9.8969573677423517E-001, 9.8562838509582684E-001, 9.7634465699164352E-001, 8.1824535425527556E-001, 6.9749622059060201E-001, 3.0251516830175312E-001, 1.8171230192849080E-001, 2.3651303000860179E-002, 1.4397903953263656E-002, 1.0302267629882454E-002],
+            "gross": [9.9999989578440540E-001, 9.8969573677423583E-001, 9.8562838509582518E-001, 9.7634465699164286E-001, 8.1824535425527833E-001, 6.9749622059060135E-001, 3.0251516830175212E-001, 1.8171230192849069E-001, 2.3651303000860102E-002, 1.4397903953263621E-002, 1.0302267629882466E-002],
+            "fit_percent": [9.9971741443112776E+001, 9.4198216562151671E+001, 9.2866716610870284E+001, 9.1605273889380783E+001, 7.5858244375304196E+001, 7.9527462121903753E+001, 6.8913708969383620E+001, 4.8770852032999009E+001, 4.6064122064214509E+001, 4.0980673845756186E+001, 4.3135798161494151E+001],
+            "electrons": [1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+          }
+        }
+      },
+      "beta": {
+        "reliability_percent": 9.8850550040596957E+001,
+        "assignment": "integer",
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 2,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [7.4425839383049874E-001, null],
+            "first_unoccupied": [null, 2.5575289342452912E-001]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 4,
+              "fragment": 1,
+              "occupation": 7.4425839383049874E-001
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 5,
+              "fragment": 2,
+              "occupation": 2.5575289342452912E-001
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 7,
+          "fchk_orbitals": "beta",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "gross",
+              "title": "Gross occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "fit_percent",
+              "title": "Fit",
+              "unit": "%",
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [1],
+              [1],
+              [2],
+              [2],
+              [2]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [9.9999988337186785E-001, 9.8840626422168432E-001, 9.1757491513161205E-001, 7.4425839383049919E-001, 2.5575289342453106E-001, 8.2434596525701939E-002, 1.1591928208553665E-002],
+            "gross": [9.9999988337186740E-001, 9.8840626422168676E-001, 9.1757491513161404E-001, 7.4425839383049874E-001, 2.5575289342452912E-001, 8.2434596525701551E-002, 1.1591928208553677E-002],
+            "fit_percent": [9.9970912295240794E+001, 9.3703822832836877E+001, 8.8537763124223858E+001, 8.0501750999360993E+001, 6.6738098658674815E+001, 6.1758466200041838E+001, 4.1861174670294112E+001],
+            "electrons": [1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7]
+          }
+        }
+      },
+      "fragments": {
+        "oxidation_states": [-1.0000000000000000E+000, 1.0000000000000000E+000],
+        "electrons_alpha": [5.0000000000000000E+000, 1.0000000000000000E+000],
+        "electrons_beta": [4.0000000000000000E+000, 0.0000000000000000E+000]
+      },
+      "reliability_percent": 8.9498105228884924E+001,
+      "orbital_file": "H2O-T-B3LYP-QTAIM-EOS-EFOs.fchk",
+      "orbital_file_id": "2026-12-24T15:54:22+01:00/0349"
+    }
+  },
+  "index": [
+    {
+      "id": "qtaim.atoms.bcp_rho",
+      "analysis": "qtaim",
+      "spin": null,
+      "path": "/analyses/qtaim/atoms/bcp_rho",
+      "kind": "atom_matrix",
+      "title": "Density at the bond critical points (QTAIM)",
+      "unit": "au",
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.atoms.spin",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/spin",
+      "kind": "atom_vector",
+      "title": "Spin populations (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.spin",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/spin",
+      "kind": "fragment_vector",
+      "title": "Fragment spin populations (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.spin",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/spin",
+      "kind": "atom_vector",
+      "title": "Spin populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.spin",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/spin",
+      "kind": "fragment_vector",
+      "title": "Fragment spin populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment bond orders (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_total",
+      "kind": "fragment_vector",
+      "title": "Fragment total valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_bonded",
+      "kind": "fragment_vector",
+      "title": "Fragment valences used in bonds (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_free",
+      "kind": "fragment_vector",
+      "title": "Fragment free valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.total_unpaired_electrons",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/total_unpaired_electrons",
+      "kind": "scalar",
+      "title": "Total unpaired electrons N_D (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.total_s2",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/total_s2",
+      "kind": "scalar",
+      "title": "Total <S^2> (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.atoms.unpaired_electrons",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/atoms/unpaired_electrons",
+      "kind": "atom_vector",
+      "title": "Effectively unpaired electrons (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.atoms.s2",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/atoms/s2",
+      "kind": "atom_matrix",
+      "title": "S^2 decomposition (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "local_spin.fragments.unpaired_electrons",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/fragments/unpaired_electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment unpaired electrons (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.fragments.s2",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/fragments/s2",
+      "kind": "fragment_matrix",
+      "title": "Fragment S^2 decomposition (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "eos.alpha.reliability_percent",
+      "analysis": "eos",
+      "spin": "alpha",
+      "path": "/analyses/eos/alpha/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, alpha (QTAIM)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "eos.alpha.frontier",
+      "analysis": "eos",
+      "spin": "alpha",
+      "path": "/analyses/eos/alpha/frontier",
+      "kind": "table",
+      "title": "EOS frontier EFOs, alpha (QTAIM)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "eos.alpha.efos",
+      "analysis": "eos",
+      "spin": "alpha",
+      "path": "/analyses/eos/alpha/efos",
+      "kind": "table",
+      "title": "EFOs, alpha (QTAIM)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "eos.beta.reliability_percent",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/beta/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, beta (QTAIM)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "eos.beta.frontier",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/beta/frontier",
+      "kind": "table",
+      "title": "EOS frontier EFOs, beta (QTAIM)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "eos.beta.efos",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/beta/efos",
+      "kind": "table",
+      "title": "EFOs, beta (QTAIM)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "eos.fragments.oxidation_states",
+      "analysis": "eos",
+      "spin": "total",
+      "path": "/analyses/eos/fragments/oxidation_states",
+      "kind": "fragment_vector",
+      "title": "EOS oxidation states (QTAIM)",
+      "unit": null,
+      "decimals": 2,
+      "signed": true
+    },
+    {
+      "id": "eos.fragments.electrons_alpha",
+      "analysis": "eos",
+      "spin": "alpha",
+      "path": "/analyses/eos/fragments/electrons_alpha",
+      "kind": "fragment_vector",
+      "title": "EOS electrons, alpha (QTAIM)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "eos.fragments.electrons_beta",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/fragments/electrons_beta",
+      "kind": "fragment_vector",
+      "title": "EOS electrons, beta (QTAIM)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "eos.reliability_percent",
+      "analysis": "eos",
+      "spin": "total",
+      "path": "/analyses/eos/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R (QTAIM)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "H2O-T-B3LYP-QTAIM",
+    "input_file": "H2O-T-B3LYP-QTAIM.inp",
+    "wavefunction_file": "H2O-T-B3LYP-QTAIM.fchk",
+    "date": "2026-12-24T15:54:22+01:00",
+    "id": "2026-12-24T15:54:22+01:00/0349",
+    "threads": 24,
+    "status": "normal",
+    "stop_message": null
+  }
+}

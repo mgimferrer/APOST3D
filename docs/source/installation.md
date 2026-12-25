@@ -115,10 +115,15 @@ scripts keep running the copy that `APOST3D_PATH` names.
 
 ```bash
 cd $APOST3D_PATH
+ulimit -s unlimited
 make test
 ```
 
-This runs every calculation of the test suite and compares every number
+`ulimit -s unlimited` lifts the limit on the stack memory of the shell.
+With the usual limit of 8 MB, the ENPART tests crash with a segmentation
+fault (exit code -11 in the test report).
+
+`make test` runs every calculation of the test suite and compares every number
 they print with stored reference outputs. It takes a few minutes and
 should end with one line, the number of tests and `PASSED`, for example
 
@@ -157,6 +162,7 @@ only removes the compiled files.
 cd $APOST3D_PATH
 git pull
 bash make_compile.sh
+ulimit -s unlimited
 make test
 ```
 

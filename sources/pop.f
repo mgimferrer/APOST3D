@@ -550,11 +550,15 @@
 !! ----------------------------------------------------------------------
 !! subroutine: population_print_charges
 !! Prints the electron populations and the atomic charges (nuclear
-!! charge minus population) from /qat/, per atom and per fragment.
+!! charge minus population) from /qat/, per atom and per fragment. An
+!! atomic definition that counts the ECP core densities where they lie
+!! (QTAIM) moves core electrons between atoms (core_moved): the charges
+!! take them, the populations are those of the orbitals.
 !! arguments: none (/qat/, /coord/)
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine population_print_charges()
+      use integration_grid, only: core_moved
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -578,6 +582,7 @@
         tc2=tc2-qat(i,2)+zn(i)
         chg(i,1)=zn(i)-qat(i,1)
         chg(i,2)=zn(i)-qat(i,2)
+        if(allocated(core_moved)) chg(i,1:2)=chg(i,1:2)-core_moved(i)
       enddo
       call print_population_table('TOTAL ATOMIC CHARGES',
      +  'FRAGMENT CHARGES',chg,tc1,tc2)
@@ -646,6 +651,7 @@
 !! ----------------------------------------------------------------------
       subroutine json_populations()
       use input_options_mod, only: idofr,imulli,icorr
+      use integration_grid, only: core_moved
       use json_mod
       implicit real*8(a-h,o-z)
       include 'parameter.h'
@@ -668,6 +674,7 @@
       do i=1,nat
         chg(i,1)=zn(i)-qat(i,1)
         chg(i,2)=zn(i)-qat(i,2)
+        if(allocated(core_moved)) chg(i,1:2)=chg(i,1:2)-core_moved(i)
       end do
 
 !! set 1: the atomic definition used; set 2: Mulliken, in its own     !!

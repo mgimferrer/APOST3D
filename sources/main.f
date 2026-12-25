@@ -188,7 +188,24 @@
         write(*,'(2x,a)') 'use DENS 1 for them'
         call apost_stop(' DENS above 1 with ENPART or OSLO')
       end if
-      if(iqtaim.eq.1) call apost_stop('This version can not do QTAIM')
+!! QTAIM atoms come from basin grids: no cube files (their fragment !!
+!! weights) and no DFT-DM1 (its own grid)                            !!
+      if(iaimint.eq.1.and.icube.ne.0)
+     +  call apost_stop('Cant do CUBE with AIMALL-INT')
+      if(iqtaim.eq.1.and.icube.ne.0) then
+        write(*,'(2x,a)') 'A cube file holds an EFO times the weight '//
+     +    'of its fragment at every cube point. A QTAIM'
+        write(*,'(2x,a)') 'basin is known only through its surfaces, '//
+     +    'so the cube points have no weight.'
+        call apost_stop('Cant do CUBE with QTAIM')
+      end if
+      if(iqtaim.eq.1.and.idftdm1.ne.0)
+     +  call apost_stop('Cant do DFT-DM1 with QTAIM')
+!! SCATT-FACT and ELCOUNT read the radial shells of an atom-centered grid !!
+      if(iqtaim.eq.1.and.iscattfact.ne.0)
+     +  call apost_stop('Cant do SCATT-FACT with QTAIM')
+      if(iqtaim.eq.1.and.ielcount.ne.0)
+     +  call apost_stop('Cant do ELCOUNT with QTAIM')
 
       if(imulli.gt.1.or.iqtaim.eq.1) iopop=0
       if(ihirsh.ne.0.and.idoat.eq.1) call apost_stop('Cant do HIRSH with DOATOMS')
@@ -208,7 +225,35 @@
 !! POLAR integrates the atomic dipoles with the real-space weights !!
       if(imulli.ne.0.and.ipolar.ne.0)
      +  call apost_stop('POLAR needs a real-space AIM (e.g. TFVC)')
-      if(iqtaim.ne.0.and.ienpart.ne.0) call apost_stop('Cant do ENPART with QTAIM')
+      if(iqtaim.ne.0.and.ienpart.ne.0) then
+        write(*,'(2x,a)') 'ENPART integrates the energy terms on '//
+     +    'atom-centered grids with the atomic weights'
+        write(*,'(2x,a)') 'at every point. QTAIM basins have no such '//
+     +    'weights, so an energy partition on them'
+        write(*,'(2x,a)') 'is not available.'
+        call apost_stop('Cant do ENPART with QTAIM')
+      end if
+!! POLAR on QTAIM basins: the atomic dipoles are not yet checked !!
+!! against AIMAll's                                               !!
+      if(iqtaim.eq.1.and.iaimint.eq.0.and.ipolar.ne.0) then
+        write(*,'(2x,a)') 'POLAR with QTAIM atoms is not available yet: '//
+     +    'its atomic dipoles on the basins'
+        write(*,'(2x,a)') 'have not been checked against those of AIMAll.'
+        call apost_stop('Cant do POLAR with QTAIM')
+      end if
+!! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
+!! of a single determinant and no grid: no other density, no position  !!
+!! integrals over the basins                                            !!
+      if(iaimint.eq.1) then
+        if(iposthf.eq.1.or.icorr.ne.0) call apost_stop('AIMALL-INT '//
+     +    'reads single-determinant wavefunctions only')
+        if(ndens0.gt.1) call apost_stop('AIMALL-INT needs DENS 1: '//
+     +    'the .int files hold the SCF orbitals')
+        if(ipolar.ne.0) call apost_stop('Cant do POLAR with AIMALL-INT')
+        if(ioslo.ne.0) call apost_stop('Cant do OSLO with AIMALL-INT')
+        if(ieoscent.ne.0)
+     +    call apost_stop('Cant do OS-CENTROID with AIMALL-INT')
+      end if
       if(ieos.eq.1.and.idoat.eq.1) call apost_stop('Cant do EOS with DOATOMS')
 !! GEOS/EFFAO-U (ieffao=3) exist only on the real-space fragment path   !!
 !! (effao3d_u), not with Hilbert-space atoms or DOATOMS                  !!
@@ -283,11 +328,11 @@
 !      iopt(32) =
 !      iopt(33) =
       iopt(34) = ilaplacian
-      iopt(35) = istep
-      iopt(36) = inna
-      iopt(37) = imaxdist
-      iopt(38) = iscreening
-      iopt(39) = ipath
+!      iopt(35) =
+!      iopt(36) =
+!      iopt(37) =
+!      iopt(38) =
+!      iopt(39) =
       iopt(40) = idofr
 
       iopt(41) = jcubthr
@@ -515,18 +560,41 @@
           call tolow2(sat)
         end if
 
+!! QTAIM atoms from the .int files of AIMAll: no grid. The grid arrays  !!
+!! of the calls below are allocated with one point, never used          !!
+      else if(iaimint.eq.1) then
+        call print_box('SETTING ATOMIC DEFINITION')
+        itotps=1
+        allocate (wp(1),omp(1),omp2(1,nat),chp(1,ndim),rho(1))
+        allocate (pcoord(1,3),ibaspoint(1))
+        wp=ZERO
+        omp=ZERO
+        omp2=ZERO
+        chp=ZERO
+        rho=ZERO
+        pcoord=ZERO
+        ibaspoint=0
+        allocate (sat(ndim,ndim,nat))
+        call aimint_sat(ndim,nat,sat,namepat)
+
       else
 
 !! Prepare for numerical integrations !!
-        call build_integration_grid(ienpart, ipolar)
+        call build_integration_grid(ienpart, ipolar, iqtaim)
 
 !! kept to rebuild this grid after ENPART/DFT-DM1 replace it !!
         nradp=nrad
         nangp=nang
         rr00p=rr00
 
-        iatps=nang*nrad
-        itotps=nat*iatps
+!! QTAIM: the basin grid first, it sets the number of points per atom !!
+        if(iqtaim.eq.1) then
+          call qtaim_grid()
+        else
+          call print_box('SETTING ATOMIC DEFINITION')
+        end if
+
+        itotps=grid_points(nat)
         allocate (wp(itotps),omp(itotps),omp2(itotps,nat))
         allocate (chp(itotps,ndim),rho(itotps))
         allocate (pcoord(itotps,3),ibaspoint(itotps))
@@ -538,8 +606,7 @@
 
 !! prepare for Becke-type atomic weighting !!
 !! the stiffness of the cell functions does not apply to Hirshfeld !!
-        call print_box('SETTING ATOMIC DEFINITION')
-        if(ihirsh.eq.0) then
+        if(ihirsh.eq.0.and.iqtaim.eq.0) then
           if(ierf.ne.1) then
             call print_value('Cell stiffness k',istiff)
           else
@@ -550,7 +617,8 @@
         end if
         if(ibcp.eq.1) call khi()
 !! BECKE, BECKE-RHO and TFVC weights into the results file !!
-        if(ihirsh.eq.0.and.ierf.ne.1) call json_cell_weights()
+        if(ihirsh.eq.0.and.ierf.ne.1.and.iqtaim.eq.0)
+     +    call json_cell_weights()
         if(ihirsh.eq.1.or.ihirsh.eq.2.or.ielcount.eq.1) call makeatdens
  
         iiter=1
@@ -570,6 +638,11 @@
 !! Integrate atomic overlap by default !!
         allocate (sat(ndim,ndim,nat))
         call numint_sat(ndim,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+!! QTAIM: the bond, ring and cage critical points !!
+        if(iqtaim.eq.1) then
+          call qtaim_topology_print()
+          call qtaim_json()
+        end if
 
       end if
 !! end of preparation for numerical integrations !!

@@ -64,6 +64,7 @@ citations
 guide/wavefunctions
 guide/running
 guide/aim
+guide/qtaim
 guide/fragments
 guide/output
 guide/visualization
@@ -124,6 +125,7 @@ developer/conventions
 developer/cleanup-protocol
 developer/output-style
 developer/json-output
+developer/ecp-core-densities
 ```
 
 ## Acknowledgements

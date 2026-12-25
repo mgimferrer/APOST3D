@@ -13,10 +13,18 @@ each test lands.
 
 ---
 
-## Scope: QTAIM is excluded, on purpose
+## QTAIM
 
-`main.f` stops immediately when `QTAIM` is requested (`This version can
-not do QTAIM`). There is nothing to test until it is revived.
+Basin grids from the zero-flux surfaces (`qtaim.f`), outside the matrix
+below. Covered: closed-shell EOS, DOINT and the missing unweighted EFO
+file (`H2O-QTAIM-EOS`), combined grids, GEOS and OSLO
+(`CH3F-QTAIM-GEOS-OSLO`), UKS with SPIN and EOS (`H2O-T-B3LYP-QTAIM`),
+ECP core densities (`HI-ECP-G16-QTAIM`), CASSCF RDMs
+(`LiH-35-CAS22-QTAIM`), a ring critical point and the results-file
+`qtaim` block (`B2H6-QTAIM`, 170 rays, basins on 3 and on 5 combined
+grids). Every QTAIM test sets `"abs_tol": 2e-4`: the surfaces are
+bisected to 1e-3 bohr, so a build with other floating-point instructions
+moves charges by up to 2e-5.
 
 ---
 
@@ -48,7 +56,15 @@ Don't write tests expecting these to work:
 - `LOBA` + any Hilbert-space scheme: stop.
 - `OSLO` on a multireference (CASSCF/CISD/FCI) wavefunction: stop.
 - `ENPART`/`OSLO` + `DENS` above 1: stop (`H2O-MP2-DENS2-ENPART`).
-- `QTAIM`: stop, see above.
+- `AIMALL-INT` with a correlated wavefunction or `DENS` above 1: stop
+  (`LiH-35-CAS22-AIMALL-INT`, `H2O-MP2-DENS2-AIMALL-INT`). Its runs on
+  AIMAll `.int` files stay out of the suite (AIMAll output in a public
+  repository): checked by hand before a change.
+- `QTAIM` + `ENPART`, `POLAR`, `CUBE`, `DFT-DM1`, `SCATT-FACT` or
+  `ELCOUNT`: stop (`H2O-QTAIM-ENPART`, `H2O-QTAIM-POLAR`,
+  `H2O-QTAIM-CUBE`). A non-nuclear attractor:
+  stop (`Li2-QTAIM-NNA`, at the bond midpoint, and `B2-QTAIM-NNA`, away
+  from it).
 
 ---
 
@@ -76,6 +92,10 @@ Don't write tests expecting these to work:
 The `.fchk` method field (line 2) is read as a whole word:
 `H2O-RM06HF-METHOD` checks that a functional name containing `HF`
 reads as KS-DFT.
+
+Grids: `H2O-ANGULAR-5810` runs the largest Lebedev-Laikov angular grid
+(40 × 5810), `H2O-ANGULAR-1000` stops on a value that is not a
+Lebedev-Laikov grid.
 
 Still untested regardless of scheme:
 - **Interfaces:** `WFN`, `DM/DMRG` (`QCHEM`, `DM/PYSCF` and `DM/ORCA`

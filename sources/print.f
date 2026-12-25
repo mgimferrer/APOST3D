@@ -159,6 +159,7 @@
       write(*,'(a)') '        Hirshfeld, Theor. Chim. Acta 44 129 1977'
       write(*,'(a)') '        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007'
       write(*,'(a)') '        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013'
+      write(*,'(a)') '        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990'
       write(*,'(a)') ''
       write(*,'(a)') '      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic'
       write(*,'(a)') '        orbitals (NAO)'
@@ -240,7 +241,7 @@
       SUBROUTINE print_input_summary()
       use input_options_mod
       use output_mod, only: print_value
-      use integration_grid, only: nrad_in,nang_in
+      use integration_grid, only: nrad_in,nang_in,grid_preset
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
@@ -275,7 +276,9 @@
       if(inewbec.eq.1.and.itfvc.ne.1) cbuf=trim(cbuf)//'; NEWBEC'
       if(ihirsh.eq.1) cbuf=trim(cbuf)//'; HIRSH (Hirshfeld)'
       if(ihirsh.eq.2) cbuf=trim(cbuf)//'; HIRSH-IT (iterative Hirshfeld)'
-      if(iqtaim.eq.1) cbuf=trim(cbuf)//'; QTAIM'
+      if(iqtaim.eq.1.and.iaimint.eq.0) cbuf=trim(cbuf)//'; QTAIM'
+      if(iaimint.eq.1) cbuf=trim(cbuf)//
+     +  '; AIMALL-INT (QTAIM, AIMAll .int files)'
       if(len_trim(cbuf).gt.0) call print_value('Atomic definition',
      +  trim(adjustl(cbuf(3:))))
       if(imulli.ge.1) then
@@ -352,6 +355,8 @@
         call print_value('One-electron grid (# GRID)',
      +    trim(cval)//' x '//trim(cnum))
       end if
+      if(len_trim(grid_preset).gt.0) call print_value(
+     +  'Grid preset (# GRID)',trim(grid_preset))
 
 !! ----------------------------------------------------------------- !!
 !! # ENPART -- only if ENPART itself is active                       !!
@@ -405,19 +410,6 @@
         if(iecorr.eq.1) cbuf=trim(cbuf)//' CORRELATION'
         if(len_trim(cbuf).gt.0) call print_value('Other options',
      +    trim(adjustl(cbuf)))
-      end if
-
-!! ----------------------------------------------------------------- !!
-!! # QTAIM -- only if QTAIM is active                                !!
-!! ----------------------------------------------------------------- !!
-      if(iqtaim.ge.1) then
-        write(*,'(a)') ''
-        write(*,'(2x,a)') '# QTAIM'
-        call print_value('Convergence step',istep)
-        call print_value('Non-nuclear attractors',inna)
-        call print_value('Max basin distance',imaxdist)
-        call print_value('Screening',iscreening)
-        call print_value('Gradient path',ipath)
       end if
 
 !! ----------------------------------------------------------------- !!
@@ -552,7 +544,8 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
-      use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke
+      use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
+     +  iqtaim,iaimint
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -593,6 +586,14 @@
         ckey='HIRSH-IT'
         cname='Iterative Hirshfeld'
         cshort='Hirshfeld-I'
+      else if(iaimint.eq.1) then
+        ckey='AIMALL-INT'
+        cname='QTAIM basins, AIMAll .int files'
+        cshort='QTAIM'
+      else if(iqtaim.eq.1) then
+        ckey='QTAIM'
+        cname='QTAIM basins of the density'
+        cshort='QTAIM'
       else if(itfvc.eq.1) then
         ckey='TFVC'
         cname='Topological fuzzy Voronoi cells'
@@ -1374,6 +1375,8 @@
       use output_mod
       use basis_set
       use ao_matrices
+      use integration_grid, only: core_moved
+      use input_options_mod, only: iaimint
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1478,6 +1481,8 @@
           write(naim,*) 'Using Becke-rho atomic definition '
         else if(iopt(14).eq.1.and.iopt(31).eq.1) then
           write(naim,*) 'Using TFVC atomic definition '
+        else if(iaimint.eq.1) then
+          write(naim,*) 'Using QTAIM atomic definition (AIMAll .int) '
         else if(iopt(16).eq.1) then
           write(naim,*) 'Using QTAIM atomic definition '
         else
@@ -1500,8 +1505,11 @@
         write(naim,'(A25,A4,i5)')' INTEGRATION IS OVER ATOM',element_symbol(iznuc(jat)),
      1  jat
         write(naim,'(a27)') ' RESULTS OF THE INTEGRATION'
+!! the charge counts the ECP core electrons where they lie (QTAIM) !!
+        xchg=zn(jat)-qat(jat,1)
+        if(allocated(core_moved)) xchg=xchg-core_moved(jat)
         write(naim,'(a17,e21.14,a14,e21.14)')'              N  ',
-     1   qat(jat,1),'    NET CHARGE',zn(jat)-qat(jat,1)
+     1   qat(jat,1),'    NET CHARGE',xchg
         write(naim,*)'             G'
         write(naim,'(a17,e21.14,a17,e21.14)')'              K  ',BK,
      1  '        E(ATOM)  ',AE
@@ -2100,17 +2108,19 @@
 !! Whether the EOS/GEOS EFOs are also written before the multiplication
 !! by the fragment weight (-unweighted.fchk): real-space atoms whose
 !! weights the results file gives (BECKE, BECKE-RHO, TFVC), so that a
-!! reader can multiply them by w_F itself.
+!! reader can multiply them by w_F itself. Not with QTAIM: a basin is
+!! known only through its surfaces, no reader can rebuild its weight.
 !! author: MGimf
 !! ----------------------------------------------------------------------
       logical function efo_unweighted()
-      use input_options_mod, only: imulli
+      use input_options_mod, only: imulli,iaimint
       implicit none
       integer :: iopt(200),ierf
       real*8 :: aerf
       common /iops/iopt
       common /erf/aerf,ierf
       efo_unweighted=imulli.eq.0.and.iopt(6).eq.0.and.ierf.ne.1
+     +  .and.iaimint.eq.0.and.iopt(16).eq.0
       end
 
 !! ***** !!
@@ -2126,7 +2136,7 @@
 !! ----------------------------------------------------------------------
       subroutine print_efo_files(ctype)
       use output_mod, only: print_value
-      use input_options_mod, only: imulli
+      use input_options_mod, only: imulli,iaimint
       implicit none
       character(len=*), intent(in) :: ctype
       character*60 :: name0
@@ -2139,12 +2149,28 @@
       cfile=trim(name0)//trim(ctype)//'.fchk'
       cfile=cfile(index(cfile,'/',back=.true.)+1:)
       write(*,'(a)') ''
+!! AIMALL-INT has no grid: an EFO times its basin has no AO expansion !!
+      if(iaimint.eq.1) then
+        call print_value('EFO file (.fchk)','none with AIMALL-INT')
+        write(*,'(2x,a)') 'The EFOs cannot be visualized with '//
+     +    'AIMALL-INT: the AIMAll basins are known only'
+        write(*,'(2x,a)') 'through their atomic overlap matrices. '//
+     +    'Use QTAIM for EFO files.'
+        return
+      end if
       call print_value('EFO file (.fchk)',trim(cfile))
       if(imulli.ne.0) return
       if(efo_unweighted()) then
         cfile=trim(name0)//trim(ctype)//'-unweighted.fchk'
         cfile=cfile(index(cfile,'/',back=.true.)+1:)
         call print_value('Unweighted EFO file (.fchk)',trim(cfile))
+      else if(iopt(16).ne.0) then
+        call print_value('Unweighted EFO file (.fchk)',
+     +    'not written with QTAIM')
+        write(*,'(2x,a)') 'A viewer cannot cut the orbitals to the '//
+     +    'QTAIM basins. The EFO file holds each'
+        write(*,'(2x,a)') 'EFO times its basin fitted in the basis '//
+     +    'set, an approximation (Fit (%) above).'
       else if(iopt(6).ne.0) then
         call print_value('Unweighted EFO file (.fchk)',
      +    'not written with Hirshfeld atoms')

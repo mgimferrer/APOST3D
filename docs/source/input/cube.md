@@ -6,7 +6,8 @@ defaults). Cube files are written for `EFFAO`, `UEFFAO`, `EFFAO-U`, `EOS`
 and `GEOS`. What they contain, how they are named and how to view them is
 described in [Visualizing orbitals](../guide/visualization.md). Without
 one of these analyses no cube file is written, and the input summary
-says so in a warning.
+says so in a warning. With `QTAIM` or `AIMALL-INT` the run stops: the
+cube points have no weight in a basin known only through its surfaces.
 
 | Keyword | Value | Default | Description |
 | ------- | ----- | ------- | ----------- |

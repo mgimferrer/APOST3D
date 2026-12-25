@@ -140,11 +140,10 @@
       if(lgross) call json_column('gross','Gross occupation',' ',4,
      +  .false.)
       if(lfit) call json_column('fit_percent','Fit','%',2,.false.)
-      if(lelec) then
-        call json_column('electrons','Assigned electrons',' ',2,.false.)
-        call json_column('fchk_column','Column in the .fchk file',' ',
-     +    0,.false.)
-      end if
+      if(lelec) call json_column('electrons','Assigned electrons',' ',
+     +  2,.false.)
+      if(lelec.and.len_trim(cfchk).gt.0) call json_column('fchk_column',
+     +  'Column in the .fchk file',' ',0,.false.)
       call json_end()
       call json_begin_object('data')
       call json_begin_array('fragments')
@@ -160,10 +159,9 @@
       call json_vector('net',xn(1:n),n)
       if(lgross) call json_vector('gross',xg(1:n),n)
       if(lfit) call json_vector('fit_percent',xf(1:n),n)
-      if(lelec) then
-        call json_vector('electrons',xe(1:n),n)
-        call json_vector_or_null('fchk_column',icol(1:n),lcol(1:n),n)
-      end if
+      if(lelec) call json_vector('electrons',xe(1:n),n)
+      if(lelec.and.len_trim(cfchk).gt.0)
+     +  call json_vector_or_null('fchk_column',icol(1:n),lcol(1:n),n)
       call json_end()
       call json_end()
       call json_index('efos','table','EFOs, '//trim(cspin)//' ('//
@@ -318,7 +316,7 @@
 
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0,p0coef,p0fit,p0rawcoef
-      use input_options_mod, only: ieos
+      use input_options_mod, only: ieos,iaimint
 
       implicit real*8(a-h,o-z)
 
@@ -345,7 +343,6 @@
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
-      iatps   = nang*nrad
 
       xminocc=REAL(ieffthr)/1000.0d0
 
@@ -355,7 +352,7 @@
         call print_box('BETA DENSITY')
       end if
 
-      ALLOCATE(scr(iatps*nat),occn(ndim),fitp(ndim))
+      ALLOCATE(scr(itotps),occn(ndim),fitp(ndim))
       ALLOCATE(s0(ndim,ndim),s0all(ndim),sm(ndim,ndim),splus(ndim,ndim))
       ALLOCATE(c0(ndim,ndim),pp0(ndim,ndim))
 
@@ -367,8 +364,17 @@
 !! large system, so the loops INSIDE each iteration are threaded instead. !!
       do iicenter=1,icufr
 
+!! AIMALL-INT, no grid: sharp basins (w_F^2 = w_F), so the net overlap !!
+!! of the fragment is the sum of its S^A                               !!
+        if(iaimint.eq.1) then
+          s0=ZERO
+          do icenter=1,nfrlist(iicenter)
+            s0=s0+sat(:,:,ifrlist(icenter,iicenter))
+          end do
+        else
+
 !! scr(ifut): fragment's total becke/tfvc weight at each grid point.    !!
-        do ifut=1,iatps*nat
+        do ifut=1,itotps
           scr(ifut)=ZERO
           do icenter=1,nfrlist(iicenter)
             scr(ifut)=scr(ifut)+ omp2(ifut,ifrlist(icenter,iicenter))
@@ -386,7 +392,7 @@
           do nu=1,mu
             x=ZERO
             do jcenter=1,nat
-              do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*scr(ifut)*scr(ifut)*omp(ifut)
               end do
             end do
@@ -395,6 +401,7 @@
           end do
         end do
 !$OMP END PARALLEL DO
+        end if
 
 !! S^-1/2 and S^+1/2 of the fragment overlap block !!
         call build_Smp(igr,S0,Sm,Splus,0)
@@ -470,9 +477,14 @@
 !! p0coef (persists across fragments, pooled for the .fchk) gets the     !!
 !! projected coefficients and p0rawcoef the raw c0 (pooled for the       !!
 !! unweighted .fchk). Fit (%) = 100*(1-xfit), per EFO.                   !!
-        if(imaxo.gt.0) then
+!! AIMALL-INT: no grid to reproject on, no fit (the EFOs are not      !!
+!! written to a .fchk file)                                           !!
+        if(imaxo.gt.0.and.iaimint.eq.0) then
           call reproject_efos_ao(igr,itotps,chp,wp,omp,scr,Sinv,
      +      c0,1,imaxo,cprojfrag,xfitfrag)
+        else if(imaxo.gt.0) then
+          cprojfrag(:,1:imaxo)=c0(:,1:imaxo)
+          xfitfrag(1:imaxo)=ZERO
         end if
         do mu=1,imaxo
           occn(mu)=pp0(mu,mu)
@@ -480,7 +492,7 @@
         end do
         if(iicenter.gt.1) write(*,'(a)') ''
         call print_efo_block('Fragment',iicenter,imaxo,xmaxo,occn,
-     +    .true.,xx0,s0all,.true.,fitp,xnetall-xmaxo,xgroall-xx0)
+     +    .true.,xx0,s0all,iaimint.eq.0,fitp,xnetall-xmaxo,xgroall-xx0)
         do k=1,imaxo
           do mu=1,igr
             p0(mu,k)=c0(mu,k)
@@ -528,7 +540,7 @@
      +  p0rawcoef,p0poolraw
       use output_mod, only: print_value
       use json_mod
-      use input_options_mod, only: imulli
+      use input_options_mod, only: imulli,iaimint
 
       implicit real*8(a-h,o-z)
 
@@ -544,7 +556,7 @@
       character(len=30) :: ctype
       character*60 name0
       character*100 cfile
-      character*5 cspin
+      character*5 cspin,cblk
       character*20 ckey,cspace
       character*60 cname
       character*12 cshort
@@ -559,7 +571,7 @@
       integer, allocatable :: ifr(:),icol(:)
       real*8, allocatable :: xn(:),xf(:)
       logical, allocatable :: lcol(:),lok(:)
-      logical lreal,lunw,efo_unweighted
+      logical lreal,lfit,lunw,efo_unweighted
 
 
       if(idobeta.eq.0.and.icase.eq.2) then
@@ -817,6 +829,8 @@
       cspin='alpha'
       if(icase.eq.2) cspin='beta'
       lreal=imulli.eq.0
+!! AIMALL-INT EFOs have no fit !!
+      lfit=lreal.and.iaimint.eq.0
       call json_begin_object(trim(cspin))
       call json_value('reliability_percent',confi)
       call json_index('reliability_percent','scalar','Reliability '//
@@ -862,12 +876,15 @@
         ifr(jj)=iorbat(jj,icase)
         xn(jj)=p0net(iorbslot(jj,icase),ifr(jj))
         xf(jj)=ZERO
-        if(lreal) xf(jj)=p0fit(iorbslot(jj,icase),ifr(jj))
+        if(lfit) xf(jj)=p0fit(iorbslot(jj,icase),ifr(jj))
         icol(jj)=jj
         lcol(jj)=jj.le.ncolf
       end do
-      call json_efo_table(iorb,ifr,xn,lreal,occup(1:iorb,icase),lreal,
-     +  xf,.true.,occup2,icol,lcol,trim(cspin),trim(cspin))
+!! AIMALL-INT writes no EFO file: no .fchk block, no columns !!
+      cblk=trim(cspin)
+      if(iaimint.eq.1) cblk=' '
+      call json_efo_table(iorb,ifr,xn,lreal,occup(1:iorb,icase),lfit,
+     +  xf,.true.,occup2,icol,lcol,trim(cspin),trim(cblk))
       deallocate(ifr,icol,xn,xf,lcol)
       call json_end()
       DEALLOCATE(occup2)
@@ -913,10 +930,13 @@
         call json_value('reliability_percent',confi2)
         call json_index('reliability_percent','scalar','Reliability '//
      +    'index R ('//trim(cshort)//')','%',3,'total',.false.,' ')
-        cfile=trim(name0)//"-EOS-EFOs.fchk"
-        cfile=cfile(index(cfile,'/',back=.true.)+1:)
-        call json_value('orbital_file',trim(cfile))
-        call json_value('orbital_file_id',json_run_id())
+!! AIMALL-INT: the EFOs are not functions in space (no grid), no file !!
+        if(iaimint.eq.0) then
+          cfile=trim(name0)//"-EOS-EFOs.fchk"
+          cfile=cfile(index(cfile,'/',back=.true.)+1:)
+          call json_value('orbital_file',trim(cfile))
+          call json_value('orbital_file_id',json_run_id())
+        end if
         lunw=efo_unweighted()
         if(lunw) then
           cfile=trim(name0)//"-EOS-EFOs-unweighted.fchk"
@@ -931,8 +951,8 @@
 !! lorb(1) only to duplicate occup/iorbat, p0poolcoef(:,:,2) stays     !!
 !! empty.                                                              !!
         ctype="-EOS-EFOs"
-        call efo_fchk_write(p0poolcoef(:,:,1),p0poolcoef(:,:,2),
-     +    idobeta.eq.1,ctype)
+        if(iaimint.eq.0) call efo_fchk_write(p0poolcoef(:,:,1),
+     +    p0poolcoef(:,:,2),idobeta.eq.1,ctype)
 
 !! the same EFOs before the multiplication by the fragment weight,     !!
 !! exact in the basis: w_F times each of them is its cube file         !!
@@ -1256,6 +1276,7 @@
 
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
+      use input_options_mod, only: iaimint
 
       implicit real*8(a-h,o-z)
 
@@ -1278,7 +1299,6 @@
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
-      iatps   = nang*nrad
 
       xmaxocc=REAL(ieffthr)/1000.0d0
 
@@ -1301,6 +1321,10 @@
       do iicenter=1,nat0
         icenter=iatlist(iicenter)
 
+!! AIMALL-INT, no grid: a sharp basin, its net overlap is S^A !!
+        if(iaimint.eq.1) then
+          s0=sat(:,:,icenter)
+        else
 !! net AO overlap block (s0) at this atom, ALLPOINTS integration.        !!
 !! parallel over mu: each mu writes only its own s0(mu,*)/s0(*,mu), no   !!
 !! two mu iterations collide. nu nested serial (bounds depend on mu).    !!
@@ -1310,7 +1334,7 @@
           do nu=1,mu
             x=ZERO
             do jcenter=1,nat
-              do ifut=iatps*(jcenter-1)+1,iatps*jcenter
+              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
                 x=x+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,icenter)*omp2(ifut,icenter)*omp(ifut)
               end do
             end do
@@ -1319,6 +1343,7 @@
           end do
         end do
 !$OMP END PARALLEL DO
+        end if
 
 !! S^-1/2 and S^+1/2 of the atomic overlap block !!
         call build_Smp(igr,S0,Sm,Splus,0)
