@@ -95,6 +95,15 @@
       }
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 75,
+    "angular_points": 302,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 69630
+  },
   "index": [
     {
       "id": "populations.atoms.electrons",

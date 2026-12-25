@@ -275,6 +275,15 @@
       "orbital_file_id": "2026-11-10T12:37:01+01:00/1a13"
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 40,
+    "angular_points": 146,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 64240
+  },
   "atomic_weights": {
     "profile": "tfvc",
     "stiffness": 4,

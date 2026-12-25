@@ -4189,7 +4189,221 @@
     },
     {
       "name": "H2O-TFVC-PRESET",
-      "description": "Water (the H2O-DOINT file), TFVC with PRESET LARGE in # GRID: grid presets exist only for QTAIM so far. The run must stop while reading the input.",
+      "description": "Water (the H2O-DOINT file), TFVC populations with PRESET LARGE in # GRID: 100 x 974 points, M4 radial quadrature, pruned shells.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Preset named",
+          "type": "present",
+          "pattern": "Grid preset +: LARGE"
+        },
+        {
+          "label": "Its quadrature",
+          "type": "present",
+          "pattern": "Radial quadrature +: M4"
+        },
+        {
+          "label": "Radial points",
+          "pattern": "Radial points +: (\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Angular points",
+          "pattern": "Angular points +: (\\d+)",
+          "ref": 974.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 143880.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "O atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.1762,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.5881,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRESET-CHANGED",
+      "description": "Water (the H2O-DOINT file), TFVC with PRESET LARGE, and its angular points and pruning changed by ANGULAR and PRUNING: 100 x 590 points in every shell.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/PRESET",
+        "GRID/ANGULAR",
+        "GRID/PRUNING"
+      ],
+      "checks": [
+        {
+          "label": "Radial points of the preset",
+          "pattern": "Radial points +: (\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Angular points of ANGULAR",
+          "pattern": "Angular points +: (\\d+)",
+          "ref": 590.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "No pruning",
+          "type": "present",
+          "pattern": "Pruning +: no"
+        },
+        {
+          "label": "Grid points",
+          "pattern": "Grid points +: (\\d+)",
+          "ref": 177000.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "O atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.176198,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.5881,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "CH3F-HIRSH-PRESET",
+      "description": "Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), Hirshfeld populations with PRESET DEFAULT in # GRID: 75 x 590 points, M4, pruned shells, as with TFVC.",
+      "tags": [
+        "hirsh",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [
+        "densoutput"
+      ],
+      "keywords": [
+        "HIRSH",
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Preset named",
+          "type": "present",
+          "pattern": "Grid preset +: DEFAULT"
+        },
+        {
+          "label": "Radial points",
+          "pattern": "Radial points +: (\\d+)",
+          "ref": 75.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Angular points",
+          "pattern": "Angular points +: (\\d+)",
+          "ref": 590.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "C atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.03486,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.14203,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-QTAIM-PRESET",
+      "description": "Water (the H2O-DOINT file), QTAIM with PRESET LARGE: the sizes of the QTAIM presets, 2030 rays of 80 points, not those of the other atoms.",
+      "tags": [
+        "qtaim",
+        "populations",
+        "grid"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM",
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Preset named",
+          "type": "present",
+          "pattern": "Grid preset +: LARGE"
+        },
+        {
+          "label": "Points per ray",
+          "pattern": "Radial points +: (\\d+)",
+          "ref": 80.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "Rays",
+          "pattern": "Angular points +: (\\d+)",
+          "ref": 2030.0,
+          "tol_abs": 0.5
+        },
+        {
+          "label": "O atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.204387,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "H atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.602198,
+          "tol_abs": 0.0001
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRESET-ENPART",
+      "description": "Water (the H2O-DOINT file), ENPART with PRESET in # GRID: ENPART has a grid of its own, the run must stop while reading the input.",
       "tags": [
         "input",
         "expected-stop",
@@ -4205,7 +4419,39 @@
         {
           "label": "Reason named",
           "type": "present",
-          "pattern": "PRESET is only available with QTAIM"
+          "pattern": "PRESET is not available with ENPART, POLAR or DFTDM1"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid grid preset"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-PRESET-MULLIKEN",
+      "description": "Water (the H2O-DOINT file), Mulliken atoms with PRESET in # GRID: they need no grid, the run must stop while reading the input.",
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "GRID/PRESET"
+      ],
+      "checks": [
+        {
+          "label": "Reason named",
+          "type": "present",
+          "pattern": "PRESET has no use with MULLIKEN, which needs no integration grid"
         },
         {
           "label": "Stop line",

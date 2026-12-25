@@ -297,6 +297,15 @@
       "orbital_file_unweighted": "CH3F-EOS-CUBE-EOS-EFOs-unweighted.fchk"
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 40,
+    "angular_points": 146,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 29200
+  },
   "atomic_weights": {
     "profile": "tfvc",
     "stiffness": 4,

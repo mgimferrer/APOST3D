@@ -275,6 +275,15 @@
       "orbital_file_unweighted": "H2-T-EOS-EOS-EFOs-unweighted.fchk"
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 40,
+    "angular_points": 146,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 11680
+  },
   "atomic_weights": {
     "profile": "tfvc",
     "stiffness": 4,

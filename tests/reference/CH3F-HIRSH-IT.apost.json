@@ -298,6 +298,15 @@
       "orbital_file_id": "2026-10-24T14:55:04+02:00/4680"
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 40,
+    "angular_points": 146,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 29200
+  },
   "index": [
     {
       "id": "populations.atoms.electrons",
