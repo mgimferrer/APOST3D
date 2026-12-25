@@ -149,6 +149,16 @@ The line above names the value: the angular points must be a Lebedev grid
 lists `DEFAULT`, `LARGE` and `VERYLARGE`), or is given with an atomic
 definition other than `QTAIM`, the only one with presets so far.
 
+**`STOP Invalid radial quadrature`**
+`QUADRATURE` in `# GRID` is not one of `LEGACY`, `M4`, `LEGENDRE` and `DE`,
+or one of the last three is given with ENPART, POLAR or QTAIM,
+which have radial points of their own: remove `QUADRATURE` from the input
+(see [# GRID](input/grid.md#enpart-and-the-legacy-grid)).
+
+**`STOP Invalid PRUNING`**
+`PRUNING` in `# GRID` takes `ON` or `OFF`, and `ON` needs `QUADRATURE M4`,
+`LEGENDRE` or `DE`: the `LEGACY` grid is never pruned.
+
 **`STOP Renamed block in the input`**
 The line above names the old block and its new name.
 

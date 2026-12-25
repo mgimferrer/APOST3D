@@ -16,6 +16,10 @@ the documentation page with the details. The full history is in
   of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, for QTAIM so
   far. See [# GRID](docs/source/input/grid.md).
+- **Grids adapted to each atom**: `QUADRATURE` in `# GRID` selects radial
+  points placed from the basis functions of each atom, and `PRUNING` leaves
+  out the angular points that some shells don't need. See
+  [# GRID](docs/source/input/grid.md#advanced-radial-quadrature-and-pruning).
 - **Results file 1.3**: a `qtaim` block with the critical points and the
   integration quality of each basin. See
   [Results file](docs/source/developer/json-output.md#qtaim).

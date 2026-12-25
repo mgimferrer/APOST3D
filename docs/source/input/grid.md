@@ -52,11 +52,12 @@ The INPUT SUMMARY at the top of the output shows the grids taken from
 `# GRID`, and for ENPART the two-electron grid and its rotation angles
 with where they come from.
 
-## Advanced: radial quadrature
+## Advanced: radial quadrature and pruning
 
 | Keyword | Value | Default | Description |
 | ------- | ----- | ------- | ----------- |
 | `QUADRATURE` | name | `LEGACY` | Radial points of the one-electron grid: `LEGACY`, `M4`, `LEGENDRE` or `DE`. |
+| `PRUNING` | `ON` or `OFF` | `ON` with `M4`, `LEGENDRE` and `DE` | Fewer angular points in the shells that need fewer. Never with `LEGACY`. |
 
 `LEGACY` places the same radial points around every atom: half of them
 within 0.5 bohr of the nucleus. The other three adapt the points to each
@@ -69,9 +70,101 @@ the largest one for `DE`), with the same recipe for all the elements:
 - `DE`: the double exponential formula of
   [Mitani](https://doi.org/10.1007/s00214-011-0985-x).
 
-`RADIAL` and `ANGULAR` set the number of points as usual. ENPART, POLAR and
-QTAIM atoms have radial points of their own, so `QUADRATURE` stops the run
-with them.
+`RADIAL` and `ANGULAR` set the number of points as usual.
+
+Close to the nucleus the density is almost spherical, and far from it
+there is little density left, so these shells need fewer angular points.
+With `PRUNING ON` the number of angular points depends on the distance to
+the nucleus *r*, measured in units of ξ = 0.30 *r*ₐ, where *r*ₐ is the
+extent of the most diffuse basis function of the atom (one over the square
+root of its exponent):
+
+| *r* / ξ | Angular points |
+|---|---|
+| below 0.2 | 26 |
+| 0.2 to 0.5 | 86 |
+| 0.5 to 1 | 302 |
+| 1 to 8 | `ANGULAR` |
+| above 8 | the largest Lebedev-Laikov grid with at most 60 % of `ANGULAR` (350 for 590, 434 for 974) |
+
+No shell has more points than `ANGULAR`. The rule is the same for all the
+elements, and it removes about half of the points of the grid with almost
+no change in the results. `PRUNING OFF` gives every shell `ANGULAR` points,
+to check it on your system.
+
+Example, a pruned grid adapted to each atom for a population analysis:
+
+```text
+# METHOD
+TFVC
+#
+# GRID
+QUADRATURE M4
+RADIAL 75
+ANGULAR 590
+#
+```
+
+The output names the quadrature and counts the points left after pruning:
+
+% source: tests/reference/H2O-TFVC-M4.apost
+```text
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Radial points                           : 75
+  Angular points                          : 146
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 146 angular points per shell
+  Grid points                             : 22230
+```
+
+## ENPART and the LEGACY grid
+
+ENPART and POLAR always use the `LEGACY` radial points, without pruning,
+because the zero-error strategy of ENPART and its rotation angles are
+calibrated for that grid. Nothing has to be added to the input. Its
+one-electron grid is 150 × 590 and its two-electron grid 150 × 590 unless
+`# GRID` says otherwise:
+
+```text
+# METHOD
+TFVC
+ENPART
+#
+# ENPART
+B3LYP
+#
+# GRID
+RADIAL 150
+ANGULAR 590
+RADIAL_2E 150
+ANGULAR_2E 590
+#
+```
+
+These are the default values, so this `# GRID` block can be left out.
+`QUADRATURE LEGACY` is accepted with ENPART and changes nothing. `M4`,
+`LEGENDRE` and `DE` stop the run with ENPART, POLAR and QTAIM atoms, which
+have radial points of their own. An ENPART run also prints the populations
+and bond orders, on the grid of ENPART. To get them on one of the other
+grids, run a second input without ENPART.
+
+To repeat a population analysis exactly on the one-electron grid of
+ENPART, without running ENPART:
+
+```text
+# METHOD
+TFVC
+#
+# GRID
+QUADRATURE LEGACY
+RADIAL 150
+ANGULAR 590
+#
+```
 
 ## Advanced: rotation angles and radial scaling
 
