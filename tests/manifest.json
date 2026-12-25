@@ -7209,6 +7209,213 @@
           "pattern": "QTAIM ATOMIC BASINS"
         }
       ]
+    },
+    {
+      "name": "H2O-TFVC-M4",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the M4 radial quadrature (QUADRATURE M4 in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Quadrature named",
+          "type": "present",
+          "pattern": "Radial quadrature +: M4 .Treutler-Ahlrichs."
+        },
+        {
+          "label": "O TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.176136,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.588099,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Sum of the TFVC charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 6.1e-05,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-TFVC-LEGENDRE",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the Gauss-Legendre radial quadrature (QUADRATURE LEGENDRE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Quadrature named",
+          "type": "present",
+          "pattern": "Radial quadrature +: Gauss-Legendre"
+        },
+        {
+          "label": "O TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.17613,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.588099,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Sum of the TFVC charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 6.7e-05,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-TFVC-DE",
+      "description": "Water (the H2O-DOINT file), TFVC populations with the double exponential radial quadrature (QUADRATURE DE in # GRID), 75 x 146 points, radial scale from the basis functions of each atom.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE",
+        "GRID/RADIAL",
+        "GRID/ANGULAR"
+      ],
+      "checks": [
+        {
+          "label": "Quadrature named",
+          "type": "present",
+          "pattern": "Radial quadrature +: double exponential"
+        },
+        {
+          "label": "O TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.176139,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.588099,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Sum of the TFVC charges",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 5.9e-05,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-TFVC-QUADRATURE-BAD",
+      "description": "Water (the H2O-DOINT file), QUADRATURE GAUSS in # GRID, not a quadrature: the run must stop while reading the input and list the names.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "TFVC",
+        "GRID/QUADRATURE"
+      ],
+      "checks": [
+        {
+          "label": "Bad value named",
+          "type": "present",
+          "pattern": "QUADRATURE GAUSS is not a radial quadrature"
+        },
+        {
+          "label": "Names listed",
+          "type": "present",
+          "pattern": "LEGACY M4 LEGENDRE DE"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid radial quadrature"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-QUADRATURE-ENPART",
+      "description": "Water (the H2O-DOINT file), QUADRATURE M4 together with ENPART, which uses its own radial points: the run must stop while reading the input.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "TFVC",
+        "ENPART",
+        "GRID/QUADRATURE"
+      ],
+      "checks": [
+        {
+          "label": "Reason named",
+          "type": "present",
+          "pattern": "QUADRATURE is not available with ENPART"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid radial quadrature"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }
