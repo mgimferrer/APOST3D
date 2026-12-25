@@ -145,9 +145,11 @@ The line above names the value: the angular points must be a Lebedev grid
 12. See [# GRID](input/grid.md).
 
 **`STOP Invalid grid preset`**
-`PRESET` in `# GRID` names a grid that doesn't exist (the line above
-lists `DEFAULT`, `LARGE` and `VERYLARGE`), or is given with an atomic
-definition other than `QTAIM`, the only one with presets so far.
+The line above says why: `PRESET` in `# GRID` names a grid that doesn't
+exist (use `DEFAULT`, `LARGE` or `VERYLARGE`), or it is given with atoms
+that need no grid (`MULLIKEN`, `LOWDIN`, `AIMALL-INT`, ...) or with ENPART
+or POLAR, which use a grid of their own. In the last two cases, remove it
+from the input (see [# GRID](input/grid.md#presets)).
 
 **`STOP Invalid radial quadrature`**
 `QUADRATURE` in `# GRID` is not one of `LEGACY`, `M4`, `LEGENDRE` and `DE`,

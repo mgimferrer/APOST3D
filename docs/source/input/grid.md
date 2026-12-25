@@ -8,7 +8,7 @@ keywords you want to change.
 | ------- | ----- | ------- | ----------- |
 | `RADIAL` | integer | 40 (150 with ENPART or POLAR) | Radial points per atom of the **one-electron grid**, used by every real-space analysis (populations, EFFAO, EOS, GEOS, OSLO, SPIN, POLAR) and by the one-electron and DFT exchange-correlation terms of ENPART. 1 to 500. |
 | `ANGULAR` | integer | 146 (590 with ENPART or POLAR) | Angular (Lebedev-Laikov) points per radial shell of the one-electron grid. Must be one of 6, 14, 26, 38, 50, 74, 86, 110, 146, 170, 194, 230, 266, 302, 350, 434, 590, 770, 974, 1202, 1454, 1730, 2030, 2354, 2702, 3074, 3470, 3890, 4334, 4802, 5294, 5810. Any other value stops the run with a message. |
-| `PRESET` | name | | A whole grid by name, for `QTAIM` only so far: `DEFAULT`, `LARGE` or `VERYLARGE` (see [QTAIM atoms](../guide/qtaim.md#requirements-and-input)). `RADIAL` and `ANGULAR` override its points, not its limit for combining grids. |
+| `PRESET` | name | | A whole grid by name: `DEFAULT`, `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition (see [Presets](#presets)). The other keywords of this table change parts of it. |
 | `RADIAL_2E` | integer | 150 | Radial points per atom of the **two-electron grid** of [ENPART](../methods/enpart.md). |
 | `ANGULAR_2E` | integer | 590 | Angular points of the two-electron grid, from the same list as `ANGULAR`. |
 
@@ -17,11 +17,9 @@ number of rays per atom (default 590) and `RADIAL` the number of points
 per ray (default 80), half inside the inner sphere and half beyond it, so
 it must be even and at least 12. See [QTAIM atoms](../guide/qtaim.md).
 
-The defaults of the one-electron grid are enough for populations, bond
-orders and effective orbitals with `TFVC`, and `RADIAL 150` with
-`ANGULAR 590` is recommended for production results (see
-[Running a calculation](../guide/running.md#integration-grid)). The
-two-electron grid sets both the accuracy and the cost of ENPART (see
+Without `# GRID` the one-electron grid is enough for a first look at
+populations, bond orders and effective orbitals. For production results
+we recommend a [preset](#presets). The two-electron grid sets both the accuracy and the cost of ENPART (see
 [ENPART](../methods/enpart.md#grids-and-cost)).
 
 Time grows with the number of grid points. Memory grows much more slowly,
@@ -30,7 +28,7 @@ point. The angular grids above 974 points are for special cases:
 `ANGULAR 5810` has 6 times the points of 974 and 10 times those of 590, and
 with ENPART it is rarely affordable.
 
-Example, a finer one-electron grid for a population analysis:
+Example, a one-electron grid of your own for a population analysis:
 
 ```text
 # GRID
@@ -52,11 +50,114 @@ The INPUT SUMMARY at the top of the output shows the grids taken from
 `# GRID`, and for ENPART the two-electron grid and its rotation angles
 with where they come from.
 
+## Presets
+
+One word sets the whole one-electron grid:
+
+```text
+# METHOD
+TFVC
+#
+# GRID
+PRESET LARGE
+#
+```
+
+The three names are the same for every atomic definition, but not the
+grid behind them, because the atoms are integrated in different ways.
+
+**`TFVC`, `BECKE`, `BECKE-RHO`, `HIRSH` and `HIRSH-IT`** use shells of
+points around each atom. The presets place them with the `M4` quadrature
+and pruning (see [below](#advanced-radial-quadrature-and-pruning)), for
+all the elements:
+
+| `PRESET` | `RADIAL` | `ANGULAR` | Points per atom, about |
+|---|---|---|---|
+| `DEFAULT` | 75 | 590 | 24 000 |
+| `LARGE` | 100 | 974 | 48 000 |
+| `VERYLARGE` | 150 | 1454 | 107 000 |
+| (no preset) | 40 | 146 | 5 840 |
+
+Largest errors with `TFVC` in 40 molecules of up to 33 atoms, from
+main-group molecules to transition-metal and lanthanide complexes (in
+electrons, against a much finer grid):
+
+| `PRESET` | Atomic charges | Sum of the charges |
+|---|---|---|
+| `DEFAULT` | 8 × 10⁻⁵ | 2 × 10⁻⁴ |
+| `LARGE` | 2 × 10⁻⁵ | 4 × 10⁻⁵ |
+| `VERYLARGE` | 4 × 10⁻⁶ | 6 × 10⁻⁶ |
+
+`DEFAULT` is as accurate as `RADIAL 150` with `ANGULAR 590` on the
+`LEGACY` grid, with about a quarter of the points. Use `LARGE` to
+check a result, or for sums over many atoms, and `VERYLARGE` for reference
+values. The time grows with the number of points.
+
+**`QTAIM`** follows rays inside each basin, and its presets set the number
+of rays, the points per ray and the quality at which a basin is improved:
+
+```text
+# METHOD
+QTAIM
+#
+# GRID
+PRESET LARGE
+#
+```
+
+| `PRESET` | Rays per atom | Points per ray |
+|---|---|---|
+| `DEFAULT` (also without a preset) | 590 | 80 |
+| `LARGE` | 2030 | 80 |
+| `VERYLARGE` | 5810 | 160 |
+
+See [QTAIM atoms](../guide/qtaim.md#requirements-and-input) for their
+accuracy and cost, very different from those of the other atoms.
+
+**No preset** is available with the Hilbert-space atoms (`MULLIKEN`,
+`LOWDIN`, ...) and `AIMALL-INT`, which need no grid, nor with ENPART and
+POLAR, which use [a grid of their own](#enpart-and-the-legacy-grid): the
+run stops and says why.
+
+The other keywords change parts of a preset. This is the `LARGE` grid
+with fewer angular points and without pruning:
+
+```text
+# METHOD
+TFVC
+#
+# GRID
+PRESET LARGE
+ANGULAR 590
+PRUNING OFF
+#
+```
+
+The output shows the preset and the grid that results:
+
+% source: tests/reference/H2O-PRESET-CHANGED.apost
+```text
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : LARGE
+  Radial points                           : 100
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : no
+  Grid points                             : 177000
+```
+
+The [results file](../developer/json-output.md#integration_grid) has the
+same information.
+
 ## Advanced: radial quadrature and pruning
 
 | Keyword | Value | Default | Description |
 | ------- | ----- | ------- | ----------- |
-| `QUADRATURE` | name | `LEGACY` | Radial points of the one-electron grid: `LEGACY`, `M4`, `LEGENDRE` or `DE`. |
+| `QUADRATURE` | name | `LEGACY`, `M4` with `PRESET` | Radial points of the one-electron grid: `LEGACY`, `M4`, `LEGENDRE` or `DE`. |
 | `PRUNING` | `ON` or `OFF` | `ON` with `M4`, `LEGENDRE` and `DE` | Fewer angular points in the shells that need fewer. Never with `LEGACY`. |
 
 `LEGACY` places the same radial points around every atom: half of them

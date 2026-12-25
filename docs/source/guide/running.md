@@ -55,7 +55,20 @@ printed at the top of the output:
 of 80 points by default (see [QTAIM atoms](qtaim.md)).
 
 A different grid is set in the input, in the optional
-[`# GRID` block](../input/grid.md):
+[`# GRID` block](../input/grid.md). The simplest way is a
+[preset](../input/grid.md#presets), `DEFAULT`, `LARGE` or `VERYLARGE`, whose
+sizes depend on the atomic definition:
+
+```text
+# METHOD
+TFVC
+#
+# GRID
+PRESET DEFAULT
+#
+```
+
+The number of points can also be given directly:
 
 ```text
 # GRID
@@ -68,16 +81,19 @@ The angular number must be one of the Lebedev grids listed in
 [# GRID](../input/grid.md), from 6 to 5810 points, and the radial one
 between 1 and 500, otherwise the run stops. For ENPART these set the
 one-electron grid, and its two-electron grid has its own keywords in the
-same block.
+same block. ENPART and POLAR take no preset (see
+[ENPART and the LEGACY grid](../input/grid.md#enpart-and-the-legacy-grid)).
 
-The default grid is accurate enough for populations, bond orders and
-effective orbitals with `TFVC`: the sum of the atomic populations, printed
-in the population analysis, shows the integration error (e.g. 18.0005 for
-18 electrons). Increase the grid if that sum is clearly off, which is
-more likely with heavy atoms or diffuse basis sets. For production
-results, such as those of a publication, we recommend `RADIAL 150` and
-`ANGULAR 590`, the grid that ENPART and POLAR use by default. It is more
-expensive.
+The grid without a `# GRID` block is enough for a first look at
+populations, bond orders and effective orbitals. The sum of the atomic
+populations, printed in the population analysis, shows the integration
+error (e.g. 18.0005 for 18 electrons): use a preset if that sum is
+clearly off, which is more likely with heavy atoms or diffuse basis sets.
+For production results, such as those of a publication, we recommend a
+preset: `PRESET DEFAULT` is as accurate as `RADIAL 150` with
+`ANGULAR 590`, the grid that ENPART and POLAR use, with about a quarter of
+its points. `PRESET LARGE` shows whether a result still changes with the
+grid.
 
 ## On a cluster
 

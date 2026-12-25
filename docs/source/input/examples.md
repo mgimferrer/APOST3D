@@ -204,3 +204,29 @@ is one:
 written as `mol_tfvc_paired_neg_FR2_1.cube` (with the job name `mol`).
 The same orbital is the last Alpha orbital of `mol-GEOS-EFOs.fchk`. The resulting oxidation
 states are +1 (Li) and −1 (H). See [GEOS](../methods/geos.md).
+
+## Example 7 - Production grid with a preset
+
+```text
+# METHOD
+TFVC
+EOS
+DOFRAGS
+#
+# FRAGMENTS
+2
+1
+1
+-1
+#
+# GRID
+PRESET DEFAULT
+#
+```
+
+Populations, bond orders and effective oxidation states on a grid whose
+integration error is about 10⁻⁴ electrons or less. With `QTAIM` instead of
+`TFVC` the same preset gives the grid of the QTAIM basins. Try it on
+`CH3F.fchk`, with C and FH₃ as fragments, and compare with `PRESET LARGE`:
+the numbers should not change in the digits you need. See
+[Presets](grid.md#presets).

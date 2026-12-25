@@ -83,7 +83,8 @@ DOFRAGS
 The grid is set in [`# GRID`](../input/grid.md), where `ANGULAR` is the
 number of rays per atom and `RADIAL` the number of points per ray (half
 in the inner sphere, half in the rest of the basin, so it must be even).
-A preset names a whole grid:
+A preset names a whole grid. These are the presets of `QTAIM`: the same
+names give other grids with [the other atoms](../input/grid.md#presets).
 
 | `PRESET` | Rays | Points per ray | Grids combined when $\lvert L(\Omega)\rvert$ is above |
 |---|---|---|---|
