@@ -36,7 +36,8 @@ code 1 (0 after a normal end), so scripts can test it directly. A crash
 ## Integration grid
 
 Real-space analyses integrate on an atomic grid of radial × angular points
-around each atom. The default is 40 × 146 (150 × 590 for ENPART and POLAR),
+around each atom. The default is 75 × 590, with fewer angular points in the
+shells that need fewer (150 × 590 for ENPART and POLAR),
 printed at the top of the output:
 
 % source: tests/reference/CH3F.apost
@@ -45,10 +46,13 @@ printed at the top of the output:
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 29200
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 120570
 ```
 
 `QTAIM` builds its own grid along rays that follow each basin, 590 rays
@@ -64,11 +68,12 @@ sizes depend on the atomic definition:
 TFVC
 #
 # GRID
-PRESET DEFAULT
+PRESET LARGE
 #
 ```
 
-The number of points can also be given directly:
+Without a preset the grid is `DEFAULT`. The number of points can also be
+given directly:
 
 ```text
 # GRID
@@ -84,16 +89,17 @@ one-electron grid, and its two-electron grid has its own keywords in the
 same block. ENPART and POLAR take no preset (see
 [ENPART and the LEGACY grid](../input/grid.md#enpart-and-the-legacy-grid)).
 
-The grid without a `# GRID` block is enough for a first look at
-populations, bond orders and effective orbitals. The sum of the atomic
+The default grid is accurate enough for production results, such as those
+of a publication. In a benchmark of 525 molecules every charge was within
+3 × 10⁻⁴ of a much larger grid (see [Presets](../input/grid.md#presets)).
+It is as accurate as `RADIAL 150` with `ANGULAR 590`, the grid that ENPART
+and POLAR use, with about a quarter of its points. The sum of the atomic
 populations, printed in the population analysis, shows the integration
-error (e.g. 18.0005 for 18 electrons): use a preset if that sum is
-clearly off, which is more likely with heavy atoms or diffuse basis sets.
-For production results, such as those of a publication, we recommend a
-preset: `PRESET DEFAULT` is as accurate as `RADIAL 150` with
-`ANGULAR 590`, the grid that ENPART and POLAR use, with about a quarter of
-its points. `PRESET LARGE` shows whether a result still changes with the
-grid.
+error (e.g. 18.002 for 18 electrons): use `PRESET LARGE` if that sum is
+clearly off, or to see whether a result still changes with the grid.
+
+Version 5.0 had a smaller default grid. To repeat its numbers, see
+[The grid of version 5.0](../input/grid.md#the-grid-of-version-50).
 
 ## On a cluster
 

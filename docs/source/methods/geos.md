@@ -95,13 +95,13 @@ the output has one section per density (`PAIRED DENSITY`, then
 % source: tests/reference/LiH-32-FCI.apost
 ```text
   Fragment 2
-  Net occupation                          :        1.05137
-  Net       1.0512   0.0002
-  Gross occupation                        :        1.08681
-  Gross     1.0861   0.0007
-  Fit (%)    93.01    33.07
-  Left out by the cutoff (net)            :       -0.09431
-  Left out by the cutoff (gross)          :       -0.10682
+  Net occupation                          :        1.05157
+  Net       1.0514   0.0002
+  Gross occupation                        :        1.08664
+  Gross     1.0858   0.0009
+  Fit (%)    93.00    33.63
+  Left out by the cutoff (net)            :       -0.09438
+  Left out by the cutoff (gross)          :       -0.10671
 ```
 
 - The `Net` rows are the net occupations of the fragment's EFOs, and the
@@ -128,7 +128,7 @@ start of the assignment section:
 
   Frag.  Net occ.  Gross occ.        Fit (%)
   ------------------------------------------
-      2   -0.0856     -0.0978          84.36
+      2   -0.0856     -0.0977          84.33
   ------------------------------------------
 ```
 
@@ -141,15 +141,15 @@ They never take part in the electron assignment. They are written to the
 % source: tests/reference/LiH-32-FCI.apost
 ```text
   Ideal assignment                        : 2 electron pairs, 0 unpaired electrons
-  d_occ of the ideal assignment           :        1.06389
+  d_occ of the ideal assignment           :        1.06412
 
   Pairs moved to the unpaired density (kept while d_occ decreases):
   Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      2  1.0861      2    0.4272      1    0.2352  1.46680  rejected
+    1      2  1.0858      2    0.4272      1    0.2352  1.46653  rejected
   -----------------------------------------------------------------------
-  d_occ of the electron assignment        :        1.06389
-  Delta d_occ (runner-up)                 :        0.40291
+  d_occ of the electron assignment        :        1.06412
+  Delta d_occ (runner-up)                 :        0.40241
 ```
 
 The assignment starts with every electron paired (except the
@@ -160,7 +160,7 @@ that lowers the occupation distance d_occ between occupations and
 assigned electrons. Each try is listed. Here moving the pair raises
 d_occ, so it is rejected, and the rejected try is the runner-up of
 `Delta d_occ (runner-up)` (see
-[Checking the result](#checking-the-result)): 1.46680 − 1.06389.
+[Checking the result](#checking-the-result)): 1.46653 − 1.06412.
 
 Then come the usual EOS tables, one per density (`GEOS, PAIRED
 ELECTRONS` / `GEOS, UNPAIRED ELECTRONS`: electrons per fragment, last
@@ -175,7 +175,7 @@ occupations halved when computing R), followed by:
       2            -1.00
   ----------------------
   Total             0.00
-  Overall reliability index R (%)         :         96.638
+  Overall reliability index R (%)         :         96.622
 ```
 
 ## Orbitals in the .fchk file
@@ -198,7 +198,7 @@ multiplication by the fragment's weight
 
 In the LiH example, the negative EFO of the H atom is the last Alpha
 orbital, with "orbital energy" −0.0978 (its gross occupation), and its
-`Fit (%)` of 84.36 is the quality of that orbital's fit.
+`Fit (%)` of 84.33 is the quality of that orbital's fit.
 
 ## Cube files
 

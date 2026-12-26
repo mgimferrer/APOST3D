@@ -158,8 +158,8 @@ which have radial points of their own: remove `QUADRATURE` from the input
 (see [# GRID](input/grid.md#enpart-and-the-legacy-grid)).
 
 **`STOP Invalid PRUNING`**
-`PRUNING` in `# GRID` takes `ON` or `OFF`, and `ON` needs `QUADRATURE M4`,
-`LEGENDRE` or `DE`: the `LEGACY` grid is never pruned.
+`PRUNING` in `# GRID` takes `ON` or `OFF`, and `ON` is not possible with
+`QUADRATURE LEGACY`, ENPART or POLAR: the `LEGACY` grid is never pruned.
 
 **`STOP Renamed block in the input`**
 The line above names the old block and its new name.

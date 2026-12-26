@@ -110,7 +110,7 @@ here.
 | Key | Content |
 |---|---|
 | `kind` | `"atom shells"` (shells of points around each atom) or `"basin rays"` (`QTAIM`) |
-| `preset` | `"DEFAULT"`, `"LARGE"` or `"VERYLARGE"`, `null` without a preset. The keys below give the grid used, also when the input changes parts of the preset |
+| `preset` | `"DEFAULT"`, `"LARGE"` or `"VERYLARGE"`, `"DEFAULT"` also when the input names none, `null` with the `LEGACY` grids (`QUADRATURE LEGACY` alone, ENPART, POLAR). The keys below give the grid used, also when the input changes parts of the preset |
 | `radial_points`, `angular_points` | points per atom: shells and points of a shell without pruning, or with `QTAIM` points per ray and rays |
 | `radial_quadrature` | `"LEGACY"`, `"M4"`, `"LEGENDRE"` or `"DE"`, `null` with `QTAIM` |
 | `pruned` | `true` when some shells have fewer angular points |

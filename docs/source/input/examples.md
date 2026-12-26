@@ -197,7 +197,7 @@ is one:
 
   Frag.  Net occ.  Gross occ.        Fit (%)
   ------------------------------------------
-      2   -0.0856     -0.0978          84.36
+      2   -0.0856     -0.0977          84.33
   ------------------------------------------
 ```
 
@@ -205,7 +205,7 @@ written as `mol_tfvc_paired_neg_FR2_1.cube` (with the job name `mol`).
 The same orbital is the last Alpha orbital of `mol-GEOS-EFOs.fchk`. The resulting oxidation
 states are +1 (Li) and −1 (H). See [GEOS](../methods/geos.md).
 
-## Example 7 - Production grid with a preset
+## Example 7 - A larger grid to check a result
 
 ```text
 # METHOD
@@ -220,13 +220,13 @@ DOFRAGS
 -1
 #
 # GRID
-PRESET DEFAULT
+PRESET LARGE
 #
 ```
 
-Populations, bond orders and effective oxidation states on a grid whose
-integration error is about 10⁻⁴ electrons or less. With `QTAIM` instead of
-`TFVC` the same preset gives the grid of the QTAIM basins. Try it on
-`CH3F.fchk`, with C and FH₃ as fragments, and compare with `PRESET LARGE`:
-the numbers should not change in the digits you need. See
+Populations, bond orders and effective oxidation states on a grid with
+about twice the points of the default one. Compare with the same input
+without `# GRID`: the numbers should not change in the digits you need. With
+`QTAIM` instead of `TFVC` the same preset gives the larger grid of the
+QTAIM basins. Try it on `CH3F.fchk`, with C and FH₃ as fragments. See
 [Presets](grid.md#presets).

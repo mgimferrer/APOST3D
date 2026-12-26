@@ -122,7 +122,7 @@ each fragment ([EFFAO](effao.md)), then the assignment:
       2       7.00      0.787         0.084
       3       7.00      0.787         0.084
   -----------------------------------------
-  Reliability index R (%)                 :         96.598
+  Reliability index R (%)                 :         96.597
 ```
 
 - `Electrons`: alpha electrons assigned to the fragment.
@@ -149,7 +149,7 @@ table follows:
       3             0.00
   ----------------------
   Total             2.00
-  Overall reliability index R (%)         :         96.598
+  Overall reliability index R (%)         :         96.597
 ```
 
 Iron receives 12 alpha and 12 beta electrons, 24 of its 26: Fe(II) with
