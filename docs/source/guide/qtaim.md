@@ -262,14 +262,15 @@ core in a neighbouring basin counts for that neighbour, as in AIMAll:
   The charges count the ECP core electrons in the basins where they lie
 ```
 
-QTAIM works for all of these ECPs. The charges of some heavy atoms differ
-from those that AIMAll gives for a `.wfx` file of Gaussian 16, because the
-core density in that file is not that of the all-electron atom. For W,
-Gaussian's holds 11.4 of the 60 core electrons beyond 1 bohr, against 1.5
-in the all-electron atom and in the table of APOST-3D, and the charge of W
-differs by about 0.5 e, up to 0.9 e. The difference reaches 5 × 10⁻² e for
-Re and 4 × 10⁻² for La, is about 10⁻² for Ba, Hf, Ta, Os, Tc and Cs, and
-below 5 × 10⁻³ for the other elements tested (Pt up to 5 × 10⁻³).
+QTAIM works for every ECP of the benchmark. The charges of some heavy
+atoms differ from those that AIMAll gives for a `.wfx` file of Gaussian
+16, because the core density in that file is not that of the all-electron
+atom. For W, Gaussian's holds 11.4 of the 60 core electrons beyond 1 bohr,
+against 1.5 in the all-electron atom and in the table of APOST-3D, and the
+charge of W differs by about 0.5 e, up to 0.9 e. The difference reaches
+5 × 10⁻² e for Re and 4 × 10⁻² for La, is about 10⁻² for Ba, Hf, Ta, Os,
+Tc and Cs, and below 5 × 10⁻³ for the other elements tested (Pt up to
+5 × 10⁻³).
 
 The populations, localization and delocalization indices, and the
 EFO-based analyses use the orbitals, so they hold the valence electrons
