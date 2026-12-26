@@ -17,7 +17,7 @@
 !! radial_grids.f90). The scale of an atom comes from the basis functions
 !! centred on it, with the same numbers for all the elements:
 !! long = 1/sqrt(smallest exponent), short = 1/sqrt(largest exponent).
-!!   LEGACY    the points of quad, the same for all atoms (default)
+!!   LEGACY    the points of quad, the same for all atoms
 !!   M4        xi = m4_scale long
 !!   LEGENDRE  r0 = leg_scale long^leg_power
 !!   DE        from de_first short to de_last long

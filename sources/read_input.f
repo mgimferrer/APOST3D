@@ -648,7 +648,8 @@
       subroutine read_grid(ienpart,idftdm1,iqtaim,ipolar)
       use atomic_grids, only: radial_names
       use integration_grid, only: check_grid, nrad_in, nang_in,
-     +  grid_preset, radial_quad, iprune, preset_column, preset_quad
+     +  grid_preset, radial_quad, iprune, preset_column, preset_quad,
+     +  preset_names, ipreset_in
       use input_options_mod, only: igrid2e, irot2e, imulli, iaimint
       implicit real*8(a-h,o-z)
       integer, intent(in) :: ienpart, idftdm1, iqtaim, ipolar
@@ -691,6 +692,7 @@
       if(nrad_in.ne.0.or.nang_in.ne.0) then
         nr=nrad_in
         na=nang_in
+!! only the values given are checked here, any valid one for the other !!
         if(nr.eq.0) nr=40
         if(na.eq.0) na=146
         call check_grid(nr,na,"# GRID")
@@ -733,10 +735,19 @@
         end if
       end if
 
-!! radial quadrature (QUADRATURE, expert), that of the presets with    !!
-!! PRESET. The analyses with a grid of their own keep it: ENPART,       !!
+!! radial quadrature (QUADRATURE, expert), that of the presets by       !!
+!! default. The analyses with a grid of their own keep it: ENPART,      !!
 !! POLAR, DFT-DM1 and QTAIM                                             !!
       call grid_name("QUADRATURE",igridblk,cword)
+
+!! the default of the atoms on shells is the first preset: RADIAL,      !!
+!! ANGULAR, QUADRATURE and PRUNING change parts of it. QUADRATURE       !!
+!! LEGACY alone is the default grid up to 5.0 (40 x 146)                !!
+      ipreset_in=0
+      if(len_trim(grid_preset).gt.0) ipreset_in=1
+      if(ipreset_in.eq.0.and.cword.ne.'LEGACY'.and.imulli.eq.0.and.
+     +  iaimint.eq.0.and.ienpart.ne.1.and.ipolar.ne.1.and.
+     +  idftdm1.ne.1.and.iqtaim.ne.1) grid_preset=preset_names(1)
       radial_quad='LEGACY'
       if(len_trim(grid_preset).gt.0.and.iqtaim.eq.0)
      +  radial_quad=preset_quad

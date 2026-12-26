@@ -721,9 +721,11 @@
    INTEGER, ALLOCATABLE :: rad_n(:,:), rad_set(:,:)
    DOUBLE PRECISION, ALLOCATABLE :: ang_th(:,:), ang_ph(:,:), ang_w(:,:)
 !! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
-!! its named preset (PRESET, blank = none); set by read_input.f's         !!
-!! read_grid, used by build_integration_grid                              !!
-   INTEGER :: nrad_in=0, nang_in=0
+!! its named preset (blank = none: QUADRATURE LEGACY without PRESET, and   !!
+!! the analyses with a grid of their own). ipreset_in = 1 when PRESET was !!
+!! given, otherwise it is the default. Set by read_input.f's read_grid,   !!
+!! used by build_integration_grid                                         !!
+   INTEGER :: nrad_in=0, nang_in=0, ipreset_in=0
    CHARACTER(len=12) :: grid_preset=' '
 !! the presets: the same names for every atomic definition, with the      !!
 !! sizes that suit its kind of grid. One column per name.                 !!
@@ -745,7 +747,8 @@
    DOUBLE PRECISION, PARAMETER :: qpreset_ltol(npreset)= &
      (/1.0d-3, 2.0d-4, 2.0d-4/)
 !! radial quadrature of the one-electron grid (QUADRATURE in # GRID), one !!
-!! of radial_names in atomic_grids.f90; LEGACY: the points of quad        !!
+!! of radial_names in atomic_grids.f90; LEGACY: the points of quad, the   !!
+!! grid of ENPART, POLAR and DFT-DM1                                      !!
    CHARACTER(len=12) :: radial_quad='LEGACY'
 !! 1 = fewer angular points near the nucleus and far from it (PRUNING in !!
 !! # GRID, shell_points in atomic_grids.f90); never with LEGACY          !!
@@ -840,8 +843,9 @@
 !! ********************************************************************* !!
 !! subroutine: build_integration_grid                                    !!
 !! purpose: picks the atom-centered one-electron grid (radial/angular    !!
-!! points, rr00): the ENPART/POLAR high-accuracy defaults, the PRESET    !!
-!! (preset_nrad, preset_nang) or the plain defaults, each overridden by  !!
+!! points, rr00): the ENPART/POLAR high-accuracy defaults, the preset    !!
+!! (preset_nrad, preset_nang, DEFAULT unless PRESET names another) or    !!
+!! the grid of QUADRATURE LEGACY, each overridden by                     !!
 !! # GRID's RADIAL/ANGULAR (nrad_in, nang_in); prints the choice, then   !!
 !! builds the grid via quad(). QTAIM takes the sizes of its basin grid   !!
 !! (qtaim_mod) from its own presets (qpreset_*, DEFAULT without PRESET), !!
@@ -859,6 +863,7 @@
    use qtaim_mod, only: qg_nang, qg_nin, qg_nout, qg_ltol
    character(len=12) :: cr0
    integer :: ip
+   logical :: lchanged
    common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
 
 !! ENPART/POLAR defaults for high-accuracy one-el integrations !!
@@ -867,14 +872,14 @@
      nang=590
      rr00=0.500d0
 
-!! APOST legacy defaults for one-el integrations !!
+!! the default grid up to 5.0, today QUADRATURE LEGACY without PRESET !!
    else
      nrad=40
      nang=146
      rr00=0.5d0
    end if
 
-!! PRESET of # GRID: its column, 0 without one !!
+!! PRESET of # GRID, or the default one: its column, 0 without one !!
    ip=preset_column(grid_preset)
    if(ip.gt.0) then
      nrad=preset_nrad(ip)
@@ -909,7 +914,19 @@
    phb=0.0d0
 
    call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
-   if(ip.gt.0) call print_value('Grid preset',trim(preset_names(ip)))
+   if(ip.gt.0) then
+     if(iqtaim.eq.1) then
+       lchanged=nang.ne.qpreset_nang(ip).or.nrad.ne.qpreset_nin(ip)+qpreset_nout(ip)
+     else
+       lchanged=nrad.ne.preset_nrad(ip).or.nang.ne.preset_nang(ip).or. &
+         radial_quad.ne.preset_quad.or.iprune.eq.0
+     end if
+     if(lchanged) then
+       call print_value('Grid preset',trim(preset_names(ip))//', with changes')
+     else
+       call print_value('Grid preset',trim(preset_names(ip)))
+     end if
+   end if
    call print_value('Radial points',nrad)
    call print_value('Angular points',nang)
    if(radial_quad.eq.'LEGACY') then

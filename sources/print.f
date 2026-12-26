@@ -241,7 +241,8 @@
       SUBROUTINE print_input_summary()
       use input_options_mod
       use output_mod, only: print_value
-      use integration_grid, only: nrad_in,nang_in,grid_preset
+      use integration_grid, only: nrad_in,nang_in,grid_preset,
+     +  ipreset_in
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
@@ -355,7 +356,7 @@
         call print_value('One-electron grid (# GRID)',
      +    trim(cval)//' x '//trim(cnum))
       end if
-      if(len_trim(grid_preset).gt.0) call print_value(
+      if(ipreset_in.eq.1) call print_value(
      +  'Grid preset (# GRID)',trim(grid_preset))
 
 !! ----------------------------------------------------------------- !!
