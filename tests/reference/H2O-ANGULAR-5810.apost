@@ -117,8 +117,8 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
   One-electron grid (# GRID)              : 40 x 5810
 
-  TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -140,14 +140,14 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   2 : subdivision 11, ratio  4.26943
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   3 : subdivision 11, ratio  4.26943
 
-  Sum of atomic overlaps, largest error   : 2.75E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 2.76E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.47 s
-  TIMING WALL :: Atomic definition                                 0.07 s
+  TIMING CPU  :: Atomic definition                                 0.69 s
+  TIMING WALL :: Atomic definition                                 0.11 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -161,11 +161,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.176137    8.298144
-    2  H     0.411900    0.850928
-    3  H     0.411900    0.850928
+    1  O     9.177203    8.298144
+    2  H     0.411368    0.850928
+    3  H     0.411368    0.850928
   -------------------------------
-  Total      9.999937   10.000000
+  Total      9.999938   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -173,11 +173,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.176137   -0.298144
-    2  H     0.588100    0.149072
-    3  H     0.588100    0.149072
+    1  O    -1.177203   -0.298144
+    2  H     0.588632    0.149072
+    3  H     0.588632    0.149072
   -------------------------------
-  Total      0.000063    0.000000
+  Total      0.000062    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -186,9 +186,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510435    0.665652    0.665652
-    2  H     0.665652    0.075020    0.008095
-    3  H     0.665652    0.008095    0.075020
+    1  O     8.512179    0.664973    0.664973
+    2  H     0.664973    0.074840    0.008071
+    3  H     0.664973    0.008071    0.074840
   -------------------------------------------
 
   ------------------
@@ -197,9 +197,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331405
-    2  H     0.673759
-    3  H     0.673759
+    1  O     1.330047
+    2  H     0.673056
+    3  H     0.673056
   -------------------
 
   --------------------------
@@ -210,9 +210,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331303
-    2  H     0.673747
-    3  H     0.673747
+    1  O     1.329946
+    2  H     0.673044
+    3  H     0.673044
   -------------------
 
   -----------------
@@ -221,12 +221,12 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.000102
+    1  O     0.000100
     2  H     0.000012
     3  H     0.000012
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

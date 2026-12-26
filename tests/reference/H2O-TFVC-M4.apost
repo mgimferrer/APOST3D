@@ -117,7 +117,7 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
   One-electron grid (# GRID)              : 75 x 146
 
-  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.01 s
   TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
@@ -140,13 +140,13 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   2 : subdivision 11, ratio  4.26943
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   3 : subdivision 11, ratio  4.26943
 
-  Sum of atomic overlaps, largest error   : 2.66E-03 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 2.68E-03 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.04 s
+  TIMING CPU  :: Atomic definition                                 0.06 s
   TIMING WALL :: Atomic definition                                 0.01 s
 
   -----------------------------
@@ -161,11 +161,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.176107    8.298144
-    2  H     0.411901    0.850928
-    3  H     0.411901    0.850928
+    1  O     9.177174    8.298144
+    2  H     0.411369    0.850928
+    3  H     0.411369    0.850928
   -------------------------------
-  Total      9.999910   10.000000
+  Total      9.999912   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -173,11 +173,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.176107   -0.298144
-    2  H     0.588099    0.149072
-    3  H     0.588099    0.149072
+    1  O    -1.177174   -0.298144
+    2  H     0.588631    0.149072
+    3  H     0.588631    0.149072
   -------------------------------
-  Total      0.000090    0.000000
+  Total      0.000088    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -186,9 +186,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510392    0.665645    0.665645
-    2  H     0.665645    0.075021    0.008095
-    3  H     0.665645    0.008095    0.075021
+    1  O     8.512139    0.664967    0.664967
+    2  H     0.664967    0.074840    0.008071
+    3  H     0.664967    0.008071    0.074840
   -------------------------------------------
 
   ------------------
@@ -197,9 +197,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331429
-    2  H     0.673761
-    3  H     0.673761
+    1  O     1.330069
+    2  H     0.673057
+    3  H     0.673057
   -------------------
 
   --------------------------
@@ -210,9 +210,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331290
-    2  H     0.673740
-    3  H     0.673740
+    1  O     1.329933
+    2  H     0.673037
+    3  H     0.673037
   -------------------
 
   -----------------
@@ -221,9 +221,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.000140
-    2  H     0.000021
-    3  H     0.000021
+    1  O     0.000136
+    2  H     0.000020
+    3  H     0.000020
   -------------------
 
   TIMING CPU  :: Population analysis                               0.01 s

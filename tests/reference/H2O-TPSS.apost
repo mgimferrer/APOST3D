@@ -143,14 +143,14 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 23, ratio  4.05051
+  Atom pair   1 -   2 : subdivision 23, ratio  4.05833
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 23, ratio  4.05051
+  Atom pair   1 -   3 : subdivision 23, ratio  4.05833
 
-  Sum of atomic overlaps, largest error   : 9.75E-06 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 9.87E-06 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.66 s
-  TIMING WALL :: Atomic definition                                 0.09 s
+  TIMING CPU  :: Atomic definition                                 0.48 s
+  TIMING WALL :: Atomic definition                                 0.08 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -164,9 +164,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.120526    8.262353
-    2  H     0.439737    0.868824
-    3  H     0.439737    0.868824
+    1  O     9.121998    8.262353
+    2  H     0.439001    0.868824
+    3  H     0.439001    0.868824
   -------------------------------
   Total      9.999999   10.000000
 
@@ -176,9 +176,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.120526   -0.262353
-    2  H     0.560263    0.131176
-    3  H     0.560263    0.131176
+    1  O    -1.121998   -0.262353
+    2  H     0.560999    0.131176
+    3  H     0.560999    0.131176
   -------------------------------
   Total      0.000001    0.000000
 
@@ -189,9 +189,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.420928    0.699596    0.699596
-    2  H     0.699596    0.085460    0.008957
-    3  H     0.699596    0.008957    0.085460
+    1  O     8.423305    0.698692    0.698692
+    2  H     0.698692    0.085194    0.008921
+    3  H     0.698692    0.008921    0.085194
   -------------------------------------------
 
   ------------------
@@ -200,9 +200,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.399194
-    2  H     0.708554
-    3  H     0.708554
+    1  O     1.397386
+    2  H     0.707614
+    3  H     0.707614
   -------------------
 
   --------------------------
@@ -213,9 +213,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.399192
-    2  H     0.708554
-    3  H     0.708554
+    1  O     1.397384
+    2  H     0.707613
+    3  H     0.707613
   -------------------
 
   -----------------
@@ -229,7 +229,7 @@
     3  H     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------
@@ -267,11 +267,11 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O  -184.469602   -6.480224   -6.480224
-    2  H    -6.480224   -0.705230   -0.276341
-    3  H    -6.480224   -0.276341   -0.705230
+    1  O  -184.475594   -6.478377   -6.478377
+    2  H    -6.478377   -0.704333   -0.275837
+    3  H    -6.478377   -0.275837   -0.704333
   -------------------------------------------
-  Electron-nuclear attraction (au)        :    -199.1168508
+  Electron-nuclear attraction (au)        :    -199.1168507
   Integration error (kcal/mol)            :           0.00
 
   ------------------
@@ -282,11 +282,11 @@
 
   Atom        Kinetic
   -------------------
-    1  O    75.343360
-    2  H     0.356330
-    3  H     0.356330
+    1  O    75.344049
+    2  H     0.355986
+    3  H     0.355986
   -------------------
-  Kinetic energy (au)                     :      76.0560210
+  Kinetic energy (au)                     :      76.0560214
   Integration error (kcal/mol)            :           0.00
 
   -----------------------------
@@ -302,8 +302,8 @@
   -------------------------------------------
   Nuclear-nuclear repulsion (au)          :       9.1193799
 
-  TIMING CPU  :: ENPART one-electron terms                         0.61 s
-  TIMING WALL :: ENPART one-electron terms                         0.08 s
+  TIMING CPU  :: ENPART one-electron terms                         0.66 s
+  TIMING WALL :: ENPART one-electron terms                         0.09 s
 
   ------------------------------------
     DFT EXCHANGE-CORRELATION (BODEN)
@@ -321,11 +321,11 @@
 
   Atom    In the atom   Self term
   -------------------------------
-    1  O    -9.040248   -8.843098
-    2  H    -0.163885   -0.064969
-    3  H    -0.163885   -0.064969
+    1  O    -9.040813   -8.843956
+    2  H    -0.163603   -0.064835
+    3  H    -0.163603   -0.064835
   -------------------------------
-  Total     -9.368019   -8.973036
+  Total     -9.368019   -8.973627
 
   -----------------------------------
     DFT EXCHANGE-CORRELATION ENERGY
@@ -336,14 +336,14 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O    -8.843098   -0.197151   -0.197151
-    2  H    -0.197151   -0.064969   -0.000681
-    3  H    -0.197151   -0.000681   -0.064969
+    1  O    -8.843956   -0.196857   -0.196857
+    2  H    -0.196857   -0.064835   -0.000678
+    3  H    -0.196857   -0.000678   -0.064835
   -------------------------------------------
   DFT exchange-correlation (au)           :      -9.3680189
 
-  TIMING CPU  :: ENPART DFT exchange-correlation                   3.62 s
-  TIMING WALL :: ENPART DFT exchange-correlation                   1.39 s
+  TIMING CPU  :: ENPART DFT exchange-correlation                   4.24 s
+  TIMING WALL :: ENPART DFT exchange-correlation                   1.69 s
 
   ---------------------
     TWO-ELECTRON GRID
@@ -353,28 +353,28 @@
   Angular points                          : 146
   Grid points                             : 17520
 
-  TIMING CPU  :: ENPART Coulomb                                    0.66 s
-  TIMING WALL :: ENPART Coulomb                                    0.08 s
+  TIMING CPU  :: ENPART Coulomb                                    1.89 s
+  TIMING WALL :: ENPART Coulomb                                    0.24 s
 
   ----------------------------------
     TWO-ELECTRON INTEGRATION ERROR
   ----------------------------------
 
-  Electron-electron energy (au)           :      37.5156565
-  Integration error (kcal/mol)            :          -1.41
+  Electron-electron energy (au)           :      37.5155477
+  Integration error (kcal/mol)            :          -1.48
   Tolerance (kcal/mol)                    :           0.25
   Zero-error correction                   : applied to the one-center terms
-  Error on the rotated grid (kcal/mol)    :          -8.63
+  Error on the rotated grid (kcal/mol)    :          -8.70
   Same-sign error on both grids: extrapolating, not interpolating
-  Damping parameter                       :       1.1955183
+  Damping parameter                       :       1.2048927
   Corrected electron-electron energy (au) :      37.5179060
   Corrected integration error (kcal/mol)  :           0.00
 
   The one-center Coulomb and exchange terms of the matrices below
   are the corrected ones; the pair terms do not change.
 
-  TIMING CPU  :: ENPART zero-error correction                      0.39 s
-  TIMING WALL :: ENPART zero-error correction                      0.11 s
+  TIMING CPU  :: ENPART zero-error correction                      0.96 s
+  TIMING WALL :: ENPART zero-error correction                      0.31 s
 
   ------------------
     COULOMB ENERGY
@@ -383,9 +383,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O    43.059803    1.783704    1.783704
-    2  H     1.783704    0.101498    0.055719
-    3  H     1.783704    0.055719    0.101498
+    1  O    43.066537    1.780732    1.780732
+    2  H     1.780732    0.101202    0.055518
+    3  H     1.780732    0.055518    0.101202
   -------------------------------------------
   Coulomb energy (au)                     :      46.8859250
 
@@ -398,13 +398,13 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O   -74.909536   -0.508205   -0.508205
-    2  H    -0.508205   -0.312370    0.127144
-    3  H    -0.508205    0.127144   -0.312370
+    1  O   -74.908964   -0.509035   -0.509035
+    2  H    -0.509035   -0.311979    0.127450
+    3  H    -0.509035    0.127450   -0.311979
   -------------------------------------------
-  Total energy (au)                       :     -76.4235439
+  Total energy (au)                       :     -76.4235434
   Energy in the .fchk file (au)           :     -76.4235562
-  Integration error (au)                  :       0.0000123
+  Integration error (au)                  :       0.0000128
   Integration error (kcal/mol)            :           0.01
 
   -------------------
@@ -416,11 +416,11 @@
 
   Atom    Self-energy    Additive
   -------------------------------
-    1  O   -74.909536  -75.417742
-    2  H    -0.312370   -0.502901
-    3  H    -0.312370   -0.502901
+    1  O   -74.908964  -75.417999
+    2  H    -0.311979   -0.502772
+    3  H    -0.311979   -0.502772
   -------------------------------
-  Total    -75.534277  -76.423544
+  Total    -75.532923  -76.423543
 
   ----------------------------------
     CLASSICAL INTERACTION ENERGIES
@@ -432,13 +432,13 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     0.000000   -0.311054   -0.311054
-    2  H    -0.311054    0.000000    0.127825
-    3  H    -0.311054    0.127825    0.000000
+    1  O     0.000000   -0.312178   -0.312178
+    2  H    -0.312178    0.000000    0.128128
+    3  H    -0.312178    0.128128    0.000000
   -------------------------------------------
-  Classical interaction energy (au)       :      -0.4942833
+  Classical interaction energy (au)       :      -0.4962286
 
-  TIMING CPU  :: ENPART two-electron terms                         1.13 s
-  TIMING WALL :: ENPART two-electron terms                         0.21 s
+  TIMING CPU  :: ENPART two-electron terms                         2.92 s
+  TIMING WALL :: ENPART two-electron terms                         0.56 s
 
   ...Normal Termination of APOST-3D...

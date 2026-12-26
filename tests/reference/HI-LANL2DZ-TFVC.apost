@@ -116,8 +116,8 @@
   # METHOD
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
 
-  TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING CPU  :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -138,7 +138,7 @@
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 18, ratio 22.25581
+  Atom pair   1 -   2 : subdivision 18, ratio 22.05592
   WARNING: large polarization for this atom pair, please check
 
   Borders inside the core of an ECP atom:

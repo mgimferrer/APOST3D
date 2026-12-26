@@ -52,10 +52,10 @@ bonded pair of atoms:
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 11, ratio  0.96078
-  Atom pair   1 -   3 : subdivision 11, ratio  0.96078
+  Atom pair   1 -   2 : subdivision 11, ratio  0.96049
+  Atom pair   1 -   3 : subdivision 11, ratio  0.96049
   ...
-  Sum of atomic overlaps, largest error   : 1.99E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.98E-05 (from the analytic overlap S)
 ```
 
 The last line checks the grid for every real-space definition: the

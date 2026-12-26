@@ -105,11 +105,11 @@ intrinsic ones here):
 ```text
   Atom                      X                   Y                   Z
   -------------------------------------------------------------------
-    1  O      0.0000000000000    -0.0000000013242     0.3282710863653
-    2  H     -0.1117396137649    -0.0000000000528     0.0929311062892
-    3  H      0.1117396137649    -0.0000000000528     0.0929311062892
+    1  O     -0.0000000000001    -0.0000000004320     0.3307892301252
+    2  H     -0.1117387716986    -0.0000000000233     0.0929037628481
+    3  H      0.1117387716986    -0.0000000000233     0.0929037628481
   -------------------------------------------------------------------
-  Total       0.0000000000000    -0.0000000014299     0.5141332989437
+  Total      -0.0000000000001    -0.0000000004786     0.5165967558214
 ```
 
 `BOND CHARGES` gives the number of neighbor pairs and $Q(A|B)$ for each
@@ -119,8 +119,8 @@ of them. Here each hydrogen gives 0.61 electrons to oxygen:
 ```text
   Atoms A - B                    Q(A|B)
   -------------------------------------
-    1  O  -   2  H     -0.6085271294953
-    1  O  -   3  H     -0.6085271294953
+    1  O  -   2  H     -0.6096385230077
+    1  O  -   3  H     -0.6096385230077
   -------------------------------------
 ```
 
@@ -132,10 +132,10 @@ up, with the charge-transfer part as $\sum_A q_A\mathbf R_A$:
 ```text
                                       X                   Y                   Z
   -----------------------------------------------------------------------------
-  Intrinsic             0.0000000000000    -0.0000000014299     0.5141332989437
-  Charge transfer       0.0000000000000     0.0000000000000    -1.3488905582135
+  Intrinsic            -0.0000000000001    -0.0000000004786     0.5165967558214
+  Charge transfer       0.0000000000001     0.0000000000000    -1.3513541160439
   -----------------------------------------------------------------------------
-  Total                 0.0000000000000    -0.0000000014299    -0.8347572592698
+  Total                 0.0000000000000    -0.0000000004786    -0.8347573602225
 ```
 
 The total is the dipole moment of the molecule. In a field,
@@ -148,14 +148,14 @@ of the molecular dipole:
 ```text
   Atom              Intrinsic          Charge tr.
   -----------------------------------------------
-    1  O      0.0016413554318    -0.0033722272432
-    2  H      0.0004646555314    -0.0016861136216
-    3  H      0.0004646555314    -0.0016861136216
+    1  O      0.0016539461506    -0.0033783861658
+    2  H      0.0004645188142    -0.0016891930829
+    3  H      0.0004645188142    -0.0016891930829
   -----------------------------------------------
-  Total       0.0025706664947    -0.0067444544864
+  Total       0.0025829837791    -0.0067567723316
 
   Field x, y, z (au)                      : 0.000000  0.000000  0.005000
-  Field energy of the dipole, mu.F (au)   :      -0.0041737862963
+  Field energy of the dipole, mu.F (au)   :      -0.0041737868011
 ```
 
 The energies follow Gaussian's convention, *E* = +**μ**·**F**. The
@@ -167,7 +167,7 @@ origin-dependent $q_A\mathbf R_A\cdot\mathbf F$.
 
 - The total of `MOLECULAR DIPOLE MOMENT` is the dipole moment of the
   wavefunction (`Dipole Moment` in a Gaussian `.fchk`) up to the
-  integration error: here −0.8347573 against −0.8347549 au.
+  integration error: here −0.8347574 against −0.8347549 au.
 - For a neutral molecule, the total charge-transfer dipole of the bond
   charges equals $\sum_A q_A\mathbf R_A$ up to the integration error
   (here 3e-7 au). A difference above 1e-4 au is flagged with a warning

@@ -116,8 +116,8 @@
   # METHOD
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.10 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -139,11 +139,11 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 21, ratio  0.16279
+  Atom pair   1 -   2 : subdivision 21, ratio  0.16302
 
-  Sum of atomic overlaps, largest error   : 4.40E-06 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 4.23E-06 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.14 s
+  TIMING CPU  :: Atomic definition                                 0.16 s
   TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
@@ -158,8 +158,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.228074    0.726177
-    2  F     9.771923    9.273823
+    1  H     0.228384    0.726177
+    2  F     9.771614    9.273823
   -------------------------------
   Total      9.999998   10.000000
 
@@ -169,8 +169,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.771926    0.273823
-    2  F    -0.771923   -0.273823
+    1  H     0.771616    0.273823
+    2  F    -0.771614   -0.273823
   -------------------------------
   Total      0.000002    0.000000
 
@@ -181,8 +181,8 @@
   -------------------------------
                  1  H        2  F
   -------------------------------
-    1  H     0.023532    0.409084
-    2  F     0.409084    9.567379
+    1  H     0.023593    0.409582
+    2  F     0.409582    9.566821
   -------------------------------
 
   ------------------
@@ -191,8 +191,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.409084
-    2  F     0.409088
+    1  H     0.409582
+    2  F     0.409586
   -------------------
 
   --------------------------
@@ -203,8 +203,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.409084
-    2  F     0.409084
+    1  H     0.409582
+    2  F     0.409582
   -------------------
 
   -----------------
@@ -217,7 +217,7 @@
     2  F     0.000004
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

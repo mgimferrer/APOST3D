@@ -191,10 +191,10 @@ followed by their integration errors:
 ```text
     ELECTRON-NUCLEAR ATTRACTION
                  1  O        2  H        3  H
-    1  O  -184.537618   -6.402883   -6.402883
-    2  H    -6.402883   -0.662774   -0.257508
-    3  H    -6.402883   -0.257508   -0.662774
-  Electron-nuclear attraction (au)        :    -198.9264417
+    1  O  -184.541900   -6.401580   -6.401580
+    2  H    -6.401580   -0.662117   -0.257146
+    3  H    -6.401580   -0.257146   -0.662117
+  Electron-nuclear attraction (au)        :    -198.9264416
   Integration error (kcal/mol)            :           0.01
 ```
 
@@ -211,9 +211,9 @@ EXCHANGE-CORRELATION ENERGY` is the final matrix:
     DFT EXCHANGE-CORRELATION ENERGY
   The whole exchange-correlation energy (pure functional).
                  1  O        2  H        3  H
-    1  O    -8.498405   -0.181686   -0.181686
-    2  H    -0.181686   -0.059858   -0.000594
-    3  H    -0.181686   -0.000594   -0.059858
+    1  O    -8.499027   -0.181470   -0.181470
+    2  H    -0.181470   -0.059764   -0.000592
+    3  H    -0.181470   -0.000592   -0.059764
   DFT exchange-correlation (au)           :      -8.9820876
 ```
 
@@ -228,13 +228,13 @@ reference, and the zero-error strategy is applied when the error exceeds
 % source: tests/reference/H2O-SVWN.apost
 ```text
     TWO-ELECTRON INTEGRATION ERROR
-  Electron-electron energy (au)           :      37.8661299
-  Integration error (kcal/mol)            :          -3.09
+  Electron-electron energy (au)           :      37.8660400
+  Integration error (kcal/mol)            :          -3.15
   Tolerance (kcal/mol)                    :           0.25
   Zero-error correction                   : applied to the one-center terms
-  Error on the rotated grid (kcal/mol)    :         -10.41
+  Error on the rotated grid (kcal/mol)    :         -10.47
   Same-sign error on both grids: extrapolating, not interpolating
-  Damping parameter                       :       1.4227849
+  Damping parameter                       :       1.4303674
   Corrected electron-electron energy (au) :      37.8710578
   Corrected integration error (kcal/mol)  :           0.00
 ```
@@ -277,10 +277,10 @@ For water, triplet UKS B3LYP (test `H2O-T-B3LYP`):
   0.200 x the HF-type exchange: the exact-exchange part of the
   functional, already scaled, as it enters the energy.
                  1  O        2  H        3  H
-    1  O    -1.632116   -0.035618   -0.035618
-    2  H    -0.035618   -0.022472   -0.002558
-    3  H    -0.035618   -0.002558   -0.022472
-  Exact-exchange share (au)               :      -1.7508548
+    1  O    -1.632043   -0.035634   -0.035634
+    2  H    -0.035634   -0.022492   -0.002560
+    3  H    -0.035634   -0.002560   -0.022492
+  Exact-exchange share (au)               :      -1.7508558
 ```
 
 **IQA energy terms.** The final decomposition, titled with the atomic
@@ -291,12 +291,12 @@ definition:
     IQA ENERGY TERMS (TFVC)
   Self-energies on the diagonal, interaction energies off it.
                  1  O        2  H        3  H
-    1  O   -74.525615   -0.529236   -0.529236
-    2  H    -0.529236   -0.302629    0.138786
-    3  H    -0.529236    0.138786   -0.302629
-  Total energy (au)                       :     -76.0505604
+    1  O   -74.525171   -0.529874   -0.529874
+    2  H    -0.529874   -0.302328    0.139016
+    3  H    -0.529874    0.139016   -0.302328
+  Total energy (au)                       :     -76.0505598
   Energy in the .fchk file (au)           :     -76.0505886
-  Integration error (au)                  :       0.0000282
+  Integration error (au)                  :       0.0000288
   Integration error (kcal/mol)            :           0.02
 ```
 
@@ -323,10 +323,10 @@ matrices:
   Additive energy = self-energy + half of each interaction energy of the atom;
   the additive energies add up to the total energy.
   Atom    Self-energy    Additive
-    1  O   -74.525615  -75.054851
-    2  H    -0.302629   -0.497855
-    3  H    -0.302629   -0.497855
-  Total    -75.130874  -76.050560
+    1  O   -74.525171  -75.055045
+    2  H    -0.302328   -0.497757
+    3  H    -0.302328   -0.497757
+  Total    -75.129828  -76.050560
 ```
 
 **Fragments.** With `DOFRAGS`, every matrix and per-atom table is followed
@@ -351,9 +351,9 @@ decimals):
 ```text
     EXTERNAL ELECTRIC FIELD
   Field x, y, z (au)                      : 0.000000  0.000000  0.005000
-  Electronic dipole term (au)             :      -0.0041737862763
+  Electronic dipole term (au)             :      -0.0041737867811
   Nuclear dipole term (au)                :      -0.0000000000200
-  Field interaction energy (au)           :      -0.0041737862963
+  Field interaction energy (au)           :      -0.0041737868011
 ```
 
 - The field interaction energy follows Gaussian's convention,

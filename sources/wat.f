@@ -157,7 +157,10 @@
 !! (iradmat=iopt(48)=2/1) instead of recomputing it. Prints one summary   !!
 !! line per atom pair. The densities of many pairs are computed together  !!
 !! (density_list): first 51 points along each axis, then 41 around the    !!
-!! extremum chosen in them (khi_extremum). TFVCALL adds the core          !!
+!! extremum chosen in them (khi_extremum). With TFVC the border is then   !!
+!! the vertex of the parabola through the three densities around it, and  !!
+!! with BORDER LEGACY (iborder=1) and BECKE-RHO the point of the scan,    !!
+!! 1/1000 of the distance from the next one. TFVCALL adds the core        !!
 !! densities of the ECP atoms (core_density_list), so every atom has its  !!
 !! maximum and khi_extremum takes the rule for all-electron atoms.        !!
 !! Without it, core_border_check stops the run when a border lies inside  !!
@@ -168,7 +171,7 @@
       subroutine khi
       use basis_set, only : coord
       use ao_matrices
-      use input_options_mod, only: itfvcall
+      use input_options_mod, only: itfvcall,iborder
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -202,6 +205,8 @@
       end if
 
       write(*,'(2x,a)') 'Using density along atom pairs to set atomic radii'
+      if(iborder.eq.1) write(*,'(2x,a)')
+     +  'BORDER LEGACY: borders on the points of the scan, as up to 5.0'
       write(*,'(a)') ''
 
 !! the pairs whose axis is scanned; the others get their ratio here !!
@@ -325,11 +330,17 @@
 
   17    continue
         ri=(step*dfloat(kc(ip)-2)+substep*dfloat(kc1-1))
+        border(ip)=ri
+        rhob(ip)=rho(kc1,ip)
+!! the extremum between the points: both neighbours are above a minimum  !!
+!! (below a maximum), so the divisor is never zero and the border moves  !!
+!! by half a step at most                                                !!
+        if(inewbec.eq.1.and.iborder.eq.0) ri=ri+substep*0.5d0*
+     +    (rho(kc1-1,ip)-rho(kc1+1,ip))/
+     +    (rho(kc1-1,ip)-2.0d0*rho(kc1,ip)+rho(kc1+1,ip))
         rj=1.d0-ri
         achi(iatom,jatom)=ri/rj
         achi(jatom,iatom)=rj/ri
-        border(ip)=ri
-        rhob(ip)=rho(kc1,ip)
 
         if(len_trim(cnote(ip)).gt.0) write(*,'(2x,a,i3,a,i3,a,a)')
      +    'Atom pair ',iatom,' - ',jatom,' : ',trim(adjustl(cnote(ip)))

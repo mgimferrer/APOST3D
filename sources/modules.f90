@@ -1818,6 +1818,9 @@
 !! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
 !! the ECP core densities added (ecp_core.f)
    integer :: itfvcall
+!! BORDER LEGACY (# GRID): 1 keeps the borders of TFVC and TFVCALL on the
+!! points of the scan of khi (wat.f), as up to 5.0
+   integer :: iborder
 
 !! QTAIM !!
 !! iaimint -> AIMALL-INT: QTAIM atoms from the .int files of AIMAll (sets

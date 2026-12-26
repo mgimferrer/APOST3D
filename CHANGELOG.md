@@ -35,9 +35,16 @@ the documentation page with the details. The full history is in
   accurate than the 40 x 146 points of 5.0. `RADIAL` and `ANGULAR` change
   parts of it. Charges and bond orders usually change in the third or
   fourth decimal.
-  `QUADRATURE LEGACY` in `# GRID` gives the numbers of 5.0 again. ENPART,
-  POLAR and their grids do not change. See
+  `QUADRATURE LEGACY` in `# GRID` gives the grid of 5.0 again. The grids of
+  ENPART and POLAR do not change. See
   [# GRID](docs/source/input/grid.md#the-grid-of-version-50).
+- **Exact borders with `TFVC`**: the border between two atoms is now at the
+  exact minimum of the density, and no longer at the nearest multiple of
+  1/1000 of the distance. Charges change by about 0.003 electrons (0.009 at most in our
+  tests), and the ENPART terms of small molecules by up to 1 kcal/mol. `BORDER LEGACY` in
+  `# GRID` gives the old borders, and together with `QUADRATURE LEGACY` the
+  numbers of 5.0. See
+  [# GRID](docs/source/input/grid.md#advanced-borders-between-atoms).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

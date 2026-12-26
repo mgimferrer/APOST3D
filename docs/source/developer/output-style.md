@@ -44,7 +44,7 @@ up:
   Electron-nuclear attraction (au)        :    -434.8233244
   Integration error (kcal/mol)            :           0.00
   ...
-  Kinetic energy (au)                     :     151.9545478
+  Kinetic energy (au)                     :     151.9545475
 ```
 
 - The unit is given for every quantity that has one: `(au)` for

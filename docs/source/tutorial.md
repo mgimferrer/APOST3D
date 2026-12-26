@@ -66,11 +66,11 @@ does. The atomic charges:
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Fe     1.443210    0.880964
-    2  C     0.413005    0.412495
-    3  C     0.413005    0.412495
-    4  O    -0.134610    0.147023
-    5  O    -0.134610    0.147023
+    1 Fe     1.443767    0.880964
+    2  C     0.410870    0.412495
+    3  C     0.410870    0.412495
+    4  O    -0.132753    0.147023
+    5  O    -0.132753    0.147023
   -------------------------------
   Total      2.000000    2.000000
 ```
@@ -84,8 +84,8 @@ between the atoms. The bond orders show it:
 % source: tests/reference/FeCO2-PBEPBE.apost
 ```text
                  1 Fe        2  C        3  C        4  O        5  O
-    1 Fe    22.981416    1.110181    1.110181    0.465194    0.465194
-    2  C     1.110181    3.920738    0.052978    2.113577    0.055777
+    1 Fe    22.980893    1.110316    1.110316    0.465024    0.465024
+    2  C     1.110316    3.922304    0.053016    2.114532    0.055787
   ...
 ```
 
@@ -136,7 +136,7 @@ assignment, and ends with
       3             0.00
   ----------------------
   Total             2.00
-  Overall reliability index R (%)         :         96.597
+  Overall reliability index R (%)         :         96.612
 ```
 
 Iron(II) with two neutral CO ligands. The reliability index, 96.6% (100 is

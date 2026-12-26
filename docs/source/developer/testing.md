@@ -154,7 +154,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 |--------|-------------|------|
 | `H2O-T-B3LYP` | Water, triplet UKS B3LYP: TFVC, ENPART, local spin, fragments O and H2, `VERBOSE 1`. `THREBOD 2000` treats the H–H pair with the multipolar expansion | `dft enpart spin tfvc uks openshell hybrid threbod multipolar fragments verbose` |
 | `CH3F` | Fluoromethane, RKS: TFVC, fragment OSLO | `dft oslo tfvc rks fragments` |
-| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft oslo tfvc rks fragments pyscf` |
+| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export, on the default grid and with the borders of 5.0 (`QUADRATURE LEGACY`, `BORDER LEGACY`) | `dft oslo tfvc rks fragments pyscf` |
 | `HF-G-pySCF` | Hydrogen fluoride, RHF from pySCF with cc-pVQZ (g shells) on F: TFVC. The Mulliken charges equal pySCF's, which checks the order and normalization of every shell type | `hf tfvc rhf pyscf g-functions` |
 | `H2O-MP2-DENS2` | Water, RMP2 from Gaussian 16 with `density=current`: `DENS 2` analyses the MP2 density (TFVC). The Mulliken charges equal Gaussian's own | `h2o tfvc rmp2 dens gaussian` |
 | `H2O-MP2-DENS2-ENPART` | Same file: ENPART with `DENS 2` must stop (the orbitals belong to the SCF density) | `h2o rmp2 dens gaussian expected-stop` |
@@ -189,6 +189,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-T-M062X` | Water, triplet UKS M06-2X given as libxc ids: ENPART with a hybrid meta-GGA (exact-exchange fraction 0.54), every pair computed | `dft enpart tfvc uks openshell meta-gga hybrid libxc-ids` |
 | `H2O-WB97X` | Water, ωB97X (libxc id 464): range-separated hybrids are not supported, ENPART must stop with a message | `dft enpart tfvc rks expected-stop` |
 | `H2O-SVWN` | Water, Gaussian 16 SVWN: predefined functional keyword, LDA family | `dft enpart tfvc rks lda functional-keyword` |
+| `H2O-SVWN-BORDER-LEGACY` | The same with BORDER LEGACY in # GRID: the borders of 5.0 and its ENPART energies | `dft enpart tfvc rks lda functional-keyword grid` |
 | `H2O-BHANDHLYP-pySCF` | Water, pySCF RKS BHandHLYP: the `BHANDHLYP` keyword, whose long libxc name is printed in full | `dft enpart tfvc rks hybrid functional-keyword pyscf` |
 | `H2O-M062X` | Water, Gaussian 16 M06-2X: the `M062X` keyword, a hybrid meta-GGA at the default `THREBOD` | `dft enpart tfvc rks meta-gga hybrid functional-keyword` |
 | `H2O-Dimer-BLYP` / `H2O-Dimer-B3LYP` | Water dimer, BLYP / B3LYP at the default `THREBOD`: 7 weak pairs by the multipolar expansion. B3LYP also with two water fragments | `dft enpart tfvc rks threbod multipolar` (B3LYP: also `hybrid fragments`) |
@@ -236,7 +237,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-ANGULAR-5810` | Water, RKS SVWN/cc-pVDZ (the H2O-DOINT file) — TFVC populations on the largest Lebedev-Laikov angular grid, 40 × 5810, on the M4 quadrature of the default grid | `dft tfvc rks grid` |
 | `H2O-ANGULAR-1000` | Water (the H2O-DOINT file) with ANGULAR 1000 in # GRID, not a Lebedev-Laikov grid: the run must stop while reading the input and list the 32 allowed values | `input expected-stop grid` |
 | `H2O-QTAIM-RADIAL-ODD` | Water (the H2O-DOINT file), QTAIM with RADIAL 81 in # GRID: with QTAIM, RADIAL is the number of points per ray, half inside the beta-sphere and half in the rest of the basin, so it must be even and at least 12. The run must stop while reading the input | `input expected-stop grid` |
-| `H2O-LEGACY` | Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY alone in # GRID: the default grid of 5.0, 40 × 146 points, with its numbers | `tfvc populations grid` |
+| `H2O-LEGACY` | Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY and BORDER LEGACY in # GRID: the default grid of 5.0, 40 × 146 points, and its borders, with its numbers | `tfvc populations grid` |
+| `LiF-80-TFVC` | LiF at 8.0 Å, RKS PBE0 / def2-TZVP (Gaussian 16), TFVC: a border where the density is 7e-9, found between the points of the scan | `tfvc populations dft rks` |
 | `H2O-TFVC-PRESET` | Water (the H2O-DOINT file), TFVC populations with PRESET LARGE in # GRID: 100 × 974 points, M4 radial quadrature, pruned shells | `tfvc populations grid` |
 | `H2O-PRESET-CHANGED` | Water (the H2O-DOINT file), TFVC with PRESET LARGE, and its angular points and pruning changed by ANGULAR and PRUNING: 100 × 590 points in every shell | `tfvc populations grid` |
 | `CH3F-HIRSH-PRESET` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), Hirshfeld populations with PRESET DEFAULT in # GRID: 75 × 590 points, M4, pruned shells, as with TFVC | `hirsh populations grid` |
@@ -253,6 +255,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-PRUNING-OFF` | Water (the H2O-DOINT file), the H2O-TFVC-M4 grid with PRUNING OFF in # GRID: 146 angular points in every shell | `tfvc populations grid` |
 | `H2O-PRUNING-BAD` | Water (the H2O-DOINT file), PRUNING YES in # GRID, neither ON nor OFF: the run must stop while reading the input | `input expected-stop grid` |
 | `H2O-PRUNING-LEGACY` | Water (the H2O-DOINT file), QUADRATURE LEGACY and PRUNING ON in # GRID: the LEGACY radial points are never pruned and the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-BORDER-BAD` | Water (the H2O-DOINT file), BORDER EXACT in # GRID: LEGACY is the only value and the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-BORDER-HIRSH` | Water (the H2O-DOINT file), BORDER LEGACY with Hirshfeld atoms, which have no borders: the run must stop while reading the input | `input expected-stop grid` |
 | `LiH-PRUNING-DIFFUSE` | LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 × 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei | `tfvc populations grid` |
 | `CH3F-HIRSH-IT-M4` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms and overlap populations on a pruned M4 grid of 75 × 302 points: shells with different numbers of angular points | `dft rks hirsh-it populations grid` |
 

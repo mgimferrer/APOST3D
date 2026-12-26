@@ -124,9 +124,9 @@ then the selected ones:
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   14.20209     0.02652   6.30554
+     1   14.20209     0.02652   6.30608
   ...
-     8    1.27933     0.99747   1.00381
+     8    1.27933     0.99746   1.00381
      9    0.04119     0.99999   1.00002
   -------------------------------------
   ...
@@ -137,14 +137,14 @@ then the selected ones:
   Orb.  Frag.      FOLI
   ---------------------
      9      1   1.00002
-     9      2   1.00067
+     9      2   1.00066
   ---------------------
   OSLOs selected                          : 2
-  Delta-FOLI                              :        0.00379
+  Delta-FOLI                              :        0.00380
   Orbitals left to assign                 : 7
 ```
 
-In the first iteration the F 1s (FOLI 1.00002) and the C 1s (1.00067,
+In the first iteration the F 1s (FOLI 1.00002) and the C 1s (1.00066,
 within the tolerance) are selected together. In the sixth and last
 iteration the only orbital left, the C–F bond, is assigned to fluorine
 with a FOLI of 1.355 against 2.714 for the CH₃ candidate, a Δ-FOLI of
@@ -165,18 +165,18 @@ oxidation states:
   Before orthogonalization
   OSLO              1         2         3         4         5
   Iteration         1         1         2         3         3
-  FOLI        1.00002   1.00067   1.00381   1.03683   1.03682
+  FOLI        1.00002   1.00066   1.00381   1.03684   1.03683
   -----------------------------------------------------------
-  Frag.   1   0.99999   0.00044   0.99746   0.97598   0.97599
-  Frag.   2   0.00001   0.99956   0.00254   0.02402   0.02401
+  Frag.   1   0.99999   0.00044   0.99746   0.97597   0.97598
+  Frag.   2   0.00001   0.99956   0.00254   0.02403   0.02402
   -----------------------------------------------------------
 
   OSLO              6         7         8         9
   Iteration         4         5         5         6
-  FOLI        1.04792   1.06206   1.06204   1.35467
+  FOLI        1.04790   1.06203   1.06201   1.35474
   -------------------------------------------------
-  Frag.   1   0.03105   0.03990   0.03988   0.80056
-  Frag.   2   0.96895   0.96010   0.96012   0.19944
+  Frag.   1   0.03104   0.03988   0.03987   0.80052
+  Frag.   2   0.96896   0.96012   0.96013   0.19948
   -------------------------------------------------
   ...
   -----------------------------
@@ -197,7 +197,7 @@ appear twice (`ALPHA ELECTRONS`, `BETA ELECTRONS`).
 
 **Shared orbitals.** With ethane split into two CH₃ fragments (test
 `C2H6-OSLO-2CH3`), the C–C bond comes last, found from both fragments with
-the same FOLI (2.00115). It is one orbital, shared:
+the same FOLI (2.00000). It is one orbital, shared:
 
 % source: tests/reference/C2H6-OSLO-2CH3.apost
 ```text
@@ -227,23 +227,23 @@ compete for the same orbitals, and the program prints a warning with the
 input line that follows the alternative. In 1-fluoropropane with the
 fragments CH₃, CH₂, CH₂ and F (test `C3H7F-OSLO-CLOSE`), iteration 13
 selects the CH₃–CH₂ bond for CH₃, while CH₂ finds the same bond with a
-FOLI value only 0.074 higher, and the other C–C bond is still left:
+FOLI value only 0.073 higher, and the other C–C bond is still left:
 
 % source: tests/reference/C3H7F-OSLO-CLOSE.apost
 ```text
   Selected orbitals
   Orb.  Frag.      FOLI
   ---------------------
-     2      1   2.02995
+     2      1   2.03044
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.07395
+  Delta-FOLI                              :        0.07294
   Orbitals left to assign                 : 1
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     1      2   2.10390    0.99962
+     1      2   2.10338    0.99962
   --------------------------------
   Largest overlap with the selected OSLOs :        0.99962
   WARNING: close alternative selection. The next OSLO is nearly one of the
@@ -253,7 +253,7 @@ FOLI value only 0.074 higher, and the other C–C bond is still left:
 
 Following it (`BRANCH_ITERATION 13`) gives the bond to CH₂: the oxidation
 states of CH₃ and that CH₂ become +1 and −2 instead of −1 and 0, with a
-sum of FOLI values of 20.089 instead of 20.020: the first assignment
+sum of FOLI values of 20.085 instead of 20.018: the first assignment
 gives the better localized OSLOs, by a small margin.
 
 The check is skipped when the selection takes every orbital still left:
@@ -269,7 +269,7 @@ results, each run prints at the end of the iterations (per spin channel)
 
 % source: tests/reference/CH3F.apost
 ```text
-  Sum of the FOLI values                  :        9.60482
+  Sum of the FOLI values                  :        9.60486
 ```
 
 and a lower sum means OSLOs that are better localized overall. For an

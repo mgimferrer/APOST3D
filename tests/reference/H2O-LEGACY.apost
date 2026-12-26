@@ -117,7 +117,7 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -134,6 +134,7 @@
 
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
+  BORDER LEGACY: borders on the points of the scan, as up to 5.0
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   2 : subdivision 11, ratio  4.26316
@@ -142,8 +143,8 @@
 
   Sum of atomic overlaps, largest error   : 2.91E-03 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.05 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.13 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -222,7 +223,7 @@
     3  H     0.000072
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...
