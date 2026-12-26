@@ -550,9 +550,9 @@
 !! Prints the electron populations and the atomic charges (nuclear
 !! charge minus population) from /qat/, per atom and per fragment. An
 !! atomic definition that counts the ECP core densities where they lie
-!! (QTAIM) moves core electrons between atoms (core_moved): the charges
-!! take them, the populations are those of the orbitals. The Mulliken
-!! charges (second column) keep every core on its atom.
+!! (QTAIM, TFVCALL) moves core electrons between atoms (core_moved): the
+!! charges take them, the populations are those of the orbitals. The
+!! Mulliken charges (second column) keep every core on its atom.
 !! arguments: none (/qat/, /coord/)
 !! author: MGimf
 !! ----------------------------------------------------------------------

@@ -7,6 +7,11 @@
 !!   core_at_point    -- adds the core densities to a density, gradient    !!
 !!                       and Hessian (called by rho_at_point)              !!
 !!   core_radial      -- one core density and its radial derivatives       !!
+!!   core_density_list -- adds the core densities at a list of points     !!
+!!   tfvcall_setup    -- loads and lists the core densities for TFVCALL    !!
+!!   core_electrons_moved -- core electrons in the cells of other atoms    !!
+!!                       (TFVCALL)                                         !!
+!!   core_moved_set   -- hands them to the charges (core_moved), prints    !!
 !!   spline_uniform   -- natural cubic spline on uniform points            !!
 !!   atom_nuclear_charges -- atomic numbers and nuclear charges of the     !!
 !!                       atoms (common /coord/)                            !!
@@ -83,8 +88,8 @@
       if(missing) then
         write(*,'(2x,a)') 'APOST-3D has core densities for every ECP '//
      +    'of the Basis Set Exchange.'
-        write(*,'(2x,a)') 'QTAIM needs the core density of every ECP '//
-     +    'atom. TFVC without core densities works with any ECP.'
+        write(*,'(2x,a)') 'QTAIM and TFVCALL need the core density of '//
+     +    'every ECP atom. TFVC does not use them.'
         call apost_stop('No core density for an ECP atom')
       end if
 
@@ -220,6 +225,203 @@
         f1=f*s1/rr
         f2=f*(s2+s1*s1-s1)/(rr*rr)
       end if
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: core_density_list
+!! Adds the core densities of the ECP atoms to the density at a list of
+!! points (as density_list, numint.f, gives it).
+!! arguments:
+!!   npts (in)    number of points
+!!   ldp  (in)    leading dimension of pts
+!!   pts  (in)    (ldp,3) the points (bohr)
+!!   rho  (inout) (npts) the density, the core densities added
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine core_density_list(npts,ldp,pts,rho)
+      use basis_set, only: coord
+      use ecp_core_mod
+      implicit none
+      integer, intent(in) :: npts,ldp
+      double precision, intent(in) :: pts(ldp,3)
+      double precision, intent(inout) :: rho(npts)
+      double precision :: rr,f,f1,f2
+      integer :: ip,k
+      logical :: inner
+
+      if(ncore_atoms.eq.0) return
+!! parallel over the points: each one writes only its own rho(ip) !!
+!$OMP PARALLEL DO PRIVATE(ip,k,rr,f,f1,f2,inner)
+      do ip=1,npts
+        do k=1,ncore_atoms
+          rr=sqrt((pts(ip,1)-coord(1,core_atom(k)))**2+
+     +      (pts(ip,2)-coord(2,core_atom(k)))**2+
+     +      (pts(ip,3)-coord(3,core_atom(k)))**2)
+          call core_radial(k,rr,f,f1,f2,inner)
+          rho(ip)=rho(ip)+f
+        end do
+      end do
+!$OMP END PARALLEL DO
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: tfvcall_setup
+!! TFVCALL: loads the core densities of the ECP atoms (rho_core_setup) and
+!! lists them. Without ECPs TFVCALL is TFVC, and the output says so.
+!! arguments: none
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine tfvcall_setup()
+      use basis_set, only: natoms
+      use elements_mod, only: element_symbol
+      use output_mod, only: print_value
+      use ecp_core_mod
+      implicit none
+      integer, allocatable :: iz(:)
+      double precision, allocatable :: zeff(:)
+      character(len=12) :: clab
+      character(len=20) :: cval
+      integer :: ia,k
+
+      call rho_core_setup()
+      if(ncore_atoms.eq.0) then
+        write(*,'(2x,a)') 'No atom has an ECP: TFVCALL gives the atoms '//
+     +    'of TFVC'
+        return
+      end if
+      allocate(iz(natoms),zeff(natoms))
+      call atom_nuclear_charges(natoms,iz,zeff)
+      do k=1,ncore_atoms
+        ia=core_atom(k)
+        write(clab,'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
+        write(cval,'(i0,a)') iz(ia)-nint(zeff(ia)),' electrons'
+        call print_value('ECP core density added on '//trim(clab),
+     +    trim(cval))
+      end do
+      deallocate(iz,zeff)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: core_electrons_moved
+!! TFVCALL: the core electrons of each ECP atom k in the cell of every
+!! other atom A, the integral of w_A rho_core,k over the grid of A (as the
+!! atomic overlap matrices, numint_sat). core_moved_set hands them to the
+!! charges.
+!! arguments:
+!!   itotps (in)  number of grid points
+!!   nat0   (in)  number of atoms
+!!   wp     (in)  (itotps) integration weight of each point
+!!   omp2   (in)  (itotps,nat0) atomic weight of each point for every atom
+!!   pcoord (in)  (itotps,3) the points (bohr)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine core_electrons_moved(itotps,nat0,wp,omp2,pcoord)
+      use basis_set, only: coord
+      use integration_grid, only: ipt0
+      use input_options_mod, only: ienpart,ipolar
+      use ecp_core_mod
+      implicit none
+      integer, intent(in) :: itotps,nat0
+      double precision, intent(in) :: wp(itotps),omp2(itotps,nat0)
+      double precision, intent(in) :: pcoord(itotps,3)
+      double precision, allocatable :: tcore(:,:)
+      double precision :: rr,f,f1,f2,x
+      integer :: ia,ip,k
+      logical :: inner
+
+      if(ncore_atoms.eq.0) return
+      allocate(tcore(ncore_atoms,nat0))
+      tcore=0.0d0
+!! parallel over the atoms: each one writes only its own tcore(:,ia), !!
+!! the same numbers with any number of threads                         !!
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC) PRIVATE(ia,ip,k,rr,f,f1,f2,x,inner)
+      do ia=1,nat0
+        do k=1,ncore_atoms
+          if(core_atom(k).eq.ia) cycle
+          x=0.0d0
+          do ip=ipt0(ia)+1,ipt0(ia+1)
+            rr=sqrt((pcoord(ip,1)-coord(1,core_atom(k)))**2+
+     +        (pcoord(ip,2)-coord(2,core_atom(k)))**2+
+     +        (pcoord(ip,3)-coord(3,core_atom(k)))**2)
+            call core_radial(k,rr,f,f1,f2,inner)
+            x=x+wp(ip)*omp2(ip,ia)*f
+          end do
+          tcore(k,ia)=x
+        end do
+      end do
+!$OMP END PARALLEL DO
+
+      write(*,'(a)') ''
+      call core_moved_set(nat0,tcore,'atoms')
+      if(ienpart.eq.1) write(*,'(2x,a)') 'The energies of ENPART are '//
+     +  'those of the orbitals, without the core densities'
+      if(ipolar.eq.1) write(*,'(2x,a)') 'The dipoles of POLAR are '//
+     +  'those of the orbitals, without the core densities'
+      deallocate(tcore)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: core_moved_set
+!! The core electrons moved between the atoms, for the charges
+!! (core_moved): the cores of the other atoms in each atom, minus the
+!! part of its own core in the others. Prints the part of every core
+!! outside its atom. Called by QTAIM (qtaim_grid) and TFVCALL when an
+!! atom has an ECP.
+!! arguments:
+!!   nat0   (in)  number of atoms
+!!   tcore  (in)  (ncore_atoms,nat0) electrons of the core of each ECP
+!!                atom in every atom (its own not used)
+!!   cwhere (in)  what the output calls the atoms: 'basins' or 'atoms'
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine core_moved_set(nat0,tcore,cwhere)
+      use elements_mod, only: element_symbol
+      use output_mod, only: print_value
+      use integration_grid, only: core_moved
+      use ecp_core_mod
+      implicit none
+      integer, intent(in) :: nat0
+      double precision, intent(in) :: tcore(ncore_atoms,nat0)
+      character(len=*), intent(in) :: cwhere
+      integer, allocatable :: iz(:)
+      double precision, allocatable :: zeff(:)
+      double precision :: x
+      character(len=12) :: clab
+      integer :: ia,k
+
+      allocate(iz(nat0),zeff(nat0))
+      call atom_nuclear_charges(nat0,iz,zeff)
+      if(allocated(core_moved)) deallocate(core_moved)
+      allocate(core_moved(nat0))
+      core_moved=0.0d0
+      do ia=1,nat0
+        do k=1,ncore_atoms
+          if(core_atom(k).eq.ia) cycle
+          core_moved(ia)=core_moved(ia)+tcore(k,ia)
+          core_moved(core_atom(k))=core_moved(core_atom(k))-tcore(k,ia)
+        end do
+      end do
+      do k=1,ncore_atoms
+        ia=core_atom(k)
+        x=sum(tcore(k,:))-tcore(k,ia)
+        write(clab,'(a,i0)') trim(adjustl(element_symbol(iz(ia)))),ia
+        call print_value('ECP core electrons outside '//trim(clab),x,4)
+      end do
+      write(*,'(2x,a)') 'The charges count the ECP core electrons in '//
+     +  'the '//cwhere//' where they lie'
+      deallocate(iz,zeff)
 
       end
 

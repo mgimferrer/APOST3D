@@ -115,6 +115,9 @@
       call readchar("# METHOD","BECKE-RHO",ibcp)
       call readchar("# METHOD","NEWBEC",inewbec)
       call readchar("# METHOD","TFVC",itfvc)
+!! TFVCALL: TFVC with the ECP core densities in the search of the borders !!
+      call readchar("# METHOD","TFVCALL",itfvcall)
+      if(itfvcall.eq.1) itfvc=1
       if(itfvc.eq.1) then
         ibcp=1
         inewbec=1
@@ -922,13 +925,13 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=13
+      integer, parameter :: nkeys=14
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM','AIMALL-INT'/
+     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL'/
 
       n=0
       given=' '

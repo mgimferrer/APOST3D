@@ -267,8 +267,11 @@
 !! real-space atomic definitions: TFVC also sets the BECKE-RHO/NEWBEC !!
 !! flags (read_input.f), so those two are named only without TFVC     !!
       cbuf=' '
-      if(itfvc.eq.1.and.itfvcdef.eq.0) cbuf=trim(cbuf)//
-     +  '; TFVC (topological fuzzy Voronoi cells)'
+      if(itfvcall.eq.1) then
+        cbuf=trim(cbuf)//'; TFVCALL (TFVC with the ECP core densities)'
+      else if(itfvc.eq.1.and.itfvcdef.eq.0) then
+        cbuf=trim(cbuf)//'; TFVC (topological fuzzy Voronoi cells)'
+      end if
       if(itfvcdef.eq.1) cbuf=trim(cbuf)//
      +  '; TFVC (topological fuzzy Voronoi cells, none given: default)'
       if(ibecke.eq.1) cbuf=trim(cbuf)//'; BECKE (fixed empirical radii)'
@@ -546,7 +549,7 @@
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
       use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
-     +  iqtaim,iaimint
+     +  iqtaim,iaimint,itfvcall
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -595,6 +598,10 @@
         ckey='QTAIM'
         cname='QTAIM basins of the density'
         cshort='QTAIM'
+      else if(itfvcall.eq.1) then
+        ckey='TFVCALL'
+        cname='Topological fuzzy Voronoi cells, ECP cores'
+        cshort='TFVCall'
       else if(itfvc.eq.1) then
         ckey='TFVC'
         cname='Topological fuzzy Voronoi cells'
@@ -1377,7 +1384,7 @@
       use basis_set
       use ao_matrices
       use integration_grid, only: core_moved
-      use input_options_mod, only: iaimint
+      use input_options_mod, only: iaimint,itfvcall
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1480,6 +1487,8 @@
           write(naim,*) 'Using Hirshfeld-Iterative atomic definition '
         else if(iopt(14).eq.1.and.iopt(31).eq.0) then
           write(naim,*) 'Using Becke-rho atomic definition '
+        else if(itfvcall.eq.1) then
+          write(naim,*) 'Using TFVCALL atomic definition '
         else if(iopt(14).eq.1.and.iopt(31).eq.1) then
           write(naim,*) 'Using TFVC atomic definition '
         else if(iaimint.eq.1) then
@@ -1506,7 +1515,8 @@
         write(naim,'(A25,A4,i5)')' INTEGRATION IS OVER ATOM',element_symbol(iznuc(jat)),
      1  jat
         write(naim,'(a27)') ' RESULTS OF THE INTEGRATION'
-!! the charge counts the ECP core electrons where they lie (QTAIM) !!
+!! the charge counts the ECP core electrons where they lie (QTAIM, !!
+!! TFVCALL)                                                         !!
         xchg=zn(jat)-qat(jat,1)
         if(allocated(core_moved)) xchg=xchg-core_moved(jat)
         write(naim,'(a17,e21.14,a14,e21.14)')'              N  ',
@@ -1702,7 +1712,7 @@
       use ao_matrices
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
-      use input_options_mod, only: cubespacing,cubepadding
+      use input_options_mod, only: cubespacing,cubepadding,itfvcall
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -1790,6 +1800,7 @@
               name2="beckerho"
             else
               name2="tfvc"
+              if(itfvcall.eq.1) name2="tfvcall"
             end if
           end if
         else if(ihirsh.eq.1) then

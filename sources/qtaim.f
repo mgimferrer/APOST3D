@@ -2466,25 +2466,7 @@
 
 !! core electrons where they lie: the charges count them, the !!
 !! populations, LI and DI are those of the orbitals            !!
-      if(allocated(core_moved)) deallocate(core_moved)
-      if(ncore_atoms.gt.0) then
-        allocate(core_moved(natoms))
-        core_moved=0.0d0
-        do ia=1,natoms
-          do k=1,ncore_atoms
-            if(core_atom(k).eq.ia) cycle
-            core_moved(ia)=core_moved(ia)+tcore(k,ia)
-            core_moved(core_atom(k))=core_moved(core_atom(k))-tcore(k,ia)
-          end do
-        end do
-        do k=1,ncore_atoms
-          ia=core_atom(k)
-          call print_value('ECP core electrons outside '//trim(lab(ia)),
-     +      sum(tcore(k,:)),4)
-        end do
-        write(*,'(2x,a)') 'The charges count the ECP core electrons in '//
-     +    'the basins where they lie'
-      end if
+      if(ncore_atoms.gt.0) call core_moved_set(natoms,tcore,'basins')
       if(ntot.gt.0) then
         write(*,'(a)') ''
         write(*,'(2x,a,i0,a)') 'WARNING: ',ntot,' gradient paths '//

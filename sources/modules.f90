@@ -769,10 +769,10 @@
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
    INTEGER, ALLOCATABLE :: ipt0(:)
 !! ECP core electrons moved into each atom's domain when an atomic      !!
-!! definition counts the core densities where they lie (QTAIM): the    !!
-!! other atoms' cores inside it minus its own core outside it. The     !!
-!! charge printers subtract it, the populations, LI and DI stay those  !!
-!! of the orbitals. Allocated only by such a definition (qtaim_grid)   !!
+!! definition counts the core densities where they lie (QTAIM, TFVCALL): !!
+!! the other atoms' cores inside it minus its own core outside it. The   !!
+!! charge printers subtract it, the populations, LI and DI stay those    !!
+!! of the orbitals. Allocated only by such a definition (core_moved_set) !!
    DOUBLE PRECISION, ALLOCATABLE :: core_moved(:)
 ! Nrad -> number of radial points in the atomic grid
 ! Nang -> number of angular points in the atomic grid
@@ -1815,6 +1815,9 @@
 !! atoms in molecules (Hilbert-space + real-space AIM selection) !!
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
    integer :: ibecke,itfvcdef
+!! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
+!! the ECP core densities added (ecp_core.f)
+   integer :: itfvcall
 
 !! QTAIM !!
 !! iaimint -> AIMALL-INT: QTAIM atoms from the .int files of AIMAll (sets

@@ -157,13 +157,16 @@
 !! (iradmat=iopt(48)=2/1) instead of recomputing it. Prints one summary   !!
 !! line per atom pair. The densities of many pairs are computed together  !!
 !! (density_list): first 51 points along each axis, then 41 around the    !!
-!! extremum chosen in them (khi_extremum).                                !!
+!! extremum chosen in them (khi_extremum). TFVCALL adds the core          !!
+!! densities of the ECP atoms (core_density_list), so every atom has its  !!
+!! maximum and khi_extremum takes the rule for all-electron atoms.        !!
 !! arguments: none (nat/coord/achi/atr/dist via COMMON)                   !!
 !! author: Mayer, PSalse, MGimf                                           !!
 !! ********************************************************************** !!
       subroutine khi
       use basis_set, only : coord
       use ao_matrices
+      use input_options_mod, only: itfvcall
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -253,12 +256,14 @@
         end do
       end do
       call density_list(npts,npts,pts,rho)
+      if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
       do ip=1,npair
         iatom=ipair(1,ip)
         jatom=ipair(2,ip)
         ipseudo=0
         if(int(zn(iatom)).ne.iznuc(iatom).or.
      +    int(zn(jatom)).ne.iznuc(jatom)) ipseudo=1
+        if(itfvcall.eq.1) ipseudo=0
         call khi_extremum(ndiv,rho(1,ip),ipseudo,kc(ip),maxflg(ip),
      +    cnote(ip))
       end do
@@ -277,6 +282,7 @@
         end do
       end do
       call density_list(npts,npts,pts,rho)
+      if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
 
       do 200 ip=1,npair
         iatom=ipair(1,ip)

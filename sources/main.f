@@ -617,6 +617,8 @@
      +        trim(adjustl(cbuf)))
           end if
         end if
+!! TFVCALL: the ECP core densities, for the search of the borders !!
+        if(itfvcall.eq.1) call tfvcall_setup()
         if(ibcp.eq.1) call khi()
 !! BECKE, BECKE-RHO and TFVC weights into the results file !!
         if(ihirsh.eq.0.and.ierf.ne.1.and.iqtaim.eq.0)
@@ -625,6 +627,9 @@
  
         iiter=1
         call grid_setup(itotps,nat,wp,omp,omp2,rho,pcoord,iiter)
+!! TFVCALL: the core electrons in the cells of other atoms (charges) !!
+        if(itfvcall.eq.1) call core_electrons_moved(itotps,nat,wp,omp2,
+     +    pcoord)
 
 !! the basis functions at every point are kept only for the analyses     !!
 !! that use them many times (a large array: points x basis functions)   !!
