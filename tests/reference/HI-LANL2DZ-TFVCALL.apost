@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 8
+  OpenMP threads                          : 1
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -116,7 +116,7 @@
   # METHOD
   Atomic definition                       : TFVCALL (TFVC with the ECP core densities)
 
-  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.01 s
   TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
@@ -146,8 +146,8 @@
 
   Sum of atomic overlaps, largest error   : 3.19E-09 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.13 s
-  TIMING WALL :: Atomic definition                                 0.03 s
+  TIMING CPU  :: Atomic definition                                 0.02 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -172,8 +172,8 @@
 
   Atom        TFVCall    Mulliken
   -------------------------------
-    1  H    -0.233220    0.027228
-    2  I     0.233220   -0.027228
+    1  H    -0.233219    0.027228
+    2  I     0.233219   -0.027228
   -------------------------------
   Total      0.000000    0.000000
 
@@ -185,7 +185,7 @@
                  1  H        2  I
   -------------------------------
     1  H     0.586003    1.274222
-    2  I     1.274222    6.139774
+    2  I     1.274222    6.139775
   -------------------------------
 
   ------------------
@@ -220,7 +220,7 @@
     2  I     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.00 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

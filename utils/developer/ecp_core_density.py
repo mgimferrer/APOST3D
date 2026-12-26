@@ -29,15 +29,15 @@ table (numpy/scipy only: rerun with --retable from the .npz files)
   ln(rho) at 300 points uniform in ln(r), from 1e-6 bohr to where the
   density drops below 1e-8 (or, earlier, stops decreasing: the far tail
   of a Gaussian basis can ripple, Hg-60 at 1e-8), interpolated by a
-  natural cubic spline in APOST-3D (inside 1e-6 bohr the density is taken
-  as constant, beyond the table it decays exponentially with the slope
-  of the last interval). A table reproduces the reference exactly at its
-  points, is positive by construction and stays monotonic: a fit of
-  Gaussians cannot follow the shell structure of the large cores. The
-  table is checked against the reference on its 6000 points (the same
-  natural spline as the Fortran code) where the core can matter next to
-  a valence density (rho > 1e-6; rho' from 1e-4 bohr on) and written to
-  <El>-<ncore>.json.
+  natural cubic spline in APOST-3D (inside 1e-6 bohr the density is the
+  parabola with the value and slope of the spline there, beyond the
+  table it decays exponentially with the slope of the last interval). A
+  table reproduces the reference exactly at its points, is positive by
+  construction and stays monotonic: a fit of Gaussians cannot follow the
+  shell structure of the large cores. The table is checked against the
+  reference on its 6000 points (the same natural spline as the Fortran
+  code) where the core can matter next to a valence density (rho > 1e-6;
+  rho' from 1e-4 bohr on) and written to <El>-<ncore>.json.
 
 The same idea as the core densities of Gaussian/AIMAll ("EDFs") and of
 the open library of Zou et al. (J. Comput. Chem. 2018): augment the

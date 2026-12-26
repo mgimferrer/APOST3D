@@ -111,7 +111,8 @@
 !! and Hessians, at one point. From the table of atom A, ln(rho) = s(x)
 !! with x = ln|r - R_A| (natural cubic spline), so rho' = rho s'/r and
 !! rho'' = rho (s'' + s'^2 - s')/r^2; inside the first table radius the
-!! density is constant, beyond the last it decays as exp(-kappa r).
+!! density is the parabola with the value and slope of the spline there,
+!! beyond the last it decays as exp(-kappa r).
 !! Gradient rho' u and Hessian rho'' u u^T + (rho'/r)(1 - u u^T), u the
 !! unit vector from the nucleus. Thread-safe.
 !! arguments:
@@ -138,8 +139,9 @@
         rr=sqrt(d(1)*d(1)+d(2)*d(2)+d(3)*d(3))
         call core_radial(k,rr,f,f1,f2,inner)
         if(inner) then
-!! inside the first table radius: isotropic Hessian !!
+!! inside the first table radius: a parabola, isotropic Hessian !!
           rho=rho+f
+          if(nder.ge.1) grad=grad+f2*d
           if(nder.ge.2) then
             do i=1,3
               hess(i,i)=hess(i,i)+f2
@@ -207,13 +209,17 @@
         f1=-core_kappa(k)*f
         f2=core_kappa(k)*core_kappa(k)*f
       else if(rr.le.exp(core_x0(k))) then
-!! inside the first table radius (about the nuclear size): constant !!
-!! density, the Hessian of the first table point, isotropic         !!
+!! inside the first table radius (about the nuclear size): parabola !!
+!! around the nucleus with the value and slope of the first point.  !!
+!! QTAIM looks for the density maximum here (cp_newton), so the     !!
+!! gradient and the Hessian have to belong to the same density      !!
         inner=.true.
-        f=exp(core_y(1,k))
         s1=(core_y(2,k)-core_y(1,k))/core_dx(k)
-        f1=0.0d0
+     +    -(2.0d0*core_y2(1,k)+core_y2(2,k))*core_dx(k)/6.0d0
+        f=exp(core_y(1,k))
         f2=f*s1/exp(2.0d0*core_x0(k))
+        f=f+0.5d0*f2*(rr*rr-exp(2.0d0*core_x0(k)))
+        f1=f2*rr
       else
 !! natural cubic spline of ln(rho) in x = ln(r) !!
         x=log(rr)

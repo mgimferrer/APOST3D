@@ -7340,6 +7340,52 @@
       ]
     },
     {
+      "name": "H2O-CEP31G-QTAIM",
+      "description": "Water, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on O, QTAIM: the density of the orbitals has a hole at O, and the density maximum there comes from the core density alone. The search for the maxima must find one at every nucleus.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "ecp",
+        "gaussian"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "A density maximum at every nucleus",
+          "type": "present",
+          "pattern": "Nuclear attractors +: 3\\b"
+        },
+        {
+          "label": "Two bond critical points",
+          "type": "present",
+          "pattern": "Bond critical points +: 2\\b"
+        },
+        {
+          "label": "O QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.982816,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
       "name": "IrH3-TFVC",
       "description": "IrH3, PBE0/def2-SVP from Gaussian 16, 60-electron ECP on Ir, Ir-H bonds of 1.50 A: TFVC. The outer shell of Ir has a density maximum about as far from the midpoint of the bond as the Ir-H minimum. The border must be the minimum (Ir +0.46, with the maximum +9.57).",
       "tags": [

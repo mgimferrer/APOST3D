@@ -26,7 +26,10 @@ def fmt_block(values, fmt, per_line):
     for i in range(0, len(values), per_line):
         chunk = values[i:i + per_line]
         last = i + per_line >= len(values)
-        out.append("     +  " + ",".join(fmt % v for v in chunk) + ("/" if last else ","))
+        text = ",".join(fmt % v for v in chunk)
+        if "e" in fmt:
+            text = text.replace("e", "d")  # double precision constants
+        out.append("     +  " + text + ("/" if last else ","))
     return out
 
 
@@ -102,16 +105,16 @@ def main():
     L.append("      data tn /")
     L += fmt_block([p[1] for p in pairs], "%3d", 25)
     L.append("      data tx0 /")
-    L += fmt_block([tables[p]["lnr_first"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["lnr_first"] for p in pairs], "%21.14e", 5)
     L.append("      data tdx /")
-    L += fmt_block([tables[p]["dlnr"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["dlnr"] for p in pairs], "%21.14e", 5)
     L.append("      data tk /")
-    L += fmt_block([tables[p]["tail_kappa"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["tail_kappa"] for p in pairs], "%21.14e", 5)
     for k, p in enumerate(pairs, start=1):
         t = tables[p]
         L.append("!! %s, %d core electrons !!" % (t["symbol"], t["ncore"]))
         L.append("      data (ty(i,%d),i=1,npt) /" % k)
-        L += fmt_block(t["lnrho"], "%16.9e", 7)
+        L += fmt_block(t["lnrho"], "%21.14e", 5)
     L += ["",
           "      found=.false.",
           "      do k=1,npair",
