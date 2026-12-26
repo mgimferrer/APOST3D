@@ -4,6 +4,8 @@
 
     {"id": "TFVC",            "key": "TFVC",              "section": "# METHOD",   "category": "partitioning",
      "description": "Topological Fuzzy Voronoi Cells real-space atomic partitioning",                          "priority": "high"},
+    {"id": "TFVCALL",         "key": "TFVCALL",           "section": "# METHOD",   "category": "partitioning",
+     "description": "TFVC with the ECP core densities in the search of the borders",                          "priority": "high"},
     {"id": "BECKE-RHO",       "key": "BECKE-RHO",         "section": "# METHOD",   "category": "partitioning",
      "description": "Becke fuzzy-cell partitioning with rho correction",                                       "priority": "high"},
     {"id": "BECKE",           "key": "BECKE",             "section": "# METHOD",   "category": "partitioning",

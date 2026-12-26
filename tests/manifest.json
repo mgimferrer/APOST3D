@@ -7221,6 +7221,346 @@
       ]
     },
     {
+      "name": "HI-LANL2DZ-TFVCALL",
+      "description": "HI, B3LYP/LANL2DZ from Gaussian 16, 46-electron ECP on I (only 5s and 5p stay, no density maximum at I): with the I core density TFVCALL finds the border in the bond (I about +0.2, TFVC +6.4), and the charges count the core electrons where they lie.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Core density of the ECP atom",
+          "type": "present",
+          "pattern": "ECP core density added on I2 +: 46 electrons"
+        },
+        {
+          "label": "H-I radius ratio",
+          "pattern": "Atom pair   1 -   2 : subdivision +\\d+, ratio +([-+]?\\d+\\.\\d+)",
+          "ref": 0.54321,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.232453,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H-I bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.27377,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "ECP core electrons outside I2",
+          "pattern": "ECP core electrons outside I2\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0101,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-TFVCALL",
+      "description": "The CH3F run with TFVCALL: no atom has an ECP, so every number is that of TFVC (the reference values are those of CH3F).",
+      "tags": [
+        "dft",
+        "oslo",
+        "tfvcall",
+        "rks",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "OSLO",
+        "OSLO/FOLI-TOLERANCE",
+        "OSLO/BRANCH-ITERATION",
+        "OSLO/PRINT-NON-ORTHO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "TFVCALL is TFVC without ECPs",
+          "type": "present",
+          "pattern": "No atom has an ECP: TFVCALL gives the atoms of TFVC"
+        },
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Default grid without # GRID",
+          "type": "present",
+          "pattern": "Grid preset +: DEFAULT\\n"
+        },
+        {
+          "label": "C TFVCALL electron population",
+          "section": "ELECTRON POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 5.125563,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F TFVCALL electron population",
+          "section": "ELECTRON POPULATIONS",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 9.722519,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.874437,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.722519,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "3\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.050614,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-F bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.812778,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.915518,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.559352,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "OSLO 1 FOLI value",
+          "section": "Before orthogonalization",
+          "pattern": "FOLI\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.00002,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "OSLO 9 FOLI value (most delocalized)",
+          "section": "Before orthogonalization",
+          "pattern": "1\\.06204\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.35467,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "F fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "PtCl2NH32-TFVCALL",
+      "description": "cis-PtCl2(NH3)2 (the PtCl2NH32-ECP-ORCA file), 60-electron ECP on Pt: TFVCALL with OSLO. A small part of the Pt core lies in the ligands and counts there in the charges.",
+      "tags": [
+        "dft",
+        "oslo",
+        "tfvcall",
+        "rks",
+        "fragments",
+        "orca",
+        "transition-metal",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "ECP core electrons outside Pt1",
+          "pattern": "ECP core electrons outside Pt1\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0021,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "Pt TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.194109,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Pt Mulliken charge, no core electrons moved (ORCA: 0.413845)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.413845,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cl TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "3\\s+Cl\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.528673,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Pt fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+3\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "HI-ECP-G16-TFVCALL",
+      "description": "HI, RHF/def2-SVP, 28-electron ECP on I (the HI-ECP-G16 file): ENPART (HF) with TFVCALL. The energies are those of the orbitals, without the core densities.",
+      "tags": [
+        "hf",
+        "enpart",
+        "tfvcall",
+        "rhf",
+        "gaussian",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "ENPART",
+        "ENPART/HF",
+        "GRID/RADIAL_2E",
+        "GRID/ANGULAR_2E"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Energies without core densities",
+          "type": "present",
+          "pattern": "The energies of ENPART are those of the orbitals, without the core densities"
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.352378,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Kinetic energy (au)",
+          "pattern": "Kinetic energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 114.2366681,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Total integrated energy (au)",
+          "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -297.2316525,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Integration error (au)",
+          "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -0.0001208,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-TFVCALL-NOCORE",
+      "description": "The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available.",
+      "tags": [
+        "tfvcall",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No core density for an ECP atom"
+        },
+        {
+          "label": "Core sizes of I",
+          "type": "present",
+          "pattern": "No core density for I with a 45-electron core \\(I: 28, 36, 46\\)"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
       "name": "LiH-35-CAS22-QTAIM",
       "description": "LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM.",
       "tags": [
