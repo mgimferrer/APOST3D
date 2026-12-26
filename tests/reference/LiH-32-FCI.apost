@@ -145,16 +145,19 @@
      0.00001   0.00001   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
 
   TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 11680
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 48228
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -165,10 +168,10 @@
 
   Atom pair   1 -   2 : subdivision 12, ratio  0.54083
 
-  Sum of atomic overlaps, largest error   : 5.92E-03 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 8.09E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.06 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.13 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -182,10 +185,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     2.387845    2.808879
-    2  H     1.612448    1.191121
+    1 Li     2.387858    2.808879
+    2  H     1.612142    1.191121
   -------------------------------
-  Total      4.000293    4.000000
+  Total      4.000000    4.000000
 
   ---------------------------------
     FRAGMENT ELECTRON POPULATIONS
@@ -193,10 +196,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          2.387845    2.808879
-    2          1.612448    1.191121
+    1          2.387858    2.808879
+    2          1.612142    1.191121
   ---------------------------------
-  Total        4.000293    4.000000
+  Total        4.000000    4.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -204,10 +207,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     0.612155    0.191121
-    2  H    -0.612448   -0.191121
+    1 Li     0.612142    0.191121
+    2  H    -0.612142   -0.191121
   -------------------------------
-  Total     -0.000293    0.000000
+  Total      0.000000    0.000000
 
   --------------------
     FRAGMENT CHARGES
@@ -215,10 +218,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          0.612155    0.191121
-    2         -0.612448   -0.191121
+    1          0.612142    0.191121
+    2         -0.612142   -0.191121
   ---------------------------------
-  Total       -0.000293    0.000000
+  Total        0.000000    0.000000
 
   -----------------------------
     OVERLAP POPULATION MATRIX
@@ -227,8 +230,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.336765    0.051080
-    2  H     0.051080    1.561071
+    1 Li     2.336781    0.051077
+    2  H     0.051077    1.561064
   -------------------------------
 
   --------------------------------
@@ -238,10 +241,10 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          2.336765    0.051080
-    2          0.051080    1.561071
+    1          2.336781    0.051077
+    2          0.051077    1.561064
   ---------------------------------
-  Total (all elements)                    :       3.999997
+  Total (all elements)                    :       3.999999
 
   ---------------------
     BOND ORDER MATRIX
@@ -250,8 +253,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.066550    0.392298
-    2  H     0.392298    1.100300
+    1 Li     2.066555    0.392431
+    2  H     0.392431    1.099820
   -------------------------------
 
   ------------------
@@ -260,8 +263,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.642590
-    2  H     1.024295
+    1 Li     0.642605
+    2  H     1.024644
   -------------------
 
   ---------------------------
@@ -270,10 +273,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          0.642590
-    2          1.024295
+    1          0.642605
+    2          1.024644
   ---------------------
-  Total        1.666884
+  Total        1.667249
 
   --------------------------
     VALENCES USED IN BONDS
@@ -283,8 +286,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.392298
-    2  H     0.392298
+    1 Li     0.392431
+    2  H     0.392431
   -------------------
 
   -----------------------------------
@@ -293,10 +296,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          0.392298
-    2          0.392298
+    1          0.392431
+    2          0.392431
   ---------------------
-  Total        0.784597
+  Total        0.784862
 
   -----------------
     FREE VALENCES
@@ -304,8 +307,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.250291
-    2  H     0.631996
+    1 Li     0.250175
+    2  H     0.632213
   -------------------
 
   --------------------------
@@ -314,10 +317,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          0.250291
-    2          0.631996
+    1          0.250175
+    2          0.632213
   ---------------------
-  Total        0.882288
+  Total        0.882387
 
   ------------------------
     FRAGMENT BOND ORDERS
@@ -326,12 +329,12 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          2.066550    0.392298
-    2          0.392298    1.100300
+    1          2.066555    0.392431
+    2          0.392431    1.099820
   ---------------------------------
-  Total (diagonal and one triangle)       :       3.559149
+  Total (diagonal and one triangle)       :       3.558806
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -348,24 +351,24 @@
   ------------------
 
   Fragment 1
-  Net occupation                          :        2.11883
-  Net       1.9880   0.1308
+  Net occupation                          :        2.11888
+  Net       1.9882   0.1307
   Gross occupation                        :        2.14224
   Gross     1.9889   0.1533
-  Fit (%)    99.41    84.59
+  Fit (%)    99.45    84.58
   Left out by the cutoff (net)            :       -0.00394
   Left out by the cutoff (gross)          :       -0.00456
 
   Cube files, fragment 1: no EFO in the MAX_OCC/MIN_OCC range
 
   Fragment 2
-  Net occupation                          :        1.05137
-  Net       1.0512   0.0002
-  Gross occupation                        :        1.08681
-  Gross     1.0861   0.0007
-  Fit (%)    93.01    33.07
-  Left out by the cutoff (net)            :       -0.09431
-  Left out by the cutoff (gross)          :       -0.10682
+  Net occupation                          :        1.05157
+  Net       1.0514   0.0002
+  Gross occupation                        :        1.08664
+  Gross     1.0858   0.0009
+  Fit (%)    93.00    33.63
+  Left out by the cutoff (net)            :       -0.09438
+  Left out by the cutoff (gross)          :       -0.10671
 
   Cube files, fragment 2: no EFO in the MAX_OCC/MIN_OCC range
 
@@ -374,7 +377,7 @@
 
     EFO   Net occ.   Norm in cube   File
   -----------------------------------------------------------------------
-      1    -0.0856         0.9300   LiH-32-FCI_tfvc_paired_neg_FR2_1.cube
+      1    -0.0856         0.9293   LiH-32-FCI_tfvc_paired_neg_FR2_1.cube
   -----------------------------------------------------------------------
 
   --------------------
@@ -382,30 +385,30 @@
   --------------------
 
   Fragment 1
-  Net occupation                          :        0.22178
+  Net occupation                          :        0.22175
   Net       0.2076   0.0067   0.0055   0.0007   0.0004   0.0004   0.0002   0.0001
             0.0001
-  Gross occupation                        :        0.24999
+  Gross occupation                        :        0.25000
   Gross     0.2352   0.0067   0.0056   0.0010   0.0005   0.0005   0.0002   0.0002
             0.0002
-  Fit (%)    85.12    99.28    91.55    46.07    64.90    64.90    43.77    37.27
-             37.26
+  Fit (%)    85.08    99.33    91.66    45.79    65.29    65.29    43.62    36.84
+             36.83
   Left out by the cutoff (net)            :        0.00009
   Left out by the cutoff (gross)          :        0.00017
 
   Cube files, fragment 1: no EFO in the MAX_OCC/MIN_OCC range
 
   Fragment 2
-  Net occupation                          :        0.60346
-  Net       0.4270   0.1592   0.0069   0.0047   0.0047   0.0006   0.0001   0.0001
+  Net occupation                          :        0.60363
+  Net       0.4270   0.1593   0.0069   0.0047   0.0047   0.0006   0.0001   0.0001
             0.0001
-  Gross occupation                        :        0.63216
-  Gross     0.4272   0.1872   0.0071   0.0048   0.0048   0.0007   0.0002   0.0002
+  Gross occupation                        :        0.63190
+  Gross     0.4272   0.1869   0.0071   0.0048   0.0048   0.0007   0.0002   0.0002
             0.0001
-  Fit (%)    99.37    82.90    83.53    86.77    86.77    83.67    73.56    73.57
-             64.56
-  Left out by the cutoff (net)            :        0.00025
-  Left out by the cutoff (gross)          :        0.00030
+  Fit (%)    99.38    82.87    83.47    86.84    86.84    83.59    73.74    73.74
+             64.36
+  Left out by the cutoff (net)            :        0.00024
+  Left out by the cutoff (gross)          :        0.00031
 
   Cube files, fragment 2: no EFO in the MAX_OCC/MIN_OCC range
 
@@ -418,19 +421,19 @@
 
   Frag.  Net occ.  Gross occ.        Fit (%)
   ------------------------------------------
-      2   -0.0856     -0.0978          84.36
+      2   -0.0856     -0.0977          84.33
   ------------------------------------------
 
   Ideal assignment                        : 2 electron pairs, 0 unpaired electrons
-  d_occ of the ideal assignment           :        1.06389
+  d_occ of the ideal assignment           :        1.06412
 
   Pairs moved to the unpaired density (kept while d_occ decreases):
   Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
   -----------------------------------------------------------------------
-    1      2  1.0861      2    0.4272      1    0.2352  1.46680  rejected
+    1      2  1.0858      2    0.4272      1    0.2352  1.46653  rejected
   -----------------------------------------------------------------------
-  d_occ of the electron assignment        :        1.06389
-  Delta d_occ (runner-up)                 :        0.40291
+  d_occ of the electron assignment        :        1.06412
+  Delta d_occ (runner-up)                 :        0.40241
 
   --------------------------
     GEOS, PAIRED ELECTRONS
@@ -441,7 +444,7 @@
       1       2.00      1.989         0.153
       2       2.00      1.086         0.001
   -----------------------------------------
-  Reliability index R (%)                 :         96.638
+  Reliability index R (%)                 :         96.622
   Paired occupations (0 to 2) are halved in R
 
   ----------------------------
@@ -465,13 +468,13 @@
       2            -1.00
   ----------------------
   Total             0.00
-  Overall reliability index R (%)         :         96.638
+  Overall reliability index R (%)         :         96.622
 
   EFO file (.fchk)                        : LiH-32-FCI-GEOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : LiH-32-FCI-GEOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.37 s
-  TIMING WALL :: EFFAO computation                                 0.07 s
+  TIMING CPU  :: EFFAO computation                                 0.79 s
+  TIMING WALL :: EFFAO computation                                 0.14 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 24
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -118,16 +118,19 @@
   One-electron grid (# GRID)              : 40 x 5810
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
+  Grid preset                             : DEFAULT, with changes
   Radial points                           : 40
   Angular points                          : 5810
-  r0 (bohr)                               : 0.500
-  Grid points                             : 697200
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 5810 angular points per shell
+  Grid points                             : 326112
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -141,10 +144,10 @@
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   3 : subdivision 11, ratio  4.26316
 
-  Sum of atomic overlaps, largest error   : 3.33E-04 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 2.75E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 1.89 s
-  TIMING WALL :: Atomic definition                                 0.12 s
+  TIMING CPU  :: Atomic definition                                 0.47 s
+  TIMING WALL :: Atomic definition                                 0.07 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -158,11 +161,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.176119    8.298144
+    1  O     9.176137    8.298144
     2  H     0.411900    0.850928
     3  H     0.411900    0.850928
   -------------------------------
-  Total      9.999919   10.000000
+  Total      9.999937   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -170,11 +173,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.176119   -0.298144
+    1  O    -1.176137   -0.298144
     2  H     0.588100    0.149072
     3  H     0.588100    0.149072
   -------------------------------
-  Total      0.000081    0.000000
+  Total      0.000063    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -183,9 +186,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510411    0.665645    0.665645
-    2  H     0.665645    0.075020    0.008095
-    3  H     0.665645    0.008095    0.075020
+    1  O     8.510435    0.665652    0.665652
+    2  H     0.665652    0.075020    0.008095
+    3  H     0.665652    0.008095    0.075020
   -------------------------------------------
 
   ------------------
@@ -194,7 +197,7 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331415
+    1  O     1.331405
     2  H     0.673759
     3  H     0.673759
   -------------------
@@ -207,9 +210,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331290
-    2  H     0.673741
-    3  H     0.673741
+    1  O     1.331303
+    2  H     0.673747
+    3  H     0.673747
   -------------------
 
   -----------------
@@ -218,9 +221,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.000125
-    2  H     0.000019
-    3  H     0.000019
+    1  O     0.000102
+    2  H     0.000012
+    3  H     0.000012
   -------------------
 
   TIMING CPU  :: Population analysis                               0.01 s

@@ -24,67 +24,30 @@
       dimension sat(nbasis,nbasis,natoms),val(maxat,3)
 
       dimension rindex(maxat,maxat),tindex(maxat),diag(maxat)
-      allocatable tt(:,:,:)
-      allocate(tt(nbasis,nbasis,natoms))
+      allocatable rr(:,:)
 
-!! P*S^A matrix products, contracted into the R-index trace below. !!
-      do iat=1,natoms
-        do mu=1,nbasis
-          do nu=1,nbasis
-            x=0.d0
-            do itau=1,nbasis
-              x=x+p(mu,itau)*sat(itau,nu,iat)
-            enddo
-            tt(mu,nu,iat)=x
-          enddo
-        enddo
-      enddo
+      allocate(rr(natoms,natoms))
+      rr=0.d0
+      call bond_order_traces(p,sat,nbasis,natoms,rr)
 
-      do iat=1,natoms
-        do ibt=iat,natoms
-          x=0.d0
-          do mu=1,nbasis
-            do nu=1,nbasis
-              x=x+tt(mu,nu,iat)*tt(nu,mu,ibt)
-            enddo
-          enddo
-          rindex(iat,ibt)=x
-          rindex(ibt,iat)=x
-        enddo
 !! diag(iat) is taken before the Ps term below: the total valence      !!
 !! follows Mayer's open-shell definition (from P only), while the bond  !!
 !! orders get the Ps term, so the one-center spin part shows up as the  !!
 !! free valence (total valence minus the sum of bond orders).           !!
-        diag(iat)=rindex(iat,iat)
+      do iat=1,natoms
+        diag(iat)=rr(iat,iat)
       enddo
 
 !! Ps contribution: open-shell single determinant, or the 1-RDM of a !!
 !! correlated wavefunction (zero for a singlet)                      !!
-      if(kop.ne.0.or.icorr.ne.0) then
-        do iat=1,natoms
-          do mu=1,nbasis
-            do nu=1,nbasis
-              x=0.d0
-              do itau=1,nbasis
-                x=x+ps(mu,itau)*sat(itau,nu,iat)
-              enddo
-              tt(mu,nu,iat)=x
-            enddo
-          enddo
+      if(kop.ne.0.or.icorr.ne.0) call bond_order_traces(ps,sat,nbasis,
+     +  natoms,rr)
+
+      do iat=1,natoms
+        do ibt=1,natoms
+          rindex(iat,ibt)=rr(iat,ibt)
         enddo
-        do iat=1,natoms
-          do ibt=iat,natoms
-            x=0.d0
-            do mu=1,nbasis
-              do nu=1,nbasis
-                x=x+tt(mu,nu,iat)*tt(nu,mu,ibt)
-              enddo
-            enddo
-            rindex(iat,ibt)=rindex(iat,ibt)+x
-            rindex(ibt,iat)=rindex(iat,ibt)
-          enddo
-        enddo
-      endif
+      enddo
 
 !! bo keeps the bond orders; di starts as a copy and is replaced by the !!
 !! 2-RDM delocalization indices in a correlated local spin analysis     !!
@@ -140,12 +103,52 @@
       call print_atom_table('FREE VALENCES',' ',
      +  'FRAGMENT FREE VALENCES',diag)
 
-      deallocate(tt)
+      deallocate(rr)
 
       return
       end
 
-      
+!! ----------------------------------------------------------------------
+!! subroutine: bond_order_traces
+!! Adds Tr(D S^A D S^B) of every atom pair to rr, the building block of
+!! the bond orders and localization indices, for any matrix D in the
+!! basis functions (P, Ps, or one from natural orbitals). It is the sum
+!! of the elements of (D S^A D)^T times those of S^B, so S^A need not be
+!! symmetric (Mulliken). The matrix products are BLAS calls, which use
+!! the threads.
+!! arguments:
+!!   d    (in)     (ndim,ndim) matrix D
+!!   sat  (in)     (ndim*ndim,nat0) atomic overlap matrices S^A
+!!   ndim (in)     number of basis functions
+!!   nat0 (in)     number of atoms
+!!   rr   (inout)  (nat0,nat0) the traces are added here
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine bond_order_traces(d,sat,ndim,nat0,rr)
+      implicit none
+      integer, intent(in) :: ndim,nat0
+      real*8, intent(in) :: d(ndim,ndim),sat(ndim*ndim,nat0)
+      real*8, intent(inout) :: rr(nat0,nat0)
+      real*8, allocatable :: scr(:,:),u(:,:),x(:)
+      integer :: iat,ibt
+
+      allocate(scr(ndim,ndim),u(ndim,ndim),x(nat0))
+      do iat=1,nat0
+!! u = (D S^A D)^T, then its product with S^B for every atom B >= A !!
+        call dgemm('T','T',ndim,ndim,ndim,1.0d0,sat(1,iat),ndim,d,ndim,
+     +    0.0d0,scr,ndim)
+        call dgemm('T','N',ndim,ndim,ndim,1.0d0,d,ndim,scr,ndim,0.0d0,
+     +    u,ndim)
+        call dgemv('T',ndim*ndim,nat0-iat+1,1.0d0,sat(1,iat),ndim*ndim,
+     +    u,1,0.0d0,x(iat),1)
+        do ibt=iat,nat0
+          rr(iat,ibt)=rr(iat,ibt)+x(ibt)
+          rr(ibt,iat)=rr(iat,ibt)
+        end do
+      end do
+      deallocate(scr,u,x)
+
+      end
 
 !! ----------------------------------------------------------------------
 !! subroutine: opop
@@ -155,13 +158,14 @@
 !! with ALLPOINTS rho is weighted once and every pair is summed over the
 !! whole grid.
 !! arguments:
+!!   itotps (in)   number of grid points
 !!   wp   (in)     (itotps) integration weights
 !!   omp  (in)     (itotps) Becke weight of each point (ALLPOINTS only)
 !!   omp2 (in)     (itotps,natoms) atomic weight w_A of each point
 !!   rho  (inout)  (itotps) density; ALLPOINTS rescales it in place
 !! author:
 !! ----------------------------------------------------------------------
-      subroutine opop(wp,omp,omp2,rho)
+      subroutine opop(itotps,wp,omp,omp2,rho)
       use basis_set, only: natoms
       use ao_matrices
       use integration_grid
@@ -172,13 +176,9 @@
       common /ovpop/ op(maxat,maxat),bo(maxat,maxat),di(maxat,maxat),totq
       common /iops/ iopt(200)
       common /achi/ achi(maxat,maxat),ibcp
-      dimension wp(nrad*nang*natoms),rho(nrad*nang*natoms)
-      dimension omp(nrad*nang*natoms),omp2(nrad*nang*natoms,natoms)
+      dimension wp(itotps),rho(itotps),omp(itotps),omp2(itotps,natoms)
 
       iallpo=iopt(7)
-
-      iatps=nrad*nang
-      itotps=iatps*natoms
 
 !! not parallelized: called once per calculation on a small (natoms^2) !!
 !! matrix, negligible next to the numerical-integration hot paths.     !!
@@ -191,7 +191,7 @@
       if(iallpo.eq.0) then
 !! default scheme: each atom integrated over its own grid points !!
         do icenter=1,natoms
-          do ifut=iatps*(icenter-1)+1,iatps*icenter
+          do ifut=ipt0(icenter)+1,ipt0(icenter+1)
             do jcenter=icenter,natoms
               op(icenter,jcenter)=op(icenter,jcenter)+wp(ifut)*rho(ifut)*omp2(ifut,icenter)*omp2(ifut,jcenter)
             enddo
@@ -200,10 +200,8 @@
       else if(iallpo.eq.1) then
 !! ALLPOINTS scheme: pre-weight rho once, then re-sum it over the full !!
 !! grid for every atom pair.                                          !!
-        do kcenter=1,natoms
-          do ifut=iatps*(kcenter-1)+1,iatps*kcenter
-            rho(ifut)=wp(ifut)*omp(ifut)*rho(ifut)
-          enddo
+        do ifut=1,itotps
+          rho(ifut)=wp(ifut)*omp(ifut)*rho(ifut)
         enddo
         do ifut=1,itotps
           do icenter=1,natoms
@@ -595,10 +593,11 @@
 !! matrix, built here (opop in real space, mull_opop for Mulliken).
 !! Without OPOP only the diagonal of op is set, to the populations.
 !! arguments:
+!!   itotps (in)  number of grid points
 !!   wp,omp,omp2,rho (in)  integration grid and density, for opop
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine population_print_overlap(wp,omp,omp2,rho)
+      subroutine population_print_overlap(itotps,wp,omp,omp2,rho)
       use basis_set, only: natoms
       use integration_grid
       use input_options_mod, only: idofr,imulli,iopop,icorr
@@ -608,8 +607,7 @@
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
       common /qat/qat(maxat,2),qsat(maxat,2)
       common /ovpop/op(maxat,maxat),bo(maxat,maxat),di(maxat,maxat),totq
-      dimension wp(nrad*nang*natoms),rho(nrad*nang*natoms)
-      dimension omp(nrad*nang*natoms),omp2(nrad*nang*natoms,natoms)
+      dimension wp(itotps),rho(itotps),omp(itotps),omp2(itotps,natoms)
 
       if(kop.ne.0.OR.(icas.eq.1.and.nalf.ne.nb.and.icorr.ne.0)) then
         tc1=0.d0
@@ -627,7 +625,7 @@
           op(i,i)=qat(i,1)
         end do
       else if(imulli.ne.1) then
-        call opop(wp,omp,omp2,rho)
+        call opop(itotps,wp,omp,omp2,rho)
       else
         call mull_opop()
       end if

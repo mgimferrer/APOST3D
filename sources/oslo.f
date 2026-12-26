@@ -27,12 +27,11 @@
 !!   itotps (in)   number of grid points
 !!   wp     (in)   (itotps) integration weights
 !!   omp2   (in)   (itotps,nat) atomic weights of each point
-!!   chp    (in)   (itotps,igr) basis functions at the points
 !!   pcoord (in)   (itotps,3) coordinates of the points
 !!   Smat   (out)  (icufr,igr,igr) spread matrix of each fragment
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine oslo_build_Smat(itotps,wp,omp2,chp,pcoord,Smat)
+      subroutine oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
 
       use basis_set
       use ao_matrices
@@ -46,11 +45,12 @@
       common /coord/ coord2(3,maxat),zn(maxat),iznuc(maxat)
       common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
 
-      dimension chp(itotps,igr),pcoord(itotps,3)
+      dimension pcoord(itotps,3)
       dimension wp(itotps),omp2(itotps,nat)
       dimension Smat(icufr,igr,igr)
+      allocatable :: wr2(:),s2(:,:)
 
-
+      ALLOCATE(wr2(itotps),s2(igr,igr))
       write(*,'(a)') ''
       write(*,'(2x,a)') 'Charge centre R_F of each fragment (Angstrom)'
       write(*,'(2x,a)') 'Frag.         x         y         z'
@@ -73,24 +73,25 @@
         zcenter=zcenter/xchg
         write(*,110) ifrg,xcenter*angtoau,ycenter*angtoau,zcenter*angtoau
 
-!! position-operator matrix for this fragment, computed once. !!
-        do mu=1,igr
-          do nu=1,mu
-            xx=ZERO
-            do jcenter=1,nat
-              do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
-                distx=pcoord(ifut,1)-xcenter
-                disty=pcoord(ifut,2)-ycenter
-                distz=pcoord(ifut,3)-zcenter
-                xoper=(distx*distx+disty*disty+distz*distz)
-                xx=xx+wp(ifut)*chp(ifut,mu)*chp(ifut,nu)*omp2(ifut,jcenter)*xoper
-              end do
-            end do
-            Smat(ifrg,mu,nu)=xx
-            Smat(ifrg,nu,mu)=xx
+!! position-operator matrix for this fragment, computed once: every    !!
+!! point with its own atom's weight times |r-R_F|^2                     !!
+        do jcenter=1,nat
+          do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
+            distx=pcoord(ifut,1)-xcenter
+            disty=pcoord(ifut,2)-ycenter
+            distz=pcoord(ifut,3)-zcenter
+            wr2(ifut)=wp(ifut)*omp2(ifut,jcenter)*(distx*distx+
+     +        disty*disty+distz*distz)
+          end do
+        end do
+        call weighted_overlap(itotps,itotps,pcoord,wr2,igr,s2)
+        do nu=1,igr
+          do mu=1,igr
+            Smat(ifrg,mu,nu)=s2(mu,nu)
           end do
         end do
       end do
+      DEALLOCATE(wr2,s2)
       write(*,'(2x,a)') repeat('-',35)
 
 110   FORMAT(2x,i5,3f10.5)
@@ -696,11 +697,10 @@
 !!   itotps (in)  number of grid points
 !!   wp     (in)  (itotps) integration weights
 !!   omp2   (in)  (itotps,nat) atomic weights of each point
-!!   chp    (in)  (itotps,igr) basis functions at the points
 !!   pcoord (in)  (itotps,3) coordinates of the points
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine rwf_iterative_oslo(sat,itotps,wp,omp2,chp,pcoord)
+      subroutine rwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
 
       use basis_set
       use ao_matrices
@@ -719,7 +719,7 @@
       character*20 ctype
 
       dimension sat(igr,igr,nat)
-      dimension chp(itotps,igr),pcoord(itotps,3)
+      dimension pcoord(itotps,3)
       dimension wp(itotps),omp2(itotps,nat)
 
       allocatable :: Smat(:,:,:),pnocore(:,:),poslo(:,:)
@@ -733,7 +733,7 @@
 
       call oslo_header(.false.,folitol)
       ALLOCATE(Smat(icufr,igr,igr))
-      call oslo_build_Smat(itotps,wp,omp2,chp,pcoord,Smat)
+      call oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
 
       ALLOCATE(pnocore(igr,igr),frgel(icufr),oxi(icufr))
       pnocore=pa
@@ -795,7 +795,7 @@
 !! arguments: as rwf_iterative_oslo
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine uwf_iterative_oslo(sat,itotps,wp,omp2,chp,pcoord)
+      subroutine uwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
 
       use basis_set
       use ao_matrices
@@ -815,7 +815,7 @@
       character*20 ctype
 
       dimension sat(igr,igr,nat)
-      dimension chp(itotps,igr),pcoord(itotps,3)
+      dimension pcoord(itotps,3)
       dimension wp(itotps),omp2(itotps,nat)
 
       allocatable :: Smat(:,:,:),pnocore(:,:)
@@ -848,7 +848,7 @@
 
       call oslo_header(.true.,folitol)
       ALLOCATE(Smat(icufr,igr,igr))
-      call oslo_build_Smat(itotps,wp,omp2,chp,pcoord,Smat)
+      call oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
       ALLOCATE(frgel_a(icufr),frgel_b(icufr),oxi(icufr))
 
       call print_box('ALPHA ELECTRONS')
@@ -1399,21 +1399,23 @@
 
       dimension sat(igr,igr,nat)
       dimension corb(igr,igr),orbpop(norb,nat)
+      allocatable :: sc(:,:)
 
-!! corb/sat read-only; each (icenter,iorb) writes only its own slot. !!
-!$OMP PARALLEL DO COLLAPSE(2) PRIVATE(icenter,iorb,jj,kk,xx)
+!! per atom: S^A C with one BLAS product (threaded), then the diagonal of !!
+!! C^T S^A C                                                              !!
+      ALLOCATE(sc(igr,norb))
       do icenter=1,nat
+        call dgemm('N','N',igr,norb,igr,ONE,sat(1,1,icenter),igr,corb,igr,
+     +    ZERO,sc,igr)
         do iorb=1,norb
           xx=ZERO
           do jj=1,igr
-            do kk=1,igr
-              xx=xx+corb(kk,iorb)*sat(kk,jj,icenter)*corb(jj,iorb)
-            end do
+            xx=xx+corb(jj,iorb)*sc(jj,iorb)
           end do
           orbpop(iorb,icenter)=xx
         end do
       end do
-!$OMP END PARALLEL DO
+      DEALLOCATE(sc)
 
       end
 

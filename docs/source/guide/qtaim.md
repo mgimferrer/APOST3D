@@ -19,7 +19,7 @@ Every analysis of the run then uses these atoms, as with any other
 [atomic definition](aim.md#which-analyses-work-with-which-scheme). A
 QTAIM run costs much more than a TFVC run. With the default grid, def2-TZVP
 and 24 cores, about 50 atoms take half an hour, 60 to 80 atoms one to two
-hours, and about 100 atoms two to eight hours. TFVC gives
+hours, and about 100 atoms two to nine hours. TFVC gives
 charges and bond orders close to the QTAIM ones at a fraction of the
 cost, so QTAIM is the choice when the analysis must be on Bader's atoms
 themselves.
@@ -63,12 +63,14 @@ $\sum w^2 \le 0.5$. The charge of such a basin improves by about a factor
 of ten.
 
 With the default grid, every charge agrees with that of AIMAll within
-10⁻² e on 467 molecules of up to 120 atoms (main-group molecules,
-noncovalent complexes, transition-metal and lanthanide complexes), but
-for one atom that AIMAll integrates poorly. Half of the atoms are within
-10⁻⁴ and 99 % within 1.3 × 10⁻³. The delocalization indices were compared
-on a smaller set, and agree within about 4 × 10⁻³. For some elements with
-an ECP the charges can't be compared, see [ECP atoms](#ecp-atoms).
+10⁻² e on 484 molecules of up to 120 atoms (main-group molecules,
+noncovalent complexes, transition-metal and lanthanide complexes, ECP
+atoms included), but for one atom that AIMAll integrates poorly. Half of
+the atoms are within 10⁻⁴ and 99 % within 1.3 × 10⁻³. The delocalization
+indices of bonded atoms are within 2 × 10⁻³ in 99 % of the pairs, and
+within 7 × 10⁻³ in all. Spin populations are within about 2 × 10⁻³. For
+some elements with an ECP, AIMAll with a `.wfx` file of Gaussian 16 is not
+a valid reference, see [ECP atoms](#ecp-atoms).
 
 ## Requirements and input
 
@@ -83,7 +85,8 @@ DOFRAGS
 The grid is set in [`# GRID`](../input/grid.md), where `ANGULAR` is the
 number of rays per atom and `RADIAL` the number of points per ray (half
 in the inner sphere, half in the rest of the basin, so it must be even).
-A preset names a whole grid:
+A preset names a whole grid. These are the presets of `QTAIM`: the same
+names give other grids with [the other atoms](../input/grid.md#presets).
 
 | `PRESET` | Rays | Points per ray | Grids combined when $\lvert L(\Omega)\rvert$ is above |
 |---|---|---|---|
@@ -187,6 +190,9 @@ failed. A larger preset usually helps, but not for failed paths: diffuse
 basis functions can leave a false density maximum far from the molecule
 (ρ below 10⁻⁶), where some paths end. Its electrons are negligible, so
 the charges are not affected when the summed electrons are right.
+With such basis functions the output can also warn that the grid
+integrates the atomic overlaps poorly. It is harmless when the summed
+electrons are right.
 
 The bond critical points come next, one line per pair of bonded atoms:
 
@@ -256,13 +262,15 @@ core in a neighbouring basin counts for that neighbour, as in AIMAll:
   The charges count the ECP core electrons in the basins where they lie
 ```
 
-The charges of some heavy atoms differ from those that AIMAll gives for
-a `.wfx` file of Gaussian 16, because the core densities differ. For W,
-Gaussian's holds 11.4 of the 60 core electrons beyond 1 bohr, against 1.5
-in the all-electron atom and in the table of APOST-3D, and the charge of
-W differs by about 0.5 e. The difference reaches 5 × 10⁻² e for Re and
-La, is about 10⁻² for Hf, Ta, Os and Tc, and typically below 5 × 10⁻³ for
-the other elements tested.
+QTAIM works for every ECP of the benchmark. The charges of some heavy
+atoms differ from those that AIMAll gives for a `.wfx` file of Gaussian
+16, because the core density in that file is not that of the all-electron
+atom. For W, Gaussian's holds 11.4 of the 60 core electrons beyond 1 bohr,
+against 1.5 in the all-electron atom and in the table of APOST-3D, and the
+charge of W differs by about 0.5 e, up to 0.9 e. The difference reaches
+5 × 10⁻² e for Re and 4 × 10⁻² for La, is about 10⁻² for Ba, Hf, Ta, Os,
+Tc and Cs, and below 5 × 10⁻³ for the other elements tested (Pt up to
+5 × 10⁻³).
 
 The populations, localization and delocalization indices, and the
 EFO-based analyses use the orbitals, so they hold the valence electrons

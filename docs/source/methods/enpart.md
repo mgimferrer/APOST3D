@@ -433,7 +433,9 @@ separately, so:
 ## Grids and cost
 
 - **One-electron grid** (also used for the DFT exchange-correlation):
-  150 radial × 590 angular points per atom by default for ENPART.
+  150 radial × 590 angular points per atom by default for ENPART, always
+  with the `LEGACY` radial points (see
+  [ENPART and the LEGACY grid](../input/grid.md#enpart-and-the-legacy-grid)).
 - **Two-electron grid**: 150 × 590 by default, set with `RADIAL_2E` and
   `ANGULAR_2E` in the optional `# GRID` block (see
   [Block section # GRID](../input/grid.md)). The rotation angles of the

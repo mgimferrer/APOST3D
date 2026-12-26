@@ -565,12 +565,11 @@
       else if(iaimint.eq.1) then
         call print_box('SETTING ATOMIC DEFINITION')
         itotps=1
-        allocate (wp(1),omp(1),omp2(1,nat),chp(1,ndim),rho(1))
+        allocate (wp(1),omp(1),omp2(1,nat),rho(1))
         allocate (pcoord(1,3),ibaspoint(1))
         wp=ZERO
         omp=ZERO
         omp2=ZERO
-        chp=ZERO
         rho=ZERO
         pcoord=ZERO
         ibaspoint=0
@@ -580,6 +579,8 @@
       else
 
 !! Prepare for numerical integrations !!
+!! ELCOUNT needs the same angular points in every shell !!
+        if(ielcount.eq.1) iprune=0
         call build_integration_grid(ienpart, ipolar, iqtaim)
 
 !! kept to rebuild this grid after ENPART/DFT-DM1 replace it !!
@@ -595,8 +596,9 @@
         end if
 
         itotps=grid_points(nat)
+        call grid_to_json(iqtaim,itotps)
         allocate (wp(itotps),omp(itotps),omp2(itotps,nat))
-        allocate (chp(itotps,ndim),rho(itotps))
+        allocate (rho(itotps))
         allocate (pcoord(itotps,3),ibaspoint(itotps))
 
 ! init populations to zero
@@ -622,7 +624,14 @@
         if(ihirsh.eq.1.or.ihirsh.eq.2.or.ielcount.eq.1) call makeatdens
  
         iiter=1
-        call prenumint(ndim,itotps,nat,wp,omp,omp2,chp,rho,pcoord,ibaspoint,iiter)
+        call grid_setup(itotps,nat,wp,omp,omp2,rho,pcoord,iiter)
+
+!! the basis functions at every point are kept only for the analyses     !!
+!! that use them many times (a large array: points x basis functions)   !!
+        if(ienpart.eq.1.or.ieoscent.eq.1) then
+          allocate (chp(itotps,ndim))
+          call fpoints(itotps,itotps,pcoord,itotps,chp)
+        end if
 
 !! OS from localized MOs (centroids) !!
         if(ieoscent.eq.1) then
@@ -637,7 +646,7 @@
 
 !! Integrate atomic overlap by default !!
         allocate (sat(ndim,ndim,nat))
-        call numint_sat(ndim,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+        call numint_sat(ndim,itotps,nat,wp,omp,omp2,pcoord,ibaspoint,sat)
 !! QTAIM: the bond, ring and cage critical points !!
         if(iqtaim.eq.1) then
           call qtaim_topology_print()
@@ -689,10 +698,10 @@
 
       if(ielcount.eq.1) then
         iatps=nang*nrad
-        CALL NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,chp)
+        CALL NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,pcoord)
       end if
 
-      call population_print_overlap(wp,omp,omp2,rho)
+      call population_print_overlap(itotps,wp,omp,omp2,rho)
       call json_populations()
 
 !! Bond orders and valences !!
@@ -822,19 +831,19 @@
 !! EFFAO/UEFFAO for selected atoms only (no EOS) !!
           if(idoat.ne.0) then
             if(ieffao.eq.1) then
-              call ueffao3d(itotps,ndim,omp,chp,sat,wp,omp2,p,0)
+              call ueffao3d(itotps,ndim,omp,pcoord,sat,wp,omp2,p,0)
             else
-              call ueffao3d(itotps,ndim,omp,chp,sat,wp,omp2,pa,1)
-              call ueffao3d(itotps,ndim,omp,chp,sat,wp,omp2,pb,2)
+              call ueffao3d(itotps,ndim,omp,pcoord,sat,wp,omp2,pa,1)
+              call ueffao3d(itotps,ndim,omp,pcoord,sat,wp,omp2,pb,2)
             end if
 
           else
 
 !! EFFAO/UEFFAO/EFFAO-U for fragments/all atoms !!
             if(ieffao.eq.1) then
-              call ueffao3d_frag(itotps,ndim,omp,chp,sat,wp,omp2,p,0)
+              call ueffao3d_frag(itotps,ndim,omp,pcoord,sat,wp,omp2,p,0)
             else if(ieffao.eq.2) then
-              call ueffao3d_frag(itotps,ndim,omp,chp,sat,wp,omp2,pa,1)
+              call ueffao3d_frag(itotps,ndim,omp,pcoord,sat,wp,omp2,pa,1)
               if(ieos.eq.1) then
                 call cpu_time(xeos1)
                 call get_wall_time(wxeos1)
@@ -845,7 +854,7 @@
                 xeos_wall=xeos_wall+(wxeos2-wxeos1)
               end if
               if(idobeta.eq.1) then
-                call ueffao3d_frag(itotps,ndim,omp,chp,sat,wp,omp2,pb,2)
+                call ueffao3d_frag(itotps,ndim,omp,pcoord,sat,wp,omp2,pb,2)
               end if
               if(ieos.eq.1) then
                 call cpu_time(xeos1)
@@ -859,7 +868,7 @@
 
 !! GEOS part: oxidation-state analysis called from inside the routine !!
             else if(ieffao.eq.3) then
-              call effao3d_u(itotps,ndim,omp,chp,sat,wp,omp2,iueos) 
+              call effao3d_u(itotps,ndim,omp,pcoord,sat,wp,omp2,iueos) 
             end if
           end if
         end if
@@ -1174,10 +1183,9 @@
         if(allocated(pcoord))    DEALLOCATE(pcoord)
         if(allocated(ibaspoint)) DEALLOCATE(ibaspoint)
         ALLOCATE(wp(itotps),omp(itotps),omp2(itotps,nat))
-        ALLOCATE(chp(itotps,ndim),rho(itotps))
+        ALLOCATE(rho(itotps))
         ALLOCATE(pcoord(itotps,3),ibaspoint(itotps))
-        call prenumint(ndim,itotps,nat,wp,omp,omp2,chp,rho,pcoord,
-     +    ibaspoint,1)
+        call grid_setup(itotps,nat,wp,omp,omp2,rho,pcoord,1)
       end if
 
 !! OSLO -- variants of the procedure can be found in the dev version !!
@@ -1196,9 +1204,9 @@
 
 !! General, independently of the AIM scheme !!
         if(kop.eq.0) then
-          call rwf_iterative_oslo(sat,itotps,wp,omp2,chp,pcoord)
+          call rwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
         else
-          call uwf_iterative_oslo(sat,itotps,wp,omp2,chp,pcoord)
+          call uwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
         end if
 
         write(*,'(a)') ''

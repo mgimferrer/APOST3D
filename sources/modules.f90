@@ -672,7 +672,7 @@
 !! more at a time, up to qg_ngrid, while the sum of the squared weights is
 !! above qg_cwmax
 !! qg_p, qg_w -> (3,points) and (points) every point (bohr) and its weight,
-!!               atom after atom, for prenumint
+!!               atom after atom, for grid_setup
 !! qg_npts    -> (natoms) points of each atom
 !! qg_ngr     -> (natoms) grids combined for each atom (1, or qg_nmin to
 !!               qg_ngrid)
@@ -711,13 +711,50 @@
    1202,1454,1730,2030,2354,2702,3074,3470,3890,4334,4802,5294,5810/
    DOUBLE PRECISION,dimension(maxang):: th,ph,w
    DOUBLE PRECISION,dimension(500):: wr,xr  
+!! radial points and weights of each atom, (nrad,natoms), of the grid    !!
+!! that grid_setup built last (atom_radial_grids, atomic_grids.f90)      !!
+   DOUBLE PRECISION, ALLOCATABLE :: rad_r(:,:), rad_w(:,:)
+!! angular points of each shell of each atom, rad_n(nrad,natoms), and    !!
+!! the angular grid they are: the points i=1,rad_n(k,A) of shell k are    !!
+!! at the angles ang_th(i,is), ang_ph(i,is) with weights ang_w(i,is),     !!
+!! is=rad_set(k,A)                                                       !!
+   INTEGER, ALLOCATABLE :: rad_n(:,:), rad_set(:,:)
+   DOUBLE PRECISION, ALLOCATABLE :: ang_th(:,:), ang_ph(:,:), ang_w(:,:)
 !! one-electron grid given in # GRID (RADIAL/ANGULAR), 0 = default, and  !!
-!! its named preset (PRESET, blank = none; QTAIM only so far); set by     !!
-!! read_input.f's read_grid, used by build_integration_grid               !!
-   INTEGER :: nrad_in=0, nang_in=0
+!! its named preset (blank = none: QUADRATURE LEGACY without PRESET, and   !!
+!! the analyses with a grid of their own). ipreset_in = 1 when PRESET was !!
+!! given, otherwise it is the default. Set by read_input.f's read_grid,   !!
+!! used by build_integration_grid                                         !!
+   INTEGER :: nrad_in=0, nang_in=0, ipreset_in=0
    CHARACTER(len=12) :: grid_preset=' '
+!! the presets: the same names for every atomic definition, with the      !!
+!! sizes that suit its kind of grid. One column per name.                 !!
+!! Shells around each atom (TFVC, BECKE, BECKE-RHO, HIRSH, HIRSH-IT):     !!
+!! radial and angular points, with the quadrature preset_quad and pruning !!
+   INTEGER, PARAMETER :: npreset=3
+   CHARACTER(len=12), PARAMETER :: preset_names(npreset)= &
+     (/'DEFAULT     ','LARGE       ','VERYLARGE   '/)
+   INTEGER, PARAMETER :: preset_nrad(npreset)=(/ 75, 100,  150/)
+   INTEGER, PARAMETER :: preset_nang(npreset)=(/590, 974, 1454/)
+   CHARACTER(len=12), PARAMETER :: preset_quad='M4'
+!! Rays inside each basin (QTAIM): rays per atom, points per ray inside   !!
+!! the inner sphere and beyond it, and the |L(A)| above which the grids   !!
+!! of a basin are combined (below it the charge error follows L(A),       !!
+!! whatever the rays). QTAIM without PRESET takes the first column        !!
+   INTEGER, PARAMETER :: qpreset_nang(npreset)=(/590, 2030, 5810/)
+   INTEGER, PARAMETER :: qpreset_nin(npreset) =(/ 40,   40,   80/)
+   INTEGER, PARAMETER :: qpreset_nout(npreset)=(/ 40,   40,   80/)
+   DOUBLE PRECISION, PARAMETER :: qpreset_ltol(npreset)= &
+     (/1.0d-3, 2.0d-4, 2.0d-4/)
+!! radial quadrature of the one-electron grid (QUADRATURE in # GRID), one !!
+!! of radial_names in atomic_grids.f90; LEGACY: the points of quad, the   !!
+!! grid of ENPART, POLAR and DFT-DM1                                      !!
+   CHARACTER(len=12) :: radial_quad='LEGACY'
+!! 1 = fewer angular points near the nucleus and far from it (PRUNING in !!
+!! # GRID, shell_points in atomic_grids.f90); never with LEGACY          !!
+   INTEGER :: iprune=0
 !! the points of atom A are ipt0(A)+1 to ipt0(A+1) of the grid that      !!
-!! prenumint built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
+!! grid_setup built last (set_atom_blocks): nrad*nang each, except QTAIM, !!
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
    INTEGER, ALLOCATABLE :: ipt0(:)
 !! ECP core electrons moved into each atom's domain when an atomic      !!
@@ -734,16 +771,16 @@
 ! th(nang) -> theta: angular coordinate for a given angular plane of points
 ! ph(nang) -> phi: angular coordinate for a given angular plane of points
 ! w(nang) -> Lebedev weight of each angular point
-! wr(nrad) -> mathematical weight of a given radial surface
-! xr(nrad) -> distance from grid center to a given radial surface
+! wr(nrad) -> radial weights built by quad, the same for all atoms
+! xr(nrad) -> radial points built by quad, the same for all atoms
 
    CONTAINS
 
 !! ********************************************************************* !!
 !! subroutine: set_atom_blocks                                           !!
 !! purpose: the first point of every atom's block in the grid that       !!
-!! prenumint builds (ipt0): nrad*nang points per atom, or the points of  !!
-!! each QTAIM basin (qg_npts) once qtaim_grid has built them.            !!
+!! grid_setup builds (ipt0): the points of all its shells (rad_n), or     !!
+!! those of each QTAIM basin (qg_npts) once qtaim_grid has built them.    !!
 !! arguments:                                                            !!
 !!   nat0 (in) -- number of atoms                                        !!
 !! author: MGimf                                                         !!
@@ -759,15 +796,16 @@
      if(allocated(qg_npts)) then
        ipt0(i+1)=ipt0(i)+qg_npts(i)
      else
-       ipt0(i+1)=ipt0(i)+nrad*nang
+       ipt0(i+1)=ipt0(i)+sum(rad_n(:,i))
      end if
    end do
    END SUBROUTINE set_atom_blocks
 
 !! ********************************************************************* !!
 !! function: grid_points                                                 !!
-!! purpose: the number of points of the grid prenumint will build: the  !!
-!! sum of the QTAIM basins' points once qtaim_grid has built them, else  !!
+!! purpose: the number of points of the grid grid_setup will build: the !!
+!! sum of the QTAIM basins' points once qtaim_grid has built them, that  !!
+!! of the shells of all atoms (rad_n) with a new radial quadrature, else !!
 !! nrad*nang per atom.                                                   !!
 !! arguments:                                                            !!
 !!   nat0 (in) -- number of atoms                                        !!
@@ -778,24 +816,42 @@
    integer, intent(in) :: nat0
    if(allocated(qg_npts)) then
      grid_points=sum(qg_npts(1:nat0))
+   else if(radial_quad.ne.'LEGACY') then
+     grid_points=sum(rad_n(:,1:nat0))
    else
      grid_points=nat0*nrad*nang
    end if
    END FUNCTION grid_points
 
 !! ********************************************************************* !!
+!! function: preset_column                                               !!
+!! purpose: the column of a preset in the tables above, 0 when the name  !!
+!! is blank or not a preset.                                             !!
+!! arguments:                                                            !!
+!!   name (in) -- value of PRESET                                        !!
+!! author: MGimf                                                         !!
+!! ********************************************************************* !!
+   INTEGER FUNCTION preset_column(name)
+   character(len=*), intent(in) :: name
+   integer :: i
+   preset_column=0
+   do i=1,npreset
+     if(name.eq.preset_names(i)) preset_column=i
+   end do
+   END FUNCTION preset_column
+
+!! ********************************************************************* !!
 !! subroutine: build_integration_grid                                    !!
 !! purpose: picks the atom-centered one-electron grid (radial/angular    !!
-!! points, rr00): the ENPART/POLAR high-accuracy defaults or the        !!
-!! plain ones, each overridden by # GRID's RADIAL/ANGULAR (nrad_in,      !!
-!! nang_in); prints the choice, then builds the grid via quad(). QTAIM   !!
-!! takes the sizes of its basin grid (qtaim_mod): those of the PRESET   !!
-!! (DEFAULT 590 rays and 40 + 40 points per ray, LARGE 2030 and 40 + 40, !!
-!! VERYLARGE 5810 and 80 + 80) and the |L(A)| above which the grids of   !!
-!! a basin are combined (1e-3, 2e-4 for LARGE and VERYLARGE: below it    !!
-!! the charge error follows L(A), whatever the rays), overridden by      !!
-!! ANGULAR (rays) and RADIAL (points per ray, half of them inside the    !!
-!! beta-sphere); only the angular part (the rays) comes from quad().     !!
+!! points, rr00): the ENPART/POLAR high-accuracy defaults, the preset    !!
+!! (preset_nrad, preset_nang, DEFAULT unless PRESET names another) or    !!
+!! the grid of QUADRATURE LEGACY, each overridden by                     !!
+!! # GRID's RADIAL/ANGULAR (nrad_in, nang_in); prints the choice, then   !!
+!! builds the grid via quad(). QTAIM takes the sizes of its basin grid   !!
+!! (qtaim_mod) from its own presets (qpreset_*, DEFAULT without PRESET), !!
+!! overridden by ANGULAR (rays) and RADIAL (points per ray, half of them !!
+!! inside the beta-sphere); only the angular part (the rays) comes from  !!
+!! quad(). read_grid has stopped the runs that take no preset.           !!
 !! arguments:                                                            !!
 !!   ienpart, ipolar (in) -- select the high-accuracy defaults when any  !!
 !!     is set                                                            !!
@@ -806,6 +862,8 @@
    use output_mod, only: print_value
    use qtaim_mod, only: qg_nang, qg_nin, qg_nout, qg_ltol
    character(len=12) :: cr0
+   integer :: ip
+   logical :: lchanged
    common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
 
 !! ENPART/POLAR defaults for high-accuracy one-el integrations !!
@@ -814,11 +872,18 @@
      nang=590
      rr00=0.500d0
 
-!! APOST legacy defaults for one-el integrations !!
+!! the default grid up to 5.0, today QUADRATURE LEGACY without PRESET !!
    else
      nrad=40
      nang=146
      rr00=0.5d0
+   end if
+
+!! PRESET of # GRID, or the default one: its column, 0 without one !!
+   ip=preset_column(grid_preset)
+   if(ip.gt.0) then
+     nrad=preset_nrad(ip)
+     nang=preset_nang(ip)
    end if
 
 !! # GRID's RADIAL/ANGULAR (already checked by read_grid) !!
@@ -828,23 +893,11 @@
 !! QTAIM: the basin grid's sizes, from the preset, then ANGULAR = rays !!
 !! per atom and RADIAL = points per ray (even, checked by read_grid)    !!
    if(iqtaim.eq.1) then
-     select case(trim(grid_preset))
-     case('LARGE')
-       qg_nang=2030
-       qg_nin=40
-       qg_nout=40
-       qg_ltol=2.0d-4
-     case('VERYLARGE')
-       qg_nang=5810
-       qg_nin=80
-       qg_nout=80
-       qg_ltol=2.0d-4
-     case default
-       qg_nang=590
-       qg_nin=40
-       qg_nout=40
-       qg_ltol=1.0d-3
-     end select
+     ip=max(ip,1)
+     qg_nang=qpreset_nang(ip)
+     qg_nin=qpreset_nin(ip)
+     qg_nout=qpreset_nout(ip)
+     qg_ltol=qpreset_ltol(ip)
      if(nang_in.gt.0) qg_nang=nang_in
      if(nrad_in.gt.0) then
        qg_nin=nrad_in/2
@@ -861,18 +914,29 @@
    phb=0.0d0
 
    call print_box('SETTING ATOMIC GRIDS FOR INTEGRATION')
-   if(iqtaim.eq.1) then
-     if(len_trim(grid_preset).gt.0) then
-       call print_value('Grid preset',trim(grid_preset))
+   if(ip.gt.0) then
+     if(iqtaim.eq.1) then
+       lchanged=nang.ne.qpreset_nang(ip).or.nrad.ne.qpreset_nin(ip)+qpreset_nout(ip)
      else
-       call print_value('Grid preset','DEFAULT')
+       lchanged=nrad.ne.preset_nrad(ip).or.nang.ne.preset_nang(ip).or. &
+         radial_quad.ne.preset_quad.or.iprune.eq.0
+     end if
+     if(lchanged) then
+       call print_value('Grid preset',trim(preset_names(ip))//', with changes')
+     else
+       call print_value('Grid preset',trim(preset_names(ip)))
      end if
    end if
    call print_value('Radial points',nrad)
    call print_value('Angular points',nang)
-   write(cr0,'(f7.3)') rr00
-   call print_value('r0',trim(adjustl(cr0)),'bohr')
-   if(iqtaim.ne.1) call print_value('Grid points',nrad*nang*nat)
+   if(radial_quad.eq.'LEGACY') then
+     write(cr0,'(f7.3)') rr00
+     call print_value('r0',trim(adjustl(cr0)),'bohr')
+   else
+     call print_atomic_grid(nat)
+   end if
+   if(iqtaim.ne.1.and.radial_quad.eq.'LEGACY') &
+     call print_value('Grid points',nrad*nang*nat)
 
    call quad(nrad,nang)
 
@@ -1084,6 +1148,10 @@
 !!   json_index(key,kind,title,unit,decimals,spin,lsigned,role)
 !!                                 adds the value just written under key
 !!                                 (in the current object) to the index
+!!   json_grid(kind,preset,quad,nr,na,lpruned,npts)  the one-electron grid,
+!!                                 written by json_close as the top-level
+!!                                 integration_grid block (blank preset or
+!!                                 quad: null)
 !!   json_close(status,message)    "normal" or "stopped"; writes the index
 !!                                 and the run block, closes everything
 !! author: MGimf
@@ -1095,7 +1163,7 @@
    public :: json_open, json_close, json_begin_object, json_begin_array, &
              json_end, json_value, json_null, json_vector, json_matrix, &
              json_index, json_is_open, json_vector_or_null, json_column, &
-             json_run_id, json_atomic_weights
+             json_run_id, json_atomic_weights, json_grid
 
    integer, parameter :: maxdepth=32
    integer :: iu=-1, depth=0
@@ -1126,6 +1194,12 @@
    character(len=8) :: weights_profile=' '
    integer :: weights_stiffness=0, nweights=0
    real*8, allocatable :: weights_chi(:,:)
+
+!! one-electron grid (json_grid), written by json_close; grid_npts=0: no !!
+!! grid was built                                                        !!
+   character(len=12) :: grid_kind=' ', grid_pre=' ', grid_quad=' '
+   integer :: grid_nr=0, grid_na=0, grid_npts=0
+   logical :: grid_pruned=.false.
 
    interface json_value
      module procedure value_real, value_int, value_logical, value_text
@@ -1224,6 +1298,22 @@
    end subroutine json_atomic_weights
 
 !! ---- !!
+!! keeps the description of the one-electron grid for json_close: the    !!
+!! top-level integration_grid block                                      !!
+   subroutine json_grid(kind,preset,quad,nr,na,lpruned,npts)
+   character(len=*), intent(in) :: kind,preset,quad
+   integer, intent(in) :: nr,na,npts
+   logical, intent(in) :: lpruned
+   grid_kind=kind
+   grid_pre=preset
+   grid_quad=quad
+   grid_nr=nr
+   grid_na=na
+   grid_pruned=lpruned
+   grid_npts=npts
+   end subroutine json_grid
+
+!! ---- !!
 !! close every open container, write the atomic weights, the index and  !!
 !! the run block, rename the file                                       !!
    subroutine json_close(status,message)
@@ -1233,6 +1323,25 @@
    do while(depth.gt.1)
      call json_end()
    end do
+   if(grid_npts.gt.0) then
+     call json_begin_object('integration_grid')
+     call json_value('kind',trim(grid_kind))
+     if(len_trim(grid_pre).gt.0) then
+       call json_value('preset',trim(grid_pre))
+     else
+       call json_null('preset')
+     end if
+     call json_value('radial_points',grid_nr)
+     call json_value('angular_points',grid_na)
+     if(len_trim(grid_quad).gt.0) then
+       call json_value('radial_quadrature',trim(grid_quad))
+     else
+       call json_null('radial_quadrature')
+     end if
+     call json_value('pruned',grid_pruned)
+     call json_value('n_points',grid_npts)
+     call json_end()
+   end if
    if(nweights.gt.0) then
      call json_begin_object('atomic_weights')
      call json_value('profile',trim(weights_profile))

@@ -127,16 +127,19 @@
   Box margin (bohr)                       : 5.000
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 17520
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 72342
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -150,10 +153,10 @@
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   3 : subdivision 11, ratio  4.26316
 
-  Sum of atomic overlaps, largest error   : 2.91E-03 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.22E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.04 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.14 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -162,7 +165,7 @@
   Atomic definition                       : TFVC (real space)
   Atomic overlap files (.int)             : 3 (one per atom)
   List of the .int files                  : H2O-DOINTfuz.files
-  Sum of the overlaps, largest deviation  :       0.000103
+  Sum of the overlaps, largest deviation  :       0.000001
 
   ------------------------
     ELECTRON POPULATIONS
@@ -170,11 +173,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.175867    8.298144
-    2  H     0.411901    0.850928
-    3  H     0.411901    0.850928
+    1  O     9.176198    8.298144
+    2  H     0.411900    0.850928
+    3  H     0.411900    0.850928
   -------------------------------
-  Total      9.999670   10.000000
+  Total      9.999998   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -182,11 +185,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.175867   -0.298144
-    2  H     0.588099    0.149072
-    3  H     0.588099    0.149072
+    1  O    -1.176198   -0.298144
+    2  H     0.588100    0.149072
+    3  H     0.588100    0.149072
   -------------------------------
-  Total      0.000330    0.000000
+  Total      0.000002    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -195,9 +198,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510015    0.665594    0.665594
-    2  H     0.665594    0.075021    0.008095
-    3  H     0.665594    0.008095    0.075021
+    1  O     8.510533    0.665663    0.665663
+    2  H     0.665663    0.075020    0.008095
+    3  H     0.665663    0.008095    0.075020
   -------------------------------------------
 
   ------------------
@@ -206,9 +209,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331704
-    2  H     0.673761
-    3  H     0.673761
+    1  O     1.331330
+    2  H     0.673759
+    3  H     0.673759
   -------------------
 
   --------------------------
@@ -219,9 +222,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331187
-    2  H     0.673689
-    3  H     0.673689
+    1  O     1.331327
+    2  H     0.673759
+    3  H     0.673759
   -------------------
 
   -----------------
@@ -230,12 +233,12 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.000517
-    2  H     0.000072
-    3  H     0.000072
+    1  O     0.000004
+    2  H     0.000000
+    3  H     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.03 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

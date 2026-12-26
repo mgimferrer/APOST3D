@@ -1,5 +1,5 @@
 !NOTE: filename (subroutines_mmo.f90) is just a placeholder to easily auto-complete after typing a single letter.
-      SUBROUTINE NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,chp)
+      SUBROUTINE NCTAIM(iatps,wp,omp,omp2,nat,sat,igr,ibaspoint,pcoord)
       include 'parameter.h'
       DOUBLE PRECISION, ALLOCATABLE :: NCTAIM_qat(:)
       DOUBLE PRECISION :: omp(iatps)
@@ -7,7 +7,7 @@
       double precision, dimension(nat*iatps) :: wp
       double precision, dimension(igr,igr,nat) ::sat
       dimension ibaspoint(iatps*nat)
-      double precision, dimension(iatps*nat,igr) ::chp
+      double precision, dimension(iatps*nat,3) ::pcoord
       common /iops/iopt(200)
 
       iradmat = iopt(48)
@@ -15,7 +15,7 @@
 
        ALLOCATE(NCTAIM_qat(nat))
        CALL NCTAIM_reference(NCTAIM_qat,iunit)
-       if(iradmat.eq.2) CALL NCTAIM_HirshIt_loop(NCTAIM_qat,omp,omp2,wp,nat,iatps,sat,igr,ibaspoint,chp)
+       if(iradmat.eq.2) CALL NCTAIM_HirshIt_loop(NCTAIM_qat,omp,omp2,wp,nat,iatps,sat,igr,ibaspoint,pcoord)
        DEALLOCATE(NCTAIM_qat)
 
       END SUBROUTINE
@@ -52,7 +52,7 @@
        end if
       END SUBROUTINE
 
-      SUBROUTINE NCTAIM_HirshIt_loop(NCTAIM_qat,omp,omp2,wp,nat,iatps,sat,igr,ibaspoint,chp)
+      SUBROUTINE NCTAIM_HirshIt_loop(NCTAIM_qat,omp,omp2,wp,nat,iatps,sat,igr,ibaspoint,pcoord)
       IMPLICIT DOUBLE PRECISION(A-H,O-Z)
       include 'parameter.h'
       DOUBLE PRECISION, DIMENSION(nat) :: NCTAIM_qat
@@ -67,7 +67,7 @@
       double precision, dimension(nat*iatps,nat) :: omp2
       double precision, dimension(nat*iatps) :: wp
       dimension sat(igr,igr,nat)
-      dimension ibaspoint(iatps*nat),chp(iatps*nat,igr)
+      dimension ibaspoint(iatps*nat),pcoord(iatps*nat,3)
        ALLOCATE(atomic_X(nat),prev_atomic_X(nat),prev_atomic_Q(nat),atomic_err(nat),int_l(nat),int_u(nat),atom_converged(nat))
 !atomic_X -> the calculation of the weight function is using, for each atom, a combination of two states. For each atom, this is the parameter that determines how much its weight function is using of its upper reference (the rest, i.e., 1-atomic_X is the fraction that corresponds to the atom with one less electron)
 !prev_atomic_X -> dummy variable that stores the atomic_X values (explained above) of the previous iteration
@@ -134,7 +134,7 @@ C <NCTAIM> Preparation: zeroth iteration.
            ifut=ifut+1
           end do
          end do
-         CALL numint_sat(igr,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+         CALL numint_sat(igr,itotps,nat,wp,omp,omp2,pcoord,ibaspoint,sat)
          CALL Population_analysis(sat,nat,igr,qat)
          write(*,*)
          write(*,*) 'Since this is the 0th iteration, making a directed change (of arbitrary magnitude) to the molar fraction (X) 
@@ -178,7 +178,7 @@ C <NCTAIM> Preparation done. Main algorithm.
            ifut=ifut+1
           end do
          end do
-         CALL numint_sat(igr,itotps,nat,wp,omp,omp2,chp,ibaspoint,sat)
+         CALL numint_sat(igr,itotps,nat,wp,omp,omp2,pcoord,ibaspoint,sat)
          CALL Population_analysis(sat,nat,igr,qat)
          write(*,*)
          ielcount_iteration=ielcount_iteration+1
@@ -267,7 +267,7 @@ c      double precision, dimension(maxat) :: pop
              ifut=ifut+1
              thx=th(nn)
              fix=ph(nn)
-             rr=xr(k)
+             rr=rad_r(k,icenter)
              xabs0=rr*dsin(thx)*dcos(fix)
              yabs0=rr*dsin(thx)*dsin(fix)
              zabs0=rr*dcos(thx)

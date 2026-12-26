@@ -14,13 +14,33 @@ the documentation page with the details. The full history is in
   [QTAIM atoms](docs/source/guide/qtaim.md).
 - **AIMAll's basins**: `AIMALL-INT` runs the analyses on the `.int` files
   of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
-- **Grid presets**: `PRESET` in `# GRID` names a whole grid, for QTAIM so
-  far. See [# GRID](docs/source/input/grid.md).
+- **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
+  `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
+  [# GRID](docs/source/input/grid.md#presets).
+- **Grids adapted to each atom**: `QUADRATURE` in `# GRID` selects radial
+  points placed from the basis functions of each atom, and `PRUNING` leaves
+  out the angular points that some shells don't need. See
+  [# GRID](docs/source/input/grid.md#advanced-radial-quadrature-and-pruning).
 - **Results file 1.3**: a `qtaim` block with the critical points and the
-  integration quality of each basin. See
+  integration quality of each basin, and an `integration_grid` block. See
   [Results file](docs/source/developer/json-output.md#qtaim).
 - **Larger angular grids**: `ANGULAR` and `ANGULAR_2E` in `# GRID` take
   every Lebedev-Laikov grid up to 5810 points (974 before). See
+  [# GRID](docs/source/input/grid.md).
+
+### Changed
+
+- **New default grid**: without `# GRID`, the analyses with `TFVC`, Becke
+  and Hirshfeld atoms use the `DEFAULT` preset, 50 to 100 times more
+  accurate than the 40 x 146 points of 5.0. `RADIAL` and `ANGULAR` change
+  parts of it. Charges and bond orders usually change in the third or
+  fourth decimal.
+  `QUADRATURE LEGACY` in `# GRID` gives the numbers of 5.0 again. ENPART,
+  POLAR and their grids do not change. See
+  [# GRID](docs/source/input/grid.md#the-grid-of-version-50).
+- **Speed and memory**: every real-space analysis is faster and needs less
+  memory, most of all for large molecules. With about 100 atoms on a
+  150 x 590 grid, a population analysis takes minutes instead of hours. See
   [# GRID](docs/source/input/grid.md).
 
 ## [5.0.2] — 2026-12-15

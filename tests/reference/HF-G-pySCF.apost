@@ -116,17 +116,20 @@
   # METHOD
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
 
-  TIMING CPU  :: Initialization                                    0.06 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING CPU  :: Initialization                                    0.05 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 11680
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 48228
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -138,10 +141,10 @@
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   2 : subdivision 21, ratio  0.16279
 
-  Sum of atomic overlaps, largest error   : 1.55E-02 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 4.40E-06 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.08 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.14 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -155,10 +158,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.228058    0.726176
-    2  F     9.770826    9.273824
+    1  H     0.228074    0.726176
+    2  F     9.771923    9.273824
   -------------------------------
-  Total      9.998884   10.000000
+  Total      9.999998   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -166,10 +169,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.771942    0.273824
-    2  F    -0.770826   -0.273824
+    1  H     0.771926    0.273824
+    2  F    -0.771923   -0.273824
   -------------------------------
-  Total      0.001116    0.000000
+  Total      0.000002    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -178,8 +181,8 @@
   -------------------------------
                  1  H        2  F
   -------------------------------
-    1  H     0.023529    0.408786
-    2  F     0.408786    9.565454
+    1  H     0.023532    0.409084
+    2  F     0.409084    9.567379
   -------------------------------
 
   ------------------
@@ -188,8 +191,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.409058
-    2  F     0.410745
+    1  H     0.409084
+    2  F     0.409088
   -------------------
 
   --------------------------
@@ -200,8 +203,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.408786
-    2  F     0.408786
+    1  H     0.409084
+    2  F     0.409084
   -------------------
 
   -----------------
@@ -210,11 +213,11 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.000272
-    2  F     0.001958
+    1  H     0.000001
+    2  F     0.000004
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

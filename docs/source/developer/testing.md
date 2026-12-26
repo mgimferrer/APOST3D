@@ -154,7 +154,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 |--------|-------------|------|
 | `H2O-T-B3LYP` | Water, triplet UKS B3LYP: TFVC, ENPART, local spin, fragments O and H2, `VERBOSE 1`. `THREBOD 2000` treats the H–H pair with the multipolar expansion | `dft enpart spin tfvc uks openshell hybrid threbod multipolar fragments verbose` |
 | `CH3F` | Fluoromethane, RKS: TFVC, fragment OSLO | `dft oslo tfvc rks fragments` |
-| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export | `dft oslo tfvc rks fragments pyscf` |
+| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft oslo tfvc rks fragments pyscf` |
 | `HF-G-pySCF` | Hydrogen fluoride, RHF from pySCF with cc-pVQZ (g shells) on F: TFVC. The Mulliken charges equal pySCF's, which checks the order and normalization of every shell type | `hf tfvc rhf pyscf g-functions` |
 | `H2O-MP2-DENS2` | Water, RMP2 from Gaussian 16 with `density=current`: `DENS 2` analyses the MP2 density (TFVC). The Mulliken charges equal Gaussian's own | `h2o tfvc rmp2 dens gaussian` |
 | `H2O-MP2-DENS2-ENPART` | Same file: ENPART with `DENS 2` must stop (the orbitals belong to the SCF density) | `h2o rmp2 dens gaussian expected-stop` |
@@ -162,7 +162,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `C2H6-OSLO-2CH3` | Ethane, RKS B3LYP, two CH₃ fragments: the C–C bond, found from both, is shared half and half (oxidation states 0/0) | `dft oslo tfvc rks fragments shared` |
 | `H2-S-OSLO` | H2 singlet, UKS B3LYP from pySCF: the orbital of each spin channel shared between the two atoms. `BRANCH_ALPHA`/`BRANCH_BETA` reported as not applicable | `dft oslo tfvc uks fragments pyscf shared branching` |
 | `H2-T-OSLO-CLOSE` | H2 triplet at 0.60 Å, UKS B3LYP from pySCF: the first selection takes both alpha orbitals (Δ-FOLI 0.30), so the close-alternative check is skipped | `dft oslo tfvc uks fragments openshell pyscf` |
-| `C3H7F-OSLO-CLOSE` | 1-Fluoropropane, RKS B3LYP/6-31G* from pySCF, fragments CH₃, CH₂, CH₂ and F: the CH₃–CH₂ bond is found from both sides (overlap 0.99955, Δ-FOLI 0.075) with an orbital still left, so the close-alternative warning suggests `BRANCH_ITERATION 13` | `dft oslo tfvc rks fragments pyscf branching` |
+| `C3H7F-OSLO-CLOSE` | 1-Fluoropropane, RKS B3LYP/6-31G* from pySCF, fragments CH₃, CH₂, CH₂ and F: the CH₃–CH₂ bond is found from both sides (overlap 0.99962, Δ-FOLI 0.074) with an orbital still left, so the close-alternative warning suggests `BRANCH_ITERATION 13` | `dft oslo tfvc rks fragments pyscf branching` |
 | `CH3F-OSLO-BRANCH` | Fluoromethane, RKS: `BRANCH_ITERATION 6` gives the C–F bond to CH₃ (+1/−1), with a higher sum of FOLI values | `dft oslo tfvc rks fragments branching` |
 | `FeCO2-PBEPBE` | FeCO2 complex (charge +2), RKS PBE: TFVC, fragment EOS with per-EFO occupations | `dft eos effao tfvc rks fragments` |
 | `FeO4-2` | Ferrate(VI), RKS, Q-Chem `.fchk`: TFVC, fragment OSLO | `dft oslo tfvc rks fragments qchem` |
@@ -183,7 +183,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-CISD` | Water, CISD/STO-3G from pySCF (written as a CAS with every orbital active): post-HF ENPART, fragments, `CORRELATION` without the correction (`TWOELTOLER 100`) | `cisd enpart tfvc pyscf dm fragments correlation spin` |
 | `NaBH3--B3LYP-GEOS` | NaBH3 anion, broken-symmetry UKS B3LYP: GEOS, 2 fragments, two negative paired EFOs | `dft geos effao tfvc uks fragments openshell` |
 | `LiH-32-FCI` | LiH at 3.2 Å, pySCF FCI/cc-pVTZ: GEOS with a negative paired EFO, `Fit (%)`, `CUBE` with `NEG_EFOS` | `fci geos effao tfvc pyscf fragments cube negative-efo` |
-| `CH3F-EFFAO-U` | Fluoromethane, RKS: EFFAO-U with 2 fragments, paired/unpaired EFOs without oxidation states (empty unpaired channel) | `dft effao tfvc rks fragments` |
+| `CH3F-EFFAO-U` | Fluoromethane, RKS: EFFAO-U with 2 fragments, paired/unpaired EFOs without oxidation states (empty unpaired channel). `RADIAL` and `ANGULAR` alone change parts of the default grid | `dft effao tfvc rks fragments` |
 | `H2O-T-BLYP` | Water, triplet UKS BLYP given as libxc ids (`LIBRARY`): ENPART, every pair computed | `dft enpart tfvc uks openshell libxc-ids` |
 | `H2O-TPSS` | Water, RKS TPSS given as libxc ids: ENPART with a pure meta-GGA, every pair computed | `dft enpart tfvc rks meta-gga libxc-ids` |
 | `H2O-T-M062X` | Water, triplet UKS M06-2X given as libxc ids: ENPART with a hybrid meta-GGA (exact-exchange fraction 0.54), every pair computed | `dft enpart tfvc uks openshell meta-gga hybrid libxc-ids` |
@@ -203,12 +203,12 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `LiH-35-CAS22-DOINT` | LiH at 3.5 Å, CASSCF(2,2) with `# DM PYSCF`, TFVC: DOINT in the natural-orbital basis | `casscf pyscf tfvc doint` |
 | `CH3F-EOS-CUBE` | Fluoromethane, RKS, TFVC: EOS with fragments F and CH₃, a cube file for every EFO with net occupation below 1 | `dft rks tfvc eos effao fragments cube` |
 | `H2-CUBE-PADDING` | H2 singlet, UKS from pySCF, TFVC: EFFAO with cube files in a large box (`PADDING 30`, `SPACING 2.0`). The values below 10⁻⁹⁹ in its corners are written as 0, and the coarse grid gives the norm-above-1.1 warning | `dft effao tfvc uks cube` |
-| `CH3F-BECKE-RHO-EOS` | Fluoromethane, RKS, Becke atoms with radii from the density (`BECKE-RHO`): populations and EOS with fragments F and CH₃ | `dft rks becke-rho eos effao fragments` |
+| `CH3F-BECKE-RHO-EOS` | Fluoromethane, RKS, Becke atoms with radii from the density (`BECKE-RHO`): populations and EOS with fragments F and CH₃, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks becke-rho eos effao fragments` |
 | `H2O-BECKE-EFFAO` | Water, RKS, Becke atoms with fixed radii (`BECKE`): populations and EFFAO per atom | `dft rks becke effao` |
 | `NaBH3--UHF-UEFFAO` | NaBH₃⁻, UHF, TFVC: UEFFAO per atom, without EOS | `hf uhf tfvc effao` |
 | `CH3F-OSLO-MULLIKEN` | Fluoromethane, RKS: OSLO with Mulliken fragment populations (`# OSLO MULLIKEN`). Orbitals with a negative Mulliken population are no candidates | `dft rks oslo mulliken fragments` |
 | `CH3F-HIRSH` | Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d: Hirshfeld atoms from `densoutput` (`gen_hirsh`, same level), populations and EOS with fragments F and CH₃ | `dft rks hirsh eos effao fragments` |
-| `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS | `dft rks hirsh-it eos effao fragments` |
+| `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks hirsh-it eos effao fragments` |
 | `CH3F-NAO` | The same wavefunction, NAO atoms from the NBO `AONAO=W` file: the charges are NBO's natural charges. EOS with fragments F and CH₃ | `dft rks nao eos effao fragments` |
 | `H2O-NAO-pVDZ` | Water, G16 RKS B3LYP/cc-pVDZ (spherical d), NAO atoms: the charges are NBO's natural charges | `dft rks nao` |
 | `CH3F-OSLO-NAO` | The CH3F-HIRSH wavefunction: OSLO with NAO fragment populations (`# OSLO NAO-BASIS`) | `dft rks oslo nao fragments` |
@@ -233,6 +233,28 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `MnCl4-ROKS-ORCA` | [MnCl₄]²⁻ sextet, ROKS B3LYP/def2-TZVP from ORCA: EOS with Mn and each Cl as fragments, Mn(+2), Cl(−1), R 100 %. Mulliken charges and spins equal ORCA's | `dft eos effao tfvc roks openshell fragments orca transition-metal` |
 | `Cu2OH2NH34-BS-ORCA` | [Cu₂(μ-OH)₂(NH₃)₄]²⁺, broken-symmetry UKS B3LYP/def2-SVP from ORCA: EOS with each Cu, OH and NH₃ as fragments, Cu(II)/Cu(II), R 97.11 %. Mulliken charges and the opposite Cu spins equal ORCA's | `dft eos effao tfvc uks openshell broken-symmetry fragments orca transition-metal` |
 | `PtCl2NH32-ECP-ORCA` | cis-PtCl₂(NH₃)₂, RKS PBE0/def2-TZVP from ORCA, def2 pseudopotential on Pt only and def2-TZVPD on one Cl (per-atom basis): OSLO with Pt, each Cl and each NH₃ as fragments, Pt(+2), Cl(−1). Mulliken charges equal ORCA's | `dft oslo tfvc rks fragments orca transition-metal ecp` |
+| `H2O-ANGULAR-5810` | Water, RKS SVWN/cc-pVDZ (the H2O-DOINT file) — TFVC populations on the largest Lebedev-Laikov angular grid, 40 × 5810, on the M4 quadrature of the default grid | `dft tfvc rks grid` |
+| `H2O-ANGULAR-1000` | Water (the H2O-DOINT file) with ANGULAR 1000 in # GRID, not a Lebedev-Laikov grid: the run must stop while reading the input and list the 32 allowed values | `input expected-stop grid` |
+| `H2O-QTAIM-RADIAL-ODD` | Water (the H2O-DOINT file), QTAIM with RADIAL 81 in # GRID: with QTAIM, RADIAL is the number of points per ray, half inside the beta-sphere and half in the rest of the basin, so it must be even and at least 12. The run must stop while reading the input | `input expected-stop grid` |
+| `H2O-LEGACY` | Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY alone in # GRID: the default grid of 5.0, 40 × 146 points, with its numbers | `tfvc populations grid` |
+| `H2O-TFVC-PRESET` | Water (the H2O-DOINT file), TFVC populations with PRESET LARGE in # GRID: 100 × 974 points, M4 radial quadrature, pruned shells | `tfvc populations grid` |
+| `H2O-PRESET-CHANGED` | Water (the H2O-DOINT file), TFVC with PRESET LARGE, and its angular points and pruning changed by ANGULAR and PRUNING: 100 × 590 points in every shell | `tfvc populations grid` |
+| `CH3F-HIRSH-PRESET` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), Hirshfeld populations with PRESET DEFAULT in # GRID: 75 × 590 points, M4, pruned shells, as with TFVC | `hirsh populations grid` |
+| `H2O-QTAIM-PRESET` | Water (the H2O-DOINT file), QTAIM with PRESET LARGE: the sizes of the QTAIM presets, 2030 rays of 80 points, not those of the other atoms | `qtaim populations grid` |
+| `H2O-PRESET-ENPART` | Water (the H2O-DOINT file), ENPART with PRESET in # GRID: ENPART has a grid of its own, the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-PRESET-MULLIKEN` | Water (the H2O-DOINT file), Mulliken atoms with PRESET in # GRID: they need no grid, the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-QTAIM-PRESET-BAD` | Water (the H2O-DOINT file), QTAIM with PRESET HUGE in # GRID, not a preset: the run must stop while reading the input and list DEFAULT, LARGE and VERYLARGE | `input expected-stop grid` |
+| `B2H6-QTAIM` | Diborane, PBE0-D3BJ/def2-TZVP from Gaussian 16, QTAIM at 170 rays: two B-H-B bridges close one ring critical point (B1 H3 B2 H4), written to the results file with the bond critical points. The basins of B and of the bridging H are integrated on combined grids: 3 are enough for B, H needs 5 before the sum of the squared weights is at most 0.5 | `dft rks qtaim gaussian grid` |
+| `H2O-TFVC-M4` | Water (the H2O-DOINT file), TFVC populations with the M4 radial quadrature (QUADRATURE M4 in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
+| `H2O-TFVC-LEGENDRE` | Water (the H2O-DOINT file), TFVC populations with the Gauss-Legendre radial quadrature (QUADRATURE LEGENDRE in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
+| `H2O-TFVC-DE` | Water (the H2O-DOINT file), TFVC populations with the double exponential radial quadrature (QUADRATURE DE in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
+| `H2O-TFVC-QUADRATURE-BAD` | Water (the H2O-DOINT file), QUADRATURE GAUSS in # GRID, not a quadrature: the run must stop while reading the input and list the names | `input expected-stop grid` |
+| `H2O-QUADRATURE-ENPART` | Water (the H2O-DOINT file), QUADRATURE M4 together with ENPART, which uses its own radial points: the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-PRUNING-OFF` | Water (the H2O-DOINT file), the H2O-TFVC-M4 grid with PRUNING OFF in # GRID: 146 angular points in every shell | `tfvc populations grid` |
+| `H2O-PRUNING-BAD` | Water (the H2O-DOINT file), PRUNING YES in # GRID, neither ON nor OFF: the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-PRUNING-LEGACY` | Water (the H2O-DOINT file), QUADRATURE LEGACY and PRUNING ON in # GRID: the LEGACY radial points are never pruned and the run must stop while reading the input | `input expected-stop grid` |
+| `LiH-PRUNING-DIFFUSE` | LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 × 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei | `tfvc populations grid` |
+| `CH3F-HIRSH-IT-M4` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms and overlap populations on a pruned M4 grid of 75 × 302 points: shells with different numbers of angular points | `dft rks hirsh-it populations grid` |
 
 ## Adding a test
 

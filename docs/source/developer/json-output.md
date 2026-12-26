@@ -56,6 +56,7 @@ This page is the reference for its content.
 | `molecule` | atoms and geometry (below) |
 | `fragments` | the fragments of `# FRAGMENTS` (below) |
 | `analyses` | one object per analysis that was performed (below) |
+| `integration_grid` | the one-electron grid (below) |
 | `atomic_weights` | the weight functions of the BECKE, BECKE-RHO and TFVC atoms (below) |
 | `index` | one entry per quantity that can be shown on atoms, atom pairs, fragments or fragment pairs (below) |
 | `run` | how the run went (below) |
@@ -97,6 +98,23 @@ fragment only when no fragment analysis needs every atom (EOS, GEOS,
 OSLO and ENPART stop, the others warn in the output). `-1` on the last
 fragment of the input means "all remaining atoms", so it is written out
 as their list.
+
+### `integration_grid`
+
+The one-electron grid that gives the populations, bond orders and every
+other real-space analysis, as in `SETTING ATOMIC GRIDS FOR INTEGRATION` of
+the output. Absent when no grid is built (Hilbert-space atoms,
+`AIMALL-INT`, a run that stops before). The two-electron grid of ENPART is not
+here.
+
+| Key | Content |
+|---|---|
+| `kind` | `"atom shells"` (shells of points around each atom) or `"basin rays"` (`QTAIM`) |
+| `preset` | `"DEFAULT"`, `"LARGE"` or `"VERYLARGE"`, `"DEFAULT"` also when the input names none, `null` with the `LEGACY` grids (`QUADRATURE LEGACY` alone, ENPART, POLAR). The keys below give the grid used, also when the input changes parts of the preset |
+| `radial_points`, `angular_points` | points per atom: shells and points of a shell without pruning, or with `QTAIM` points per ray and rays |
+| `radial_quadrature` | `"LEGACY"`, `"M4"`, `"LEGENDRE"` or `"DE"`, `null` with `QTAIM` |
+| `pruned` | `true` when some shells have fewer angular points |
+| `n_points` | points of all the atoms |
 
 ### `atomic_weights`
 
@@ -433,7 +451,7 @@ under the old names.
 
 | Version | Changes |
 |---|---|
-| 1.3 | the [`qtaim`](#qtaim) block, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `QTAIM` and `AIMALL-INT` |
+| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `QTAIM` and `AIMALL-INT` |
 
 ## Checking a change
 

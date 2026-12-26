@@ -45,8 +45,8 @@
     "populations": {
       "scheme": "TFVC",
       "atoms": {
-        "electrons": [2.7598796937466794E+000, 1.2401526927305369E+000],
-        "charges": [2.4012030625332059E-001, -2.4015269273053685E-001]
+        "electrons": [2.7598683312575303E+000, 1.2401316581291206E+000],
+        "charges": [2.4013166874246972E-001, -2.4013165812912063E-001]
       },
       "mulliken": {
         "atoms": {
@@ -60,25 +60,25 @@
       "atoms": {
         "matrix": {
           "values": [
-            [2.2864669723489874E+000, 3.3897018387130268E-001],
-            [3.3897018387130268E-001, 6.7369175670099057E-001]
+            [2.2864567871610895E+000, 3.3894066993661387E-001],
+            [3.3894066993661387E-001, 6.7368316094078440E-001]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order"
         },
-        "valence_total": [9.4682544279538394E-001, 1.1329218720590926E+000],
-        "valence_bonded": [3.3897018387130268E-001, 3.3897018387130268E-001],
-        "valence_free": [6.0785525892408132E-001, 7.9395168818778994E-001],
+        "valence_total": [9.4682308819288163E-001, 1.1328969943766725E+000],
+        "valence_bonded": [3.3894066993661387E-001, 3.3894066993661387E-001],
+        "valence_free": [6.0788241825626776E-001, 7.9395632444005859E-001],
         "improved_bond_orders": {
           "values": [
-            [2.5478383845624228E+000, 4.2412311543285541E-001],
-            [4.2412311543285541E-001, 1.0281032740019929E+000]
+            [2.5478285933359310E+000, 4.2407946169618305E-001],
+            [4.2407946169618305E-001, 1.0280919237411854E+000]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order",
-          "total": 4.0000647739972717E+000,
+          "total": 3.9999999787732996E+000,
           "total_rule": "diagonal and one triangle"
         }
       }
@@ -87,13 +87,13 @@
       "scheme": "TFVC",
       "wavefunction": "correlated",
       "total_unpaired_electrons": 1.4018387382645381E+000,
-      "total_s2": -1.2368483307434452E-005,
+      "total_s2": 6.2980927140188214E-009,
       "atoms": {
-        "unpaired_electrons": [6.0788018402975197E-001, 7.9397504583828504E-001],
+        "unpaired_electrons": [6.0788241109987173E-001, 7.9395631876720929E-001],
         "s2": {
           "values": [
-            [4.5257407588987342E-001, -4.5257312381694087E-001],
-            [-4.5257312381694087E-001, 4.5255980326070089E-001]
+            [4.5257343995195648E-001, -4.5257343973280906E-001],
+            [-4.5257343973280906E-001, 4.5257344581175435E-001]
           ],
           "symmetric": true,
           "diagonal": "local spin",
@@ -101,17 +101,26 @@
         },
         "xc_bond_orders": {
           "values": [
-            [2.5685864123664826E+000, 3.8263565287599499E-001],
-            [3.8263565287599499E-001, 1.0488427086108238E+000]
+            [2.5685683761398157E+000, 3.8259989526641086E-001],
+            [3.8259989526641086E-001, 1.0488317073670732E+000]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "delocalization index",
-          "total": 4.0000647738533015E+000,
+          "total": 3.9999999787733000E+000,
           "total_rule": "diagonal and one triangle"
         }
       }
     }
+  },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": "DEFAULT",
+    "radial_points": 75,
+    "angular_points": 590,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 48228
   },
   "atomic_weights": {
     "profile": "tfvc",
@@ -283,8 +292,8 @@
     "job_name": "LiH-35-CAS22-DOINT",
     "input_file": "LiH-35-CAS22-DOINT.inp",
     "wavefunction_file": "LiH-35-CAS22-DOINT.fchk",
-    "date": "2026-10-24T14:55:03+02:00",
-    "id": "2026-10-24T14:55:03+02:00/e2f8",
+    "date": "2026-12-26T12:39:26+01:00",
+    "id": "2026-12-26T12:39:26+01:00/18bf",
     "threads": 8,
     "status": "normal",
     "stop_message": null

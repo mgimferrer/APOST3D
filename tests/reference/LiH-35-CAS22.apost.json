@@ -234,6 +234,15 @@
       }
     }
   },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 150,
+    "angular_points": 590,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 177000
+  },
   "atomic_weights": {
     "profile": "tfvc",
     "stiffness": 4,

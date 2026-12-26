@@ -61,13 +61,13 @@ column:
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     5.126631    5.845837
-    2  F     9.721908    9.259127
-    3  H     1.050605    0.965021
-    4  H     1.050654    0.965037
-    5  H     1.050704    0.964978
+    1  C     5.125563    5.845837
+    2  F     9.722519    9.259127
+    3  H     1.050614    0.965021
+    4  H     1.050645    0.965037
+    5  H     1.050661    0.964978
   -------------------------------
-  Total     18.000503   18.000000
+  Total     18.000003   18.000000
 ```
 
 ```{admonition} Mulliken values
@@ -81,7 +81,7 @@ a real-space scheme (`TFVC` recommended).
 ```
 
 The sum of the real-space populations differs from the number of electrons
-by the numerical integration error (here 0.0005). `TOTAL ATOMIC CHARGES`
+by the numerical integration error (here 0.000003). `TOTAL ATOMIC CHARGES`
 follows in the same layout, and `SPIN POPULATIONS` for open-shell
 wavefunctions (correlated ones need a [`# DM` block](../input/dm.md)). With `EOS` or `GEOS` and a real-space or Mulliken atomic
 definition, the overlap populations between atoms are also printed
@@ -96,9 +96,9 @@ definition, the overlap populations between atoms are also printed
   -------------------------------------------------------------------
                  1  C        2  F        3  H        4  H        5  H
   -------------------------------------------------------------------
-    1  C     3.346704    0.812947    0.915475    0.915636    0.916267
-    2  F     0.812947    9.142936    0.115002    0.115018    0.114955
-    3  H     0.915475    0.115002    0.486215    0.049132    0.049102
+    1  C     3.345887    0.812778    0.915518    0.915507    0.915551
+    2  F     0.812778    9.143512    0.115049    0.115078    0.115110
+    3  H     0.915518    0.115049    0.486219    0.049128    0.049095
   ...
 ```
 

@@ -21,7 +21,7 @@
     }
   },
   "input": {
-    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n",
+    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n# GRID\nQUADRATURE LEGACY\n#\n",
     "atomic_definition": {
       "keyword": "TFVC",
       "name": "Topological fuzzy Voronoi cells",
@@ -193,6 +193,15 @@
       "orbital_file": "CH3F-pySCF-OSLOs.fchk",
       "orbital_file_id": "2026-10-24T14:54:22+02:00/9e30"
     }
+  },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": null,
+    "radial_points": 40,
+    "angular_points": 146,
+    "radial_quadrature": "LEGACY",
+    "pruned": false,
+    "n_points": 29200
   },
   "atomic_weights": {
     "profile": "tfvc",

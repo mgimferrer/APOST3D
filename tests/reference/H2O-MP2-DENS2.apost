@@ -119,17 +119,20 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
   Density (DENS)                          : 2
 
-  TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.01 s
+  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 17520
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 72342
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -143,10 +146,10 @@
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   3 : subdivision 28, ratio  4.18135
 
-  Sum of atomic overlaps, largest error   : 2.18E-03 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.15E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.04 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.13 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -160,11 +163,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.161431    8.283945
-    2  H     0.419246    0.858028
-    3  H     0.419246    0.858028
+    1  O     9.161509    8.283945
+    2  H     0.419244    0.858028
+    3  H     0.419244    0.858028
   -------------------------------
-  Total      9.999923   10.000000
+  Total      9.999998   10.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -172,11 +175,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.161431   -0.283945
-    2  H     0.580754    0.141972
-    3  H     0.580754    0.141972
+    1  O    -1.161509   -0.283945
+    2  H     0.580756    0.141972
+    3  H     0.580756    0.141972
   -------------------------------
-  Total      0.000077    0.000000
+  Total      0.000002    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -185,9 +188,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.350064    0.645629    0.645629
-    2  H     0.645629    0.076783    0.008005
-    3  H     0.645629    0.008005    0.076783
+    1  O     8.350149    0.645652    0.645652
+    2  H     0.645652    0.076782    0.008005
+    3  H     0.645652    0.008005    0.076782
   -------------------------------------------
 
   ------------------
@@ -196,9 +199,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.622734
-    2  H     0.684925
-    3  H     0.684925
+    1  O     1.622721
+    2  H     0.684924
+    3  H     0.684924
   -------------------
 
   --------------------------
@@ -209,9 +212,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.291258
-    2  H     0.653634
-    3  H     0.653634
+    1  O     1.291304
+    2  H     0.653657
+    3  H     0.653657
   -------------------
 
   -----------------
@@ -220,12 +223,12 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.331476
-    2  H     0.031292
-    3  H     0.031292
+    1  O     0.331417
+    2  H     0.031267
+    3  H     0.031267
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

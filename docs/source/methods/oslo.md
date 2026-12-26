@@ -124,9 +124,9 @@ then the selected ones:
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   14.20213     0.02652   6.30549
+     1   14.20209     0.02652   6.30554
   ...
-     8    1.27930     0.99746   1.00381
+     8    1.27933     0.99747   1.00381
      9    0.04119     0.99999   1.00002
   -------------------------------------
   ...
@@ -140,7 +140,7 @@ then the selected ones:
      9      2   1.00067
   ---------------------
   OSLOs selected                          : 2
-  Delta-FOLI                              :        0.00380
+  Delta-FOLI                              :        0.00379
   Orbitals left to assign                 : 7
 ```
 
@@ -165,18 +165,18 @@ oxidation states:
   Before orthogonalization
   OSLO              1         2         3         4         5
   Iteration         1         1         2         3         3
-  FOLI        1.00002   1.00067   1.00381   1.03691   1.03688
+  FOLI        1.00002   1.00067   1.00381   1.03683   1.03682
   -----------------------------------------------------------
-  Frag.   1   0.99999   0.00043   0.99746   0.97593   0.97595
-  Frag.   2   0.00001   0.99956   0.00253   0.02408   0.02401
+  Frag.   1   0.99999   0.00044   0.99746   0.97598   0.97599
+  Frag.   2   0.00001   0.99956   0.00254   0.02402   0.02401
   -----------------------------------------------------------
 
   OSLO              6         7         8         9
   Iteration         4         5         5         6
-  FOLI        1.04773   1.06153   1.06204   1.35476
+  FOLI        1.04792   1.06206   1.06204   1.35467
   -------------------------------------------------
-  Frag.   1   0.03102   0.03984   0.03982   0.80051
-  Frag.   2   0.96906   0.96042   0.96012   0.19950
+  Frag.   1   0.03105   0.03990   0.03988   0.80056
+  Frag.   2   0.96895   0.96010   0.96012   0.19944
   -------------------------------------------------
   ...
   -----------------------------
@@ -227,25 +227,25 @@ compete for the same orbitals, and the program prints a warning with the
 input line that follows the alternative. In 1-fluoropropane with the
 fragments CH₃, CH₂, CH₂ and F (test `C3H7F-OSLO-CLOSE`), iteration 13
 selects the CH₃–CH₂ bond for CH₃, while CH₂ finds the same bond with a
-FOLI value only 0.075 higher, and the other C–C bond is still left:
+FOLI value only 0.074 higher, and the other C–C bond is still left:
 
 % source: tests/reference/C3H7F-OSLO-CLOSE.apost
 ```text
   Selected orbitals
   Orb.  Frag.      FOLI
   ---------------------
-     2      1   2.03103
+     2      1   2.02995
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.07500
+  Delta-FOLI                              :        0.07395
   Orbitals left to assign                 : 1
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     1      2   2.10602    0.99955
+     1      2   2.10390    0.99962
   --------------------------------
-  Largest overlap with the selected OSLOs :        0.99955
+  Largest overlap with the selected OSLOs :        0.99962
   WARNING: close alternative selection. The next OSLO is nearly one of the
   ...
     BRANCH_ITERATION 13
@@ -269,7 +269,7 @@ results, each run prints at the end of the iterations (per spin channel)
 
 % source: tests/reference/CH3F.apost
 ```text
-  Sum of the FOLI values                  :        9.60435
+  Sum of the FOLI values                  :        9.60482
 ```
 
 and a lower sum means OSLOs that are better localized overall. For an

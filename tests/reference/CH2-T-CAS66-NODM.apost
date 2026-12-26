@@ -134,10 +134,13 @@
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 17520
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 72342
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -151,10 +154,10 @@
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
   Atom pair   1 -   3 : subdivision 26, ratio  1.66667
 
-  Sum of atomic overlaps, largest error   : 5.71E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 4.49E-08 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.02 s
-  TIMING WALL :: Atomic definition                                 0.00 s
+  TIMING CPU  :: Atomic definition                                 0.10 s
+  TIMING WALL :: Atomic definition                                 0.01 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -168,11 +171,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     5.892589    6.262097
-    2  H     1.053752    0.868951
-    3  H     1.053752    0.868951
+    1  C     5.892511    6.262097
+    2  H     1.053744    0.868951
+    3  H     1.053744    0.868951
   -------------------------------
-  Total      8.000093    8.000000
+  Total      8.000000    8.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -180,11 +183,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     0.107411   -0.262097
-    2  H    -0.053752    0.131049
-    3  H    -0.053752    0.131049
+    1  C     0.107489   -0.262097
+    2  H    -0.053744    0.131049
+    3  H    -0.053744    0.131049
   -------------------------------
-  Total     -0.000093    0.000000
+  Total      0.000000    0.000000
 
   Note: no bond orders or valences: for a non-singlet correlated wavefunction
   they need its 1-RDM (DM 1 and the # DM block)

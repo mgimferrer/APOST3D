@@ -5,6 +5,7 @@
 !! published algorithm, left untouched (same treatment as util.f's svd).   !!
 !!   quad  -- builds one atom's radial/angular grid (xr/wr/th/ph, all in    !!
 !!            integration_grid) for the given point counts                 !!
+!!   lebedev_angles -- one Lebedev-Laikov grid, as angles and weights    !!
 !!   LEGZO -- Legendre-polynomial zeros/weights for Gauss-Legendre          !!
 !!            quadrature on [-1,1] (external algorithm, see its own        !!
 !!            header)                                                      !!
@@ -25,7 +26,6 @@
        subroutine quad(Nrad0,Npoints)
        use integration_grid
        implicit double precision(a-h,o-z)
-       double precision x(maxang),y(maxang),z(maxang)
 
        r=rr00
 
@@ -42,7 +42,27 @@
          XR(i)=R*(Xr(i)+1.0d0)/(1.0d0-Xr(i))
        end do
 
-!! Lebedev-Laikov angular part !!
+       call lebedev_angles(npoints,th,ph,w)
+
+       end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: lebedev_angles
+!! Points of a Lebedev-Laikov grid as angles, and their weights (sum 1).
+!! arguments:
+!!   npoints (in)   number of points, one of leved (integration_grid)
+!!   th, ph  (out)  (npoints) polar and azimuthal angles
+!!   w       (out)  (npoints) weights
+!! author: PSalse
+!! ----------------------------------------------------------------------
+       subroutine lebedev_angles(npoints,th,ph,w)
+       use integration_grid, only: maxang
+       implicit double precision(a-h,o-z)
+       dimension th(npoints),ph(npoints),w(npoints)
+       double precision x(maxang),y(maxang),z(maxang)
+
        if(npoints.eq.6)     CALL LD0006(X,Y,Z,W,N)
        if(npoints.eq.14)    CALL LD0014(X,Y,Z,W,N)
        if(npoints.eq.26)    CALL LD0026(X,Y,Z,W,N)

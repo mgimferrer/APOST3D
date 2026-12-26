@@ -317,6 +317,15 @@
       "orbital_file_id": "2026-12-24T15:53:48+01:00/ce5f"
     }
   },
+  "integration_grid": {
+    "kind": "basin rays",
+    "preset": "DEFAULT",
+    "radial_points": 80,
+    "angular_points": 590,
+    "radial_quadrature": null,
+    "pruned": false,
+    "n_points": 141600
+  },
   "index": [
     {
       "id": "qtaim.atoms.bcp_rho",
