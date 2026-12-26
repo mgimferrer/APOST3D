@@ -88,6 +88,22 @@ electrons, against a much finer grid):
 | `LARGE` | 2 × 10⁻⁵ | 4 × 10⁻⁵ |
 | `VERYLARGE` | 4 × 10⁻⁶ | 6 × 10⁻⁶ |
 
+Largest errors with the other atoms on shells, in 40 molecules for the
+Becke atoms and 24 for the Hirshfeld ones (charges against 150 × 1454
+points without pruning, sums against the exact number of electrons):
+
+| Atoms | Charges, `DEFAULT` | Charges, `LARGE` | Sum, `DEFAULT` | Sum, `LARGE` | Sum, `VERYLARGE` |
+|---|---|---|---|---|---|
+| `BECKE` | 8 × 10⁻⁴ | 2 × 10⁻⁴ | 8 × 10⁻⁴ | 2 × 10⁻⁴ | 7 × 10⁻⁵ |
+| `BECKE-RHO` | 3 × 10⁻⁴ | 2 × 10⁻⁴ | 4 × 10⁻⁴ | 2 × 10⁻⁴ | 7 × 10⁻⁵ |
+| `HIRSH` | 8 × 10⁻⁵ | 2 × 10⁻⁵ | 2 × 10⁻³ | 4 × 10⁻⁴ | 2 × 10⁻⁵ |
+| `HIRSH-IT` | 2 × 10⁻⁴ | 4 × 10⁻⁵ | 2 × 10⁻³ | 4 × 10⁻⁴ | 2 × 10⁻⁵ |
+
+In half of the molecules every charge is within about 6 × 10⁻⁵ with
+`DEFAULT`, for the four definitions. The largest sums of the Hirshfeld
+atoms come from one complex of 112 atoms, about 2 × 10⁻⁵ per atom with
+`DEFAULT`. In the other molecules they stay below 2 × 10⁻⁴.
+
 `DEFAULT` is as accurate as `RADIAL 150` with `ANGULAR 590` on the
 `LEGACY` grid, with about a quarter of the points. Use `LARGE` to
 check a result, or for sums over many atoms, and `VERYLARGE` for reference
