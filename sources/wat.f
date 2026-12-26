@@ -257,6 +257,10 @@
       end do
       call density_list(npts,npts,pts,rho)
       if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
+!! the middle of the scan, for khi_extremum: BECKE-RHO keeps the point    !!
+!! before it, because the pairs with a third atom between them depend on it !!
+      imid=ndiv/2
+      if(inewbec.eq.1) imid=ndiv/2+1
       do ip=1,npair
         iatom=ipair(1,ip)
         jatom=ipair(2,ip)
@@ -264,8 +268,8 @@
         if(int(zn(iatom)).ne.iznuc(iatom).or.
      +    int(zn(jatom)).ne.iznuc(jatom)) ipseudo=1
         if(itfvcall.eq.1) ipseudo=0
-        call khi_extremum(ndiv,rho(1,ip),ipseudo,kc(ip),maxflg(ip),
-     +    cnote(ip))
+        call khi_extremum(ndiv,imid,rho(1,ip),ipseudo,kc(ip),
+     +    maxflg(ip),cnote(ip))
       end do
       deallocate(rho,pts)
 
@@ -338,6 +342,8 @@
 !! midpoint.                                                              !!
 !! arguments:                                                             !!
 !!   ndiv    (in)  -- number of intervals of the scan                     !!
+!!   imid    (in)  -- point taken as the midpoint of the axis (the true   !!
+!!                    one is ndiv/2+1)                                    !!
 !!   rho     (in)  -- density at its ndiv+1 points                        !!
 !!   ipseudo (in)  -- 1 if one of the two atoms has a pseudopotential     !!
 !!   kc      (out) -- point of the extremum                               !!
@@ -345,7 +351,7 @@
 !!   cnote   (out) -- remark for the output, blank in the simplest case   !!
 !! author: Mayer, PSalse                                                  !!
 !! ********************************************************************** !!
-      subroutine khi_extremum(ndiv,rho,ipseudo,kc,maxflg,cnote)
+      subroutine khi_extremum(ndiv,imid,rho,ipseudo,kc,maxflg,cnote)
       implicit real*8(a-h,o-z)
       dimension rho(ndiv+1),kmin(ndiv),kmax(ndiv)
       character*200 cnote
@@ -407,18 +413,18 @@
       end if
 
       ijx=ndiv
-      iix=ndiv/2
+      iix=imid
       do i=1,ncmin
-        if(abs(kmin(i)-ndiv/2).lt.ijx) then
+        if(abs(kmin(i)-imid).lt.ijx) then
           iix=kmin(i)
-          ijx=abs(kmin(i)-ndiv/2)
+          ijx=abs(kmin(i)-imid)
           maxflg=0
         end if
       end do
       do i=1,ncmax
-        if(abs(kmax(i)-ndiv/2).lt.ijx) then
+        if(abs(kmax(i)-imid).lt.ijx) then
           iix=kmax(i)
-          ijx=abs(kmax(i)-ndiv/2)
+          ijx=abs(kmax(i)-imid)
           maxflg=1
         end if
       end do

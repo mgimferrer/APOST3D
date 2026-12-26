@@ -7221,6 +7221,47 @@
       ]
     },
     {
+      "name": "IrH3-TFVC",
+      "description": "IrH3, PBE0/def2-SVP from Gaussian 16, 60-electron ECP on Ir, Ir-H bonds of 1.50 A: TFVC. The outer shell of Ir has a density maximum about as far from the midpoint of the bond as the Ir-H minimum. The border must be the minimum (Ir +0.46, with the maximum +9.57).",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvc",
+        "ecp",
+        "gaussian",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Ir-H border is a minimum",
+          "type": "present",
+          "pattern": "1 -\\s+2 :.*selecting minimum closest to midpoint"
+        },
+        {
+          "label": "Ir TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Ir\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.458771,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No border inside a core",
+          "type": "absent",
+          "pattern": "Borders inside the core"
+        }
+      ]
+    },
+    {
       "name": "HI-LANL2DZ-TFVCALL",
       "description": "HI, B3LYP/LANL2DZ from Gaussian 16, 46-electron ECP on I (only 5s and 5p stay, no density maximum at I): with the I core density TFVCALL finds the border in the bond (I about +0.2, TFVC +6.4), and the charges count the core electrons where they lie.",
       "tags": [
