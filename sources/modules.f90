@@ -594,6 +594,30 @@
 !! ***** !!
 
 !! ----------------------------------------------------------------------
+!! module: ecp_core_mod
+!! The core densities of the atoms with an ECP, loaded once by
+!! rho_core_setup (ecp_core.f). ncore_atoms = 0 until then, and without
+!! ECPs.
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE ecp_core_mod
+   IMPLICIT NONE
+!! Core densities of the ECP atoms (rho_core_setup), added to the valence
+!! density by core_at_point: ln(rho_core) at core_npt points uniform in
+!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
+!! ncore_atoms -> number of ECP atoms
+!! core_atom   -> (ncore_atoms) their atom numbers
+!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
+!!                tail decay rate
+!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
+   INTEGER, PARAMETER :: core_npt=300
+   INTEGER :: ncore_atoms=0
+   INTEGER, ALLOCATABLE :: core_atom(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
+   END MODULE ecp_core_mod
+
+!! ----------------------------------------------------------------------
 !! module: qtaim_mod
 !! The electron density written as a sum of squares,
 !! rho(r) = sum_k rho_occ(k) phi_k(r)^2 with phi_k = sum_mu rho_vec(mu,k)
@@ -611,19 +635,6 @@
 !!              gradient evaluations (one basis function at a time)
    INTEGER :: nrho_vec=0
    DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:), rho_vt(:,:)
-!! Core densities of the ECP atoms (rho_core_setup), added to the valence
-!! density by rho_at_point: ln(rho_core) at core_npt points uniform in
-!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
-!! ncore_atoms -> number of ECP atoms
-!! core_atom   -> (ncore_atoms) their atom numbers
-!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
-!!                tail decay rate
-!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
-   INTEGER, PARAMETER :: core_npt=300
-   INTEGER :: ncore_atoms=0
-   INTEGER, ALLOCATABLE :: core_atom(:)
-   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
-   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
 !! Critical points of the density (cp_search)
 !! ncp       -> number found
 !! cp_xyz    -> (3,ncp) positions (bohr)

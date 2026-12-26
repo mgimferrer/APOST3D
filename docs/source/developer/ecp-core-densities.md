@@ -18,7 +18,7 @@ rate of the tail. The file is generated, never edited by hand.
 `ecp_core_table` returns the table of one pair, `ecp_core_sizes` the core
 sizes of an element (for the stop message when a pair is missing).
 
-`rho_core_setup` (`qtaim.f`) reads the core size of every atom from the
+`rho_core_setup` (`ecp_core.f`) reads the core size of every atom from the
 `.fchk` file (atomic number minus nuclear charge) and splines its table.
 `core_at_point` then gives the density, gradient and Hessian of the
 cores, which `rho_at_point` adds to the valence part: a natural cubic
