@@ -124,6 +124,7 @@
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
+  Grid preset                             : DEFAULT, with changes
   Radial points                           : 75
   Angular points                          : 146
   Radial quadrature                       : M4 (Treutler-Ahlrichs)

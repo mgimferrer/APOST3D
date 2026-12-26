@@ -124,7 +124,7 @@
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Grid preset                             : DEFAULT
+  Grid preset                             : DEFAULT, with changes
   Radial points                           : 80
   Angular points                          : 170
   r0 (bohr)                               : 0.500

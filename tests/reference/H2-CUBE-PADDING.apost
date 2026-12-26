@@ -94,7 +94,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 4
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -132,16 +132,19 @@
      2.00000
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.34 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 11680
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 50364
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -153,10 +156,10 @@
   Atom pair   1 -   2 : 2 max / 1 min extrema; using central minimum as dividing point
   Atom pair   1 -   2 : subdivision 21, ratio  1.00000
 
-  Sum of atomic overlaps, largest error   : 4.06E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.59E-10 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.01 s
-  TIMING WALL :: Atomic definition                                 0.00 s
+  TIMING CPU  :: Atomic definition                                 0.06 s
+  TIMING WALL :: Atomic definition                                 0.01 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -170,10 +173,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     1.000002    1.000000
-    2  H     1.000002    1.000000
+    1  H     1.000000    1.000000
+    2  H     1.000000    1.000000
   -------------------------------
-  Total      2.000004    2.000000
+  Total      2.000000    2.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -181,10 +184,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H    -0.000002    0.000000
-    2  H    -0.000002    0.000000
+    1  H     0.000000    0.000000
+    2  H     0.000000    0.000000
   -------------------------------
-  Total     -0.000004    0.000000
+  Total      0.000000    0.000000
 
   --------------------
     SPIN POPULATIONS
@@ -204,8 +207,8 @@
   -------------------------------
                  1  H        2  H
   -------------------------------
-    1  H     0.500002    1.000004
-    2  H     1.000004    0.500002
+    1  H     0.500000    1.000000
+    2  H     1.000000    0.500000
   -------------------------------
 
   ------------------
@@ -226,8 +229,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     1.000004
-    2  H     1.000004
+    1  H     1.000000
+    2  H     1.000000
   -------------------
 
   -----------------
@@ -236,11 +239,11 @@
 
   Atom           TFVC
   -------------------
-    1  H    -0.000004
-    2  H    -0.000004
+    1  H     0.000000
+    2  H     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -252,11 +255,11 @@
   EFO occupation cutoff                   :        0.00100
 
   Fragment 1
-  Net occupation                          :        0.91403
+  Net occupation                          :        0.91396
   Net       0.9140
   Gross occupation                        :        1.00000
   Gross     1.0000
-  Fit (%)    82.21
+  Fit (%)    82.20
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
@@ -265,16 +268,16 @@
 
     EFO   Net occ.   Norm in cube   File
   ----------------------------------------------------------------
-      1     0.9140         3.3551   H2-CUBE-PADDING_tfvc_H1_1.cube
+      1     0.9140         3.3554   H2-CUBE-PADDING_tfvc_H1_1.cube
   ----------------------------------------------------------------
   WARNING: 1 cube file(s) with a norm above 1.1; in # CUBE, lower SPACING (grid too coarse)
 
   Fragment 2
-  Net occupation                          :        0.91403
+  Net occupation                          :        0.91396
   Net       0.9140
   Gross occupation                        :        1.00000
   Gross     1.0000
-  Fit (%)    82.21
+  Fit (%)    82.20
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
@@ -283,12 +286,12 @@
 
     EFO   Net occ.   Norm in cube   File
   ----------------------------------------------------------------
-      1     0.9140         3.3551   H2-CUBE-PADDING_tfvc_H2_1.cube
+      1     0.9140         3.3554   H2-CUBE-PADDING_tfvc_H2_1.cube
   ----------------------------------------------------------------
   WARNING: 1 cube file(s) with a norm above 1.1; in # CUBE, lower SPACING (grid too coarse)
 
-  TIMING CPU  :: EFFAO computation                                 0.09 s
-  TIMING WALL :: EFFAO computation                                 0.04 s
+  TIMING CPU  :: EFFAO computation                                 0.18 s
+  TIMING WALL :: EFFAO computation                                 0.05 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

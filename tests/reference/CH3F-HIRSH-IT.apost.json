@@ -21,7 +21,7 @@
     }
   },
   "input": {
-    "text": "# METHOD\nHIRSH-IT\nEOS\nDOFRAGS\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n",
+    "text": "# METHOD\nHIRSH-IT\nEOS\nDOFRAGS\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n# GRID\nQUADRATURE LEGACY\n#\n",
     "atomic_definition": {
       "keyword": "HIRSH-IT",
       "name": "Iterative Hirshfeld",

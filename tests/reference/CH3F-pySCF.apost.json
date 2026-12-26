@@ -21,7 +21,7 @@
     }
   },
   "input": {
-    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n",
+    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n# GRID\nQUADRATURE LEGACY\n#\n",
     "atomic_definition": {
       "keyword": "TFVC",
       "name": "Topological fuzzy Voronoi cells",

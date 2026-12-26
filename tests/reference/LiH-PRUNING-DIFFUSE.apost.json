@@ -75,7 +75,7 @@
   },
   "integration_grid": {
     "kind": "atom shells",
-    "preset": null,
+    "preset": "DEFAULT",
     "radial_points": 75,
     "angular_points": 590,
     "radial_quadrature": "M4",

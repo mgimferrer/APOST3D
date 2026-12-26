@@ -46,8 +46,8 @@
     "populations": {
       "scheme": "TFVC",
       "atoms": {
-        "electrons": [5.8925885032844114E+000, 1.0537523594347411E+000, 1.0537523594347404E+000],
-        "charges": [1.0741149671558858E-001, -5.3752359434741104E-002, -5.3752359434740438E-002]
+        "electrons": [5.8925111556694132E+000, 1.0537444277731469E+000, 1.0537444278762809E+000],
+        "charges": [1.0748884433058681E-001, -5.3744427773146919E-002, -5.3744427876280865E-002]
       },
       "mulliken": {
         "atoms": {
@@ -59,12 +59,12 @@
   },
   "integration_grid": {
     "kind": "atom shells",
-    "preset": null,
-    "radial_points": 40,
-    "angular_points": 146,
-    "radial_quadrature": "LEGACY",
-    "pruned": false,
-    "n_points": 17520
+    "preset": "DEFAULT",
+    "radial_points": 75,
+    "angular_points": 590,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 72342
   },
   "atomic_weights": {
     "profile": "tfvc",
@@ -127,8 +127,8 @@
     "job_name": "CH2-T-CAS66-NODM",
     "input_file": "CH2-T-CAS66-NODM.inp",
     "wavefunction_file": "CH2-T-CAS66-NODM.fchk",
-    "date": "2026-10-24T14:55:05+02:00",
-    "id": "2026-10-24T14:55:05+02:00/ba98",
+    "date": "2026-12-26T12:39:30+01:00",
+    "id": "2026-12-26T12:39:30+01:00/a153",
     "threads": 8,
     "status": "normal",
     "stop_message": null

@@ -137,10 +137,13 @@
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 11680
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 50364
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -151,10 +154,10 @@
 
   Atom pair   1 -   2 : subdivision 21, ratio  1.00000
 
-  Sum of atomic overlaps, largest error   : 4.06E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.59E-10 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.01 s
-  TIMING WALL :: Atomic definition                                 0.00 s
+  TIMING CPU  :: Atomic definition                                 0.06 s
+  TIMING WALL :: Atomic definition                                 0.01 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -168,10 +171,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.999983    1.000000
-    2  H     0.999983    1.000000
+    1  H     1.000000    1.000000
+    2  H     1.000000    1.000000
   -------------------------------
-  Total      1.999965    2.000000
+  Total      2.000000    2.000000
 
   ---------------------------------
     FRAGMENT ELECTRON POPULATIONS
@@ -179,10 +182,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          0.999983    1.000000
-    2          0.999983    1.000000
+    1          1.000000    1.000000
+    2          1.000000    1.000000
   ---------------------------------
-  Total        1.999965    2.000000
+  Total        2.000000    2.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -190,10 +193,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.000017    0.000000
-    2  H     0.000017    0.000000
+    1  H     0.000000    0.000000
+    2  H     0.000000    0.000000
   -------------------------------
-  Total      0.000035    0.000000
+  Total      0.000000    0.000000
 
   --------------------
     FRAGMENT CHARGES
@@ -201,10 +204,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          0.000017    0.000000
-    2          0.000017    0.000000
+    1          0.000000    0.000000
+    2          0.000000    0.000000
   ---------------------------------
-  Total        0.000035    0.000000
+  Total        0.000000    0.000000
 
   --------------------
     SPIN POPULATIONS
@@ -212,10 +215,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     0.999983    1.000000
-    2  H     0.999983    1.000000
+    1  H     1.000000    1.000000
+    2  H     1.000000    1.000000
   -------------------------------
-  Total      1.999965    2.000000
+  Total      2.000000    2.000000
 
   -----------------------------
     FRAGMENT SPIN POPULATIONS
@@ -223,10 +226,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          0.999983    1.000000
-    2          0.999983    1.000000
+    1          1.000000    1.000000
+    2          1.000000    1.000000
   ---------------------------------
-  Total        1.999965    2.000000
+  Total        2.000000    2.000000
 
   -----------------------------
     OVERLAP POPULATION MATRIX
@@ -235,8 +238,8 @@
   -------------------------------
                  1  H        2  H
   -------------------------------
-    1  H     0.953967    0.046015
-    2  H     0.046015    0.953967
+    1  H     0.954017    0.045983
+    2  H     0.045983    0.954017
   -------------------------------
 
   --------------------------------
@@ -246,10 +249,10 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          0.953967    0.046015
-    2          0.046015    0.953967
+    1          0.954017    0.045983
+    2          0.045983    0.954017
   ---------------------------------
-  Total (all elements)                    :       1.999965
+  Total (all elements)                    :       2.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -258,8 +261,8 @@
   -------------------------------
                  1  H        2  H
   -------------------------------
-    1  H     0.733977    0.531977
-    2  H     0.531977    0.733977
+    1  H     0.733994    0.532012
+    2  H     0.532012    0.733994
   -------------------------------
 
   ------------------
@@ -268,8 +271,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     1.265988
-    2  H     1.265988
+    1  H     1.266006
+    2  H     1.266006
   -------------------
 
   ---------------------------
@@ -278,10 +281,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          1.265988
-    2          1.265988
+    1          1.266006
+    2          1.266006
   ---------------------
-  Total        2.531977
+  Total        2.532012
 
   --------------------------
     VALENCES USED IN BONDS
@@ -291,8 +294,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.531977
-    2  H     0.531977
+    1  H     0.532012
+    2  H     0.532012
   -------------------
 
   -----------------------------------
@@ -301,10 +304,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          0.531977
-    2          0.531977
+    1          0.532012
+    2          0.532012
   ---------------------
-  Total        1.063953
+  Total        1.064024
 
   -----------------
     FREE VALENCES
@@ -312,8 +315,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     0.734012
-    2  H     0.734012
+    1  H     0.733994
+    2  H     0.733994
   -------------------
 
   --------------------------
@@ -322,10 +325,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          0.734012
-    2          0.734012
+    1          0.733994
+    2          0.733994
   ---------------------
-  Total        1.468023
+  Total        1.467988
 
   ------------------------
     FRAGMENT BOND ORDERS
@@ -334,12 +337,12 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          0.733977    0.531977
-    2          0.531977    0.733977
+    1          0.733994    0.532012
+    2          0.532012    0.733994
   ---------------------------------
-  Total (diagonal and one triangle)       :       1.999931
+  Total (diagonal and one triangle)       :       2.000000
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -355,20 +358,20 @@
   -----------------
 
   Fragment 1
-  Net occupation                          :        0.95409
+  Net occupation                          :        0.95402
   Net       0.8197   0.1344
-  Gross occupation                        :        0.99998
-  Gross     0.8414   0.1585
-  Fit (%)    80.78    53.97
+  Gross occupation                        :        1.00000
+  Gross     0.8414   0.1586
+  Fit (%)    80.80    54.01
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
   Fragment 2
-  Net occupation                          :        0.95409
+  Net occupation                          :        0.95402
   Net       0.8197   0.1344
-  Gross occupation                        :        0.99998
-  Gross     0.8414   0.1585
-  Fit (%)    80.78    53.97
+  Gross occupation                        :        1.00000
+  Gross     0.8414   0.1586
+  Fit (%)    80.80    54.01
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
@@ -425,9 +428,9 @@
   EFO file (.fchk)                        : H2-T-EOS-EOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : H2-T-EOS-EOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.01 s
-  TIMING WALL :: EFFAO computation                                 0.00 s
-  TIMING CPU  :: EOS analysis                                      0.00 s
+  TIMING CPU  :: EFFAO computation                                 0.09 s
+  TIMING WALL :: EFFAO computation                                 0.01 s
+  TIMING CPU  :: EOS analysis                                      0.03 s
   TIMING WALL :: EOS analysis                                      0.00 s
 
   ...Normal Termination of APOST-3D...

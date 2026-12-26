@@ -137,16 +137,19 @@
      2.00000
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
   ----------------------------------------
 
-  Radial points                           : 40
-  Angular points                          : 146
-  r0 (bohr)                               : 0.500
-  Grid points                             : 11680
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 50364
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -158,10 +161,10 @@
   Atom pair   1 -   2 : 2 max / 1 min extrema; using central minimum as dividing point
   Atom pair   1 -   2 : subdivision 21, ratio  1.00000
 
-  Sum of atomic overlaps, largest error   : 4.06E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.59E-10 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.01 s
-  TIMING WALL :: Atomic definition                                 0.00 s
+  TIMING CPU  :: Atomic definition                                 0.06 s
+  TIMING WALL :: Atomic definition                                 0.01 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -175,10 +178,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H     1.000002    1.000000
-    2  H     1.000002    1.000000
+    1  H     1.000000    1.000000
+    2  H     1.000000    1.000000
   -------------------------------
-  Total      2.000004    2.000000
+  Total      2.000000    2.000000
 
   ---------------------------------
     FRAGMENT ELECTRON POPULATIONS
@@ -186,10 +189,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          1.000002    1.000000
-    2          1.000002    1.000000
+    1          1.000000    1.000000
+    2          1.000000    1.000000
   ---------------------------------
-  Total        2.000004    2.000000
+  Total        2.000000    2.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -197,10 +200,10 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  H    -0.000002    0.000000
-    2  H    -0.000002    0.000000
+    1  H     0.000000    0.000000
+    2  H     0.000000    0.000000
   -------------------------------
-  Total     -0.000004    0.000000
+  Total      0.000000    0.000000
 
   --------------------
     FRAGMENT CHARGES
@@ -208,10 +211,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1         -0.000002    0.000000
-    2         -0.000002    0.000000
+    1          0.000000    0.000000
+    2          0.000000    0.000000
   ---------------------------------
-  Total       -0.000004    0.000000
+  Total        0.000000    0.000000
 
   --------------------
     SPIN POPULATIONS
@@ -242,8 +245,8 @@
   -------------------------------
                  1  H        2  H
   -------------------------------
-    1  H     0.500002    1.000004
-    2  H     1.000004    0.500002
+    1  H     0.500000    1.000000
+    2  H     1.000000    0.500000
   -------------------------------
 
   ------------------
@@ -275,8 +278,8 @@
 
   Atom           TFVC
   -------------------
-    1  H     1.000004
-    2  H     1.000004
+    1  H     1.000000
+    2  H     1.000000
   -------------------
 
   -----------------------------------
@@ -285,10 +288,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          1.000004
-    2          1.000004
+    1          1.000000
+    2          1.000000
   ---------------------
-  Total        2.000008
+  Total        2.000000
 
   -----------------
     FREE VALENCES
@@ -296,8 +299,8 @@
 
   Atom           TFVC
   -------------------
-    1  H    -0.000004
-    2  H    -0.000004
+    1  H     0.000000
+    2  H     0.000000
   -------------------
 
   --------------------------
@@ -306,10 +309,10 @@
 
   Frag.            TFVC
   ---------------------
-    1         -0.000004
-    2         -0.000004
+    1          0.000000
+    2          0.000000
   ---------------------
-  Total       -0.000008
+  Total        0.000000
 
   ------------------------
     FRAGMENT BOND ORDERS
@@ -318,12 +321,12 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          0.500002    1.000004
-    2          1.000004    0.500002
+    1          0.500000    1.000000
+    2          1.000000    0.500000
   ---------------------------------
-  Total (diagonal and one triangle)       :       2.000008
+  Total (diagonal and one triangle)       :       2.000000
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ---------------------------------------------------
@@ -355,24 +358,24 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    3.01351     0.50000   1.99999
+     1    3.01349     0.50000   2.00000
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    3.01351     0.50000   1.99999
+     1    3.01349     0.50000   2.00000
   -------------------------------------
 
-  Lowest FOLI value (fragment 1)          :        1.99999
+  Lowest FOLI value (fragment 1)          :        2.00000
   Next FOLI value                         : none
   Branching asked at this iteration, but there is no other candidate: not applied
 
   Selected orbitals
   Orb.  Frag.      FOLI
   ---------------------
-     1      1   1.99999
-     1      2   1.99999
+     1      1   2.00000
+     1      2   2.00000
   ---------------------
   OSLOs selected                          : 2
   Delta-FOLI                              : none (no other candidate)
@@ -387,7 +390,7 @@
 
   Close alternatives: not checked, no orbital left after this selection
 
-  Sum of the FOLI values                  :        1.99999
+  Sum of the FOLI values                  :        2.00000
 
   ------------------
     BETA ELECTRONS
@@ -402,23 +405,23 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    3.01351     0.50000   1.99999
+     1    3.01349     0.50000   2.00000
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    3.01351     0.50000   1.99999
+     1    3.01349     0.50000   2.00000
   -------------------------------------
 
-  Lowest FOLI value (fragment 1)          :        1.99999
+  Lowest FOLI value (fragment 1)          :        2.00000
   Next FOLI value                         : none
 
   Selected orbitals
   Orb.  Frag.      FOLI
   ---------------------
-     1      1   1.99999
-     1      2   1.99999
+     1      1   2.00000
+     1      2   2.00000
   ---------------------
   OSLOs selected                          : 2
   Delta-FOLI                              : none (no other candidate)
@@ -433,7 +436,7 @@
 
   Close alternatives: not checked, no orbital left after this selection
 
-  Sum of the FOLI values                  :        1.99999
+  Sum of the FOLI values                  :        2.00000
   Branching at iteration 2: not reached, not applied
 
   ------------------------
@@ -443,7 +446,7 @@
   Before orthogonalization
   OSLO              1
   Iteration         1
-  FOLI        1.99999
+  FOLI        2.00000
   -------------------
   Frag.   1   0.50000
   Frag.   2   0.50000
@@ -463,7 +466,7 @@
   Before orthogonalization
   OSLO              1
   Iteration         1
-  FOLI        1.99999
+  FOLI        2.00000
   -------------------
   Frag.   1   0.50000
   Frag.   2   0.50000
@@ -488,7 +491,7 @@
   Total             0.00
   Fractional values: orbitals shared between fragments (see the iterations)
 
-  TIMING CPU  :: OSLO analysis                                     0.02 s
-  TIMING WALL :: OSLO analysis                                     0.00 s
+  TIMING CPU  :: OSLO analysis                                     0.04 s
+  TIMING WALL :: OSLO analysis                                     0.01 s
 
   ...Normal Termination of APOST-3D...
