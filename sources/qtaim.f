@@ -2253,7 +2253,7 @@
       call cpu_time(tc0)
       call get_wall_time(tw0)
       call rho_factor_setup()
-      call rho_core_setup()
+      call rho_core_setup(.true.)
       call cp_search()
       call cp_check()
       call beta_setup()

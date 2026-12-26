@@ -117,7 +117,7 @@
   Atomic definition                       : TFVCALL (TFVC with the ECP core densities)
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -139,5 +139,5 @@
   ECP on I (atom 2): 45 core electrons
   No core density for I with a 45-electron core (I: 28, 36, 46)
   APOST-3D has core densities for every ECP of the Basis Set Exchange.
-  QTAIM and TFVCALL need the core density of every ECP atom. TFVC does not use them.
+  QTAIM and TFVCALL need the core density of every ECP atom. TFVC does not need them.
 STOP No core density for an ECP atom

@@ -160,6 +160,8 @@
 !! extremum chosen in them (khi_extremum). TFVCALL adds the core          !!
 !! densities of the ECP atoms (core_density_list), so every atom has its  !!
 !! maximum and khi_extremum takes the rule for all-electron atoms.        !!
+!! Without it, core_border_check stops the run when a border lies inside  !!
+!! the core of an ECP atom.                                               !!
 !! arguments: none (nat/coord/achi/atr/dist via COMMON)                   !!
 !! author: Mayer, PSalse, MGimf                                           !!
 !! ********************************************************************** !!
@@ -178,6 +180,7 @@
 !! ndiv: intervals of the first scan, nsubdiv: of the second !!
       parameter(ndiv=50,nsubdiv=40)
       allocatable rho(:,:),pts(:,:),ipair(:,:),kc(:),maxflg(:)
+      allocatable border(:),rhob(:)
       character*200, allocatable :: cnote(:)
 
       inewbec=iopt(31)
@@ -288,6 +291,10 @@
       call density_list(npts,npts,pts,rho)
       if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
 
+!! border and density there, for core_border_check !!
+      allocate(border(npair),rhob(npair))
+      rhob=-1.0d0
+
       do 200 ip=1,npair
         iatom=ipair(1,ip)
         jatom=ipair(2,ip)
@@ -305,6 +312,14 @@
           achi(jatom,iatom)=1.0d0
           go to 200
         else
+          if(itfvcall.eq.0.and.(int(zn(iatom)).ne.iznuc(iatom).or.
+     +      int(zn(jatom)).ne.iznuc(jatom))) then
+            write(*,'(2x,a,i0,a,i0,a)') 'Atom pair ',iatom,' - ',jatom,
+     +        ', with an ECP: the density of the orbitals has no border'
+            write(*,'(2x,a)') 'Use TFVCALL in # METHOD: TFVC with '//
+     +        'the core density of the ECPs added.'
+            call apost_stop('No extremum of density found. Use TFVCALL')
+          end if
           call apost_stop('No extremum of density found')
         end if
 
@@ -313,6 +328,8 @@
         rj=1.d0-ri
         achi(iatom,jatom)=ri/rj
         achi(jatom,iatom)=rj/ri
+        border(ip)=ri
+        rhob(ip)=rho(kc1,ip)
 
         if(len_trim(cnote(ip)).gt.0) write(*,'(2x,a,i3,a,i3,a,a)')
      +    'Atom pair ',iatom,' - ',jatom,' : ',trim(adjustl(cnote(ip)))
@@ -321,7 +338,9 @@
         if(ri.ge.0.90d0.or.ri.le.0.10) write(*,'(2x,a)')
      +    'WARNING: large polarization for this atom pair, please check'
   200 continue
-      deallocate(rho,pts,ipair,kc,maxflg,cnote)
+      if(itfvcall.eq.0) call core_border_check(npair,ipair,border,
+     +  maxflg,rhob)
+      deallocate(rho,pts,ipair,kc,maxflg,cnote,border,rhob)
 
       if(iradmat.eq.1) then
         open(unit=45,file='radmat.inp')

@@ -7262,6 +7262,70 @@
       ]
     },
     {
+      "name": "IrH3-TFVC-STOP",
+      "description": "IrH3 as in IrH3-TFVC with the bonds shortened to 1.40 A: the extremum closest to the midpoint is the maximum of the outer shell of Ir. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP TFVC border inside the core of an ECP atom\\. Use TFVCALL"
+        },
+        {
+          "label": "Pair and kind of border",
+          "type": "present",
+          "pattern": "Pair Ir1 - H2: border at .* a density maximum"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVC",
+      "description": "The HI-LANL2DZ-TFVCALL file with TFVC: with the 46-electron ECP the density of the orbitals has no maximum on I and the border falls next to its nucleus. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP TFVC border inside the core of an ECP atom\\. Use TFVCALL"
+        },
+        {
+          "label": "Pair and kind of border",
+          "type": "present",
+          "pattern": "Pair H1 - I2: border at .* a density minimum"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
       "name": "HI-LANL2DZ-TFVCALL",
       "description": "HI, B3LYP/LANL2DZ from Gaussian 16, 46-electron ECP on I (only 5s and 5p stay, no density maximum at I): with the I core density TFVCALL finds the border in the bond (I about +0.2, TFVC +6.4), and the charges count the core electrons where they lie.",
       "tags": [

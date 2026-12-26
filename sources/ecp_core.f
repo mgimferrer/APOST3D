@@ -3,7 +3,8 @@
 !! spherical density on each atom (tables of ecp_core_data.f). They shape  !!
 !! the density and never enter an electron count of the orbitals.          !!
 !!   rho_core_setup   -- finds the ECP atoms and their core-density tables !!
-!!                       (ecp_core_data.f), stops when one is missing      !!
+!!                       (ecp_core_data.f), stops when one is missing and  !!
+!!                       needed                                            !!
 !!   core_at_point    -- adds the core densities to a density, gradient    !!
 !!                       and Hessian (called by rho_at_point)              !!
 !!   core_radial      -- one core density and its radial derivatives       !!
@@ -12,6 +13,8 @@
 !!   core_electrons_moved -- core electrons in the cells of other atoms    !!
 !!                       (TFVCALL)                                         !!
 !!   core_moved_set   -- hands them to the charges (core_moved), prints    !!
+!!   core_border_check -- stops TFVC and BECKE-RHO when a border lies      !!
+!!                       inside the core of an ECP atom                    !!
 !!   spline_uniform   -- natural cubic spline on uniform points            !!
 !!   atom_nuclear_charges -- atomic numbers and nuclear charges of the     !!
 !!                       atoms (common /coord/)                            !!
@@ -24,17 +27,20 @@
 !! each (ecp_core_data.f), with the second derivatives of its natural
 !! spline, so that rho_at_point adds it to the valence density. The core
 !! densities shape the density only (basins, critical points) and never
-!! enter an electron count. Stops, after listing every atom concerned,
-!! when an element/core-size pair has no core density.
-!! arguments: none (atoms from basis_set and common /coord/, fills
-!!   ecp_core_mod)
+!! enter an electron count. With needed, stops, after listing every atom
+!! concerned, when an element/core-size pair has no core density. Without
+!! it those atoms are left out, with nothing printed.
+!! arguments:
+!!   needed (in) .true. if every ECP atom must have its core density
+!! (atoms from basis_set and common /coord/, fills ecp_core_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine rho_core_setup()
+      subroutine rho_core_setup(needed)
       use basis_set, only: natoms
       use elements_mod, only: element_symbol
       use ecp_core_mod
       implicit none
+      logical, intent(in) :: needed
       integer, allocatable :: iz(:),ncore(:)
       double precision, allocatable :: zeff(:)
       double precision :: x0,dx,kappa,y(core_npt)
@@ -62,6 +68,7 @@
       do i=1,natoms
         if(ncore(i).le.0) cycle
         call ecp_core_table(iz(i),ncore(i),found,x0,dx,kappa,y)
+        if(.not.found.and..not.needed) cycle
         if(.not.found) then
           call ecp_core_sizes(iz(i),n,sizes)
           sym=adjustl(element_symbol(iz(i)))
@@ -84,12 +91,13 @@
         call spline_uniform(core_npt,dx,core_y(1,k),core_y2(1,k))
       end do
       deallocate(iz,zeff,ncore)
+      ncore_atoms=k
 
       if(missing) then
         write(*,'(2x,a)') 'APOST-3D has core densities for every ECP '//
      +    'of the Basis Set Exchange.'
         write(*,'(2x,a)') 'QTAIM and TFVCALL need the core density of '//
-     +    'every ECP atom. TFVC does not use them.'
+     +    'every ECP atom. TFVC does not need them.'
         call apost_stop('No core density for an ECP atom')
       end if
 
@@ -289,7 +297,7 @@
       character(len=20) :: cval
       integer :: ia,k
 
-      call rho_core_setup()
+      call rho_core_setup(.true.)
       if(ncore_atoms.eq.0) then
         write(*,'(2x,a)') 'No atom has an ECP: TFVCALL gives the atoms '//
      +    'of TFVC'
@@ -422,6 +430,105 @@
       write(*,'(2x,a)') 'The charges count the ECP core electrons in '//
      +  'the '//cwhere//' where they lie'
       deallocate(iz,zeff)
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: core_border_check
+!! TFVC and BECKE-RHO find the border of two atoms from the density of the
+!! orbitals. When the ECP of an atom leaves few electrons around its
+!! nucleus, or the border falls on a density maximum of its outer shell,
+!! the border lies inside the atom and the charges are meaningless. The
+!! core densities of the two atoms tell: at a border between two atoms
+!! they are small (at most 0.04 of the density of the orbitals in the 154
+!! molecules with ECPs tested, 6e-4 when it is a maximum), at a wrong one
+!! they are more than 40 times larger (minimum) or more than 0.08 of it
+!! (maximum). Lists the wrong borders and stops, recommending TFVCALL.
+!! Prints nothing otherwise. An ECP atom without a core density in
+!! ecp_core_data.f is not checked.
+!! arguments:
+!!   npair  (in) number of atom pairs
+!!   ipair  (in) (2,npair) the two atoms of each pair
+!!   border (in) (npair) distance of the border from the first atom, as a
+!!               fraction of the distance between the two
+!!   maxflg (in) (npair) 1 if the border is a maximum of the density
+!!   rhob   (in) (npair) density of the orbitals at the border, negative
+!!               for a pair without a border from the density
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine core_border_check(npair,ipair,border,maxflg,rhob)
+      use basis_set, only: coord,natoms
+      use elements_mod, only: element_symbol
+      use ecp_core_mod
+      implicit none
+      integer, intent(in) :: npair,ipair(2,npair),maxflg(npair)
+      double precision, intent(in) :: border(npair),rhob(npair)
+!! largest core density at a border, relative to that of the orbitals !!
+      double precision, parameter :: rmin=1.0d0,rmax=1.0d-2
+      integer, allocatable :: iz(:),icore(:)
+      double precision, allocatable :: zeff(:)
+      double precision :: dij,frac,rcore,f,f1,f2
+      integer :: ip,k,m,ia,nbad
+      logical :: inner
+      character(len=12) :: clab(2)
+      character(len=8) :: ckind
+
+      call rho_core_setup(.false.)
+      if(ncore_atoms.eq.0) return
+      allocate(iz(natoms),zeff(natoms),icore(natoms))
+      call atom_nuclear_charges(natoms,iz,zeff)
+      icore=0
+      do k=1,ncore_atoms
+        icore(core_atom(k))=k
+      end do
+
+      nbad=0
+      do ip=1,npair
+        if(rhob(ip).lt.0.0d0) cycle
+        dij=sqrt(sum((coord(:,ipair(1,ip))-coord(:,ipair(2,ip)))**2))
+        rcore=0.0d0
+        do m=1,2
+          k=icore(ipair(m,ip))
+          if(k.eq.0) cycle
+          frac=border(ip)
+          if(m.eq.2) frac=1.0d0-border(ip)
+          call core_radial(k,frac*dij,f,f1,f2,inner)
+          rcore=rcore+f
+        end do
+        if(maxflg(ip).eq.0.and.rcore.le.rmin*rhob(ip)) cycle
+        if(maxflg(ip).eq.1.and.rcore.le.rmax*rhob(ip)) cycle
+        nbad=nbad+1
+        if(nbad.eq.1) then
+          write(*,'(a)') ''
+          write(*,'(2x,a)') 'Borders inside the core of an ECP atom:'
+        end if
+        do m=1,2
+          ia=ipair(m,ip)
+          write(clab(m),'(a,i0)')
+     +      trim(adjustl(element_symbol(iz(ia)))),ia
+        end do
+        ckind='minimum'
+        if(maxflg(ip).eq.1) ckind='maximum'
+        write(*,'(2x,5a,f7.4,2a)') 'Pair ',trim(clab(1)),' - ',
+     +    trim(clab(2)),': border at ',border(ip)*dij,
+     +    ' bohr from the first atom, a density ',trim(ckind)
+        write(*,'(4x,a,es9.2,a,es9.2)') 'Density of the orbitals ',
+     +    rhob(ip),', of the ECP cores ',rcore
+      end do
+      deallocate(iz,zeff,icore)
+!! the core densities take no part in anything else here !!
+      ncore_atoms=0
+
+      if(nbad.gt.0) then
+        write(*,'(2x,a)') 'The density of the orbitals alone does not '//
+     +    'separate these atoms.'
+        write(*,'(2x,a)') 'Use TFVCALL in # METHOD: TFVC with the core '//
+     +    'density of the ECPs added.'
+        call apost_stop('TFVC border inside the core of an ECP atom. '//
+     +    'Use TFVCALL')
+      end if
 
       end
 
