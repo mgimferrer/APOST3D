@@ -17,6 +17,7 @@
 !!   core_moved_set   -- hands them to the charges (core_moved), prints    !!
 !!   core_border_check -- stops TFVC and BECKE-RHO when a border lies      !!
 !!                       inside the core of an ECP atom                    !!
+!!   ghost_atoms_print -- counts and lists the atoms without a nucleus     !!
 !!   spline_uniform   -- natural cubic spline on uniform points            !!
 !!   atom_nuclear_charges -- atomic numbers and nuclear charges of the     !!
 !!                       atoms (common /coord/)                            !!
@@ -31,7 +32,8 @@
 !! densities shape the density only (basins, critical points) and never
 !! enter an electron count. With needed, stops, after listing every atom
 !! concerned, when an element/core-size pair has no core density. Without
-!! it those atoms are left out, with nothing printed. Gd, Tb and Dy have two
+!! it those atoms are left out, with nothing printed. Ghost atoms (nuclear
+!! charge 0) have no ECP: with needed they stop the run too. Gd, Tb and Dy have two
 !! cores of 54 electrons, told apart by core_has_4f: with needed, the output
 !! says which one an atom has.
 !! arguments:
@@ -50,16 +52,22 @@
       integer, allocatable :: iz(:),ncore(:)
       double precision, allocatable :: zeff(:)
       double precision :: x0,dx,kappa,y(core_npt)
-      integer :: i,k,n,sizes(6)
+      integer :: i,k,n,nghost,sizes(6)
       logical :: found,missing,f8
       character(len=40) :: list
       character(len=2) :: sym
 
       allocate(iz(natoms),zeff(natoms),ncore(natoms))
       call atom_nuclear_charges(natoms,iz,zeff)
+      if(needed) then
+        call ghost_atoms_print(' ',nghost)
+        if(nghost.gt.0) call apost_stop('Ghost atoms have no '//
+     +    'atomic domain')
+      end if
       ncore_atoms=0
       do i=1,natoms
         ncore(i)=iz(i)-nint(zeff(i))
+        if(nint(zeff(i)).eq.0) ncore(i)=0
         if(ncore(i).gt.0) ncore_atoms=ncore_atoms+1
       end do
 
@@ -432,8 +440,9 @@
       call core_moved_set(nat0,tcore,'atoms')
       if(ienpart.eq.1) write(*,'(2x,a)') 'The energies of ENPART are '//
      +  'those of the orbitals, without the core densities'
-      if(ipolar.eq.1) write(*,'(2x,a)') 'The dipoles of POLAR are '//
-     +  'those of the orbitals, without the core densities'
+      if(ipolar.eq.1) write(*,'(2x,a)') 'The dipoles and bond '//
+     +  'charges of POLAR are those of the orbitals, without the core '//
+     +  'densities'
       deallocate(tcore)
 
       end
@@ -589,6 +598,55 @@
         call apost_stop('TFVC border inside the core of an ECP atom. '//
      +    'Use TFVCALL')
       end if
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: ghost_atoms_print
+!! Counts the ghost atoms (basis functions without a nucleus: nuclear
+!! charge 0 in the .fchk) and names them. The density has no maximum
+!! there, so the definitions that look for borders in it (TFVC, TFVCALL,
+!! BECKE-RHO, QTAIM) cannot give them a domain. Prints nothing without
+!! ghost atoms.
+!! arguments:
+!!   cpre   (in)  what the message starts with, 'WARNING: ' or blank
+!!   nghost (out) number of ghost atoms
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine ghost_atoms_print(cpre,nghost)
+      use basis_set, only: natoms
+      use elements_mod, only: element_symbol
+      implicit none
+      character(len=*), intent(in) :: cpre
+      integer, intent(out) :: nghost
+      integer, allocatable :: iz(:)
+      double precision, allocatable :: zeff(:)
+      character(len=2) :: sym
+      character(len=9) :: cp
+      integer :: ia,lp
+
+      allocate(iz(natoms),zeff(natoms))
+      call atom_nuclear_charges(natoms,iz,zeff)
+      cp=cpre
+      lp=len_trim(cp)
+      if(lp.gt.0) lp=lp+1
+      nghost=0
+      do ia=1,natoms
+        if(nint(zeff(ia)).ne.0) cycle
+        nghost=nghost+1
+        sym='X'
+        if(iz(ia).gt.0) sym=adjustl(element_symbol(iz(ia)))
+        write(*,'(2x,a,a,a,i0,a)') cp(1:lp),'Ghost atom ',trim(sym),ia,
+     +    ' (nuclear charge 0)'
+      end do
+      if(nghost.gt.0) then
+        write(*,'(2x,a)') 'The density has no maximum at a ghost '//
+     +    'atom, so it has no border with the other atoms.'
+        write(*,'(2x,a)') 'Use a wavefunction without ghost atoms.'
+      end if
+      deallocate(iz,zeff)
 
       end
 

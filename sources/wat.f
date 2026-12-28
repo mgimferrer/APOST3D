@@ -207,6 +207,7 @@
       write(*,'(2x,a)') 'Using density along atom pairs to set atomic radii'
       if(iborder.eq.1) write(*,'(2x,a)')
      +  'BORDER LEGACY: borders on the points of the scan, as up to 5.0'
+      call ghost_atoms_print('WARNING:',nghost)
       write(*,'(a)') ''
 
 !! the pairs whose axis is scanned; the others get their ratio here !!
@@ -317,6 +318,8 @@
           achi(jatom,iatom)=1.0d0
           go to 200
         else
+          if(int(zn(iatom)).eq.0.or.int(zn(jatom)).eq.0)
+     +      call apost_stop('Ghost atoms have no atomic domain')
           if(itfvcall.eq.0.and.(int(zn(iatom)).ne.iznuc(iatom).or.
      +      int(zn(jatom)).ne.iznuc(jatom))) then
             write(*,'(2x,a,i0,a,i0,a)') 'Atom pair ',iatom,' - ',jatom,
