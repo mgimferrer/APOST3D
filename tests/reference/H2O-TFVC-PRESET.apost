@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -94,7 +95,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 6
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -117,8 +118,8 @@
   Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
   Grid preset (# GRID)                    : LARGE
 
-  TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING CPU  :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -140,14 +141,14 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   2 : subdivision 11, ratio  4.26943
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   3 : subdivision 11, ratio  4.26943
 
-  Sum of atomic overlaps, largest error   : 3.43E-06 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 3.45E-06 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.16 s
-  TIMING WALL :: Atomic definition                                 0.03 s
+  TIMING CPU  :: Atomic definition                                 0.26 s
+  TIMING WALL :: Atomic definition                                 0.04 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -161,9 +162,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.176200    8.298144
-    2  H     0.411900    0.850928
-    3  H     0.411900    0.850928
+    1  O     9.177265    8.298144
+    2  H     0.411368    0.850928
+    3  H     0.411368    0.850928
   -------------------------------
   Total     10.000000   10.000000
 
@@ -173,9 +174,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.176200   -0.298144
-    2  H     0.588100    0.149072
-    3  H     0.588100    0.149072
+    1  O    -1.177265   -0.298144
+    2  H     0.588632    0.149072
+    3  H     0.588632    0.149072
   -------------------------------
   Total      0.000000    0.000000
 
@@ -186,9 +187,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510536    0.665664    0.665664
-    2  H     0.665664    0.075020    0.008095
-    3  H     0.665664    0.008095    0.075020
+    1  O     8.512280    0.664985    0.664985
+    2  H     0.664985    0.074840    0.008071
+    3  H     0.664985    0.008071    0.074840
   -------------------------------------------
 
   ------------------
@@ -197,9 +198,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331328
-    2  H     0.673759
-    3  H     0.673759
+    1  O     1.329970
+    2  H     0.673056
+    3  H     0.673056
   -------------------
 
   --------------------------
@@ -210,9 +211,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331328
-    2  H     0.673759
-    3  H     0.673759
+    1  O     1.329970
+    2  H     0.673056
+    3  H     0.673056
   -------------------
 
   -----------------

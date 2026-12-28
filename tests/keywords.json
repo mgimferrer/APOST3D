@@ -4,6 +4,8 @@
 
     {"id": "TFVC",            "key": "TFVC",              "section": "# METHOD",   "category": "partitioning",
      "description": "Topological Fuzzy Voronoi Cells real-space atomic partitioning",                          "priority": "high"},
+    {"id": "TFVCALL",         "key": "TFVCALL",           "section": "# METHOD",   "category": "partitioning",
+     "description": "TFVC with the ECP core densities in the search of the borders",                          "priority": "high"},
     {"id": "BECKE-RHO",       "key": "BECKE-RHO",         "section": "# METHOD",   "category": "partitioning",
      "description": "Becke fuzzy-cell partitioning with rho correction",                                       "priority": "high"},
     {"id": "BECKE",           "key": "BECKE",             "section": "# METHOD",   "category": "partitioning",
@@ -213,6 +215,8 @@
      "description": "Radial quadrature of the one-electron grid: LEGACY (default), M4 (presets), LEGENDRE or DE",       "priority": "medium"},
     {"id": "GRID/PRUNING",    "key": "PRUNING",           "section": "# GRID",     "category": "grid",
      "description": "Fewer angular points near the nucleus and far from it: ON or OFF (needs QUADRATURE)",   "priority": "medium"},
+    {"id": "GRID/BORDER",     "key": "BORDER",            "section": "# GRID",     "category": "grid",
+     "description": "LEGACY: borders of TFVC and TFVCALL on the points of the density scan, as up to 5.0",   "priority": "medium"},
     {"id": "GRID/RADIAL_2E",  "key": "RADIAL_2E",         "section": "# GRID",     "category": "grid",
      "description": "Two-electron grid (ENPART, DFT-DM1): radial points (default 150)",                      "priority": "medium"},
     {"id": "GRID/ANGULAR_2E", "key": "ANGULAR_2E",        "section": "# GRID",     "category": "grid",

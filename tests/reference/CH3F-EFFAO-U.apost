@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -131,8 +132,8 @@
      2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
      2.00000
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.08 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -153,13 +154,13 @@
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 24, ratio  0.52207
+  Atom pair   1 -   2 : subdivision 24, ratio  0.52220
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 19, ratio  1.76243
+  Atom pair   1 -   3 : subdivision 19, ratio  1.76178
   Atom pair   1 -   4 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   4 : subdivision 19, ratio  1.76243
+  Atom pair   1 -   4 : subdivision 19, ratio  1.76176
   Atom pair   1 -   5 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   5 : subdivision 19, ratio  1.76243
+  Atom pair   1 -   5 : subdivision 19, ratio  1.76197
 
   Sum of atomic overlaps, largest error   : 1.19E-03 (from the analytic overlap S)
 
@@ -178,13 +179,13 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     5.126592    5.845837
-    2  F     9.722824    9.259127
-    3  H     1.050604    0.965021
-    4  H     1.050642    0.965037
-    5  H     1.050701    0.964978
+    1  C     5.126158    5.845837
+    2  F     9.722638    9.259127
+    3  H     1.050830    0.965021
+    4  H     1.050876    0.965037
+    5  H     1.050858    0.964978
   -------------------------------
-  Total     18.001362   18.000000
+  Total     18.001360   18.000000
 
   ---------------------------------
     FRAGMENT ELECTRON POPULATIONS
@@ -192,10 +193,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1          9.722824    9.259127
-    2          8.278538    8.740873
+    1          9.722638    9.259127
+    2          8.278722    8.740873
   ---------------------------------
-  Total       18.001362   18.000000
+  Total       18.001360   18.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
@@ -203,13 +204,13 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     0.873408    0.154163
-    2  F    -0.722824   -0.259127
-    3  H    -0.050604    0.034979
-    4  H    -0.050642    0.034963
-    5  H    -0.050701    0.035022
+    1  C     0.873842    0.154163
+    2  F    -0.722638   -0.259127
+    3  H    -0.050830    0.034979
+    4  H    -0.050876    0.034963
+    5  H    -0.050858    0.035022
   -------------------------------
-  Total     -0.001362    0.000000
+  Total     -0.001360    0.000000
 
   --------------------
     FRAGMENT CHARGES
@@ -217,10 +218,10 @@
 
   Frag.            TFVC    Mulliken
   ---------------------------------
-    1         -0.722824   -0.259127
-    2          0.721462    0.259127
+    1         -0.722638   -0.259127
+    2          0.721278    0.259127
   ---------------------------------
-  Total       -0.001362    0.000000
+  Total       -0.001360    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -229,11 +230,11 @@
   -------------------------------------------------------------------
                  1  C        2  F        3  H        4  H        5  H
   -------------------------------------------------------------------
-    1  C     3.346665    0.813574    0.915458    0.915615    0.916251
-    2  F     0.813574    9.143646    0.115092    0.115114    0.115258
-    3  H     0.915458    0.115092    0.486215    0.049132    0.049102
-    4  H     0.915615    0.115114    0.049132    0.486236    0.049102
-    5  H     0.916251    0.115258    0.049102    0.049102    0.486263
+    1  C     3.346218    0.813573    0.915471    0.915629    0.916251
+    2  F     0.813573    9.143451    0.115101    0.115124    0.115257
+    3  H     0.915471    0.115101    0.486400    0.049166    0.049130
+    4  H     0.915629    0.115124    0.049166    0.486427    0.049131
+    5  H     0.916251    0.115257    0.049130    0.049131    0.486391
   -------------------------------------------------------------------
 
   ------------------
@@ -242,11 +243,11 @@
 
   Atom           TFVC
   -------------------
-    1  C     3.559853
-    2  F     1.158355
-    3  H     1.128776
-    4  H     1.128812
-    5  H     1.128876
+    1  C     3.559880
+    2  F     1.158374
+    3  H     1.128860
+    4  H     1.128898
+    5  H     1.128933
   -------------------
 
   ---------------------------
@@ -255,10 +256,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          1.158355
-    2          6.946316
+    1          1.158374
+    2          6.946572
   ---------------------
-  Total        8.104671
+  Total        8.104946
 
   --------------------------
     VALENCES USED IN BONDS
@@ -268,11 +269,11 @@
 
   Atom           TFVC
   -------------------
-    1  C     3.560897
-    2  F     1.159039
-    3  H     1.128784
-    4  H     1.128963
-    5  H     1.129713
+    1  C     3.560924
+    2  F     1.159056
+    3  H     1.128868
+    4  H     1.129049
+    5  H     1.129770
   -------------------
 
   -----------------------------------
@@ -281,10 +282,10 @@
 
   Frag.            TFVC
   ---------------------
-    1          1.159039
-    2          6.948357
+    1          1.159056
+    2          6.948612
   ---------------------
-  Total        8.107396
+  Total        8.107668
 
   -----------------
     FREE VALENCES
@@ -292,11 +293,11 @@
 
   Atom           TFVC
   -------------------
-    1  C    -0.001045
-    2  F    -0.000684
+    1  C    -0.001044
+    2  F    -0.000682
     3  H    -0.000008
     4  H    -0.000151
-    5  H    -0.000838
+    5  H    -0.000837
   -------------------
 
   --------------------------
@@ -305,10 +306,10 @@
 
   Frag.            TFVC
   ---------------------
-    1         -0.000684
-    2         -0.002041
+    1         -0.000682
+    2         -0.002040
   ---------------------
-  Total       -0.002725
+  Total       -0.002722
 
   ------------------------
     FRAGMENT BOND ORDERS
@@ -317,10 +318,10 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          9.143646    1.159039
-    2          1.159039    7.700039
+    1          9.143451    1.159056
+    2          1.159056    7.700214
   ---------------------------------
-  Total (diagonal and one triangle)       :      18.002724
+  Total (diagonal and one triangle)       :      18.002721
 
   TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
@@ -339,20 +340,20 @@
   ------------------
 
   Fragment 1
-  Net occupation                          :        9.59123
-  Net       2.0000   1.9961   1.9470   1.9469   1.5660   0.0543   0.0540   0.0267
+  Net occupation                          :        9.59104
+  Net       2.0000   1.9961   1.9470   1.9469   1.5659   0.0543   0.0540   0.0267
             0.0002
-  Gross occupation                        :        9.72282
-  Gross     2.0000   1.9971   1.9556   1.9556   1.6235   0.0762   0.0763   0.0378
+  Gross occupation                        :        9.72264
+  Gross     2.0000   1.9971   1.9556   1.9556   1.6234   0.0762   0.0762   0.0378
             0.0008
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
   Fragment 2
-  Net occupation                          :        8.14810
-  Net       1.9986   1.9523   1.9032   1.9019   0.3193   0.0356   0.0355   0.0016
-  Gross occupation                        :        8.27853
-  Gross     1.9992   1.9624   1.9245   1.9238   0.3767   0.0445   0.0444   0.0030
+  Net occupation                          :        8.14828
+  Net       1.9986   1.9523   1.9032   1.9019   0.3194   0.0356   0.0355   0.0016
+  Gross occupation                        :        8.27871
+  Gross     1.9992   1.9624   1.9245   1.9239   0.3768   0.0445   0.0444   0.0030
   Left out by the cutoff (net)            :        0.00001
   Left out by the cutoff (gross)          :        0.00001
 
@@ -374,8 +375,8 @@
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
-  TIMING CPU  :: EFFAO computation                                 0.09 s
-  TIMING WALL :: EFFAO computation                                 0.01 s
+  TIMING CPU  :: EFFAO computation                                 0.13 s
+  TIMING WALL :: EFFAO computation                                 0.02 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

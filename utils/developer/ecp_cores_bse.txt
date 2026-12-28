@@ -145,15 +145,18 @@
  64 Gd   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
  64 Gd   46    1  Grimme vDZP
  64 Gd   53    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
- 64 Gd   54    8  CRENBL, CRENBL ECP, lcecp-0-QZVP, lcecp-0-QZVPP
+ 64 Gd   54    2  CRENBL, CRENBL ECP
+ 64 Gd  54f    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
  65 Tb   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
  65 Tb   46    1  Grimme vDZP
  65 Tb   53    6  lcecp-2-QZVP, lcecp-2-QZVPP, lcecp-2-SV(P), lcecp-2-SVP
- 65 Tb   54    8  CRENBL, CRENBL ECP, lcecp-1-QZVP, lcecp-1-QZVPP
+ 65 Tb   54    2  CRENBL, CRENBL ECP
+ 65 Tb  54f    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
  65 Tb   55    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
  66 Dy   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP
  66 Dy   46    1  Grimme vDZP
- 66 Dy   54    8  CRENBL, CRENBL ECP, lcecp-2-QZVP, lcecp-2-QZVPP
+ 66 Dy   54    2  CRENBL, CRENBL ECP
+ 66 Dy  54f    6  lcecp-2-QZVP, lcecp-2-QZVPP, lcecp-2-SV(P), lcecp-2-SVP
  66 Dy   55    6  lcecp-1-QZVP, lcecp-1-QZVPP, lcecp-1-SV(P), lcecp-1-SVP
  66 Dy   56    6  lcecp-0-QZVP, lcecp-0-QZVPP, lcecp-0-SV(P), lcecp-0-SVP
  67 Ho   28   11  Stuttgart RSC 1997, Stuttgart RSC 1997 ECP, Stuttgart RSC ANO, Stuttgart RSC Segmented + ECP

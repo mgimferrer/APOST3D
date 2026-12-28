@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -126,8 +127,8 @@
      1.99722   1.36193   0.63807   0.00278   0.00040   0.00040   0.00000   0.00000
      0.00000
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.11 s
+  TIMING WALL :: Initialization                                    0.05 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -148,18 +149,18 @@
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 25, ratio  0.73611
+  Atom pair   1 -   2 : subdivision 25, ratio  0.73648
   Atom pair   2 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   2 -   3 : subdivision 14, ratio  0.70358
+  Atom pair   2 -   3 : subdivision 14, ratio  0.70391
   Atom pair   2 -   4 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   2 -   4 : subdivision 14, ratio  0.70358
+  Atom pair   2 -   4 : subdivision 14, ratio  0.70391
   Atom pair   2 -   5 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   2 -   5 : subdivision 14, ratio  0.70358
+  Atom pair   2 -   5 : subdivision 14, ratio  0.70391
 
   Sum of atomic overlaps, largest error   : 5.25E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.45 s
-  TIMING WALL :: Atomic definition                                 0.06 s
+  TIMING CPU  :: Atomic definition                                 0.54 s
+  TIMING WALL :: Atomic definition                                 0.07 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -173,11 +174,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Na    11.144322   11.344363
-    2  B     3.105367    5.266761
-    3  H     1.916773    1.129626
-    4  H     1.916773    1.129626
-    5  H     1.916773    1.129626
+    1 Na    11.144393   11.344363
+    2  B     3.106170    5.266761
+    3  H     1.916482    1.129626
+    4  H     1.916482    1.129626
+    5  H     1.916482    1.129626
   -------------------------------
   Total     20.000008   20.000000
 
@@ -187,11 +188,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Na    -0.144322   -0.344363
-    2  B     1.894633   -0.266761
-    3  H    -0.916773   -0.129626
-    4  H    -0.916773   -0.129626
-    5  H    -0.916773   -0.129626
+    1 Na    -0.144393   -0.344363
+    2  B     1.893830   -0.266761
+    3  H    -0.916482   -0.129626
+    4  H    -0.916482   -0.129626
+    5  H    -0.916482   -0.129626
   -------------------------------
   Total     -1.000008   -1.000000
 
@@ -201,11 +202,11 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Na    -0.736932   -0.719596
-    2  B     0.318625    0.941932
-    3  H     0.139434   -0.074112
-    4  H     0.139435   -0.074112
-    5  H     0.139435   -0.074112
+    1 Na    -0.736901   -0.719596
+    2  B     0.318802    0.941932
+    3  H     0.139364   -0.074112
+    4  H     0.139366   -0.074112
+    5  H     0.139366   -0.074112
   -------------------------------
   Total     -0.000004    0.000000
 
@@ -216,11 +217,11 @@
   -------------------------------------------------------------------
                  1 Na        2  B        3  H        4  H        5  H
   -------------------------------------------------------------------
-    1 Na    10.897308    0.133809    0.120078    0.120076    0.120076
-    2  B     0.133809    2.187919    0.567029    0.567029    0.567029
-    3  H     0.120078    0.567029    1.328330    0.244891    0.244891
-    4  H     0.120076    0.567029    0.244891    1.328330    0.244891
-    5  H     0.120076    0.567029    0.244891    0.244891    1.328330
+    1 Na    10.897358    0.133894    0.120063    0.120061    0.120061
+    2  B     0.133894    2.188225    0.567332    0.567332    0.567332
+    3  H     0.120063    0.567332    1.328035    0.244750    0.244750
+    4  H     0.120061    0.567332    0.244750    1.328035    0.244750
+    5  H     0.120061    0.567332    0.244750    0.244750    1.328035
   -------------------------------------------------------------------
 
   ------------------
@@ -229,11 +230,11 @@
 
   Atom           TFVC
   -------------------
-    1 Na     1.284647
-    2  B     1.914003
-    3  H     1.207844
-    4  H     1.207843
-    5  H     1.207843
+    1 Na     1.284709
+    2  B     1.915084
+    3  H     1.207830
+    4  H     1.207828
+    5  H     1.207828
   -------------------
 
   --------------------------
@@ -244,11 +245,11 @@
 
   Atom           TFVC
   -------------------
-    1 Na     0.494040
-    2  B     1.834896
-    3  H     1.176888
-    4  H     1.176887
-    5  H     1.176887
+    1 Na     0.494079
+    2  B     1.835891
+    3  H     1.176895
+    4  H     1.176894
+    5  H     1.176894
   -------------------
 
   -----------------
@@ -257,14 +258,14 @@
 
   Atom           TFVC
   -------------------
-    1 Na     0.790607
-    2  B     0.079107
-    3  H     0.030956
-    4  H     0.030957
-    5  H     0.030957
+    1 Na     0.790629
+    2  B     0.079193
+    3  H     0.030934
+    4  H     0.030934
+    5  H     0.030934
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -280,51 +281,51 @@
   -----------------
 
   Fragment 1
-  Net occupation                          :        5.16616
-  Net       1.0000   1.0000   0.9993   0.9993   0.9958   0.1656   0.0025   0.0025
+  Net occupation                          :        5.16620
+  Net       1.0000   1.0000   0.9993   0.9993   0.9959   0.1656   0.0025   0.0025
             0.0012
-  Gross occupation                        :        5.20370
+  Gross occupation                        :        5.20375
   Gross     1.0000   1.0000   0.9996   0.9996   0.9974   0.1979   0.0038   0.0038
             0.0017
-  Fit (%)    99.99    99.65    99.09    99.09    97.63    54.85    41.01    41.01
+  Fit (%)    99.99    99.65    99.09    99.09    97.63    54.85    41.02    41.02
              52.52
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
   Fragment 2
-  Net occupation                          :        1.52164
-  Net       0.9931   0.2253   0.1414   0.0809   0.0809
-  Gross occupation                        :        1.70963
-  Gross     0.9958   0.2931   0.1948   0.1130   0.1130
-  Fit (%)    97.27    60.03    55.83    55.84    55.84
+  Net occupation                          :        1.52207
+  Net       0.9931   0.2255   0.1415   0.0810   0.0810
+  Gross occupation                        :        1.71013
+  Gross     0.9958   0.2932   0.1950   0.1131   0.1131
+  Fit (%)    97.27    60.05    55.86    55.86    55.86
   Left out by the cutoff (net)            :        0.00060
   Left out by the cutoff (gross)          :        0.00236
 
   Fragment 3
-  Net occupation                          :        0.93024
-  Net       0.7528   0.1371   0.0310   0.0093
-  Gross occupation                        :        1.02640
-  Gross     0.7936   0.1743   0.0441   0.0145
+  Net occupation                          :        0.93007
+  Net       0.7527   0.1371   0.0310   0.0093
+  Gross occupation                        :        1.02623
+  Gross     0.7935   0.1742   0.0440   0.0145
   Fit (%)    84.05    45.82    54.21    40.32
-  Left out by the cutoff (net)            :        0.00055
+  Left out by the cutoff (net)            :        0.00054
   Left out by the cutoff (gross)          :        0.00170
 
   Fragment 4
-  Net occupation                          :        0.93024
-  Net       0.7528   0.1371   0.0310   0.0093
-  Gross occupation                        :        1.02641
-  Gross     0.7936   0.1743   0.0441   0.0145
+  Net occupation                          :        0.93007
+  Net       0.7527   0.1371   0.0310   0.0093
+  Gross occupation                        :        1.02623
+  Gross     0.7935   0.1742   0.0440   0.0145
   Fit (%)    84.05    45.82    54.21    40.32
-  Left out by the cutoff (net)            :        0.00055
+  Left out by the cutoff (net)            :        0.00054
   Left out by the cutoff (gross)          :        0.00170
 
   Fragment 5
-  Net occupation                          :        0.93024
-  Net       0.7528   0.1371   0.0310   0.0093
-  Gross occupation                        :        1.02641
-  Gross     0.7936   0.1743   0.0441   0.0145
+  Net occupation                          :        0.93007
+  Net       0.7527   0.1371   0.0310   0.0093
+  Gross occupation                        :        1.02623
+  Gross     0.7935   0.1742   0.0440   0.0145
   Fit (%)    84.05    45.82    54.21    40.32
-  Left out by the cutoff (net)            :        0.00055
+  Left out by the cutoff (net)            :        0.00054
   Left out by the cutoff (gross)          :        0.00170
 
   ----------------
@@ -332,55 +333,55 @@
   ----------------
 
   Fragment 1
-  Net occupation                          :        5.91537
+  Net occupation                          :        5.91539
   Net       1.0000   1.0000   0.9993   0.9993   0.9955   0.9146   0.0027   0.0020
             0.0020
-  Gross occupation                        :        5.94063
+  Gross occupation                        :        5.94065
   Gross     1.0000   1.0000   0.9996   0.9996   0.9973   0.9339   0.0042   0.0031
             0.0031
-  Fit (%)    99.99    99.67    99.10    99.10    97.61    86.37    42.29    40.09
+  Fit (%)    99.99    99.68    99.10    99.10    97.62    86.37    42.30    40.10
              40.09
   Left out by the cutoff (net)            :        0.00000
   Left out by the cutoff (gross)          :        0.00000
 
   Fragment 2
-  Net occupation                          :        1.27771
-  Net       0.9931   0.1324   0.0752   0.0752   0.0017
-  Gross occupation                        :        1.39196
-  Gross     0.9958   0.1816   0.1056   0.1056   0.0034
-  Fit (%)    97.27    58.23    55.93    55.94    37.56
+  Net occupation                          :        1.27798
+  Net       0.9931   0.1326   0.0753   0.0753   0.0017
+  Gross occupation                        :        1.39228
+  Gross     0.9958   0.1818   0.1057   0.1057   0.0034
+  Fit (%)    97.28    58.25    55.96    55.96    37.59
   Left out by the cutoff (net)            :        0.00035
   Left out by the cutoff (gross)          :        0.00141
 
   Fragment 3
-  Net occupation                          :        0.82491
-  Net       0.7760   0.0276   0.0142   0.0071
-  Gross occupation                        :        0.88696
-  Gross     0.8145   0.0395   0.0215   0.0115
-  Fit (%)    85.01    54.33    33.25    39.36
+  Net occupation                          :        0.82480
+  Net       0.7759   0.0276   0.0142   0.0071
+  Gross occupation                        :        0.88685
+  Gross     0.8144   0.0395   0.0215   0.0115
+  Fit (%)    85.01    54.33    33.24    39.36
   Left out by the cutoff (net)            :        0.00055
   Left out by the cutoff (gross)          :        0.00171
 
   Fragment 4
-  Net occupation                          :        0.82490
-  Net       0.7760   0.0276   0.0142   0.0071
-  Gross occupation                        :        0.88696
-  Gross     0.8145   0.0395   0.0215   0.0115
+  Net occupation                          :        0.82480
+  Net       0.7759   0.0276   0.0142   0.0071
+  Gross occupation                        :        0.88685
+  Gross     0.8144   0.0395   0.0215   0.0115
   Fit (%)    85.01    54.33    33.25    39.36
   Left out by the cutoff (net)            :        0.00055
   Left out by the cutoff (gross)          :        0.00171
 
   Fragment 5
-  Net occupation                          :        0.82490
-  Net       0.7760   0.0276   0.0142   0.0071
-  Gross occupation                        :        0.88696
-  Gross     0.8145   0.0395   0.0215   0.0115
+  Net occupation                          :        0.82480
+  Net       0.7759   0.0276   0.0142   0.0071
+  Gross occupation                        :        0.88685
+  Gross     0.8144   0.0395   0.0215   0.0115
   Fit (%)    85.01    54.33    33.25    39.36
   Left out by the cutoff (net)            :        0.00055
   Left out by the cutoff (gross)          :        0.00171
 
-  TIMING CPU  :: EFFAO computation                                 4.86 s
-  TIMING WALL :: EFFAO computation                                 0.61 s
+  TIMING CPU  :: EFFAO computation                                 5.84 s
+  TIMING WALL :: EFFAO computation                                 0.73 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 

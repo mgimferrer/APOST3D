@@ -14,6 +14,12 @@ the documentation page with the details. The full history is in
   [QTAIM atoms](docs/source/guide/qtaim.md).
 - **AIMAll's basins**: `AIMALL-INT` runs the analyses on the `.int` files
   of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
+- **TFVC atoms for calculations with ECPs**: `TFVCALL` in `# METHOD` is
+  `TFVC` with the core densities of the effective core potentials added
+  when it places the borders between atoms. It is recommended for every
+  calculation with an ECP, and it is needed with large cores, where `TFVC`
+  fails. Without ECPs both give the same numbers. See [Atoms with an
+  ECP](docs/source/guide/aim.md#atoms-with-an-ecp).
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
   `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
   [# GRID](docs/source/input/grid.md#presets).
@@ -35,13 +41,43 @@ the documentation page with the details. The full history is in
   accurate than the 40 x 146 points of 5.0. `RADIAL` and `ANGULAR` change
   parts of it. Charges and bond orders usually change in the third or
   fourth decimal.
-  `QUADRATURE LEGACY` in `# GRID` gives the numbers of 5.0 again. ENPART,
-  POLAR and their grids do not change. See
+  `QUADRATURE LEGACY` in `# GRID` gives the grid of 5.0 again. The grids of
+  ENPART and POLAR do not change. See
   [# GRID](docs/source/input/grid.md#the-grid-of-version-50).
+- **Exact borders with `TFVC`**: the border between two atoms is now at the
+  exact minimum of the density, and no longer at the nearest multiple of
+  1/1000 of the distance. Charges change by about 0.003 electrons (0.009 at most in our
+  tests), and the ENPART terms of small molecules by up to 1 kcal/mol. `BORDER LEGACY` in
+  `# GRID` gives the old borders, and together with `QUADRATURE LEGACY` the
+  numbers of 5.0. See
+  [# GRID](docs/source/input/grid.md#advanced-borders-between-atoms).
+- **`TFVC` stops when an ECP makes it fail**: with some large cores the border
+  between two atoms fell inside the core, and the charges were meaningless
+  (+6 for iodine in HI with LANL2DZ). The run now stops, names the pairs and
+  recommends `TFVCALL`. See
+  [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
+- **Clearer messages**: a run with ghost atoms stops and names them (`TFVC`,
+  `TFVCALL`, `BECKE-RHO` and `QTAIM` cannot give them a domain), and a warning
+  appears when the nuclear charges of the `.fchk` file do not match its number
+  of electrons. See
+  [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See
   [# GRID](docs/source/input/grid.md).
+- **OpenBLAS with OpenMP recommended**: large molecules run up to four times
+  faster with it than with the other builds of OpenBLAS. On Debian and
+  Ubuntu it is `libopenblas-openmp-dev`, on openSUSE
+  `libopenblas_openmp-devel`, on Fedora and RHEL the build script finds it
+  by itself. The results are the same with all of them. See
+  [Which OpenBLAS](docs/source/installation.md#which-openblas).
+
+### Fixed
+
+- **`TFVC` with short bonds between a 5d metal with an ECP and H**: the
+  border could be placed at the outer shell of the metal and not at the
+  density minimum of the bond, which gave wrong charges (Ir in IrH₃ with
+  bonds of 1.50 Å: +9.57, now +0.46).
 
 ## [5.0.2] — 2026-12-15
 

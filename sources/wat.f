@@ -157,13 +157,21 @@
 !! (iradmat=iopt(48)=2/1) instead of recomputing it. Prints one summary   !!
 !! line per atom pair. The densities of many pairs are computed together  !!
 !! (density_list): first 51 points along each axis, then 41 around the    !!
-!! extremum chosen in them (khi_extremum).                                !!
+!! extremum chosen in them (khi_extremum). With TFVC the border is then   !!
+!! the vertex of the parabola through the three densities around it, and  !!
+!! with BORDER LEGACY (iborder=1) and BECKE-RHO the point of the scan,    !!
+!! 1/1000 of the distance from the next one. TFVCALL adds the core        !!
+!! densities of the ECP atoms (core_density_list), so every atom has its  !!
+!! maximum and khi_extremum takes the rule for all-electron atoms.        !!
+!! Without it, core_border_check stops the run when a border lies inside  !!
+!! the core of an ECP atom.                                               !!
 !! arguments: none (nat/coord/achi/atr/dist via COMMON)                   !!
 !! author: Mayer, PSalse, MGimf                                           !!
 !! ********************************************************************** !!
       subroutine khi
       use basis_set, only : coord
       use ao_matrices
+      use input_options_mod, only: itfvcall,iborder
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -175,6 +183,7 @@
 !! ndiv: intervals of the first scan, nsubdiv: of the second !!
       parameter(ndiv=50,nsubdiv=40)
       allocatable rho(:,:),pts(:,:),ipair(:,:),kc(:),maxflg(:)
+      allocatable border(:),rhob(:)
       character*200, allocatable :: cnote(:)
 
       inewbec=iopt(31)
@@ -196,6 +205,9 @@
       end if
 
       write(*,'(2x,a)') 'Using density along atom pairs to set atomic radii'
+      if(iborder.eq.1) write(*,'(2x,a)')
+     +  'BORDER LEGACY: borders on the points of the scan, as up to 5.0'
+      call ghost_atoms_print('WARNING:',nghost)
       write(*,'(a)') ''
 
 !! the pairs whose axis is scanned; the others get their ratio here !!
@@ -253,14 +265,20 @@
         end do
       end do
       call density_list(npts,npts,pts,rho)
+      if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
+!! the middle of the scan, for khi_extremum: BECKE-RHO keeps the point    !!
+!! before it, because the pairs with a third atom between them depend on it !!
+      imid=ndiv/2
+      if(inewbec.eq.1) imid=ndiv/2+1
       do ip=1,npair
         iatom=ipair(1,ip)
         jatom=ipair(2,ip)
         ipseudo=0
         if(int(zn(iatom)).ne.iznuc(iatom).or.
      +    int(zn(jatom)).ne.iznuc(jatom)) ipseudo=1
-        call khi_extremum(ndiv,rho(1,ip),ipseudo,kc(ip),maxflg(ip),
-     +    cnote(ip))
+        if(itfvcall.eq.1) ipseudo=0
+        call khi_extremum(ndiv,imid,rho(1,ip),ipseudo,kc(ip),
+     +    maxflg(ip),cnote(ip))
       end do
       deallocate(rho,pts)
 
@@ -277,6 +295,11 @@
         end do
       end do
       call density_list(npts,npts,pts,rho)
+      if(itfvcall.eq.1) call core_density_list(npts,npts,pts,rho)
+
+!! border and density there, for core_border_check !!
+      allocate(border(npair),rhob(npair))
+      rhob=-1.0d0
 
       do 200 ip=1,npair
         iatom=ipair(1,ip)
@@ -295,11 +318,29 @@
           achi(jatom,iatom)=1.0d0
           go to 200
         else
+          if(int(zn(iatom)).eq.0.or.int(zn(jatom)).eq.0)
+     +      call apost_stop('Ghost atoms have no atomic domain')
+          if(itfvcall.eq.0.and.(int(zn(iatom)).ne.iznuc(iatom).or.
+     +      int(zn(jatom)).ne.iznuc(jatom))) then
+            write(*,'(2x,a,i0,a,i0,a)') 'Atom pair ',iatom,' - ',jatom,
+     +        ', with an ECP: the density of the orbitals has no border'
+            write(*,'(2x,a)') 'Use TFVCALL in # METHOD: TFVC with '//
+     +        'the core density of the ECPs added.'
+            call apost_stop('No extremum of density found. Use TFVCALL')
+          end if
           call apost_stop('No extremum of density found')
         end if
 
   17    continue
         ri=(step*dfloat(kc(ip)-2)+substep*dfloat(kc1-1))
+        border(ip)=ri
+        rhob(ip)=rho(kc1,ip)
+!! the extremum between the points: both neighbours are above a minimum  !!
+!! (below a maximum), so the divisor is never zero and the border moves  !!
+!! by half a step at most                                                !!
+        if(inewbec.eq.1.and.iborder.eq.0) ri=ri+substep*0.5d0*
+     +    (rho(kc1-1,ip)-rho(kc1+1,ip))/
+     +    (rho(kc1-1,ip)-2.0d0*rho(kc1,ip)+rho(kc1+1,ip))
         rj=1.d0-ri
         achi(iatom,jatom)=ri/rj
         achi(jatom,iatom)=rj/ri
@@ -311,7 +352,9 @@
         if(ri.ge.0.90d0.or.ri.le.0.10) write(*,'(2x,a)')
      +    'WARNING: large polarization for this atom pair, please check'
   200 continue
-      deallocate(rho,pts,ipair,kc,maxflg,cnote)
+      if(itfvcall.eq.0) call core_border_check(npair,ipair,border,
+     +  maxflg,rhob)
+      deallocate(rho,pts,ipair,kc,maxflg,cnote,border,rhob)
 
       if(iradmat.eq.1) then
         open(unit=45,file='radmat.inp')
@@ -332,6 +375,8 @@
 !! midpoint.                                                              !!
 !! arguments:                                                             !!
 !!   ndiv    (in)  -- number of intervals of the scan                     !!
+!!   imid    (in)  -- point taken as the midpoint of the axis (the true   !!
+!!                    one is ndiv/2+1)                                    !!
 !!   rho     (in)  -- density at its ndiv+1 points                        !!
 !!   ipseudo (in)  -- 1 if one of the two atoms has a pseudopotential     !!
 !!   kc      (out) -- point of the extremum                               !!
@@ -339,7 +384,7 @@
 !!   cnote   (out) -- remark for the output, blank in the simplest case   !!
 !! author: Mayer, PSalse                                                  !!
 !! ********************************************************************** !!
-      subroutine khi_extremum(ndiv,rho,ipseudo,kc,maxflg,cnote)
+      subroutine khi_extremum(ndiv,imid,rho,ipseudo,kc,maxflg,cnote)
       implicit real*8(a-h,o-z)
       dimension rho(ndiv+1),kmin(ndiv),kmax(ndiv)
       character*200 cnote
@@ -401,18 +446,18 @@
       end if
 
       ijx=ndiv
-      iix=ndiv/2
+      iix=imid
       do i=1,ncmin
-        if(abs(kmin(i)-ndiv/2).lt.ijx) then
+        if(abs(kmin(i)-imid).lt.ijx) then
           iix=kmin(i)
-          ijx=abs(kmin(i)-ndiv/2)
+          ijx=abs(kmin(i)-imid)
           maxflg=0
         end if
       end do
       do i=1,ncmax
-        if(abs(kmax(i)-ndiv/2).lt.ijx) then
+        if(abs(kmax(i)-imid).lt.ijx) then
           iix=kmax(i)
-          ijx=abs(kmax(i)-ndiv/2)
+          ijx=abs(kmax(i)-imid)
           maxflg=1
         end if
       end do

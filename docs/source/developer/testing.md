@@ -154,7 +154,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 |--------|-------------|------|
 | `H2O-T-B3LYP` | Water, triplet UKS B3LYP: TFVC, ENPART, local spin, fragments O and H2, `VERBOSE 1`. `THREBOD 2000` treats the H–H pair with the multipolar expansion | `dft enpart spin tfvc uks openshell hybrid threbod multipolar fragments verbose` |
 | `CH3F` | Fluoromethane, RKS: TFVC, fragment OSLO | `dft oslo tfvc rks fragments` |
-| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft oslo tfvc rks fragments pyscf` |
+| `CH3F-pySCF` | Fluoromethane, RKS B3LYP from pySCF (`utils/apost3d.py`): TFVC, fragment OSLO and its `.fchk` export, on the default grid and with the borders of 5.0 (`QUADRATURE LEGACY`, `BORDER LEGACY`) | `dft oslo tfvc rks fragments pyscf` |
 | `HF-G-pySCF` | Hydrogen fluoride, RHF from pySCF with cc-pVQZ (g shells) on F: TFVC. The Mulliken charges equal pySCF's, which checks the order and normalization of every shell type | `hf tfvc rhf pyscf g-functions` |
 | `H2O-MP2-DENS2` | Water, RMP2 from Gaussian 16 with `density=current`: `DENS 2` analyses the MP2 density (TFVC). The Mulliken charges equal Gaussian's own | `h2o tfvc rmp2 dens gaussian` |
 | `H2O-MP2-DENS2-ENPART` | Same file: ENPART with `DENS 2` must stop (the orbitals belong to the SCF density) | `h2o rmp2 dens gaussian expected-stop` |
@@ -189,6 +189,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-T-M062X` | Water, triplet UKS M06-2X given as libxc ids: ENPART with a hybrid meta-GGA (exact-exchange fraction 0.54), every pair computed | `dft enpart tfvc uks openshell meta-gga hybrid libxc-ids` |
 | `H2O-WB97X` | Water, ωB97X (libxc id 464): range-separated hybrids are not supported, ENPART must stop with a message | `dft enpart tfvc rks expected-stop` |
 | `H2O-SVWN` | Water, Gaussian 16 SVWN: predefined functional keyword, LDA family | `dft enpart tfvc rks lda functional-keyword` |
+| `H2O-SVWN-BORDER-LEGACY` | The same with BORDER LEGACY in # GRID: the borders of 5.0 and its ENPART energies | `dft enpart tfvc rks lda functional-keyword grid` |
 | `H2O-BHANDHLYP-pySCF` | Water, pySCF RKS BHandHLYP: the `BHANDHLYP` keyword, whose long libxc name is printed in full | `dft enpart tfvc rks hybrid functional-keyword pyscf` |
 | `H2O-M062X` | Water, Gaussian 16 M06-2X: the `M062X` keyword, a hybrid meta-GGA at the default `THREBOD` | `dft enpart tfvc rks meta-gga hybrid functional-keyword` |
 | `H2O-Dimer-BLYP` / `H2O-Dimer-B3LYP` | Water dimer, BLYP / B3LYP at the default `THREBOD`: 7 weak pairs by the multipolar expansion. B3LYP also with two water fragments | `dft enpart tfvc rks threbod multipolar` (B3LYP: also `hybrid fragments`) |
@@ -236,7 +237,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-ANGULAR-5810` | Water, RKS SVWN/cc-pVDZ (the H2O-DOINT file) — TFVC populations on the largest Lebedev-Laikov angular grid, 40 × 5810, on the M4 quadrature of the default grid | `dft tfvc rks grid` |
 | `H2O-ANGULAR-1000` | Water (the H2O-DOINT file) with ANGULAR 1000 in # GRID, not a Lebedev-Laikov grid: the run must stop while reading the input and list the 32 allowed values | `input expected-stop grid` |
 | `H2O-QTAIM-RADIAL-ODD` | Water (the H2O-DOINT file), QTAIM with RADIAL 81 in # GRID: with QTAIM, RADIAL is the number of points per ray, half inside the beta-sphere and half in the rest of the basin, so it must be even and at least 12. The run must stop while reading the input | `input expected-stop grid` |
-| `H2O-LEGACY` | Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY alone in # GRID: the default grid of 5.0, 40 × 146 points, with its numbers | `tfvc populations grid` |
+| `H2O-LEGACY` | Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY and BORDER LEGACY in # GRID: the default grid of 5.0, 40 × 146 points, and its borders, with its numbers | `tfvc populations grid` |
+| `LiF-80-TFVC` | LiF at 8.0 Å, RKS PBE0 / def2-TZVP (Gaussian 16), TFVC: a border where the density is 7e-9, found between the points of the scan | `tfvc populations dft rks` |
 | `H2O-TFVC-PRESET` | Water (the H2O-DOINT file), TFVC populations with PRESET LARGE in # GRID: 100 × 974 points, M4 radial quadrature, pruned shells | `tfvc populations grid` |
 | `H2O-PRESET-CHANGED` | Water (the H2O-DOINT file), TFVC with PRESET LARGE, and its angular points and pruning changed by ANGULAR and PRUNING: 100 × 590 points in every shell | `tfvc populations grid` |
 | `CH3F-HIRSH-PRESET` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), Hirshfeld populations with PRESET DEFAULT in # GRID: 75 × 590 points, M4, pruned shells, as with TFVC | `hirsh populations grid` |
@@ -245,6 +247,10 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-PRESET-MULLIKEN` | Water (the H2O-DOINT file), Mulliken atoms with PRESET in # GRID: they need no grid, the run must stop while reading the input | `input expected-stop grid` |
 | `H2O-QTAIM-PRESET-BAD` | Water (the H2O-DOINT file), QTAIM with PRESET HUGE in # GRID, not a preset: the run must stop while reading the input and list DEFAULT, LARGE and VERYLARGE | `input expected-stop grid` |
 | `B2H6-QTAIM` | Diborane, PBE0-D3BJ/def2-TZVP from Gaussian 16, QTAIM at 170 rays: two B-H-B bridges close one ring critical point (B1 H3 B2 H4), written to the results file with the bond critical points. The basins of B and of the bridging H are integrated on combined grids: 3 are enough for B, H needs 5 before the sum of the squared weights is at most 0.5 | `dft rks qtaim gaussian grid` |
+| `H2O-CEP31G-QTAIM` | Water, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on O, QTAIM: the density of the orbitals has a hole at O, and the density maximum there comes from the core density alone. The search for the maxima must find one at every nucleus | `dft rks qtaim ecp gaussian` |
+| `TbF3-LCECP-QTAIM` | TbF3, PBE0 with the lcecp-1-SVP ECP of Tb and def2-SVP on F (Gaussian 16), QTAIM: this ECP replaces 54 electrons with the 4f shell in the core, while others of the same size (CRENBL) have 5s and 5p there. The program must take the core density with 4f8. With the other one the charge of Tb is about 0.07 e lower | `dft rks qtaim ecp gaussian` |
+| `TbF3-LCECP-TFVCALL` | TbF3 (the TbF3-LCECP-QTAIM file), TFVCALL: the core density of the 54-electron ECP with the 4f shell in the core | `dft rks tfvcall ecp gaussian` |
+| `GdF2-CRENBL-TFVCALL` | GdF2+ (octet), UKS PBE0 with CRENBL on Gd and def2-SVP on F (Gaussian 16), TFVCALL: the other ECP of 54 electrons, with 5s and 5p in the core and the seven 4f electrons in the valence | `dft uks openshell tfvcall ecp gaussian` |
 | `H2O-TFVC-M4` | Water (the H2O-DOINT file), TFVC populations with the M4 radial quadrature (QUADRATURE M4 in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
 | `H2O-TFVC-LEGENDRE` | Water (the H2O-DOINT file), TFVC populations with the Gauss-Legendre radial quadrature (QUADRATURE LEGENDRE in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
 | `H2O-TFVC-DE` | Water (the H2O-DOINT file), TFVC populations with the double exponential radial quadrature (QUADRATURE DE in # GRID), 75 × 146 points, radial scale from the basis functions of each atom, pruned shells (the default) | `tfvc populations grid` |
@@ -253,8 +259,41 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-PRUNING-OFF` | Water (the H2O-DOINT file), the H2O-TFVC-M4 grid with PRUNING OFF in # GRID: 146 angular points in every shell | `tfvc populations grid` |
 | `H2O-PRUNING-BAD` | Water (the H2O-DOINT file), PRUNING YES in # GRID, neither ON nor OFF: the run must stop while reading the input | `input expected-stop grid` |
 | `H2O-PRUNING-LEGACY` | Water (the H2O-DOINT file), QUADRATURE LEGACY and PRUNING ON in # GRID: the LEGACY radial points are never pruned and the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-BORDER-BAD` | Water (the H2O-DOINT file), BORDER EXACT in # GRID: LEGACY is the only value and the run must stop while reading the input | `input expected-stop grid` |
+| `H2O-BORDER-HIRSH` | Water (the H2O-DOINT file), BORDER LEGACY with Hirshfeld atoms, which have no borders: the run must stop while reading the input | `input expected-stop grid` |
 | `LiH-PRUNING-DIFFUSE` | LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 × 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei | `tfvc populations grid` |
 | `CH3F-HIRSH-IT-M4` | Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms and overlap populations on a pruned M4 grid of 75 × 302 points: shells with different numbers of angular points | `dft rks hirsh-it populations grid` |
+| `H2O-ENPART-TWO-METHODS` | Water, pySCF RKS BHandHLYP, with HF and BHANDHLYP both in # ENPART: only one way of decomposing may be given, so the run must stop before any energy is computed (HF used to win silently) | `input enpart expected-stop` |
+| `H2O-CAS44-DM3` | The H2O-CAS44 CASSCF(4,4) water with DM 3: DM takes 1 or 2 only, so the run must stop before reading the .fchk (it used to run as DM 1) | `input dm expected-stop` |
+| `H2O-OSLO-FOLI0` | Water, pySCF RKS BHandHLYP, OSLO with FOLI_TOLERANCE 0: n must be 1 to 10 (a tolerance of 10^-n), so the run must stop before OSLO (0 selected every orbital within 1.0, a negative n ended in a Fortran format error) | `input oslo expected-stop` |
+| `H2O-FRAGMENTS-SHORT` | Water (the H2O-CAS44 file) with a # FRAGMENTS block whose last atom list is one atom short: the run must stop with a message naming the fragment (it used to end in a Fortran read error) | `input fragments expected-stop` |
+| `LiH-35-CAS22-AIMALL-INT` | LiH, CASSCF(2,2) (the LiH-35-CAS22 file) with AIMALL-INT: the .int files of AIMAll hold the atomic overlap matrices of the occupied orbitals of a single determinant, so a correlated wavefunction must stop before any .int file is read | `casscf expected-stop aimall-int` |
+| `H2O-MP2-DENS2-AIMALL-INT` | Water, RMP2/cc-pVDZ from Gaussian 16 (the H2O-MP2-DENS2 file), AIMALL-INT with DENS 2: the .int files hold the SCF orbitals, so the MP2 density must stop before any .int file is read | `h2o rmp2 dens gaussian expected-stop aimall-int` |
+| `H2O-AIMALL-INT-NOFILES` | Water (the H2O-DOINT file), AIMALL-INT without the H2O-AIMALL-INT-NOFILES_atomicfiles folder that AIMAll writes: the run must stop naming the first missing .int file | `h2o expected-stop aimall-int` |
+| `H2O-QTAIM-EOS` | Water, RKS (the H2O-DOINT file), QTAIM: critical points, basin grid and its integration quality, EOS with three fragments (O -2, H +1, H +1), DOINT .int files whose sum is the identity. No unweighted EFO file with QTAIM, the output says why | `dft rks qtaim eos effao fragments doint` |
+| `CH3F-QTAIM-GEOS-OSLO` | Fluoromethane, RKS (the CH3F file), QTAIM: the C basin has L(A) above 1e-3 and is integrated on combined grids. GEOS and OSLO with fragments F / CH3, both F -1 and CH3 +1 | `dft rks qtaim geos oslo effao fragments` |
+| `H2O-T-B3LYP-QTAIM` | Water triplet, UKS B3LYP (the H2O-T-B3LYP file), QTAIM: spin populations, local spin and unrestricted EOS with fragments O / H2 | `dft uks qtaim spin eos effao fragments` |
+| `HI-ECP-G16-QTAIM` | HI, RHF/def2-SVP with an ECP on I from Gaussian 16 (the HI-ECP-G16 file), QTAIM: the I core density from the stored table shapes the basins, and the charges count the core electrons in the basins where they lie | `hf rhf qtaim ecp gaussian` |
+| `IrH3-TFVC` | IrH3, PBE0/def2-SVP from Gaussian 16, 60-electron ECP on Ir, Ir-H bonds of 1.50 A: TFVC. The outer shell of Ir has a density maximum about as far from the midpoint of the bond as the Ir-H minimum. The border must be the minimum (Ir +0.46, with the maximum +9.57) | `dft rks tfvc ecp gaussian transition-metal` |
+| `IrH3-TFVC-STOP` | IrH3 as in IrH3-TFVC with the bonds shortened to 1.40 A: the extremum closest to the midpoint is the maximum of the outer shell of Ir. TFVC must stop and recommend TFVCALL | `tfvc ecp expected-stop` |
+| `HI-LANL2DZ-TFVC` | The HI-LANL2DZ-TFVCALL file with TFVC: with the 46-electron ECP the density of the orbitals has no maximum on I and the border falls next to its nucleus. TFVC must stop and recommend TFVCALL | `tfvc ecp expected-stop` |
+| `HI-LANL2DZ-TFVCALL` | HI, B3LYP/LANL2DZ from Gaussian 16, 46-electron ECP on I (only 5s and 5p stay, no density maximum at I): with the I core density TFVCALL finds the border in the bond (I about +0.2, TFVC +6.4), and the charges count the core electrons where they lie | `dft rks tfvcall ecp gaussian` |
+| `CH3F-TFVCALL` | The CH3F run with TFVCALL: no atom has an ECP, so every number is that of TFVC (the reference values are those of CH3F) | `dft oslo tfvcall rks fragments` |
+| `PtCl2NH32-TFVCALL` | cis-PtCl2(NH3)2 (the PtCl2NH32-ECP-ORCA file), 60-electron ECP on Pt: TFVCALL with OSLO. A small part of the Pt core lies in the ligands and counts there in the charges | `dft oslo tfvcall rks fragments orca transition-metal ecp` |
+| `HI-ECP-G16-TFVCALL` | HI, RHF/def2-SVP, 28-electron ECP on I (the HI-ECP-G16 file): ENPART (HF) with TFVCALL. The energies are those of the orbitals, without the core densities | `hf enpart tfvcall rhf gaussian ecp` |
+| `HI-TFVCALL-NOCORE` | The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available. The nuclear charges then do not match the number of electrons, which gives a warning | `tfvcall ecp expected-stop` |
+| `HI-LANL2DZ-TFVCALL-EOS` | The HI-LANL2DZ-TFVCALL file with EOS, CUBE, DOINT and SCATT-FACT: TFVCALL with a large ECP core in the analyses that write files. The charges of the .int and .xrsf files count the core electrons as the output does | `dft rks tfvcall ecp eos cube doint fragments gaussian` |
+| `HI-LANL2DZ-TFVCALL-POLAR` | The HI-LANL2DZ-TFVCALL file with POLAR: the atomic dipoles and bond charges are those of the orbitals, without the ECP core densities, and add up to the dipole moment | `dft rks tfvcall ecp polar gaussian` |
+| `NaH-LANL2DZ-TFVC` | NaH, PBE0/LANL2DZ from Gaussian 16, 10-electron ECP on Na: the density of the orbitals has no extremum between the atoms. TFVC must stop and recommend TFVCALL | `tfvc ecp expected-stop gaussian` |
+| `Li2-CEP31G-TFVC` | Li2, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on Li: the density has a maximum at the middle of the bond. It is the right border and far outside the cores, so TFVC must not stop | `dft rks tfvc ecp gaussian` |
+| `HF-GHOST-TFVC` | HF with the basis functions of a ghost O atom, PBE0/6-31G(d,p) from Gaussian 16: TFVC finds no border with an atom without a nucleus. The run must stop, name the ghost atom and not blame an ECP | `tfvc expected-stop gaussian` |
+| `HF-GHOST-TFVCALL` | The HF-GHOST-TFVC file with TFVCALL: a ghost atom is not an atom with an ECP. The run must stop with the same message | `tfvcall expected-stop gaussian` |
+| `LiH-35-CAS22-QTAIM` | LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM | `casscf pyscf dm qtaim spin` |
+| `Li2-QTAIM-NNA` | Li2, RHF/6-311+G(d) at 2.673 A from Gaussian 16: the density has a maximum between the nuclei (a non-nuclear attractor), not supported yet. The run must stop after naming it | `hf rhf qtaim gaussian expected-stop` |
+| `B2-QTAIM-NNA` | Triplet B2, UPBE0/def2-SVP at 1.63 A from pySCF (utils/apost3d.py): two flat non-nuclear attractors 0.30 bohr apart, on either side of the bond midpoint, so only the gradient paths from the bond point between them find them. The run must stop after naming both | `dft uks qtaim pyscf expected-stop` |
+| `H2O-QTAIM-ENPART` | Water (the H2O-DOINT file), QTAIM with ENPART: an energy partition on the basins is not available. The run must stop before any grid is built | `h2o qtaim enpart expected-stop` |
+| `H2O-QTAIM-CUBE` | Water (the H2O-DOINT file), QTAIM with EOS and CUBE: no cube files with QTAIM. The run must stop before any grid is built | `h2o qtaim cube expected-stop` |
+| `H2O-QTAIM-POLAR` | Water (the H2O-DOINT file), QTAIM with POLAR: the atomic dipoles on QTAIM basins are not yet checked against AIMAll's. The run must stop before any grid is built | `h2o qtaim polar expected-stop` |
 
 ## Adding a test
 
@@ -325,7 +364,8 @@ Two more types check the files a run writes, in place of the output:
 {"label": "EFO .fchk", "type": "fchk_files", "glob": "*-EFOs-unweighted.fchk", "count": 1}
 ```
 
-`files` passes when exactly `count` files match `glob`. `cube_files` also
+`files` passes when exactly `count` files match `glob`, and with a
+`pattern` when each of them also contains a match of it. `cube_files` also
 reads every matching file and checks the cube layout: the extra line of
 orbital indices only with a negative atom count, then exactly one value
 per grid point, each a readable number (a value written without its

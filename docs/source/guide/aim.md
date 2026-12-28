@@ -31,6 +31,7 @@ are possible.
 | Keyword | Scheme |
 |---|---|
 | `TFVC` | **Topological fuzzy Voronoi cells.** Becke's fuzzy cells, with the size of each pair of neighboring atoms set by the minimum of the electron density along the line between them, and a correction that follows the topology of the density. Results are very close to those of Bader's QTAIM, at a fraction of the cost. **Recommended.** |
+| `TFVCALL` | **TFVC with the core densities of the ECPs.** The same as `TFVC` when no atom has an effective core potential. **Recommended for every calculation with an ECP**, see [Atoms with an ECP](#atoms-with-an-ecp). |
 | `HIRSH` | **Hirshfeld.** Each atom gets the share of the density that its free, spherical atom would have in the promolecule. Needs the free-atom densities in a `densoutput` file. |
 | `HIRSH-IT` | **Iterative Hirshfeld (Hirshfeld-I).** Like Hirshfeld, but the free-atom densities are iterated to the charges of the atoms in the molecule. Needs `densoutput`, with several charge states per element. |
 | `BECKE-RHO` | Becke atoms with radii from the density minima, without the TFVC correction. Superseded by `TFVC`. |
@@ -40,8 +41,8 @@ The `densoutput` file for the Hirshfeld schemes is built with
 [`gen_hirsh`](../tools/utilities.md), which runs Gaussian on the free
 atoms.
 
-For `TFVC` and `BECKE-RHO`, the output lists the size ratio found for each
-bonded pair of atoms:
+For `TFVC`, `TFVCALL` and `BECKE-RHO`, the output lists the size ratio
+found for each bonded pair of atoms:
 
 % source: tests/reference/FeCO2-PBEPBE.apost
 ```text
@@ -52,10 +53,10 @@ bonded pair of atoms:
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 11, ratio  0.96078
-  Atom pair   1 -   3 : subdivision 11, ratio  0.96078
+  Atom pair   1 -   2 : subdivision 11, ratio  0.96049
+  Atom pair   1 -   3 : subdivision 11, ratio  0.96049
   ...
-  Sum of atomic overlaps, largest error   : 1.99E-05 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 1.98E-05 (from the analytic overlap S)
 ```
 
 The last line checks the grid for every real-space definition: the
@@ -103,6 +104,67 @@ populations. `densoutput` holds the charges −2 to +2: an atom that goes
 beyond them keeps the free-atom density of the last state, with a
 warning.
 
+## Atoms with an ECP
+
+An effective core potential (ECP) removes the core electrons from the
+wavefunction. `TFVC` looks for the border between two atoms in the density
+of the orbitals, which then has no core. This works while the electrons
+left on the atom still give a density maximum around its nucleus. With a
+large core they may not. In HI with an ECP of 46 electrons only the 5s and
+5p electrons of iodine are left, the only density minimum lies next to its
+nucleus, and iodine would get a charge of +6:
+
+```{figure} ../_static/hi-tfvcall.png
+:alt: Atoms of HI with TFVC and TFVCALL, with all electrons and with ECPs of 28 and 46 electrons
+:width: 100%
+
+Atoms of HI with `TFVC` (top) and `TFVCALL` (bottom), PBE0. Thin lines: the
+density each method uses. Orange: the border between the atoms. The numbers
+are the charges.
+```
+
+`TFVCALL` adds a spherical core density to every atom with an ECP and then
+looks for the borders as `TFVC` does:
+
+```text
+# METHOD
+TFVCALL
+#
+```
+
+- **Without ECPs** the two methods are the same and give the same numbers.
+- **With the def2 ECPs** the difference is small. In our tests the charges
+  changed by less than 0.002 electrons with 28-electron cores, and by 0.02 to
+  0.06 on average for Ba and for the metals from Hf to Ir. Calculations with
+  all the electrons agree better with `TFVCALL`. Bond orders and oxidation
+  states hardly changed.
+- **With large cores** (LANL2DZ or SDD on main-group elements, for
+  example) use `TFVCALL`. `TFVC` checks its borders and stops when one of
+  them lies inside a core
+  ([Troubleshooting](../troubleshooting.md#atomic-definitions)). It cannot
+  check an ECP whose core density is not in the program.
+
+The core densities are part of the program, for every ECP of the Basis Set
+Exchange ([ECP atoms](qtaim.md#ecp-atoms) says where they come from). They
+place the borders, and the charges count the core electrons in the atom
+where they lie. The populations, bond orders, effective orbitals and
+energies are those of the orbitals. The output says how many core
+electrons are outside their own atom:
+
+% source: tests/reference/HI-LANL2DZ-TFVCALL.apost
+```text
+  ECP core density added on I2            : 46 electrons
+  Using density along atom pairs to set atomic radii
+
+  Atom pair   1 -   2 : subdivision 13, ratio  0.54368
+
+  ECP core electrons outside I2           :         0.0101
+  The charges count the ECP core electrons in the atoms where they lie
+```
+
+`TFVCALL` works with every analysis that works with `TFVC`. The energies of
+ENPART and the dipoles of POLAR have no contribution of the core densities.
+
 ## Hilbert-space schemes
 
 | Keyword | Scheme |
@@ -149,7 +211,9 @@ set or is not an NAO file (another NBO matrix).
 
 Use `TFVC` unless you have a reason not to: it works with every analysis,
 does not depend on the basis set, needs no extra files, and is the scheme
-the methods were developed and tested with. When a result is a close call
+the methods were developed and tested with. When an atom has an ECP, use
+`TFVCALL`, the same scheme [with the core densities](#atoms-with-an-ecp).
+When a result is a close call
 (a low reliability index in EOS, a small Δ-FOLI in OSLO), repeating the
 analysis with a second, different scheme (e.g. `NAO-BASIS`, or `HIRSH-IT`)
 tells whether the conclusion depends on the definition of the atom.

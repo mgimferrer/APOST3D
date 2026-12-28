@@ -51,49 +51,49 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.551876,
+          "ref": -0.550949,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.275938,
+          "ref": 0.275474,
           "tol_abs": 2e-05
         },
         {
           "label": "O spin population",
           "section": "SPIN POPULATIONS",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.235156,
+          "ref": 1.234875,
           "tol_abs": 2e-05
         },
         {
           "label": "H spin population",
           "section": "SPIN POPULATIONS",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.382422,
+          "ref": 0.382562,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H TFVC bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+O\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.707736,
+          "ref": 0.707968,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -75.02127,
+          "ref": -75.021278,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.23781,
+          "ref": -0.237589,
           "tol_abs": 2e-05
         },
         {
@@ -110,70 +110,70 @@
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 35.1634586,
+          "ref": 35.1634502,
           "tol_abs": 2e-06
         },
         {
           "label": "H-H DFT part, skipped pair: 0.8 x multipolar (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": -0.010233,
+          "ref": -0.010241,
           "tol_abs": 2e-05
         },
         {
           "label": "H-H HF-type exchange, skipped pair: multipolar (au)",
           "section": "(?m)^    HF-TYPE EXCHANGE, UNSCALED$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": -0.012792,
+          "ref": -0.012802,
           "tol_abs": 2e-05
         },
         {
           "label": "H-H complete xc, skipped pair: multipolar (au)",
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": -0.012792,
+          "ref": -0.012802,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H complete xc, computed pair (au)",
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.173514,
+          "ref": -0.17359,
           "tol_abs": 2e-05
         },
         {
           "label": "H IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.370728,
+          "ref": -0.370903,
           "tol_abs": 2e-05
         },
         {
           "label": "H-H IQA interaction, skipped pair (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": 0.014235,
+          "ref": 0.014151,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment O-H2 IQA interaction (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.475621,
+          "ref": -0.475178,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment H2 IQA self-energy, includes the skipped H-H pair (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "2\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.727221,
+          "ref": -0.727656,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment O-H2 xc interaction (au)",
           "section": "(?m)^    FRAGMENT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.347028,
+          "ref": -0.347179,
           "tol_abs": 2e-05
         }
       ]
@@ -207,47 +207,47 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -79.8655614,
+          "ref": -79.8655621,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 5.2e-05,
+          "ref": 5.12e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "C TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.287036,
+          "ref": 0.289503,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "3\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.095671,
+          "ref": -0.096491,
           "tol_abs": 2e-05
         },
         {
           "label": "C-C TFVC bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+C\\s+\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.949832,
+          "ref": 0.949403,
           "tol_abs": 2e-05
         },
         {
           "label": "C total valence",
           "section": "TOTAL VALENCES",
           "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 4.021652,
+          "ref": 4.021184,
           "tol_abs": 2e-05
         },
         {
           "label": "Electron-nuclei energy (au)",
           "pattern": "Electron-nuclear attraction \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -268.6482977,
+          "ref": -268.6482984,
           "tol_abs": 2e-06
         },
         {
@@ -299,56 +299,56 @@
           "label": "C TFVC electron population",
           "section": "ELECTRON POPULATIONS",
           "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 5.125563,
+          "ref": 5.125131,
           "tol_abs": 2e-05
         },
         {
           "label": "F TFVC electron population",
           "section": "ELECTRON POPULATIONS",
           "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 9.722519,
+          "ref": 9.722334,
           "tol_abs": 2e-05
         },
         {
           "label": "C TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.874437,
+          "ref": 0.874869,
           "tol_abs": 2e-05
         },
         {
           "label": "F TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.722519,
+          "ref": -0.722334,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "3\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.050614,
+          "ref": -0.05084,
           "tol_abs": 2e-05
         },
         {
           "label": "C-F bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+C\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.812778,
+          "ref": 0.812779,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+C\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.915518,
+          "ref": 0.915531,
           "tol_abs": 2e-05
         },
         {
           "label": "C total valence",
           "section": "TOTAL VALENCES",
           "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 3.559352,
+          "ref": 3.559381,
           "tol_abs": 2e-05
         },
         {
@@ -361,8 +361,8 @@
         {
           "label": "OSLO 9 FOLI value (most delocalized)",
           "section": "Before orthogonalization",
-          "pattern": "1\\.06204\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.35467,
+          "pattern": "FOLI\\s+(?:\\d\\.\\d+ +){3}(\\d\\.\\d+)\\n",
+          "ref": 1.35474,
           "tol_abs": 0.0002
         },
         {
@@ -383,7 +383,7 @@
     },
     {
       "name": "CH3F-pySCF",
-      "description": "Fluoromethane, RKS B3LYP from pySCF (utils/apost3d.py .fchk, no \"Orthonormal basis\" block) — TFVC, fragment OSLO and its .fchk export. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146).",
+      "description": "Fluoromethane, RKS B3LYP from pySCF (utils/apost3d.py .fchk, no \"Orthonormal basis\" block) — TFVC, fragment OSLO and its .fchk export. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146) and with its borders (BORDER LEGACY).",
       "tags": [
         "dft",
         "oslo",
@@ -398,7 +398,8 @@
         "TFVC",
         "OSLO",
         "DOFRAGS",
-        "GRID/QUADRATURE"
+        "GRID/QUADRATURE",
+        "GRID/BORDER"
       ],
       "checks": [
         {
@@ -409,7 +410,7 @@
         {
           "label": "SCF/DFT energy",
           "pattern": "SCF energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -139.6309588681,
+          "ref": -139.6309589,
           "tol_abs": 2e-06
         },
         {
@@ -550,7 +551,7 @@
         {
           "label": "Sum of the FOLI values",
           "pattern": "Sum of the FOLI values\\s+:\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 10.21211,
+          "ref": 10.21212,
           "tol_abs": 0.001
         },
         {
@@ -721,13 +722,13 @@
         {
           "label": "FOLI value selected by branching",
           "pattern": "FOLI value\\s+([-+]?\\d+\\.\\d+) selected instead of",
-          "ref": 2.7141,
+          "ref": 2.71394,
           "tol_abs": 0.0002
         },
         {
           "label": "Sum of the FOLI values",
           "pattern": "Sum of the FOLI values\\s+:\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 10.96425,
+          "ref": 10.96405,
           "tol_abs": 0.001
         },
         {
@@ -775,49 +776,49 @@
           "label": "Fe TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s*Fe\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.44321,
+          "ref": 1.443767,
           "tol_abs": 2e-05
         },
         {
           "label": "C TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.413005,
+          "ref": 0.41087,
           "tol_abs": 2e-05
         },
         {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "4\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.13461,
+          "ref": -0.132753,
           "tol_abs": 2e-05
         },
         {
           "label": "Fe fragment EFO net occupation",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 12.1167,
+          "ref": 12.11641,
           "tol_abs": 0.0002
         },
         {
           "label": "Fe fragment EFO gross occupation",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 12.27815,
+          "ref": 12.27787,
           "tol_abs": 0.0002
         },
         {
           "label": "C fragment EFO net occupation",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 6.77845,
+          "ref": 6.77858,
           "tol_abs": 0.0002
         },
         {
           "label": "C fragment EFO gross occupation",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 6.85631,
+          "ref": 6.85645,
           "tol_abs": 0.0002
         },
         {
@@ -825,7 +826,7 @@
           "section": "Fragment 1\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
           "match_index": 11,
-          "ref": 0.8156,
+          "ref": 0.8155,
           "tol_abs": 0.002
         },
         {
@@ -833,7 +834,7 @@
           "section": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
           "match_index": 11,
-          "ref": 0.8381,
+          "ref": 0.838,
           "tol_abs": 0.002
         },
         {
@@ -841,7 +842,7 @@
           "section": "Fragment 2\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
           "match_index": 7,
-          "ref": 0.7473,
+          "ref": 0.7474,
           "tol_abs": 0.002
         },
         {
@@ -849,7 +850,7 @@
           "section": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
           "match_index": 7,
-          "ref": 0.787,
+          "ref": 0.7871,
           "tol_abs": 0.002
         },
         {
@@ -869,7 +870,7 @@
         {
           "label": "EOS reliability index R(%)",
           "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 96.597,
+          "ref": 96.612,
           "tol_abs": 0.02
         },
         {
@@ -911,42 +912,42 @@
           "label": "Fe TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s*Fe\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.612642,
+          "ref": 1.606086,
           "tol_abs": 2e-05
         },
         {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.903164,
+          "ref": -0.901525,
           "tol_abs": 2e-05
         },
         {
           "label": "O TFVC electron population",
           "section": "ELECTRON POPULATIONS",
           "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 8.903164,
+          "ref": 8.901525,
           "tol_abs": 2e-05
         },
         {
           "label": "Fe-O bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s*Fe\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.548913,
+          "ref": 1.549939,
           "tol_abs": 2e-05
         },
         {
           "label": "cis O-O bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "2\\s+O\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.268377,
+          "ref": 0.268126,
           "tol_abs": 2e-05
         },
         {
           "label": "Fe total valence",
           "section": "TOTAL VALENCES",
           "pattern": "1\\s*Fe\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 6.195646,
+          "ref": 6.19975,
           "tol_abs": 2e-05
         },
         {
@@ -1023,46 +1024,46 @@
         {
           "label": "Kinetic energy (au)",
           "pattern": "Kinetic energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 151.9545478,
+          "ref": 151.9545475,
           "tol_abs": 2e-06
         },
         {
           "label": "HF exchange energy, after the zero-error correction (au)",
           "pattern": "Exchange energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -17.9479838,
+          "ref": -17.9480417,
           "tol_abs": 2e-06
         },
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -152.0623834,
+          "ref": -152.0623837,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -1.51e-05,
+          "ref": -1.54e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.224594,
+          "ref": -1.223828,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.621081,
+          "ref": 0.620802,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H fuzzy bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+O\\s+\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.621736,
+          "ref": 0.622101,
           "tol_abs": 2e-05
         }
       ]
@@ -1112,25 +1113,25 @@
         {
           "label": "Kinetic energy (au)",
           "pattern": "Kinetic energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 151.9545478,
+          "ref": 151.9545475,
           "tol_abs": 2e-06
         },
         {
           "label": "HF exchange energy, first grid only (au)",
           "pattern": "Exchange energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -17.9493649,
+          "ref": -17.9493532,
           "tol_abs": 2e-06
         },
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -152.061013,
+          "ref": -152.0610819,
           "tol_abs": 2e-06
         },
         {
           "label": "Raw integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.0013553,
+          "ref": 0.0012865,
           "tol_abs": 2e-06
         },
         {
@@ -1181,53 +1182,53 @@
         {
           "label": "Field interaction energy (au)",
           "pattern": "Field interaction energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.0041737862963,
+          "ref": -0.0041737868011,
           "tol_abs": 2e-06
         },
         {
           "label": "Field: intrinsic dipole terms, total (au)",
           "section": "(?m)^    FIELD INTERACTION PER ATOM$",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.0025706664947,
+          "ref": 0.0025829837791,
           "tol_abs": 2e-05
         },
         {
           "label": "Field: charge-transfer terms, total (au)",
           "section": "(?m)^    FIELD INTERACTION PER ATOM$",
           "pattern": "Total\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.0067444527911,
+          "ref": -0.0067567705802,
           "tol_abs": 2e-05
         },
         {
           "label": "Total energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.0266812288729,
+          "ref": -76.0266798341484,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error with the field term (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 2.76049463e-05,
+          "ref": 2.89991661e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "POLAR total dipole, z (au)",
           "section": "MOLECULAR DIPOLE MOMENT",
           "pattern": "Total\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.834757259269764,
+          "ref": -0.8347573602225,
           "tol_abs": 2e-05
         },
         {
           "label": "POLAR intrinsic dipoles in the field, total (au)",
           "section": "FIELD ENERGY OF THE ATOMIC DIPOLES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.0025706664947,
+          "ref": 0.0025829837791,
           "tol_abs": 2e-06
         },
         {
           "label": "POLAR field energy of the dipole, mu.F (au)",
           "pattern": "Field energy of the dipole, mu\\.F \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.0041737862963,
+          "ref": -0.0041737868011,
           "tol_abs": 2e-06
         }
       ]
@@ -1270,53 +1271,53 @@
         {
           "label": "Field interaction energy (au)",
           "pattern": "Field interaction energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.0014504441382,
+          "ref": -0.0014504439014,
           "tol_abs": 2e-06
         },
         {
           "label": "Field: intrinsic dipole terms, total (au)",
           "section": "(?m)^    FIELD INTERACTION PER ATOM$",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.0009607184552,
+          "ref": -0.0009666026992,
           "tol_abs": 2e-05
         },
         {
           "label": "Field: charge-transfer terms, total (au)",
           "section": "(?m)^    FIELD INTERACTION PER ATOM$",
           "pattern": "Total\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.000489725683,
+          "ref": -0.0004838412021,
           "tol_abs": 2e-05
         },
         {
           "label": "Total energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.1468467048755,
+          "ref": -76.1468475645718,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error with the field term (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.0001161389868,
+          "ref": 0.0001152795274,
           "tol_abs": 2e-06
         },
         {
           "label": "POLAR total dipole, x (au)",
           "section": "MOLECULAR DIPOLE MOMENT",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.29008882764155,
+          "ref": -0.2900887802714,
           "tol_abs": 2e-05
         },
         {
           "label": "POLAR intrinsic dipoles in the field, total (au)",
           "section": "FIELD ENERGY OF THE ATOMIC DIPOLES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.0009607184552,
+          "ref": -0.0009666026992,
           "tol_abs": 2e-06
         },
         {
           "label": "POLAR field energy of the dipole, mu.F (au)",
           "pattern": "Field energy of the dipole, mu\\.F \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.0014504441382,
+          "ref": -0.0014504439014,
           "tol_abs": 2e-06
         }
       ]
@@ -1353,7 +1354,7 @@
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -152.0623834,
+          "ref": -152.0623837,
           "tol_abs": 2e-06
         },
         {
@@ -1771,7 +1772,7 @@
         {
           "label": "SCF/DFT energy (au)",
           "pattern": "SCF energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -7.9411447876,
+          "ref": -7.9411448,
           "tol_abs": 2e-06
         },
         {
@@ -1815,7 +1816,7 @@
           "label": "Post-Hartree-Fock exchange-correlation energy (interpolated)",
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$",
           "pattern": "Exchange-correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -2.0829236,
+          "ref": -2.0829237,
           "tol_abs": 2e-06
         },
         {
@@ -1845,14 +1846,14 @@
           "label": "Local spin <S^2>_Li",
           "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
           "pattern": "1 Li\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.452573,
+          "ref": 0.452699,
           "tol_abs": 2e-05
         },
         {
           "label": "Spin coupling <S^2>_LiH",
           "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
           "pattern": "1 Li\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.452573,
+          "ref": -0.452699,
           "tol_abs": 2e-05
         },
         {
@@ -1911,34 +1912,34 @@
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -2.3e-06,
+          "ref": -2.2e-06,
           "tol_abs": 2e-06
         },
         {
           "label": "Two-electron error before the zero-error correction (kcal/mol)",
           "pattern": "Integration error \\(kcal/mol\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 3,
-          "ref": 0.57,
+          "ref": 0.54,
           "tol_abs": 0.01
         },
         {
           "label": "Exchange-correlation after the correction (au)",
           "pattern": "Exchange-correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.1813671,
+          "ref": -9.1814097,
           "tol_abs": 2e-06,
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$"
         },
         {
           "label": "Exchange, first grid (au)",
           "pattern": "Exchange energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.0707708,
+          "ref": -9.0707629,
           "tol_abs": 2e-06,
           "section": "(?m)^    EXCHANGE ENERGY, BEFORE THE ZERO-ERROR CORRECTION$"
         },
         {
           "label": "Correlation, first grid (au)",
           "pattern": "Correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.1115639,
+          "ref": -0.111564,
           "tol_abs": 2e-06,
           "section": "(?m)^    CORRELATION ENERGY, BEFORE THE ZERO-ERROR CORRECTION$"
         },
@@ -1946,21 +1947,21 @@
           "label": "O self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -73.639303,
+          "ref": -73.639544,
           "tol_abs": 2e-05
         },
         {
           "label": "H-H interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": 0.060043,
+          "ref": 0.059673,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment O-H2 interaction (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.678688,
+          "ref": -0.676939,
           "tol_abs": 2e-05
         }
       ]
@@ -2005,32 +2006,32 @@
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -75.0111992,
+          "ref": -75.0111593,
           "tol_abs": 2e-06
         },
         {
           "label": "Raw integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.000674,
+          "ref": 0.0007139,
           "tol_abs": 2e-06
         },
         {
           "label": "Exchange-correlation (au)",
           "pattern": "Exchange-correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.1830173,
+          "ref": -9.1830239,
           "tol_abs": 2e-06
         },
         {
           "label": "Exchange (au)",
           "pattern": "Exchange energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.0671176,
+          "ref": -9.0671243,
           "tol_abs": 2e-06,
           "section": "(?m)^    EXCHANGE ENERGY$"
         },
         {
           "label": "Correlation (au)",
           "pattern": "Correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.1158997,
+          "ref": -0.1158996,
           "tol_abs": 2e-06,
           "section": "(?m)^    CORRELATION ENERGY$"
         },
@@ -2038,14 +2039,14 @@
           "label": "O self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -73.645385,
+          "ref": -73.645175,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment O-H2 interaction (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.667117,
+          "ref": -0.668513,
           "tol_abs": 2e-05
         },
         {
@@ -2097,21 +2098,21 @@
           "label": "Fragment 1 paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 10.71818,
+          "ref": 10.71839,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 1 paired gross occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 10.77151,
+          "ref": 10.77172,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 1 paired EFO #6 net occupation",
           "section": "    PAIRED DENSITY[\\s\\S]*?Fragment 1\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
-          "ref": 0.7194,
+          "ref": 0.7196,
           "tol_abs": 0.002,
           "match_index": 6
         },
@@ -2119,21 +2120,21 @@
           "label": "Fragment 2 paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 8.35369,
+          "ref": 8.35349,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 paired gross occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 8.41017,
+          "ref": 8.40997,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 paired EFO #5 net occupation",
           "section": "    PAIRED DENSITY[\\s\\S]*?Fragment 2\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
-          "ref": 0.3784,
+          "ref": 0.3783,
           "tol_abs": 0.002,
           "match_index": 5
         },
@@ -2141,14 +2142,14 @@
           "label": "Fragment 1 unpaired net occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.46537,
+          "ref": 0.46543,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 1 unpaired gross occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.48543,
+          "ref": 0.48551,
           "tol_abs": 0.0002
         },
         {
@@ -2163,21 +2164,21 @@
           "label": "Fragment 2 unpaired net occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.39191,
+          "ref": 0.39183,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 unpaired gross occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.41199,
+          "ref": 0.41191,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 unpaired EFO #1 net occupation",
           "section": "UNPAIRED DENSITY[\\s\\S]*?Fragment 2\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
-          "ref": 0.3663,
+          "ref": 0.3662,
           "tol_abs": 0.002,
           "match_index": 1
         },
@@ -2198,19 +2199,19 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 80.737,
+          "ref": 80.725,
           "tol_abs": 0.02
         },
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.2251,
+          "ref": 1.22518,
           "tol_abs": 2e-05
         },
         {
           "label": "Delta d_occ (runner-up minus selected)",
           "pattern": "Delta d_occ \\(runner-up\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.19903,
+          "ref": 0.19876,
           "tol_abs": 2e-05
         },
         {
@@ -2236,7 +2237,7 @@
           "label": "Negative EFO (frag 1) fit (%)",
           "section": "left out of the assignment",
           "pattern": "\\n\\s*1\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+([\\d.]+)",
-          "ref": 81.07,
+          "ref": 81.08,
           "tol_abs": 0.05
         },
         {
@@ -2294,35 +2295,35 @@
           "label": "Li TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.612142,
+          "ref": 0.611783,
           "tol_abs": 2e-05
         },
         {
           "label": "Li-H TFVC bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+Li\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.392431,
+          "ref": 0.392656,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment 1 (Li) paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 2.11888,
+          "ref": 2.11904,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 (H) paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.05157,
+          "ref": 1.05132,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 (H) paired gross occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.08664,
+          "ref": 1.08639,
           "tol_abs": 0.0002
         },
         {
@@ -2337,7 +2338,7 @@
           "label": "Fragment 2 paired EFO #1 net occupation",
           "section": "    PAIRED DENSITY[\\s\\S]*?Fragment 2\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
-          "ref": 1.0514,
+          "ref": 1.0512,
           "tol_abs": 0.002,
           "match_index": 1
         },
@@ -2352,21 +2353,21 @@
           "label": "Fragment 2 paired EFO #1 FIT %",
           "section": "    PAIRED DENSITY[\\s\\S]*?Fragment 2\\s*\\n[\\s\\S]*?Fit \\(%\\)",
           "pattern": "([\\d.]+)",
-          "ref": 93.0,
+          "ref": 93.01,
           "tol_abs": 0.05
         },
         {
           "label": "Fragment 1 (Li) unpaired net occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.22175,
+          "ref": 0.22194,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 (H) unpaired net occupation",
           "section": "UNPAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.60363,
+          "ref": 0.60343,
           "tol_abs": 0.0002
         },
         {
@@ -2393,14 +2394,14 @@
           "label": "Negative EFO (frag 2) net occupation",
           "section": "left out of the assignment",
           "pattern": "\\n\\s*2\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.0856,
+          "ref": -0.0855,
           "tol_abs": 0.002
         },
         {
           "label": "Negative EFO (frag 2) gross occupation",
           "section": "left out of the assignment",
           "pattern": "\\n\\s*2\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.0977,
+          "ref": -0.0976,
           "tol_abs": 0.002
         },
         {
@@ -2431,7 +2432,7 @@
           "label": "Paired reliability index R(%)",
           "section": "GEOS, PAIRED ELECTRONS",
           "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 96.622,
+          "ref": 96.602,
           "tol_abs": 0.02
         },
         {
@@ -2451,13 +2452,13 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 96.622,
+          "ref": 96.602,
           "tol_abs": 0.02
         },
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.06412,
+          "ref": 1.06436,
           "tol_abs": 2e-05
         },
         {
@@ -2519,21 +2520,21 @@
           "label": "Fragment 1 paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 9.59123,
+          "ref": 9.59104,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 1 paired gross occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 9.72282,
+          "ref": 9.72264,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 1 paired EFO #5 net occupation",
           "section": "    PAIRED DENSITY[\\s\\S]*?Fragment 1\\s*\\n\\s*Net occupation\\s*:[^\\n]*\\n",
           "pattern": "([-+]?\\d+\\.\\d+)",
-          "ref": 1.566,
+          "ref": 1.5659,
           "tol_abs": 0.002,
           "match_index": 5
         },
@@ -2541,14 +2542,14 @@
           "label": "Fragment 2 paired net occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 8.1481,
+          "ref": 8.14828,
           "tol_abs": 0.0002
         },
         {
           "label": "Fragment 2 paired gross occupation",
           "section": "    PAIRED DENSITY",
           "pattern": "Fragment 2\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 8.27853,
+          "ref": 8.27871,
           "tol_abs": 0.0002
         },
         {
@@ -2599,46 +2600,46 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.1309793,
+          "ref": -76.1309796,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 9.06e-05,
+          "ref": 9.04e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "Pure KS-DFT XC energy, one-center exact (au)",
           "pattern": "DFT exchange-correlation \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.2197241,
+          "ref": -9.2197242,
           "tol_abs": 2e-06
         },
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 36.0247872,
+          "ref": 36.0248077,
           "tol_abs": 2e-06
         },
         {
           "label": "O-H BODEN XC term (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.164928,
+          "ref": -0.164964,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -74.786669,
+          "ref": -74.786768,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.429062,
+          "ref": -0.428925,
           "tol_abs": 2e-05
         }
       ]
@@ -2675,13 +2676,13 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.4235439,
+          "ref": -76.4235434,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.23e-05,
+          "ref": 1.28e-05,
           "tol_abs": 2e-06
         },
         {
@@ -2693,28 +2694,28 @@
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 37.5156565,
+          "ref": 37.5155477,
           "tol_abs": 2e-06
         },
         {
           "label": "O-H BODEN XC term (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.197151,
+          "ref": -0.196857,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -74.909536,
+          "ref": -74.908964,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.508205,
+          "ref": -0.509035,
           "tol_abs": 2e-05
         }
       ]
@@ -2753,46 +2754,46 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.1082831,
+          "ref": -76.1082827,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.000151,
+          "ref": 0.0001514,
           "tol_abs": 2e-06
         },
         {
           "label": "DFT part of the XC energy, one-center exact (au)",
           "pattern": "DFT exchange-correlation \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -4.4044761,
+          "ref": -4.404476,
           "tol_abs": 2e-06
         },
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 35.9870216,
+          "ref": 35.9870083,
           "tol_abs": 2e-06
         },
         {
           "label": "O-H XC term (BODEN DFT part + exact-exchange share) (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.085008,
+          "ref": -0.084989,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -74.715721,
+          "ref": -74.715624,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.485356,
+          "ref": -0.485487,
           "tol_abs": 2e-05
         }
       ]
@@ -2899,6 +2900,83 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -76.0505598,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Integration error (au)",
+          "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.88e-05,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Pure KS-DFT XC energy, one-center exact (au)",
+          "pattern": "DFT exchange-correlation \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -8.9820876,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Electron-electron energy before the zero-error correction (au)",
+          "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 37.86604,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "O-H BODEN XC term, DFT part (au)",
+          "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
+          "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.18147,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O IQA self-energy (au)",
+          "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -74.525171,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H IQA interaction (au)",
+          "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
+          "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.529874,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-SVWN-BORDER-LEGACY",
+      "description": "The same with BORDER LEGACY in # GRID: the borders of 5.0 and its ENPART energies.",
+      "tags": [
+        "dft",
+        "enpart",
+        "tfvc",
+        "rks",
+        "lda",
+        "functional-keyword",
+        "grid"
+      ],
+      "timeout": 600,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "ENPART",
+        "ENPART/SVWN",
+        "ENPART/THREBOD",
+        "GRID/RADIAL_2E",
+        "GRID/ANGULAR_2E",
+        "GRID/ROTATION_2E",
+        "GRID/BORDER"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Total KS-DFT energy (au)",
+          "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": -76.0505604,
           "tol_abs": 2e-06
         },
@@ -2978,13 +3056,13 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.381257,
+          "ref": -76.3812564,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 2.41e-05,
+          "ref": 2.46e-05,
           "tol_abs": 2e-06
         },
         {
@@ -2996,28 +3074,28 @@
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 37.5888697,
+          "ref": 37.5887905,
           "tol_abs": 2e-06
         },
         {
           "label": "O-H BODEN XC term, DFT part (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.094495,
+          "ref": -0.094385,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -74.830323,
+          "ref": -74.829904,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.543491,
+          "ref": -0.54409,
           "tol_abs": 2e-05
         }
       ]
@@ -3052,46 +3130,46 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.3887355,
+          "ref": -76.3887351,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 2.38e-05,
+          "ref": 2.41e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "DFT part of the XC energy, one-center exact (au)",
           "pattern": "DFT exchange-correlation \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -4.4879056,
+          "ref": -4.4879055,
           "tol_abs": 2e-06
         },
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 37.5313304,
+          "ref": 37.5312747,
           "tol_abs": 2e-06
         },
         {
           "label": "O-H BODEN XC term, DFT part (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.104801,
+          "ref": -0.104718,
           "tol_abs": 2e-05
         },
         {
           "label": "O IQA self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -74.822307,
+          "ref": -74.822022,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H IQA interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.558429,
+          "ref": -0.558848,
           "tol_abs": 2e-05
         }
       ]
@@ -3130,13 +3208,13 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -152.8094344,
+          "ref": -152.8094343,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.1e-06,
+          "ref": -8.9e-06,
           "tol_abs": 2e-06
         },
         {
@@ -3148,7 +3226,7 @@
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 93.4947027,
+          "ref": 93.4946834,
           "tol_abs": 2e-06
         },
         {
@@ -3162,7 +3240,7 @@
           "label": "H2-H6 xc, skipped pair: multipolar (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.000135,
+          "ref": -0.000134,
           "tol_abs": 2e-05
         },
         {
@@ -3176,21 +3254,21 @@
           "label": "O4-H6 xc, computed pair: BODEN (au)",
           "section": "(?m)^    DFT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "4\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.161738,
+          "ref": -0.162033,
           "tol_abs": 2e-05
         },
         {
           "label": "O1-H5 IQA interaction, skipped pair (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){4}([-+]?\\d+\\.\\d+)",
-          "ref": -0.098434,
+          "ref": -0.098706,
           "tol_abs": 2e-05
         },
         {
           "label": "O1-H6 IQA interaction, hydrogen bond (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.177824,
+          "ref": -0.177834,
           "tol_abs": 2e-05
         }
       ]
@@ -3232,13 +3310,13 @@
         {
           "label": "Total KS-DFT energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -152.8537641,
+          "ref": -152.8537639,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -1.05e-05,
+          "ref": -1.03e-05,
           "tol_abs": 2e-06
         },
         {
@@ -3250,7 +3328,7 @@
         {
           "label": "Electron-electron energy before the zero-error correction (au)",
           "pattern": "Electron-electron energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 93.485537,
+          "ref": 93.4858336,
           "tol_abs": 2e-06
         },
         {
@@ -3271,49 +3349,49 @@
           "label": "H5-H6 xc, 1-3 pair just above the threshold: BODEN (au)",
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$",
           "pattern": "5\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.000717,
+          "ref": -0.00072,
           "tol_abs": 2e-05
         },
         {
           "label": "O4-H6 xc, computed pair: BODEN (au)",
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$",
           "pattern": "4\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.165421,
+          "ref": -0.165742,
           "tol_abs": 2e-05
         },
         {
           "label": "O1-H5 IQA interaction, skipped pair (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){4}([-+]?\\d+\\.\\d+)",
-          "ref": -0.103482,
+          "ref": -0.103254,
           "tol_abs": 2e-05
         },
         {
           "label": "O1-H6 IQA interaction, hydrogen bond (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+(?:[-+]?\\d+\\.\\d+\\s+){5}([-+]?\\d+\\.\\d+)",
-          "ref": -0.188319,
+          "ref": -0.187966,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment 1 IQA self-energy (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -76.411715,
+          "ref": -76.411805,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment 1-2 IQA interaction (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.033217,
+          "ref": -0.033131,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment 1-2 xc interaction, includes skipped pairs (au)",
           "section": "(?m)^    FRAGMENT EXCHANGE-CORRELATION ENERGY$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.024437,
+          "ref": -0.024416,
           "tol_abs": 2e-05
         }
       ]
@@ -3385,7 +3463,7 @@
           "label": "I TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.352377,
+          "ref": 0.353437,
           "tol_abs": 2e-05
         }
       ]
@@ -3457,7 +3535,7 @@
           "label": "I TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.352377,
+          "ref": 0.353437,
           "tol_abs": 2e-05
         }
       ]
@@ -3500,7 +3578,7 @@
           "label": "F TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+F\\s+(-?\\d+\\.\\d+)",
-          "ref": -0.771923,
+          "ref": -0.771613,
           "tol_abs": 2e-05
         }
       ]
@@ -3548,7 +3626,7 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+(-?\\d+\\.\\d+)",
-          "ref": -1.161509,
+          "ref": -1.161163,
           "tol_abs": 2e-05
         }
       ]
@@ -3939,19 +4017,19 @@
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.56345,
+          "ref": 0.56355,
           "tol_abs": 2e-05
         },
         {
           "label": "Rejected try, two electrons in missing unpaired EFOs (each 0 - 1)",
           "pattern": "\\s1\\s+1\\s+\\d\\.\\d{4}\\s+0\\s+0\\.0000\\s+0\\s+0\\.0000\\s+([-+]?\\d+\\.\\d+)\\s+rejected",
-          "ref": 2.19344,
+          "ref": 2.19339,
           "tol_abs": 2e-05
         },
         {
           "label": "Delta d_occ (runner-up minus selected)",
           "pattern": "Delta d_occ \\(runner-up\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.62999,
+          "ref": 1.62984,
           "tol_abs": 2e-05
         }
       ]
@@ -4006,7 +4084,7 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 97.802,
+          "ref": 97.803,
           "tol_abs": 0.02
         }
       ]
@@ -4038,7 +4116,7 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176198,
+          "ref": -1.177263,
           "tol_abs": 2e-05
         },
         {
@@ -4109,21 +4187,21 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176137,
+          "ref": -1.177203,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.5881,
+          "ref": 0.588632,
           "tol_abs": 2e-05
         },
         {
           "label": "O-H bond order",
           "section": "BOND ORDER MATRIX",
           "pattern": "1\\s+O\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.665652,
+          "ref": 0.664973,
           "tol_abs": 2e-05
         }
       ]
@@ -4200,7 +4278,7 @@
     },
     {
       "name": "H2O-LEGACY",
-      "description": "Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY alone in # GRID: the default grid of 5.0, 40 × 146 points, with its numbers.",
+      "description": "Water (the H2O-DOINT file), TFVC populations with QUADRATURE LEGACY and BORDER LEGACY in # GRID: the default grid of 5.0, 40 × 146 points, and its borders, with its numbers.",
       "tags": [
         "tfvc",
         "populations",
@@ -4210,13 +4288,19 @@
       "extra_input_files": [],
       "keywords": [
         "TFVC",
-        "GRID/QUADRATURE"
+        "GRID/QUADRATURE",
+        "GRID/BORDER"
       ],
       "checks": [
         {
           "label": "Normal Termination",
           "type": "present",
           "pattern": "Normal Termination"
+        },
+        {
+          "label": "The borders are those of 5.0",
+          "type": "present",
+          "pattern": "BORDER LEGACY: borders on the points of the scan"
         },
         {
           "label": "No preset",
@@ -4240,6 +4324,41 @@
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
           "ref": -1.175867,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "LiF-80-TFVC",
+      "description": "LiF at 8.0 Å, RKS PBE0 / def2-TZVP (Gaussian 16), TFVC: a border where the density is 7e-9, found between the points of the scan.",
+      "tags": [
+        "tfvc",
+        "populations",
+        "dft",
+        "rks"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Li-F radius ratio (scan point: 1.77778)",
+          "pattern": "Atom pair   1 -   2 : subdivision\\s+\\d+, ratio\\s+(\\d+\\.\\d+)",
+          "ref": 1.7764,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Li atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.603948,
           "tol_abs": 2e-05
         }
       ]
@@ -4291,14 +4410,14 @@
           "label": "O atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.1762,
+          "ref": -1.177265,
           "tol_abs": 2e-05
         },
         {
           "label": "H atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.5881,
+          "ref": 0.588632,
           "tol_abs": 2e-05
         }
       ]
@@ -4347,14 +4466,14 @@
           "label": "O atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176198,
+          "ref": -1.177263,
           "tol_abs": 2e-05
         },
         {
           "label": "H atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.5881,
+          "ref": 0.588632,
           "tol_abs": 2e-05
         }
       ]
@@ -4785,7 +4904,7 @@
     {
       "name": "CH3F-BECKE-RHO-EOS",
       "orbital_reference": true,
-      "description": "Fluoromethane, RKS (the CH3F-EOS-LOWDIN wavefunction), Becke atoms with radii from the density (BECKE-RHO): populations and EOS with fragments F | CH3. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146).",
+      "description": "Fluoromethane, RKS (the CH3F-EOS-LOWDIN wavefunction), Becke atoms with radii from the density (BECKE-RHO): populations and EOS with fragments F | CH3. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146) and with its borders (BORDER LEGACY).",
       "tags": [
         "dft",
         "rks",
@@ -4926,28 +5045,28 @@
           "label": "Alpha net occupation, Na",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 5.16616,
+          "ref": 5.1662,
           "tol_abs": 0.0002
         },
         {
           "label": "Alpha net occupation, B",
           "section": "ALPHA DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.52164,
+          "ref": 1.52207,
           "tol_abs": 0.0002
         },
         {
           "label": "Beta net occupation, Na",
           "section": "BETA DENSITY",
           "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 5.91537,
+          "ref": 5.91539,
           "tol_abs": 0.0002
         },
         {
           "label": "Beta net occupation, B",
           "section": "BETA DENSITY",
           "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.27771,
+          "ref": 1.27798,
           "tol_abs": 0.0002
         },
         {
@@ -5102,7 +5221,7 @@
     },
     {
       "name": "CH3F-HIRSH-IT",
-      "description": "Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms: the iteration table, populations and EOS with fragments F | CH3. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146).",
+      "description": "Fluoromethane (the CH3F-HIRSH wavefunction and densoutput), iterative Hirshfeld atoms: the iteration table, populations and EOS with fragments F | CH3. On the default grid of 5.0 (QUADRATURE LEGACY, 40 × 146) and with its borders (BORDER LEGACY).",
       "tags": [
         "dft",
         "rks",
@@ -5402,7 +5521,7 @@
           "label": "delta-FOLI (iteration 13)",
           "section": "ITERATION 13\\n",
           "pattern": "Delta-FOLI\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 0.07395,
+          "ref": 0.07294,
           "tol_abs": 0.0002
         },
         {
@@ -5418,7 +5537,7 @@
         {
           "label": "Sum of the FOLI values",
           "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 20.01821,
+          "ref": 20.01836,
           "tol_abs": 0.0002
         },
         {
@@ -5482,35 +5601,35 @@
           "label": "C-H exchange-only bond order",
           "section": "EXCHANGE-ONLY BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.070003,
+          "ref": 1.069775,
           "tol_abs": 2e-05
         },
         {
           "label": "C free valence",
           "section": "FREE VALENCES",
           "pattern": "1  C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.710482,
+          "ref": 1.710987,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H improved bond order (natural orbitals)",
           "section": "IMPROVED BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.068617,
+          "ref": 1.068387,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H exchange-correlation bond order (DI)",
           "section": "EXCHANGE-CORRELATION BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.955582,
+          "ref": 0.95534,
           "tol_abs": 2e-05
         },
         {
           "label": "C effectively unpaired electrons",
           "section": "EFFECTIVELY UNPAIRED ELECTRONS",
           "pattern": "1  C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.890391,
+          "ref": 1.890684,
           "tol_abs": 2e-05
         },
         {
@@ -5554,14 +5673,14 @@
           "label": "C-H exchange-only bond order",
           "section": "EXCHANGE-ONLY BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.070003,
+          "ref": 1.069775,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H improved bond order (natural orbitals)",
           "section": "IMPROVED BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.068617,
+          "ref": 1.068387,
           "tol_abs": 2e-05
         },
         {
@@ -5595,7 +5714,7 @@
           "label": "C atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1  C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.107489,
+          "ref": 0.10621,
           "tol_abs": 2e-05
         },
         {
@@ -5648,7 +5767,7 @@
           "label": "F TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.771923,
+          "ref": -0.771614,
           "tol_abs": 2e-05
         }
       ]
@@ -5720,7 +5839,7 @@
           "label": "Two-electron error before the zero-error correction (kcal/mol)",
           "pattern": "Integration error \\(kcal/mol\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 3,
-          "ref": -13.71,
+          "ref": -13.7,
           "tol_abs": 0.01
         },
         {
@@ -5734,7 +5853,7 @@
           "label": "I TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+I\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.352377,
+          "ref": 0.353437,
           "tol_abs": 2e-05
         }
       ]
@@ -5771,26 +5890,26 @@
         {
           "label": "Kinetic energy (au)",
           "pattern": "Kinetic energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 75.8353719,
+          "ref": 75.8353709,
           "tol_abs": 2e-06
         },
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.3199753,
+          "ref": -76.3199764,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 4.06e-05,
+          "ref": 3.95e-05,
           "tol_abs": 2e-06
         },
         {
           "label": "Two-electron error before the zero-error correction (kcal/mol)",
           "pattern": "Integration error \\(kcal/mol\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 3,
-          "ref": -3.42,
+          "ref": -3.33,
           "tol_abs": 0.01
         },
         {
@@ -5984,13 +6103,13 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 52.932,
+          "ref": 52.865,
           "tol_abs": 0.02
         },
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.78606,
+          "ref": 1.78739,
           "tol_abs": 2e-05
         },
         {
@@ -6188,7 +6307,7 @@
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.58632,
+          "ref": 1.58744,
           "tol_abs": 2e-05
         },
         {
@@ -6250,7 +6369,7 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 86.142,
+          "ref": 86.073,
           "tol_abs": 0.02
         },
         {
@@ -6305,13 +6424,13 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 86.142,
+          "ref": 86.073,
           "tol_abs": 0.02
         },
         {
           "label": "Electron assignment d_occ",
           "pattern": "d_occ of the electron assignment\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 1.34235,
+          "ref": 1.34392,
           "tol_abs": 2e-05
         },
         {
@@ -6363,7 +6482,7 @@
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -75.0085712,
+          "ref": -75.0085711,
           "tol_abs": 2e-06
         },
         {
@@ -6376,27 +6495,27 @@
           "label": "Two-electron error before the zero-error correction (kcal/mol)",
           "pattern": "Integration error \\(kcal/mol\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 3,
-          "ref": 0.57,
+          "ref": 0.54,
           "tol_abs": 0.01
         },
         {
           "label": "Exchange-correlation after the correction (au)",
           "pattern": "Exchange-correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.181367,
+          "ref": -9.1814097,
           "tol_abs": 2e-06,
           "section": "(?m)^    EXCHANGE-CORRELATION ENERGY$"
         },
         {
           "label": "Exchange, first grid (au)",
           "pattern": "Exchange energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -9.0707704,
+          "ref": -9.0707624,
           "tol_abs": 2e-06,
           "section": "(?m)^    EXCHANGE ENERGY, BEFORE THE ZERO-ERROR CORRECTION$"
         },
         {
           "label": "Correlation, first grid (au)",
           "pattern": "Correlation energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -0.1115642,
+          "ref": -0.1115644,
           "tol_abs": 2e-06,
           "section": "(?m)^    CORRELATION ENERGY, BEFORE THE ZERO-ERROR CORRECTION$"
         },
@@ -6404,21 +6523,21 @@
           "label": "O self-energy (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -73.639303,
+          "ref": -73.639545,
           "tol_abs": 2e-05
         },
         {
           "label": "H-H interaction (au)",
           "section": "(?m)^    IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "2\\s+H\\s+(?:[-+]?\\d+\\.\\d+\\s+){2}([-+]?\\d+\\.\\d+)",
-          "ref": 0.060042,
+          "ref": 0.059673,
           "tol_abs": 2e-05
         },
         {
           "label": "Fragment O-H2 interaction (au)",
           "section": "(?m)^    FRAGMENT IQA ENERGY TERMS \\(TFVC\\)$",
           "pattern": "1\\s+(?:[-+]?\\d+\\.\\d+\\s+){1}([-+]?\\d+\\.\\d+)",
-          "ref": -0.678688,
+          "ref": -0.676938,
           "tol_abs": 2e-05
         }
       ]
@@ -6454,35 +6573,35 @@
           "label": "C-H exchange-only bond order",
           "section": "EXCHANGE-ONLY BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.070013,
+          "ref": 1.069789,
           "tol_abs": 2e-05
         },
         {
           "label": "C free valence",
           "section": "FREE VALENCES",
           "pattern": "1  C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.710456,
+          "ref": 1.710953,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H improved bond order (natural orbitals)",
           "section": "IMPROVED BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.068626,
+          "ref": 1.0684,
           "tol_abs": 2e-05
         },
         {
           "label": "C-H exchange-correlation bond order (DI)",
           "section": "EXCHANGE-CORRELATION BOND ORDER MATRIX",
           "pattern": "1  C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.955595,
+          "ref": 0.955357,
           "tol_abs": 2e-05
         },
         {
           "label": "C effectively unpaired electrons",
           "section": "EFFECTIVELY UNPAIRED ELECTRONS",
           "pattern": "1  C\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 1.890372,
+          "ref": 1.89066,
           "tol_abs": 2e-05
         },
         {
@@ -6573,19 +6692,19 @@
           "label": "Two-electron error before the zero-error correction (kcal/mol)",
           "pattern": "Integration error \\(kcal/mol\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 3,
-          "ref": 1.04,
+          "ref": 1.09,
           "tol_abs": 0.01
         },
         {
           "label": "Total integrated energy (au)",
           "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -76.4556642,
+          "ref": -76.4556636,
           "tol_abs": 2e-06
         },
         {
           "label": "Integration error (au)",
           "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": -4.69e-05,
+          "ref": -4.64e-05,
           "tol_abs": 2e-06
         },
         {
@@ -6746,7 +6865,7 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
-          "ref": 97.12,
+          "ref": 97.101,
           "tol_abs": 0.02
         },
         {
@@ -7221,6 +7340,897 @@
       ]
     },
     {
+      "name": "H2O-CEP31G-QTAIM",
+      "description": "Water, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on O, QTAIM: the density of the orbitals has a hole at O, and the density maximum there comes from the core density alone. The search for the maxima must find one at every nucleus.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "ecp",
+        "gaussian"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "A density maximum at every nucleus",
+          "type": "present",
+          "pattern": "Nuclear attractors +: 3\\b"
+        },
+        {
+          "label": "Two bond critical points",
+          "type": "present",
+          "pattern": "Bond critical points +: 2\\b"
+        },
+        {
+          "label": "O QTAIM atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.982816,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "No integration warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "TbF3-LCECP-QTAIM",
+      "description": "TbF3, PBE0 with the lcecp-1-SVP ECP of Tb and def2-SVP on F (Gaussian 16), QTAIM: this ECP replaces 54 electrons with the 4f shell in the core, while others of the same size (CRENBL) have 5s and 5p there. The program must take the core density with 4f8. With the other one the charge of Tb is about 0.07 e lower.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "ecp",
+        "gaussian"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Tb1 +: 4f shell in the core"
+        },
+        {
+          "label": "A density maximum at every nucleus",
+          "type": "present",
+          "pattern": "Nuclear attractors +: 4\\b"
+        },
+        {
+          "label": "Tb atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Tb\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.247229,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "TbF3-LCECP-TFVCALL",
+      "description": "TbF3 (the TbF3-LCECP-QTAIM file), TFVCALL: the core density of the 54-electron ECP with the 4f shell in the core.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Tb1 +: 4f shell in the core"
+        },
+        {
+          "label": "Tb atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Tb\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.242446,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "ECP core electrons outside Tb1",
+          "pattern": "ECP core electrons outside Tb1\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0552,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "GdF2-CRENBL-TFVCALL",
+      "description": "GdF2+ (octet), UKS PBE0 with CRENBL on Gd and def2-SVP on F (Gaussian 16), TFVCALL: the other ECP of 54 electrons, with 5s and 5p in the core and the seven 4f electrons in the valence.",
+      "tags": [
+        "dft",
+        "uks",
+        "openshell",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Gd1 +: 4f shell in the valence"
+        },
+        {
+          "label": "Gd atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Gd\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.285332,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "IrH3-TFVC",
+      "description": "IrH3, PBE0/def2-SVP from Gaussian 16, 60-electron ECP on Ir, Ir-H bonds of 1.50 A: TFVC. The outer shell of Ir has a density maximum about as far from the midpoint of the bond as the Ir-H minimum. The border must be the minimum (Ir +0.46, with the maximum +9.57).",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvc",
+        "ecp",
+        "gaussian",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Ir-H border is a minimum",
+          "type": "present",
+          "pattern": "1 -\\s+2 :.*selecting minimum closest to midpoint"
+        },
+        {
+          "label": "Ir TFVC atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Ir\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.459668,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No border inside a core",
+          "type": "absent",
+          "pattern": "Borders inside the core"
+        }
+      ]
+    },
+    {
+      "name": "IrH3-TFVC-STOP",
+      "description": "IrH3 as in IrH3-TFVC with the bonds shortened to 1.40 A: the extremum closest to the midpoint is the maximum of the outer shell of Ir. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP TFVC border inside the core of an ECP atom\\. Use TFVCALL"
+        },
+        {
+          "label": "Pair and kind of border",
+          "type": "present",
+          "pattern": "Pair Ir1 - H2: border at .* a density maximum"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVC",
+      "description": "The HI-LANL2DZ-TFVCALL file with TFVC: with the 46-electron ECP the density of the orbitals has no maximum on I and the border falls next to its nucleus. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP TFVC border inside the core of an ECP atom\\. Use TFVCALL"
+        },
+        {
+          "label": "Pair and kind of border",
+          "type": "present",
+          "pattern": "Pair H1 - I2: border at .* a density minimum"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVCALL",
+      "description": "HI, B3LYP/LANL2DZ from Gaussian 16, 46-electron ECP on I (only 5s and 5p stay, no density maximum at I): with the I core density TFVCALL finds the border in the bond (I about +0.2, TFVC +6.4), and the charges count the core electrons where they lie.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Core density of the ECP atom",
+          "type": "present",
+          "pattern": "ECP core density added on I2 +: 46 electrons"
+        },
+        {
+          "label": "H-I radius ratio",
+          "pattern": "Atom pair   1 -   2 : subdivision +\\d+, ratio +([-+]?\\d+\\.\\d+)",
+          "ref": 0.54368,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.23322,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H-I bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.274222,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "ECP core electrons outside I2",
+          "pattern": "ECP core electrons outside I2\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0101,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-TFVCALL",
+      "description": "The CH3F run with TFVCALL: no atom has an ECP, so every number is that of TFVC (the reference values are those of CH3F).",
+      "tags": [
+        "dft",
+        "oslo",
+        "tfvcall",
+        "rks",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "OSLO",
+        "OSLO/FOLI-TOLERANCE",
+        "OSLO/BRANCH-ITERATION",
+        "OSLO/PRINT-NON-ORTHO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "TFVCALL is TFVC without ECPs",
+          "type": "present",
+          "pattern": "No atom has an ECP: TFVCALL gives the atoms of TFVC"
+        },
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Default grid without # GRID",
+          "type": "present",
+          "pattern": "Grid preset +: DEFAULT\\n"
+        },
+        {
+          "label": "C TFVCALL electron population",
+          "section": "ELECTRON POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 5.125131,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F TFVCALL electron population",
+          "section": "ELECTRON POPULATIONS",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 9.722334,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.874869,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+F\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.722334,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "3\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.05084,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-F bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.812779,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.915531,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.559381,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "OSLO 1 FOLI value",
+          "section": "Before orthogonalization",
+          "pattern": "FOLI\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.00002,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "OSLO 9 FOLI value (most delocalized)",
+          "section": "Before orthogonalization",
+          "pattern": "FOLI\\s+(?:\\d\\.\\d+ +){3}(\\d\\.\\d+)\\n",
+          "ref": 1.35474,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "F fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "PtCl2NH32-TFVCALL",
+      "description": "cis-PtCl2(NH3)2 (the PtCl2NH32-ECP-ORCA file), 60-electron ECP on Pt: TFVCALL with OSLO. A small part of the Pt core lies in the ligands and counts there in the charges.",
+      "tags": [
+        "dft",
+        "oslo",
+        "tfvcall",
+        "rks",
+        "fragments",
+        "orca",
+        "transition-metal",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "ECP core electrons outside Pt1",
+          "pattern": "ECP core electrons outside Pt1\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.002,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "Pt TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.191951,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Pt Mulliken charge, no core electrons moved (ORCA: 0.413845)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.413845,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cl TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "3\\s+Cl\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.527206,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Pt fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl fragment OSLO oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+3\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "HI-ECP-G16-TFVCALL",
+      "description": "HI, RHF/def2-SVP, 28-electron ECP on I (the HI-ECP-G16 file): ENPART (HF) with TFVCALL. The energies are those of the orbitals, without the core densities.",
+      "tags": [
+        "hf",
+        "enpart",
+        "tfvcall",
+        "rhf",
+        "gaussian",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "ENPART",
+        "ENPART/HF",
+        "GRID/RADIAL_2E",
+        "GRID/ANGULAR_2E"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Energies without core densities",
+          "type": "present",
+          "pattern": "The energies of ENPART are those of the orbitals, without the core densities"
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.353436,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Kinetic energy (au)",
+          "pattern": "Kinetic energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 114.2366681,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Total integrated energy (au)",
+          "pattern": "Total energy \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -297.2316525,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Integration error (au)",
+          "pattern": "Integration error \\(au\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": -0.0001208,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-TFVCALL-NOCORE",
+      "description": "The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available. The nuclear charges then do not match the number of electrons, which gives a warning.",
+      "tags": [
+        "tfvcall",
+        "ecp",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No core density for an ECP atom"
+        },
+        {
+          "label": "Core sizes of I",
+          "type": "present",
+          "pattern": "No core density for I with a 45-electron core \\(I: 28, 36, 46\\)"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Nuclear charges and electrons do not match",
+          "type": "present",
+          "pattern": "WARNING: the nuclear charges and the total charge of the .fchk file give 9 electrons, the wavefunction has 8"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVCALL-EOS",
+      "description": "The HI-LANL2DZ-TFVCALL file with EOS, CUBE, DOINT and SCATT-FACT: TFVCALL with a large ECP core in the analyses that write files. The charges of the .int and .xrsf files count the core electrons as the output does.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "eos",
+        "cube",
+        "doint",
+        "fragments",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "EOS",
+        "DOFRAGS",
+        "CUBE",
+        "CUBE/MAX_OCC",
+        "CUBE/MIN_OCC",
+        "DOINT",
+        "SCATT-FACT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.233219,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "I oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cube files of TFVCALL",
+          "type": "cube_files",
+          "glob": "*_tfvcall_FR*.cube",
+          "count": 8
+        },
+        {
+          "label": "Charge of I in its .int file",
+          "type": "files",
+          "glob": "*_I2.int",
+          "count": 1,
+          "pattern": "NET CHARGE\\s+0\\.2332[12]"
+        },
+        {
+          "label": "Charges in the .xrsf file",
+          "type": "files",
+          "glob": "*.xrsf",
+          "count": 1,
+          "pattern": "charge\\s+=\\s+-0\\.2332[12][\\s\\S]*charge\\s+=\\s+0\\.2332[12]"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVCALL-POLAR",
+      "description": "The HI-LANL2DZ-TFVCALL file with POLAR: the atomic dipoles and bond charges are those of the orbitals, without the ECP core densities, and add up to the dipole moment.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "polar",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "POLAR"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Note about the core densities",
+          "type": "present",
+          "pattern": "bond charges of POLAR are those of the orbitals"
+        },
+        {
+          "label": "Bond charge",
+          "section": "BOND CHARGES",
+          "pattern": "1\\s+H\\s+-\\s+2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.2231138335749,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total dipole, z (au)",
+          "section": "MOLECULAR DIPOLE MOMENT",
+          "pattern": "Total\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.3390746329741,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "NaH-LANL2DZ-TFVC",
+      "description": "NaH, PBE0/LANL2DZ from Gaussian 16, 10-electron ECP on Na: the density of the orbitals has no extremum between the atoms. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No extremum of density found\\. Use TFVCALL"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "Li2-CEP31G-TFVC",
+      "description": "Li2, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on Li: the density has a maximum at the middle of the bond. It is the right border and far outside the cores, so TFVC must not stop.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvc",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The border is a maximum",
+          "type": "present",
+          "pattern": "selecting maximum closest to midpoint"
+        },
+        {
+          "label": "Li-Li radius ratio",
+          "pattern": "Atom pair   1 -   2 : subdivision +\\d+, ratio +([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 1e-05
+        },
+        {
+          "label": "Li atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "HF-GHOST-TFVC",
+      "description": "HF with the basis functions of a ghost O atom, PBE0/6-31G(d,p) from Gaussian 16: TFVC finds no border with an atom without a nucleus. The run must stop, name the ghost atom and not blame an ECP.",
+      "tags": [
+        "tfvc",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Ghost atoms have no atomic domain"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Ghost atom named",
+          "type": "present",
+          "pattern": "WARNING: Ghost atom O3 \\(nuclear charge 0\\)"
+        },
+        {
+          "label": "No advice about ECPs",
+          "type": "absent",
+          "pattern": "Use TFVCALL"
+        }
+      ]
+    },
+    {
+      "name": "HF-GHOST-TFVCALL",
+      "description": "The HF-GHOST-TFVC file with TFVCALL: a ghost atom is not an atom with an ECP. The run must stop with the same message.",
+      "tags": [
+        "tfvcall",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Ghost atoms have no atomic domain"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Ghost atom named",
+          "type": "present",
+          "pattern": "Ghost atom O3 \\(nuclear charge 0\\)"
+        },
+        {
+          "label": "Not taken for an ECP",
+          "type": "absent",
+          "pattern": "ECP on O"
+        }
+      ]
+    },
+    {
       "name": "LiH-35-CAS22-QTAIM",
       "description": "LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM.",
       "tags": [
@@ -7552,21 +8562,21 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176107,
+          "ref": -1.177174,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.588099,
+          "ref": 0.588631,
           "tol_abs": 2e-05
         },
         {
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 9e-05,
+          "ref": 8.8e-05,
           "tol_abs": 2e-05
         }
       ]
@@ -7603,21 +8613,21 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176085,
+          "ref": -1.177152,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.588099,
+          "ref": 0.588631,
           "tol_abs": 2e-05
         },
         {
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.000112,
+          "ref": 0.00011,
           "tol_abs": 2e-05
         }
       ]
@@ -7654,21 +8664,21 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176107,
+          "ref": -1.177174,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.588099,
+          "ref": 0.588632,
           "tol_abs": 2e-05
         },
         {
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 9.2e-05,
+          "ref": 8.9e-05,
           "tol_abs": 2e-05
         }
       ]
@@ -7783,21 +8793,21 @@
           "label": "O TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+O\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -1.176136,
+          "ref": -1.177203,
           "tol_abs": 2e-05
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.588099,
+          "ref": 0.588631,
           "tol_abs": 2e-05
         },
         {
           "label": "Sum of the TFVC charges",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 6.1e-05,
+          "ref": 5.9e-05,
           "tol_abs": 2e-05
         }
       ]
@@ -7871,6 +8881,72 @@
       ]
     },
     {
+      "name": "H2O-BORDER-BAD",
+      "description": "Water (the H2O-DOINT file), BORDER EXACT in # GRID: LEGACY is the only value and the run must stop while reading the input.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "TFVC",
+        "GRID/BORDER"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "BORDER takes only LEGACY, not EXACT"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid BORDER"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-BORDER-HIRSH",
+      "description": "Water (the H2O-DOINT file), BORDER LEGACY with Hirshfeld atoms, which have no borders: the run must stop while reading the input.",
+      "expected_rc": 1,
+      "timeout": 600,
+      "extra_input_files": [],
+      "tags": [
+        "input",
+        "expected-stop",
+        "grid"
+      ],
+      "keywords": [
+        "HIRSH",
+        "GRID/BORDER"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "BORDER has no use with HIRSH"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Invalid BORDER"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
       "name": "LiH-PRUNING-DIFFUSE",
       "description": "LiH at 3.2 A (the LiH-32-FCI-LINDEP file, aug-cc-pVDZ), TFVC populations on the pruned 75 x 590 M4 grid. The basis functions of Li are so diffuse that the nearest atom, not the basis set, sets the pruned shells near the nuclei.",
       "tags": [
@@ -7902,14 +8978,14 @@
           "label": "Li TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.630845,
+          "ref": 0.630864,
           "tol_abs": 1e-06
         },
         {
           "label": "H TFVC atomic charge",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "2\\s+H\\s+([-+]?\\d+\\.\\d+)",
-          "ref": -0.630845,
+          "ref": -0.630864,
           "tol_abs": 1e-06
         },
         {

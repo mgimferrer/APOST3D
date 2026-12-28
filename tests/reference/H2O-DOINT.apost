@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -149,9 +150,9 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   2 : subdivision 11, ratio  4.26943
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 11, ratio  4.26316
+  Atom pair   1 -   3 : subdivision 11, ratio  4.26943
 
   Sum of atomic overlaps, largest error   : 1.22E-05 (from the analytic overlap S)
 
@@ -173,9 +174,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.176198    8.298144
-    2  H     0.411900    0.850928
-    3  H     0.411900    0.850928
+    1  O     9.177263    8.298144
+    2  H     0.411368    0.850928
+    3  H     0.411368    0.850928
   -------------------------------
   Total      9.999998   10.000000
 
@@ -185,9 +186,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.176198   -0.298144
-    2  H     0.588100    0.149072
-    3  H     0.588100    0.149072
+    1  O    -1.177263   -0.298144
+    2  H     0.588632    0.149072
+    3  H     0.588632    0.149072
   -------------------------------
   Total      0.000002    0.000000
 
@@ -198,9 +199,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.510533    0.665663    0.665663
-    2  H     0.665663    0.075020    0.008095
-    3  H     0.665663    0.008095    0.075020
+    1  O     8.512276    0.664985    0.664985
+    2  H     0.664985    0.074840    0.008071
+    3  H     0.664985    0.008071    0.074840
   -------------------------------------------
 
   ------------------
@@ -209,9 +210,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331330
-    2  H     0.673759
-    3  H     0.673759
+    1  O     1.329973
+    2  H     0.673056
+    3  H     0.673056
   -------------------
 
   --------------------------
@@ -222,9 +223,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.331327
-    2  H     0.673759
-    3  H     0.673759
+    1  O     1.329969
+    2  H     0.673056
+    3  H     0.673056
   -------------------
 
   -----------------
@@ -238,7 +239,7 @@
     3  H     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.03 s
-  TIMING WALL :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.02 s
+  TIMING WALL :: Population analysis                               0.01 s
 
   ...Normal Termination of APOST-3D...

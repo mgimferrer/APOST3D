@@ -20,7 +20,7 @@ and a [developer guide](https://apost3d.readthedocs.io/en/latest/developer/build
 
 Install gfortran (10 or newer), make, OpenBLAS, CMake, Python 3 and curl
 with your package manager (e.g. `sudo apt install gfortran gcc make
-libopenblas-dev cmake python3 curl`), then
+libopenblas-openmp-dev cmake python3 curl`), then
 
 ```bash
 git clone https://github.com/mgimferrer/APOST3D.git

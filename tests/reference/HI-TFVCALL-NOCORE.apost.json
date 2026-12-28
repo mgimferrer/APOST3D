@@ -1,0 +1,65 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 10,
+    "n_electrons": 8,
+    "n_alpha": 4,
+    "n_beta": 4,
+    "energy_au": -1.1976379700799709E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nTFVCALL\n#\n",
+    "atomic_definition": {
+      "keyword": "TFVCALL",
+      "name": "Topological fuzzy Voronoi cells, ECP cores",
+      "short_name": "TFVCall",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [1, 53],
+    "symbols": ["H", "I"],
+    "nuclear_charges": [1.0000000000000000E+000, 8.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 3.0405693299999998E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": "DEFAULT",
+    "radial_points": 75,
+    "angular_points": 590,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 48228
+  },
+  "index": [],
+  "run": {
+    "job_name": "HI-TFVCALL-NOCORE",
+    "input_file": "HI-TFVCALL-NOCORE.inp",
+    "wavefunction_file": "HI-TFVCALL-NOCORE.fchk",
+    "date": "2026-12-28T14:09:42+01:00",
+    "id": "2026-12-28T14:09:42+01:00/29cf",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "No core density for an ECP atom"
+  }
+}

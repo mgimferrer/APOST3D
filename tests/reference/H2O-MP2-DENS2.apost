@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -120,7 +121,7 @@
   Density (DENS)                          : 2
 
   TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -142,14 +143,14 @@
   Using density along atom pairs to set atomic radii
 
   Atom pair   1 -   2 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 28, ratio  4.18135
+  Atom pair   1 -   2 : subdivision 28, ratio  4.17941
   Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 28, ratio  4.18135
+  Atom pair   1 -   3 : subdivision 28, ratio  4.17941
 
   Sum of atomic overlaps, largest error   : 1.15E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.13 s
-  TIMING WALL :: Atomic definition                                 0.02 s
+  TIMING CPU  :: Atomic definition                                 0.28 s
+  TIMING WALL :: Atomic definition                                 0.04 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -163,9 +164,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O     9.161509    8.283945
-    2  H     0.419244    0.858028
-    3  H     0.419244    0.858028
+    1  O     9.161163    8.283945
+    2  H     0.419417    0.858028
+    3  H     0.419417    0.858028
   -------------------------------
   Total      9.999998   10.000000
 
@@ -175,9 +176,9 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  O    -1.161509   -0.283945
-    2  H     0.580756    0.141972
-    3  H     0.580756    0.141972
+    1  O    -1.161163   -0.283945
+    2  H     0.580583    0.141972
+    3  H     0.580583    0.141972
   -------------------------------
   Total      0.000002    0.000000
 
@@ -188,9 +189,9 @@
   -------------------------------------------
                  1  O        2  H        3  H
   -------------------------------------------
-    1  O     8.350149    0.645652    0.645652
-    2  H     0.645652    0.076782    0.008005
-    3  H     0.645652    0.008005    0.076782
+    1  O     8.349603    0.645862    0.645862
+    2  H     0.645862    0.076841    0.008013
+    3  H     0.645862    0.008013    0.076841
   -------------------------------------------
 
   ------------------
@@ -199,9 +200,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.622721
-    2  H     0.684924
-    3  H     0.684924
+    1  O     1.623119
+    2  H     0.685152
+    3  H     0.685152
   -------------------
 
   --------------------------
@@ -212,9 +213,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     1.291304
-    2  H     0.653657
-    3  H     0.653657
+    1  O     1.291724
+    2  H     0.653875
+    3  H     0.653875
   -------------------
 
   -----------------
@@ -223,9 +224,9 @@
 
   Atom           TFVC
   -------------------
-    1  O     0.331417
-    2  H     0.031267
-    3  H     0.031267
+    1  O     0.331395
+    2  H     0.031278
+    3  H     0.031278
   -------------------
 
   TIMING CPU  :: Population analysis                               0.01 s

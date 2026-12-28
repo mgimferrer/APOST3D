@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -136,8 +137,8 @@
   Occupation numbers (>1.0e-6):
      2.00000   1.54688   0.45312
 
-  TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.01 s
+  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -158,12 +159,12 @@
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 20, ratio  0.99601
+  Atom pair   1 -   2 : subdivision 20, ratio  0.99724
 
-  Sum of atomic overlaps, largest error   : 6.04E-08 (from the analytic overlap S)
+  Sum of atomic overlaps, largest error   : 5.95E-08 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.08 s
-  TIMING WALL :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.21 s
+  TIMING WALL :: Atomic definition                                 0.03 s
 
   ---------------------------------
     POST-HARTREE-FOCK CALCULATION
@@ -198,8 +199,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     2.759868    2.911325
-    2  H     1.240132    1.088675
+    1 Li     2.760148    2.911325
+    2  H     1.239852    1.088675
   -------------------------------
   Total      4.000000    4.000000
 
@@ -209,8 +210,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     0.240132    0.088675
-    2  H    -0.240132   -0.088675
+    1 Li     0.239852    0.088675
+    2  H    -0.239852   -0.088675
   -------------------------------
   Total      0.000000    0.000000
 
@@ -223,8 +224,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.286457    0.338941
-    2  H     0.338941    0.673683
+    1 Li     2.286660    0.338907
+    2  H     0.338907    0.673514
   -------------------------------
 
   ------------------
@@ -233,8 +234,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.946823
-    2  H     1.132897
+    1 Li     0.946977
+    2  H     1.132676
   -------------------
 
   --------------------------
@@ -245,8 +246,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.338941
-    2  H     0.338941
+    1 Li     0.338907
+    2  H     0.338907
   -------------------
 
   -----------------
@@ -255,8 +256,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.607882
-    2  H     0.793956
+    1 Li     0.608070
+    2  H     0.793769
   -------------------
 
   ------------------------------
@@ -268,13 +269,13 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.547829    0.424079
-    2  H     0.424079    1.028092
+    1 Li     2.548184    0.423928
+    2  H     0.423928    1.027888
   -------------------------------
   Total (diagonal and one triangle)       :       4.000000
 
-  TIMING CPU  :: Population analysis                               0.03 s
-  TIMING WALL :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.04 s
+  TIMING WALL :: Population analysis                               0.01 s
 
   -----------------------------
     DOING LOCAL SPIN ANALYSIS
@@ -291,8 +292,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.568568    0.382600
-    2  H     0.382600    1.048832
+    1 Li     2.568958    0.382379
+    2  H     0.382379    1.048662
   -------------------------------
   Total (diagonal and one triangle)       :       4.000000
 
@@ -302,8 +303,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.607882
-    2  H     0.793956
+    1 Li     0.608070
+    2  H     0.793769
   -------------------
   Total unpaired electrons N_D            :       1.401839
 
@@ -314,8 +315,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     0.452573   -0.452573
-    2  H    -0.452573    0.452573
+    1 Li     0.452699   -0.452699
+    2  H    -0.452699    0.452699
   -------------------------------
   Total <S^2>                             :       0.000000
 

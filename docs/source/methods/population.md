@@ -61,11 +61,11 @@ column:
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1  C     5.125563    5.845837
-    2  F     9.722519    9.259127
-    3  H     1.050614    0.965021
-    4  H     1.050645    0.965037
-    5  H     1.050661    0.964978
+    1  C     5.125131    5.845837
+    2  F     9.722334    9.259127
+    3  H     1.050840    0.965021
+    4  H     1.050879    0.965037
+    5  H     1.050818    0.964978
   -------------------------------
   Total     18.000003   18.000000
 ```
@@ -77,7 +77,8 @@ The Mulliken column comes at no extra cost and is useful to check
 implementations, but it is **not a robust indicator**. Mulliken charges
 and bond orders depend strongly on the basis set and can lose their
 meaning with diffuse functions. For results you interpret or publish, use
-a real-space scheme (`TFVC` recommended).
+a real-space scheme (`TFVC` recommended,
+[`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)).
 ```
 
 The sum of the real-space populations differs from the number of electrons
@@ -96,9 +97,9 @@ definition, the overlap populations between atoms are also printed
   -------------------------------------------------------------------
                  1  C        2  F        3  H        4  H        5  H
   -------------------------------------------------------------------
-    1  C     3.345887    0.812778    0.915518    0.915507    0.915551
-    2  F     0.812778    9.143512    0.115049    0.115078    0.115110
-    3  H     0.915518    0.115049    0.486219    0.049128    0.049095
+    1  C     3.345441    0.812779    0.915531    0.915521    0.915553
+    2  F     0.812779    9.143317    0.115058    0.115088    0.115109
+    3  H     0.915531    0.115058    0.486404    0.049162    0.049123
   ...
 ```
 

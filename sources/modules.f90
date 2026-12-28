@@ -594,6 +594,30 @@
 !! ***** !!
 
 !! ----------------------------------------------------------------------
+!! module: ecp_core_mod
+!! The core densities of the atoms with an ECP, loaded once by
+!! rho_core_setup (ecp_core.f). ncore_atoms = 0 until then, and without
+!! ECPs.
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE ecp_core_mod
+   IMPLICIT NONE
+!! Core densities of the ECP atoms (rho_core_setup), added to the valence
+!! density by core_at_point: ln(rho_core) at core_npt points uniform in
+!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
+!! ncore_atoms -> number of ECP atoms
+!! core_atom   -> (ncore_atoms) their atom numbers
+!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
+!!                tail decay rate
+!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
+   INTEGER, PARAMETER :: core_npt=300
+   INTEGER :: ncore_atoms=0
+   INTEGER, ALLOCATABLE :: core_atom(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
+   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
+   END MODULE ecp_core_mod
+
+!! ----------------------------------------------------------------------
 !! module: qtaim_mod
 !! The electron density written as a sum of squares,
 !! rho(r) = sum_k rho_occ(k) phi_k(r)^2 with phi_k = sum_mu rho_vec(mu,k)
@@ -611,19 +635,6 @@
 !!              gradient evaluations (one basis function at a time)
    INTEGER :: nrho_vec=0
    DOUBLE PRECISION, ALLOCATABLE :: rho_vec(:,:), rho_occ(:), rho_vt(:,:)
-!! Core densities of the ECP atoms (rho_core_setup), added to the valence
-!! density by rho_at_point: ln(rho_core) at core_npt points uniform in
-!! ln(r) and its natural-spline second derivatives (ecp_core_data.f)
-!! ncore_atoms -> number of ECP atoms
-!! core_atom   -> (ncore_atoms) their atom numbers
-!! core_x0, core_dx, core_kappa -> (ncore_atoms) first ln(r), step,
-!!                tail decay rate
-!! core_y, core_y2 -> (core_npt,ncore_atoms) ln(rho_core), second derivatives
-   INTEGER, PARAMETER :: core_npt=300
-   INTEGER :: ncore_atoms=0
-   INTEGER, ALLOCATABLE :: core_atom(:)
-   DOUBLE PRECISION, ALLOCATABLE :: core_x0(:), core_dx(:), core_kappa(:)
-   DOUBLE PRECISION, ALLOCATABLE :: core_y(:,:), core_y2(:,:)
 !! Critical points of the density (cp_search)
 !! ncp       -> number found
 !! cp_xyz    -> (3,ncp) positions (bohr)
@@ -758,10 +769,10 @@
 !! whose basins may hold different numbers of points (qtaim_mod qg_npts) !!
    INTEGER, ALLOCATABLE :: ipt0(:)
 !! ECP core electrons moved into each atom's domain when an atomic      !!
-!! definition counts the core densities where they lie (QTAIM): the    !!
-!! other atoms' cores inside it minus its own core outside it. The     !!
-!! charge printers subtract it, the populations, LI and DI stay those  !!
-!! of the orbitals. Allocated only by such a definition (qtaim_grid)   !!
+!! definition counts the core densities where they lie (QTAIM, TFVCALL): !!
+!! the other atoms' cores inside it minus its own core outside it. The   !!
+!! charge printers subtract it, the populations, LI and DI stay those    !!
+!! of the orbitals. Allocated only by such a definition (core_moved_set) !!
    DOUBLE PRECISION, ALLOCATABLE :: core_moved(:)
 ! Nrad -> number of radial points in the atomic grid
 ! Nang -> number of angular points in the atomic grid
@@ -1804,6 +1815,12 @@
 !! atoms in molecules (Hilbert-space + real-space AIM selection) !!
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
    integer :: ibecke,itfvcdef
+!! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
+!! the ECP core densities added (ecp_core.f)
+   integer :: itfvcall
+!! BORDER LEGACY (# GRID): 1 keeps the borders of TFVC and TFVCALL on the
+!! points of the scan of khi (wat.f), as up to 5.0
+   integer :: iborder
 
 !! QTAIM !!
 !! iaimint -> AIMALL-INT: QTAIM atoms from the .int files of AIMAll (sets

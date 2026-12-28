@@ -238,19 +238,25 @@ results file holds the same points, see
 ## ECP atoms
 
 An effective core potential removes the core electrons from the
-wavefunction, and with them the density maximum at the nucleus that
-QTAIM needs. APOST-3D adds a spherical core density to every atom with an
-ECP, as AIMAll does with the core densities that Gaussian writes into a
-`.wfx` file. The core densities are part of the program: one for every
-element and core size of the ECPs of the [Basis Set
-Exchange](https://www.basissetexchange.org) (Li to Og), from
-scalar-relativistic all-electron atoms. An ECP outside that list stops
-the run, naming the core sizes available for the element.
+wavefunction, and with them the density maximum at the nucleus that QTAIM
+needs. APOST-3D adds a spherical core density to every atom with an ECP
+(also with [`TFVCALL`](aim.md#atoms-with-an-ecp)), as AIMAll does with the
+core densities that Gaussian writes into a `.wfx` file. The core densities
+are part of the program: one for every element and core size of the ECPs
+of the [Basis Set Exchange](https://www.basissetexchange.org) (Li to Og),
+from scalar-relativistic all-electron atoms. An ECP outside that list
+stops the run, naming the core sizes available for the element.
 
-The core sizes of 54 electrons are the 5s5p cores of the CRENBL and
-CRENBS ECPs. The large-core lcecp ECPs of Gd, Tb and Dy also replace 54
-electrons, with the 4f shell in the core, and are not supported: the run
-would use the 5s5p core density for them.
+Gd, Tb and Dy have two kinds of ECPs of 54 electrons: with the 5s and 5p
+shells in the core (CRENBL) and with the 4f shell in the core (lcecp and
+the Stuttgart MWB ones). The core densities are different, and the program
+takes the right one from the f functions of the atom: a 4f shell in the
+valence needs exponents above 10. The output says which one it took:
+
+% source: tests/reference/TbF3-LCECP-QTAIM.apost
+```text
+  ECP core of 54 electrons on Tb1         : 4f shell in the core
+```
 
 The core density shapes the basins and the critical points. The charges
 count the core electrons in the basin where they lie: a tail of a heavy

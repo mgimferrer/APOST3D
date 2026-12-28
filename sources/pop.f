@@ -550,8 +550,9 @@
 !! Prints the electron populations and the atomic charges (nuclear
 !! charge minus population) from /qat/, per atom and per fragment. An
 !! atomic definition that counts the ECP core densities where they lie
-!! (QTAIM) moves core electrons between atoms (core_moved): the charges
-!! take them, the populations are those of the orbitals.
+!! (QTAIM, TFVCALL) moves core electrons between atoms (core_moved): the
+!! charges take them, the populations are those of the orbitals. The
+!! Mulliken charges (second column) keep every core on its atom.
 !! arguments: none (/qat/, /coord/)
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -580,7 +581,7 @@
         tc2=tc2-qat(i,2)+zn(i)
         chg(i,1)=zn(i)-qat(i,1)
         chg(i,2)=zn(i)-qat(i,2)
-        if(allocated(core_moved)) chg(i,1:2)=chg(i,1:2)-core_moved(i)
+        if(allocated(core_moved)) chg(i,1)=chg(i,1)-core_moved(i)
       enddo
       call print_population_table('TOTAL ATOMIC CHARGES',
      +  'FRAGMENT CHARGES',chg,tc1,tc2)
@@ -672,7 +673,7 @@
       do i=1,nat
         chg(i,1)=zn(i)-qat(i,1)
         chg(i,2)=zn(i)-qat(i,2)
-        if(allocated(core_moved)) chg(i,1:2)=chg(i,1:2)-core_moved(i)
+        if(allocated(core_moved)) chg(i,1)=chg(i,1)-core_moved(i)
       end do
 
 !! set 1: the atomic definition used; set 2: Mulliken, in its own     !!

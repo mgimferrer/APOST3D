@@ -115,6 +115,9 @@
       call readchar("# METHOD","BECKE-RHO",ibcp)
       call readchar("# METHOD","NEWBEC",inewbec)
       call readchar("# METHOD","TFVC",itfvc)
+!! TFVCALL: TFVC with the ECP core densities in the search of the borders !!
+      call readchar("# METHOD","TFVCALL",itfvcall)
+      if(itfvcall.eq.1) itfvc=1
       if(itfvc.eq.1) then
         ibcp=1
         inewbec=1
@@ -632,7 +635,8 @@
 !!   nang_in, 0 = the default of build_integration_grid; with QTAIM,     !!
 !!   RADIAL = points per ray, even, at least 12), PRESET (grid_preset:   !!
 !!   DEFAULT, LARGE or VERYLARGE, not for the analyses with a grid of    !!
-!!   their own nor the atoms without one), RADIAL_2E/                    !!
+!!   their own nor the atoms without one), BORDER LEGACY (iborder: the   !!
+!!   borders of TFVC as up to 5.0, see khi), RADIAL_2E/                  !!
 !!   ANGULAR_2E for the two-electron grid of ENPART and DFT-DM1          !!
 !!   (/modgrid/). The two-electron rotation angles come from a table of  !!
 !!   calibrated angular grids, or from the expert ROTATION_2E. Old       !!
@@ -650,9 +654,12 @@
       use integration_grid, only: check_grid, nrad_in, nang_in,
      +  grid_preset, radial_quad, iprune, preset_column, preset_quad,
      +  preset_names, ipreset_in
-      use input_options_mod, only: igrid2e, irot2e, imulli, iaimint
+      use input_options_mod, only: igrid2e, irot2e, imulli, iaimint,
+     +  iborder
       implicit real*8(a-h,o-z)
+      include 'parameter.h'
       integer, intent(in) :: ienpart, idftdm1, iqtaim, ipolar
+      common /achi/achi(maxat,maxat),ibcp
       character linea*80, cword*12
       character ckey*20, cname*60, cshort*12, cspace*8
       common /modgrid/nrad22,nang22,rr0022,phb12,phb22
@@ -787,6 +794,26 @@
       iprune=0
       if(radial_quad.ne.'LEGACY'.and.cword.ne.'OFF') iprune=1
 
+!! BORDER LEGACY: the borders of TFVC on the points of the scan of the !!
+!! density, as up to 5.0 (khi). BECKE-RHO has them there always         !!
+      iborder=0
+      call grid_name("BORDER",igridblk,cword)
+      if(len_trim(cword).gt.0) then
+        if(cword.ne.'LEGACY') then
+          write(*,'(2x,a)') '# GRID: BORDER takes only LEGACY, not '//
+     +      trim(cword)
+          call apost_stop(' Invalid BORDER')
+        end if
+        if(ibcp.eq.0) then
+          call atomic_definition_names(ckey,cname,cshort,cspace)
+          write(*,'(2x,a)') '# GRID: BORDER has no use with '//
+     +      trim(ckey)//', whose atoms have no borders from the '//
+     +      'density: remove it'
+          call apost_stop(' Invalid BORDER')
+        end if
+        iborder=1
+      end if
+
 !! two-electron grid !!
       ndefr=150
       ndefa=590
@@ -851,7 +878,8 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: grid_name
-!! Reads a keyword of # GRID whose value is a name (PRESET, QUADRATURE).
+!! Reads a keyword of # GRID whose value is a name (PRESET, QUADRATURE,
+!! PRUNING, BORDER).
 !! arguments:
 !!   key    (in)   keyword
 !!   iblock (in)   1 when the input has a # GRID block
@@ -922,13 +950,13 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=13
+      integer, parameter :: nkeys=14
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM','AIMALL-INT'/
+     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL'/
 
       n=0
       given=' '

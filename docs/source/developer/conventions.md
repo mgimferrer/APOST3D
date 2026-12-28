@@ -104,6 +104,11 @@ them.
 - Parallelize the loops whose size grows with the system (grid points,
   basis functions, atom pairs), not loops over a small user input such as
   fragments.
+- No BLAS or LAPACK call inside a parallel region: an OpenBLAS built
+  without threads (the plain `libopenblas` of Fedora and RHEL) gives wrong
+  products when several threads call it at once. That is why `sym3_eig`
+  (`qtaim.f`) doesn't use LAPACK. Outside parallel regions BLAS brings its
+  own threads (see `blas_threads`, `util.f`).
 - A per-thread accumulator written in an inner loop into a shared array
   causes false sharing: accumulate in a private scalar and write the
   shared array once per outer iteration.

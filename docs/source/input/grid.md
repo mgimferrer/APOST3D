@@ -71,7 +71,7 @@ PRESET LARGE
 The three names are the same for every atomic definition, but not the
 grid behind them, because the atoms are integrated in different ways.
 
-**`TFVC`, `BECKE`, `BECKE-RHO`, `HIRSH` and `HIRSH-IT`** use shells of
+**`TFVC`, `TFVCALL`, `BECKE`, `BECKE-RHO`, `HIRSH` and `HIRSH-IT`** use shells of
 points around each atom. The presets place them with the `M4` quadrature
 and pruning (see [below](#advanced-radial-quadrature-and-pruning)), for
 all the elements:
@@ -251,11 +251,34 @@ The output names the quadrature and counts the points left after pruning:
   Grid points                             : 22230
 ```
 
+## Advanced: borders between atoms
+
+| Keyword | Value | Default | Description |
+| ------- | ----- | ------- | ----------- |
+| `BORDER` | `LEGACY` | the exact position | Borders of `TFVC` and `TFVCALL` on the points of the density scan, as up to version 5.0. |
+
+`TFVC` and `TFVCALL` put the border between two atoms where the density
+along the line between them has its minimum. The program looks for it on
+points separated by 1/1000 of the distance, and a parabola through the
+three densities around the lowest one gives the exact position. Up to
+version 5.0 the border was the point itself, up to half a step away. This
+changes the charges by 0.003 electrons in a typical molecule and by 0.009
+at most in our tests, and it made the charges of a series of geometries
+jump a little from one to the next.
+
+`BORDER LEGACY` gives the old borders back, for any analysis, ENPART
+included. `BECKE-RHO` always uses the points of the scan, so there it changes
+nothing. With the other atomic definitions, which have no such borders, it
+stops the run.
+
 ## The grid of version 5.0
 
 Up to version 5.0 the default one-electron grid had 40 radial and 146
 angular points per atom, with the `LEGACY` radial points and without
-pruning. One line gives it back, with the same numbers:
+pruning. `QUADRATURE LEGACY` gives it back. With `TFVC` (5.0 had no
+`TFVCALL`) add `BORDER LEGACY`, for the
+[borders](#advanced-borders-between-atoms) of 5.0, and the numbers are the
+same:
 
 ```text
 # METHOD
@@ -263,11 +286,12 @@ TFVC
 #
 # GRID
 QUADRATURE LEGACY
+BORDER LEGACY
 #
 ```
 
 An older input that gives `RADIAL` or `ANGULAR` now changes parts of
-`DEFAULT`, so its numbers change a little. With `QUADRATURE LEGACY` added
+`DEFAULT`, so its numbers change a little. With the two lines added
 they are those of 5.0 again, here for a 70 × 434 grid:
 
 ```text
@@ -276,12 +300,18 @@ TFVC
 #
 # GRID
 QUADRATURE LEGACY
+BORDER LEGACY
 RADIAL 70
 ANGULAR 434
 #
 ```
 
-ENPART, POLAR and `QTAIM` did not change.
+The grids of ENPART, POLAR and `QTAIM` did not change. For the numbers of 5.0
+ENPART and POLAR with `TFVC` need only `BORDER LEGACY`.
+
+The only exception is a pair of atoms whose border was wrong in 5.0, next to an
+atom with a pseudopotential: it is corrected with `BORDER LEGACY` too, or the
+run stops.
 
 ## ENPART and the LEGACY grid
 

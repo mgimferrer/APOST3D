@@ -6,12 +6,13 @@ more analyses and the general options.
 ## Atomic definition
 
 Always give exactly one (the run stops with more than one). `TFVC` is
-recommended. How to choose is explained in
-[Atoms in molecules](../guide/aim.md).
+recommended, and `TFVCALL` when an atom has an ECP. How to choose is
+explained in [Atoms in molecules](../guide/aim.md).
 
 | Keyword | Scheme | Type |
 | ------- | ------ | ---- |
 | `TFVC` | Topological fuzzy Voronoi cells | real space |
+| `TFVCALL` | `TFVC` with the core densities of the ECPs ([Atoms with an ECP](../guide/aim.md#atoms-with-an-ecp)) | real space |
 | `HIRSH` | Hirshfeld (needs a `densoutput` file) | real space |
 | `HIRSH-IT` | Iterative Hirshfeld (needs a `densoutput` file) | real space |
 | `BECKE-RHO` | Becke atoms with radii from the density (superseded by `TFVC`) | real space |
@@ -25,8 +26,8 @@ recommended. How to choose is explained in
 
 `MULLI` is accepted as `MULLIKEN`.
 
-The empirical atomic radii (used by `BECKE`, and by `TFVC` and
-`BECKE-RHO` for distant atom pairs) can be
+The empirical atomic radii (used by `BECKE`, and by `TFVC`,
+`TFVCALL` and `BECKE-RHO` for distant atom pairs) can be
 replaced by those of a file `radius.inp` in the working folder: the
 number of entries, then one line per element with its atomic number and
 radius in Å. The output says when the file was read.

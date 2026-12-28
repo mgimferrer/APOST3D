@@ -131,7 +131,11 @@
         write(69,'(a,1x,f11.6)') 'Atomic (electron) population        =',xrhoA
         write(69,'(a,1x,f11.6)') 'Integrated spherized atomic density =',xrhoA2
         write(69,'(a,1x,i0)') 'Atom number                         =',INT(zn(icenter))
-        write(69,'(a,1x,f11.6)') 'Atomic (AIM) charge                 =',zn(icenter)-xrhoA
+!! the charge counts the ECP core electrons where they lie (TFVCALL), as !!
+!! in the output                                                         !!
+        xchg=zn(icenter)-xrhoA
+        if(allocated(core_moved)) xchg=xchg-core_moved(icenter)
+        write(69,'(a,1x,f11.6)') 'Atomic (AIM) charge                 =',xchg
         write(69,*) " "
         write(69,*) " ------------------------- "
         write(69,*) "       s        fxA(s)     "

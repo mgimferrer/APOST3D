@@ -1,0 +1,201 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 47,
+    "n_electrons": 20,
+    "n_alpha": 10,
+    "n_beta": 10,
+    "energy_au": -1.0608486002594380E+002,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nTFVC\n#\n",
+    "atomic_definition": {
+      "keyword": "TFVC",
+      "name": "Topological fuzzy Voronoi cells",
+      "short_name": "TFVC",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 4,
+    "atomic_numbers": [77, 1, 1, 1],
+    "symbols": ["Ir", "H", "H", "H"],
+    "nuclear_charges": [1.7000000000000000E+001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 2.3117832300000001E+000, -1.6402898400000001E+000],
+      [2.0020627800000002E+000, -1.1558906700000000E+000, -1.6402898400000001E+000],
+      [-2.0020627800000002E+000, -1.1558906700000000E+000, -1.6402898400000001E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {
+    "populations": {
+      "scheme": "TFVC",
+      "atoms": {
+        "electrons": [1.6540332447723785E+001, 1.1532243229546493E+000, 1.1532235722309365E+000, 1.1532235722310000E+000],
+        "charges": [4.5966755227621547E-001, -1.5322432295464927E-001, -1.5322357223093652E-001, -1.5322357223100003E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [1.6964533399961311E+001, 1.0118223335595375E+000, 1.0118221259898941E+000, 1.0118221259898936E+000],
+          "charges": [3.5466600038688512E-002, -1.1822333559537546E-002, -1.1822125989894072E-002, -1.1822125989893628E-002]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "TFVC",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [1.4658360160420909E+001, 1.2546504479418799E+000, 1.2546495134273159E+000, 1.2546495134275188E+000],
+            [1.2546504479418799E+000, 4.9839512368170769E-001, 2.7504692608176295E-002, 2.7504692608177558E-002],
+            [1.2546495134273159E+000, 2.7504692608176295E-002, 4.9839448909468698E-001, 2.7504713335857182E-002],
+            [1.2546495134275188E+000, 2.7504692608177558E-002, 2.7504713335857182E-002, 4.9839448909475981E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [3.7639445746057518E+000, 1.3096583985458832E+000, 1.3096581662724991E+000, 1.3096581662724804E+000],
+        "valence_bonded": [3.7639494747967146E+000, 1.3096598331582336E+000, 1.3096589193713495E+000, 1.3096589193715535E+000],
+        "valence_free": [-4.9001909627754969E-006, -1.4346123504704877E-006, -7.5309885039231972E-007, -7.5309907310305846E-007]
+      }
+    }
+  },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": "DEFAULT",
+    "radial_points": 75,
+    "angular_points": 590,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 96456
+  },
+  "atomic_weights": {
+    "profile": "tfvc",
+    "stiffness": 4,
+    "radius_ratios": [
+      [1.0000000000000000E+000, 2.2778879944246757E+000, 2.2778893292910563E+000, 2.2778893292909324E+000],
+      [4.3900314784905359E-001, 1.0000000000000000E+000, 1.0000027903058215E+000, 1.0000027903058215E+000],
+      [4.3900289058873121E-001, 9.9999720970196426E-001, 1.0000000000000000E+000, 9.9999999999979494E-001],
+      [4.3900289058875513E-001, 9.9999720970196426E-001, 1.0000000000002052E+000, 1.0000000000000000E+000]
+    ]
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "IrH3-TFVC",
+    "input_file": "IrH3-TFVC.inp",
+    "wavefunction_file": "IrH3-TFVC.fchk",
+    "date": "2026-12-26T19:11:14+01:00",
+    "id": "2026-12-26T19:11:14+01:00/458c",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}

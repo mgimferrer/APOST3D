@@ -100,6 +100,22 @@ one.
 **Segmentation fault**
 Run `ulimit -s unlimited` before the program (in job scripts too).
 
+**The program is much slower than expected**
+Check the threads first: `OpenMP threads` in the output must be the number
+of CPUs of the job (`OMP_NUM_THREADS`). Then check OpenBLAS:
+
+- Run the program once with `OPENBLAS_VERBOSE=2` in front of the command.
+  The line `Core:` names the processor code that OpenBLAS uses. `Prescott`
+  or `Nehalem` on a recent computer means that this OpenBLAS is older than
+  the processor (the 0.3.12 of RHEL 8 on Intel Ice Lake, for example) and
+  runs three to four times slower. Install a newer OpenBLAS, or choose the code
+  by hand: `export OPENBLAS_CORETYPE=SkylakeX` for processors with
+  AVX-512, `Haswell` for Intel ones with AVX2 only and `Zen` for AMD.
+- Large molecules run faster with the OpenMP build of OpenBLAS, see
+  [Which OpenBLAS](installation.md#which-openblas).
+- Do not set `OPENBLAS_NUM_THREADS`. With the OpenBLAS of
+  `libopenblas-dev` a value above 1 makes small molecules ten times slower.
+
 **The output ends without `...Normal Termination of APOST-3D...`**
 The run stopped early. The reason is in the last lines of the output
 (redirect the errors too: `> jobname.apost 2>&1`).
@@ -160,6 +176,11 @@ which have radial points of their own: remove `QUADRATURE` from the input
 **`STOP Invalid PRUNING`**
 `PRUNING` in `# GRID` takes `ON` or `OFF`, and `ON` is not possible with
 `QUADRATURE LEGACY`, ENPART or POLAR: the `LEGACY` grid is never pruned.
+
+**`STOP Invalid BORDER`**
+`BORDER` in `# GRID` takes only `LEGACY`, and only with atoms whose borders
+come from the density: `TFVC`, `TFVCALL` and `BECKE-RHO`
+([# GRID](input/grid.md#advanced-borders-between-atoms)).
 
 **`STOP Renamed block in the input`**
 The line above names the old block and its new name.
@@ -239,10 +260,32 @@ attractor), or a nucleus without one. The lines above give its position.
 Non-nuclear attractors are not supported yet: use `TFVC`. See
 [QTAIM atoms](guide/qtaim.md#non-nuclear-attractors).
 
+**`STOP Ghost atoms have no atomic domain`**
+The wavefunction has ghost atoms: basis functions without a nucleus, as in a
+counterpoise calculation. `TFVC`, `TFVCALL`, `BECKE-RHO` and `QTAIM` find the
+atoms in the density, which has no maximum there. Use a wavefunction without
+ghost atoms.
+
+**`WARNING: the nuclear charges and the total charge of the .fchk file give ... electrons`**
+The numbers of the `.fchk` file do not fit together, so the atomic charges
+are wrong. The usual reason is an ECP: the program that wrote the file gave the
+full nuclear charge, and not the one without the core electrons. `TFVCALL`
+and `QTAIM` then do not see the ECP. Write the file again with one of the
+[supported programs](guide/wavefunctions.md).
+
+**`STOP TFVC border inside the core of an ECP atom. Use TFVCALL`**,
+**`STOP No extremum of density found. Use TFVCALL`**
+With `TFVC` or `BECKE-RHO` and an ECP, the density of the orbitals alone
+does not separate two atoms, and their charges would be meaningless. The
+lines above name the pairs. Write `TFVCALL` in place of `TFVC`: it adds the
+core densities of the ECPs. See
+[Atoms with an ECP](guide/aim.md#atoms-with-an-ecp).
+
 **`STOP No core density for an ECP atom`**
 An atom carries an ECP whose core size has no core density in APOST-3D
 (the line above lists the sizes available for the element). `QTAIM`
-needs it to find the basins. See [ECP atoms](guide/qtaim.md#ecp-atoms).
+needs it to find the basins, and `TFVCALL` to place the borders. See
+[ECP atoms](guide/qtaim.md#ecp-atoms).
 
 **`STOP AIMALL-INT: .int file missing`**, and the other `AIMALL-INT:`
 stops about its files

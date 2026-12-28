@@ -26,7 +26,10 @@ def fmt_block(values, fmt, per_line):
     for i in range(0, len(values), per_line):
         chunk = values[i:i + per_line]
         last = i + per_line >= len(values)
-        out.append("     +  " + ",".join(fmt % v for v in chunk) + ("/" if last else ","))
+        text = ",".join(fmt % v for v in chunk)
+        if "e" in fmt:
+            text = text.replace("e", "d")  # double precision constants
+        out.append("     +  " + text + ("/" if last else ","))
     return out
 
 
@@ -37,13 +40,13 @@ def main():
         for f in glob.glob(os.path.join(d, "**", "*.json"), recursive=True):
             t = json.load(open(f))
             if "lnrho" in t:
-                tables[(t["Z"], t["ncore"])] = t
+                tables[(t["Z"], t["ncore"], int(t.get("core_4f8", False)))] = t
     want = []
     for line in open(os.path.join(HERE, "ecp_cores_bse.txt")):
         if line.startswith("#") or not line.strip():
             continue
         z, sym, n = line.split()[:3]
-        want.append((int(z), int(n)))
+        want.append((int(z), int(n.rstrip("f")), int(n.endswith("f"))))
     missing = [p for p in want if p not in tables]
     if missing:
         sys.exit("missing tables: %s" % missing)
@@ -75,12 +78,13 @@ def main():
           "!! (%d pairs): ln(rho_core) at %d points uniform in ln(r) from" % (len(pairs), npt),
           "!! r = exp(x0), step dx, and the decay rate kappa of the exponential tail",
           "!! beyond the table. Lanthanide cores of 54 electrons are the 5s5p core",
-          "!! [Kr]4d10 5s2 5p6 (the lcecp 4f8-in-core ECPs of Gd, Tb and Dy, of the",
-          "!! same size, are not supported). Reference densities:"]
+          "!! [Kr]4d10 5s2 5p6 or, with f8, [Kr]4d10 4f8 (Gd, Tb and Dy, the ECPs",
+          "!! with the 4f shell in the core). Reference densities:"]
     L += ["!! " + s for s in textwrap.wrap(method + ".", 68)]
     L += ["!! arguments:",
           "!!   iz    (in)   atomic number",
           "!!   ncore (in)   electrons the ECP replaces",
+          "!!   f8    (in)   .true. for the 54-electron core with 4f8",
           "!!   found (out)  .false. when no table exists for (iz, ncore)",
           "!!   x0    (out)  ln(r) of the first point (r in bohr)",
           "!!   dx    (out)  step in ln(r)",
@@ -88,34 +92,38 @@ def main():
           "!!   y     (out)  (%d) ln(rho_core) at the points" % npt,
           "!! author: MGimf",
           "!! ----------------------------------------------------------------------",
-          "      subroutine ecp_core_table(iz,ncore,found,x0,dx,kappa,y)",
+          "      subroutine ecp_core_table(iz,ncore,f8,found,x0,dx,kappa,y)",
           "      implicit none",
           "      integer, intent(in) :: iz,ncore",
+          "      logical, intent(in) :: f8",
           "      logical, intent(out) :: found",
           "      double precision, intent(out) :: x0,dx,kappa,y(%d)" % npt,
           "      integer, parameter :: npair=%d,npt=%d" % (len(pairs), npt),
-          "      integer :: tz(npair),tn(npair),k,i",
+          "      integer :: tz(npair),tn(npair),tf(npair),k,i",
           "      double precision :: tx0(npair),tdx(npair),tk(npair),ty(npt,npair)",
           ""]
     L.append("      data tz /")
     L += fmt_block([p[0] for p in pairs], "%3d", 25)
     L.append("      data tn /")
     L += fmt_block([p[1] for p in pairs], "%3d", 25)
+    L.append("      data tf /")
+    L += fmt_block([p[2] for p in pairs], "%d", 50)
     L.append("      data tx0 /")
-    L += fmt_block([tables[p]["lnr_first"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["lnr_first"] for p in pairs], "%21.14e", 5)
     L.append("      data tdx /")
-    L += fmt_block([tables[p]["dlnr"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["dlnr"] for p in pairs], "%21.14e", 5)
     L.append("      data tk /")
-    L += fmt_block([tables[p]["tail_kappa"] for p in pairs], "%16.9e", 7)
+    L += fmt_block([tables[p]["tail_kappa"] for p in pairs], "%21.14e", 5)
     for k, p in enumerate(pairs, start=1):
         t = tables[p]
-        L.append("!! %s, %d core electrons !!" % (t["symbol"], t["ncore"]))
+        L.append("!! %s, %d core electrons%s !!" % (t["symbol"], t["ncore"], ", 4f8" if p[2] else ""))
         L.append("      data (ty(i,%d),i=1,npt) /" % k)
-        L += fmt_block(t["lnrho"], "%16.9e", 7)
+        L += fmt_block(t["lnrho"], "%21.14e", 5)
     L += ["",
           "      found=.false.",
           "      do k=1,npair",
-          "        if(tz(k).eq.iz.and.tn(k).eq.ncore) then",
+          "        if(tz(k).eq.iz.and.tn(k).eq.ncore.and.",
+          "     +     ((tf(k).eq.1).eqv.f8)) then",
           "          found=.true.",
           "          x0=tx0(k)",
           "          dx=tdx(k)",
@@ -132,7 +140,8 @@ def main():
           "!! ----------------------------------------------------------------------",
           "!! subroutine: ecp_core_sizes",
           "!! The core sizes (electrons replaced by an ECP) that ecp_core_table has",
-          "!! for one element, for the message when an atom's core size is missing.",
+          "!! for one element, for the message when an atom's core size is missing",
+          "!! (54 once for Gd, Tb and Dy, which have two such cores).",
           "!! arguments:",
           "!!   iz    (in)   atomic number",
           "!!   n     (out)  number of core sizes available (0 to 6)",
@@ -154,10 +163,12 @@ def main():
           "      n=0",
           "      sizes=0",
           "      do k=1,npair",
-          "        if(tz(k).eq.iz.and.n.lt.6) then",
-          "          n=n+1",
-          "          sizes(n)=tn(k)",
+          "        if(tz(k).ne.iz.or.n.eq.6) cycle",
+          "        if(n.gt.0) then",
+          "          if(sizes(n).eq.tn(k)) cycle",
           "        end if",
+          "        n=n+1",
+          "        sizes(n)=tn(k)",
           "      end do",
           "",
           "      end"]

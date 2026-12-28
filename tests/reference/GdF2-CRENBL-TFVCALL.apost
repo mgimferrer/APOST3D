@@ -1,0 +1,257 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   15 December 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
+        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 1
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Unrestricted
+  Calculation type                        : KS-DFT, Kohn-Sham determinant (.fchk method: UPBE1PBE)
+  Number of atoms                         : 3
+  Number of basis functions               : 124
+  Primitive gaussians                     : 170
+  Spin density                            : read from the .fchk
+  Alpha / beta electrons                  : 17 / 10
+  SCF energy (au)                         :    -238.9312624
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : TFVCALL (TFVC with the ECP core densities)
+
+  --------------------
+    NATURAL ORBITALS
+  --------------------
+
+  Occupation numbers (>1.0e-6):
+     2.00000   2.00000   2.00000   1.99999   1.99996   1.99742   1.99709   1.99581
+     1.99558   1.99474   1.00000   1.00000   1.00000   1.00000   1.00000   1.00000
+     1.00000   0.00526   0.00442   0.00419   0.00291   0.00258   0.00004   0.00001
+     0.00000
+
+  TIMING CPU  :: Initialization                                    0.06 s
+  TIMING WALL :: Initialization                                    0.06 s
+
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 72846
+
+  -----------------------------
+    SETTING ATOMIC DEFINITION
+  -----------------------------
+
+  Cell stiffness k                        : 4
+  ECP core of 54 electrons on Gd1         : 4f shell in the valence
+  ECP core density added on Gd1           : 54 electrons
+  Using density along atom pairs to set atomic radii
+
+  Atom pair   1 -   2 : subdivision 11, ratio  1.22344
+  Atom pair   1 -   3 : subdivision 11, ratio  1.22344
+
+  ECP core electrons outside Gd1          :         0.2524
+  The charges count the ECP core electrons in the atoms where they lie
+
+  Sum of atomic overlaps, largest error   : 3.11E-02 (from the analytic overlap S)
+
+  TIMING CPU  :: Atomic definition                                 0.20 s
+  TIMING WALL :: Atomic definition                                 0.20 s
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : TFVCALL (real space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom        TFVCall    Mulliken
+  -------------------------------
+    1 Gd     7.967055    8.177835
+    2  F     9.516465    9.411083
+    3  F     9.516465    9.411083
+  -------------------------------
+  Total     26.999986   27.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom        TFVCall    Mulliken
+  -------------------------------
+    1 Gd     2.285332    1.822165
+    2  F    -0.642659   -0.411083
+    3  F    -0.642659   -0.411083
+  -------------------------------
+  Total      1.000014    1.000000
+
+  --------------------
+    SPIN POPULATIONS
+  --------------------
+
+  Atom        TFVCall    Mulliken
+  -------------------------------
+    1 Gd     7.167154    7.220326
+    2  F    -0.083577   -0.110163
+    3  F    -0.083577   -0.110163
+  -------------------------------
+  Total      7.000000    7.000000
+
+  ---------------------
+    BOND ORDER MATRIX
+  ---------------------
+
+  -------------------------------------------
+                 1 Gd        2  F        3  F
+  -------------------------------------------
+    1 Gd     7.078826    0.888227    0.888227
+    2  F     0.888227    9.049311    0.046070
+    3  F     0.888227    0.046070    9.049311
+  -------------------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom        TFVCall
+  -------------------
+    1 Gd     8.742121
+    2  F     0.938915
+    3  F     0.938915
+  -------------------
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom        TFVCall
+  -------------------
+    1 Gd     1.776454
+    2  F     0.934297
+    3  F     0.934297
+  -------------------
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom        TFVCall
+  -------------------
+    1 Gd     6.965668
+    2  F     0.004618
+    3  F     0.004618
+  -------------------
+
+  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING WALL :: Population analysis                               0.00 s
+
+  ...Normal Termination of APOST-3D...

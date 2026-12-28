@@ -7,7 +7,7 @@ AIM scheme
 
 Real-space scheme
   An AIM scheme that splits the three-dimensional space with atomic
-  weight functions (TFVC, Hirshfeld, Becke). Quantities are obtained by
+  weight functions (TFVC, TFVCALL, Hirshfeld, Becke). Quantities are obtained by
   numerical integration.
 
 Hilbert-space scheme
@@ -23,6 +23,11 @@ Weight function
 TFVC
   Topological fuzzy Voronoi cells: the recommended real-space scheme,
   close to Bader's QTAIM atoms at a fraction of the cost.
+
+TFVCALL
+  TFVC with the core densities of the effective core potentials, for
+  calculations with ECPs. See
+  [Atoms with an ECP](guide/aim.md#atoms-with-an-ecp).
 
 QTAIM
   Quantum theory of atoms in molecules (Bader): an atom is the basin of a

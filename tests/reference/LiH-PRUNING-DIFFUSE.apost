@@ -29,6 +29,7 @@
         Hirshfeld, Theor. Chim. Acta 44 129 1977
         Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
         Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
@@ -94,7 +95,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 4
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -131,7 +132,7 @@
      0.00000   0.00000   0.00000   0.00000
 
   TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -152,11 +153,11 @@
   Cell stiffness k                        : 4
   Using density along atom pairs to set atomic radii
 
-  Atom pair   1 -   2 : subdivision 27, ratio  0.52905
+  Atom pair   1 -   2 : subdivision 27, ratio  0.52902
 
   Sum of atomic overlaps, largest error   : 3.86E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.06 s
+  TIMING CPU  :: Atomic definition                                 0.12 s
   TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
@@ -171,8 +172,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     2.369155    2.701109
-    2  H     1.630845    1.298891
+    1 Li     2.369136    2.701109
+    2  H     1.630864    1.298891
   -------------------------------
   Total      4.000000    4.000000
 
@@ -182,8 +183,8 @@
 
   Atom           TFVC    Mulliken
   -------------------------------
-    1 Li     0.630845    0.298891
-    2  H    -0.630845   -0.298891
+    1 Li     0.630864    0.298891
+    2  H    -0.630864   -0.298891
   -------------------------------
   Total      0.000000    0.000000
 
@@ -194,8 +195,8 @@
   -------------------------------
                  1 Li        2  H
   -------------------------------
-    1 Li     2.065097    0.383441
-    2  H     0.383441    1.120273
+    1 Li     2.065090    0.383428
+    2  H     0.383428    1.120293
   -------------------------------
 
   ------------------
@@ -204,8 +205,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.608116
-    2  H     1.021144
+    1 Li     0.608094
+    2  H     1.021142
   -------------------
 
   --------------------------
@@ -216,8 +217,8 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.383441
-    2  H     0.383441
+    1 Li     0.383428
+    2  H     0.383428
   -------------------
 
   -----------------
@@ -226,11 +227,11 @@
 
   Atom           TFVC
   -------------------
-    1 Li     0.224675
-    2  H     0.637703
+    1 Li     0.224665
+    2  H     0.637714
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ...Normal Termination of APOST-3D...

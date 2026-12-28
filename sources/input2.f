@@ -187,6 +187,8 @@
 
       dummy=int_locate(15,"Nuclear charg",ilog)
       read(15,*)(zn(i),i=1,nat)
+      icharge=int_locate(15,"Charge   ",ilog)
+      if(ilog) call check_nuclear_charges(nat,zn,icharge,nelectr)
 
       dummy=int_locate(15,"Current cartesian",ilog)
       read(15,*)(coord0(1,i),coord0(2,i),coord0(3,i),i=1,nat)
@@ -1299,6 +1301,36 @@
       end if
 99    int_locate=0
 2     continue
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_nuclear_charges
+!! Warns when the nuclear charges of the .fchk minus its total charge do
+!! not give its number of electrons, as when the wavefunction has an ECP
+!! and the file the full nuclear charges: the ECP is then not seen, and
+!! every atomic charge is wrong.
+!! arguments:
+!!   nat0    (in)  number of atoms
+!!   zn      (in)  (nat0) nuclear charges
+!!   icharge (in)  total charge
+!!   nelectr (in)  number of electrons
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_nuclear_charges(nat0,zn,icharge,nelectr)
+      implicit none
+      integer, intent(in) :: nat0,icharge,nelectr
+      double precision, intent(in) :: zn(nat0)
+      integer :: nexp
+
+      nexp=nint(sum(zn))-icharge
+      if(nexp.eq.nelectr) return
+      write(*,'(2x,a,i0,a,i0,a)') 'WARNING: the nuclear charges and '//
+     +  'the total charge of the .fchk file give ',nexp,
+     +  ' electrons, the wavefunction has ',nelectr,':'
+      write(*,'(2x,a)') 'the atomic charges will be wrong. With an ECP '//
+     +  'the nuclear charge must be the one without the core electrons'
       end
 
 !! ***** !!

@@ -57,7 +57,7 @@ This page is the reference for its content.
 | `fragments` | the fragments of `# FRAGMENTS` (below) |
 | `analyses` | one object per analysis that was performed (below) |
 | `integration_grid` | the one-electron grid (below) |
-| `atomic_weights` | the weight functions of the BECKE, BECKE-RHO and TFVC atoms (below) |
+| `atomic_weights` | the weight functions of the BECKE, BECKE-RHO, TFVC and TFVCALL atoms (below) |
 | `index` | one entry per quantity that can be shown on atoms, atom pairs, fragments or fragment pairs (below) |
 | `run` | how the run went (below) |
 
@@ -77,7 +77,7 @@ This page is the reference for its content.
 | Key | Content |
 |---|---|
 | `text` | the whole input file, as written |
-| `atomic_definition` | `keyword` (`"TFVC"`, `"MULLIKEN"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
+| `atomic_definition` | `keyword` (`"TFVC"`, `"TFVCALL"`, `"MULLIKEN"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"TFVCall"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
 
 ### `molecule`
 
@@ -118,19 +118,20 @@ here.
 
 ### `atomic_weights`
 
-Written with the real-space atomic definitions `BECKE`, `BECKE-RHO` and
-`TFVC`, and absent with Hilbert-space atoms, `HIRSH`, `HIRSH-IT`, `QTAIM`
-and `AIMALL-INT`, and in a run that stops before its atoms are set up. A
-QTAIM basin is bounded by the zero-flux surfaces of the density, found
-numerically: there is no formula a reader could evaluate. With the coordinates of
-`molecule` it defines the weight w_A(r) of every atom, so a reader can
-rebuild the weight of a fragment, w_F = Σ_{A∈F} w_A, anywhere in space.
+Written with the real-space atomic definitions `BECKE`, `BECKE-RHO`,
+`TFVC` and `TFVCALL`, and absent with Hilbert-space atoms, `HIRSH`,
+`HIRSH-IT`, `QTAIM` and `AIMALL-INT`, and in a run that stops before its
+atoms are set up. A QTAIM basin is bounded by the zero-flux surfaces of
+the density, found numerically: there is no formula a reader could
+evaluate. With the coordinates of `molecule` it defines the weight w_A(r)
+of every atom, so a reader can rebuild the weight of a fragment, w_F =
+Σ_{A∈F} w_A, anywhere in space.
 
 | Key | Content |
 |---|---|
-| `profile` | `"becke"` (`BECKE`, `BECKE-RHO`) or `"tfvc"` (`TFVC`): the cell function below |
+| `profile` | `"becke"` (`BECKE`, `BECKE-RHO`) or `"tfvc"` (`TFVC`, `TFVCALL`): the cell function below |
 | `stiffness` | k, the number of iterations of the cell function (`STIFFNESS`, default 4) |
-| `radius_ratios` | χ_AB for every atom pair: row A, column B. The diagonal (1) is not used. With `BECKE` the ratio of the atomic radii, with `BECKE-RHO` and `TFVC` the ratio APOST-3D sets, mostly from the density along the A–B axis (`BECKE-RHO`: the radius ratio for distant pairs, `TFVC`: 1 when another atom lies between A and B) |
+| `radius_ratios` | χ_AB for every atom pair: row A, column B. The diagonal (1) is not used. With `BECKE` the ratio of the atomic radii, with `BECKE-RHO`, `TFVC` and `TFVCALL` the ratio APOST-3D sets, mostly from the density along the A–B axis (`BECKE-RHO`: the radius ratio for distant pairs, `TFVC` and `TFVCALL`: 1 when another atom lies between A and B) |
 
 $$
 w_A(\mathbf r) = \frac{P_A(\mathbf r)}{\sum_B P_B(\mathbf r)}, \qquad
@@ -220,7 +221,7 @@ Written by every run (the population analysis is always done).
 | Key | Content |
 |---|---|
 | `scheme` | the atomic definition, as `input.atomic_definition.keyword` |
-| `atoms` | `electrons`, `charges` and, for open-shell wavefunctions and correlated ones with a spin density, `spin`: one value per atom |
+| `atoms` | `electrons`, `charges` and, for open-shell wavefunctions and correlated ones with a spin density, `spin`: one value per atom. With `TFVCALL` and `QTAIM` the charges count the ECP core electrons in the atom where they lie, so the charge of an ECP atom or of its neighbours can differ a little from `nuclear_charges` minus `electrons` |
 | `fragments` | the same per fragment (only with fragments) |
 | `mulliken` | `atoms` and `fragments` as above with Mulliken's definition, printed for comparison (absent when the atomic definition is Mulliken) |
 
@@ -280,7 +281,7 @@ Written with `EOS`.
 | `fragments` | `oxidation_states`, `electrons_alpha`, `electrons_beta` |
 | `reliability_percent` | the overall R, the smaller of the two channels |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the EFOs (in the same folder) and its id (see [Tables](#tables)) |
-| `orbital_file_unweighted` | with `BECKE`, `BECKE-RHO` and `TFVC` atoms only: the `.fchk` file with the same EFOs before the multiplication by the fragment's weight (see [`atomic_weights`](#atomic_weights)). Same orbital columns and run id as `orbital_file`, so `fchk_column` labels both |
+| `orbital_file_unweighted` | with `BECKE`, `BECKE-RHO`, `TFVC` and `TFVCALL` atoms only: the `.fchk` file with the same EFOs before the multiplication by the fragment's weight (see [`atomic_weights`](#atomic_weights)). Same orbital columns and run id as `orbital_file`, so `fchk_column` labels both |
 
 The `efos` table of a channel lists every EFO of the assignment, sorted
 by gross occupation as they are assigned, which is also the order of the
@@ -451,7 +452,7 @@ under the old names.
 
 | Version | Changes |
 |---|---|
-| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `QTAIM` and `AIMALL-INT` |
+| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `TFVCALL`, `QTAIM` and `AIMALL-INT` |
 
 ## Checking a change
 

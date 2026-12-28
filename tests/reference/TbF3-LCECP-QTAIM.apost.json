@@ -1,0 +1,253 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 75,
+    "n_electrons": 38,
+    "n_alpha": 19,
+    "n_beta": 19,
+    "energy_au": -3.3574418127549131E+002,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nQTAIM\n#\n",
+    "atomic_definition": {
+      "keyword": "QTAIM",
+      "name": "QTAIM basins of the density",
+      "short_name": "QTAIM",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 4,
+    "atomic_numbers": [65, 9, 9, 9],
+    "symbols": ["Tb", "F", "F", "F"],
+    "nuclear_charges": [1.1000000000000000E+001, 9.0000000000000000E+000, 9.0000000000000000E+000, 9.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [3.8361440299999998E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [-1.9180720200000001E+000, 3.3221981899999999E+000, 0.0000000000000000E+000],
+      [-1.9180720200000001E+000, -3.3221981899999999E+000, 0.0000000000000000E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {
+    "qtaim": {
+      "scheme": "QTAIM",
+      "bond_critical_points": {
+        "n": 3,
+        "atoms": [
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        "position_bohr": [
+          [2.0865076610056388E+000, 1.5209991490033413E-015, 1.0681593799386202E-015],
+          [-1.0432518786072231E+000, 1.8069695516290478E+000, -4.0205762443056709E-015],
+          [-1.0432518786072236E+000, -1.8069695516290420E+000, -3.6567207195097662E-015]
+        ],
+        "rho": [1.0905722204333544E-001, 1.0905722755014054E-001, 1.0905722755013955E-001],
+        "laplacian": [6.0922899609854142E-001, 6.0922796450996475E-001, 6.0922796450995320E-001],
+        "ellipticity": [1.6379009712212733E-002, 1.6384163972249954E-002, 1.6384163972244625E-002],
+        "bond_path_length_bohr": [3.8361386380198272E+000, 3.8361386469548027E+000, 3.8361386469548036E+000],
+        "distance_bohr": [3.8361386380198264E+000, 3.8361386469501313E+000, 3.8361386469501313E+000]
+      },
+      "atoms": {
+        "bcp_rho": {
+          "values": [
+            [null, 1.0905722204333544E-001, 1.0905722755014054E-001, 1.0905722755013955E-001],
+            [1.0905722204333544E-001, null, null, null],
+            [1.0905722755014054E-001, null, null, null],
+            [1.0905722755013955E-001, null, null, null]
+          ],
+          "symmetric": true,
+          "diagonal": "none",
+          "off_diagonal": "density at the bond critical point"
+        },
+        "l_omega": [3.0345385569452432E-004, -2.5608567972845719E-006, 5.5280711463989718E-006, 6.2315407931556877E-006],
+        "grids": [1, 1, 1, 1],
+        "electrons_error": [null, null, null, null]
+      },
+      "ring_critical_points": {
+        "n": 0,
+        "atoms": [],
+        "position_bohr": [],
+        "rho": [],
+        "laplacian": []
+      },
+      "cage_critical_points": {
+        "n": 0,
+        "atoms": [],
+        "position_bohr": [],
+        "rho": [],
+        "laplacian": []
+      }
+    },
+    "populations": {
+      "scheme": "QTAIM",
+      "atoms": {
+        "electrons": [8.7870611063986281E+000, 9.7373432807749367E+000, 9.7373370038856049E+000, 9.7373369104734060E+000],
+        "charges": [2.2472286712080560E+000, -7.4877342150582749E-001, -7.4876686091243627E-001, -7.4876669032236975E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [9.6489867118311565E+000, 9.4503381168982834E+000, 9.4503375885634497E+000, 9.4503375885634497E+000],
+          "charges": [1.3510132881688435E+000, -4.5033811689828340E-001, -4.5033758856344974E-001, -4.5033758856344974E-001]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "QTAIM",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [7.7972037654219868E+000, 6.5982906429558275E-001, 6.5976386998269732E-001, 6.6004775731885612E-001],
+            [6.5982906429558275E-001, 9.3729528301741478E+000, 3.4156359056090518E-002, 3.4156846272714245E-002],
+            [6.5976386998269732E-001, 3.4156359056090518E-002, 9.3729450653718658E+000, 3.4156604941379884E-002],
+            [6.6004775731885612E-001, 3.4156846272714245E-002, 3.4156604941379884E-002, 9.3729446632840503E+000]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [1.9797146819532827E+000, 7.2878090120157779E-001, 7.2878387702747816E-001, 7.2878449437871140E-001],
+        "valence_bonded": [1.9796406915971363E+000, 7.2814226962438744E-001, 7.2807683398016776E-001, 7.2836120853295017E-001],
+        "valence_free": [7.3990356146413916E-005, 6.3863157719035168E-004, 7.0704304731039613E-004, 4.2328584576123429E-004]
+      }
+    }
+  },
+  "integration_grid": {
+    "kind": "basin rays",
+    "preset": "DEFAULT",
+    "radial_points": 80,
+    "angular_points": 590,
+    "radial_quadrature": null,
+    "pruned": false,
+    "n_points": 188800
+  },
+  "index": [
+    {
+      "id": "qtaim.atoms.bcp_rho",
+      "analysis": "qtaim",
+      "spin": null,
+      "path": "/analyses/qtaim/atoms/bcp_rho",
+      "kind": "atom_matrix",
+      "title": "Density at the bond critical points (QTAIM)",
+      "unit": "au",
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (QTAIM)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "TbF3-LCECP-QTAIM",
+    "input_file": "TbF3-LCECP-QTAIM.inp",
+    "wavefunction_file": "TbF3-LCECP-QTAIM.fchk",
+    "date": "2026-12-28T12:04:31+01:00",
+    "id": "2026-12-28T12:04:31+01:00/25e3",
+    "threads": 1,
+    "status": "normal",
+    "stop_message": null
+  }
+}

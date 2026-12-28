@@ -18,7 +18,9 @@ name: APOST-3D build & test
 #
 # Two runners: ubuntu-24.04 (gfortran 13) and ubuntu-latest (Ubuntu 26.04
 # since late 2026, gfortran 15), so both compiler generations users have
-# on their clusters are tested.
+# on their clusters are tested. Each has another build of OpenBLAS: the
+# one with threads of its own (pthreads, libopenblas-dev) and the OpenMP one
+# that the installation page recommends.
 
 "on":
   push:
@@ -32,7 +34,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-latest]
+        include:
+          - os: ubuntu-24.04
+            openblas: libopenblas-dev
+          - os: ubuntu-latest
+            openblas: libopenblas-openmp-dev
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
 
@@ -47,7 +53,7 @@ jobs:
         id: toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y gfortran gcc make libopenblas-dev cmake
+          sudo apt-get install -y gfortran gcc make ${{ matrix.openblas }} cmake
           gfortran --version
           cmake --version
           echo "gfortran_version=$(gfortran -dumpfullversion)" >> "$GITHUB_OUTPUT"

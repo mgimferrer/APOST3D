@@ -60,7 +60,8 @@ alpha one, so only the alpha EFOs are computed.
 
 ## Requirements and input
 
-- Any atomic definition. Real-space schemes (`TFVC` recommended) give the
+- Any atomic definition. Real-space schemes (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) give the
   most robust results. Mulliken, Löwdin, Löwdin-Davidson and NAO are
   available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
   writes the EFOs to a `.fchk` file.
@@ -122,7 +123,7 @@ each fragment ([EFFAO](effao.md)), then the assignment:
       2       7.00      0.787         0.084
       3       7.00      0.787         0.084
   -----------------------------------------
-  Reliability index R (%)                 :         96.597
+  Reliability index R (%)                 :         96.612
 ```
 
 - `Electrons`: alpha electrons assigned to the fragment.
@@ -149,7 +150,7 @@ table follows:
       3             0.00
   ----------------------
   Total             2.00
-  Overall reliability index R (%)         :         96.597
+  Overall reliability index R (%)         :         96.612
 ```
 
 Iron receives 12 alpha and 12 beta electrons, 24 of its 26: Fe(II) with
@@ -167,10 +168,10 @@ and a neutral NO still holds, but with significant covalency.
   any viewer that reads `.fchk` files. With a real-space scheme they are
   basis-set approximations, not to be used to judge an EFO's shape (see
   [Visualizing orbitals](../guide/visualization.md#orbital-fchk-files)).
-- `<jobname>-EOS-EFOs-unweighted.fchk` with `BECKE`, `BECKE-RHO` or
-  `TFVC` atoms: the same EFOs before the multiplication by the fragment's
-  weight, for viewers that apply it themselves (see
-  [The unweighted files](../guide/visualization.md#the-unweighted-files)).
+- `<jobname>-EOS-EFOs-unweighted.fchk` with `BECKE`, `BECKE-RHO`, `TFVC`
+  or `TFVCALL` atoms: the same EFOs before the multiplication by the
+  fragment's weight, for viewers that apply it themselves (see [The
+  unweighted files](../guide/visualization.md#the-unweighted-files)).
 - Cube files of selected EFOs with `CUBE`.
 
 ## Checking the result
