@@ -79,7 +79,8 @@ only, since the beta ones are the same.
 
 ## Requirements and input
 
-- Any atomic definition (`TFVC` recommended, see
+- Any atomic definition (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), see
   [Atoms in molecules](../guide/aim.md)). `EFFAO-U` needs a real-space one.
 - Any wavefunction.
 - Fragments are optional. Without `DOFRAGS` every atom is a fragment, and

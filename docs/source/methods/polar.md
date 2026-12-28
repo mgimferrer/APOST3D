@@ -56,7 +56,8 @@ dipole, $\boldsymbol\mu\cdot\mathbf F$.
 
 ## Requirements and input
 
-- A real-space atomic definition (e.g. `TFVC`): with a Hilbert-space
+- A real-space atomic definition (e.g. `TFVC`, or
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)): with a Hilbert-space
   scheme the run stops, and with [QTAIM atoms](../guide/qtaim.md) too,
   until their atomic dipoles are checked against those of AIMAll.
 - A Hartree-Fock or KS-DFT wavefunction: with a correlated wavefunction

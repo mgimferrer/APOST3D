@@ -71,8 +71,8 @@ the documentation page with the details. The full history is in
 
 - **`TFVC` with short bonds between a 5d metal with an ECP and H**: the
   border could be placed at the outer shell of the metal and not at the
-  density minimum of the bond, which gave wrong charges (Ir in IrH₃: +9.57,
-  now +0.46).
+  density minimum of the bond, which gave wrong charges (Ir in IrH₃ with
+  bonds of 1.50 Å: +9.57, now +0.46).
 
 ## [5.0.2] — 2026-12-15
 

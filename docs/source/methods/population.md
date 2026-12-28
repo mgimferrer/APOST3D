@@ -77,7 +77,8 @@ The Mulliken column comes at no extra cost and is useful to check
 implementations, but it is **not a robust indicator**. Mulliken charges
 and bond orders depend strongly on the basis set and can lose their
 meaning with diffuse functions. For results you interpret or publish, use
-a real-space scheme (`TFVC` recommended).
+a real-space scheme (`TFVC` recommended,
+[`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)).
 ```
 
 The sum of the real-space populations differs from the number of electrons

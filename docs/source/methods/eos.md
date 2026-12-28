@@ -60,7 +60,8 @@ alpha one, so only the alpha EFOs are computed.
 
 ## Requirements and input
 
-- Any atomic definition. Real-space schemes (`TFVC` recommended) give the
+- Any atomic definition. Real-space schemes (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) give the
   most robust results. Mulliken, Löwdin, Löwdin-Davidson and NAO are
   available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
   writes the EFOs to a `.fchk` file.

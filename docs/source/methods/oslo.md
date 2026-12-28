@@ -74,7 +74,8 @@ A last FOLI close to 1 means the last orbital is well localized.
   unrestricted). The run stops for CASSCF, CISD or FCI wavefunctions.
 - **Fragments** (`DOFRAGS` and a [`# FRAGMENTS` block](../input/fragments.md)),
   with every atom in a fragment. The run stops otherwise.
-- A **real-space atomic definition** in `# METHOD` (use `TFVC`): the
+- A **real-space atomic definition** in `# METHOD` (use `TFVC`, or
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)): the
   spread matrix is integrated on its grid. The run stops with a
   Hilbert-space scheme there, and with `AIMALL-INT`, which has no grid
   (`QTAIM` works).

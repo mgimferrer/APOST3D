@@ -177,6 +177,11 @@ which have radial points of their own: remove `QUADRATURE` from the input
 `PRUNING` in `# GRID` takes `ON` or `OFF`, and `ON` is not possible with
 `QUADRATURE LEGACY`, ENPART or POLAR: the `LEGACY` grid is never pruned.
 
+**`STOP Invalid BORDER`**
+`BORDER` in `# GRID` takes only `LEGACY`, and only with atoms whose borders
+come from the density: `TFVC`, `TFVCALL` and `BECKE-RHO`
+([# GRID](input/grid.md#advanced-borders-between-atoms)).
+
 **`STOP Renamed block in the input`**
 The line above names the old block and its new name.
 

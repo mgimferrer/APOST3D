@@ -141,14 +141,15 @@ TFVCALL
 - **With large cores** (LANL2DZ or SDD on main-group elements, for
   example) use `TFVCALL`. `TFVC` checks its borders and stops when one of
   them lies inside a core
-  ([Troubleshooting](../troubleshooting.md#atomic-definitions)).
+  ([Troubleshooting](../troubleshooting.md#atomic-definitions)). It cannot
+  check an ECP whose core density is not in the program.
 
 The core densities are part of the program, for every ECP of the Basis Set
 Exchange ([ECP atoms](qtaim.md#ecp-atoms) says where they come from). They
-only place the borders: the populations, bond orders, effective orbitals
-and energies are those of the orbitals. The charges count the core
-electrons in the atom where they lie, and the output says how many are
-outside their own atom:
+place the borders, and the charges count the core electrons in the atom
+where they lie. The populations, bond orders, effective orbitals and
+energies are those of the orbitals. The output says how many core
+electrons are outside their own atom:
 
 % source: tests/reference/HI-LANL2DZ-TFVCALL.apost
 ```text

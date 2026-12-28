@@ -54,7 +54,8 @@ See [How to cite](../citations.md).
 
 ## Requirements and input
 
-- A **real-space** atomic definition (`TFVC` recommended). GEOS stops with
+- A **real-space** atomic definition (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)). GEOS stops with
   an error for Hilbert-space schemes (`MULLIKEN`, `LOWDIN`, ...).
 - Any wavefunction whose `.fchk` provides the total density: restricted,
   unrestricted (including broken-symmetry), or correlated (e.g. a pySCF

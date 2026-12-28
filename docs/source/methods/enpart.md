@@ -80,7 +80,8 @@ zero-error strategy): P. Salvador and I. Mayer, *J. Chem. Phys.*,
 
 ## Requirements and input
 
-- A **real-space** atomic definition (`TFVC` recommended). ENPART stops
+- A **real-space** atomic definition (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)). ENPART stops
   with an error for Hilbert-space schemes (`MULLIKEN`, `LOWDIN`, ...) and
   for [QTAIM atoms](../guide/qtaim.md), which have no weight functions.
 - A `.fchk` file of the wavefunction. For correlated wavefunctions, the
