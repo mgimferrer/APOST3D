@@ -5,6 +5,8 @@
 !!   rho_core_setup   -- finds the ECP atoms and their core-density tables !!
 !!                       (ecp_core_data.f), stops when one is missing and  !!
 !!                       needed                                            !!
+!!   core_has_4f      -- .true. when the 4f electrons of a 54-electron    !!
+!!                       core of Gd, Tb or Dy are in the core              !!
 !!   core_at_point    -- adds the core densities to a density, gradient    !!
 !!                       and Hessian (called by rho_at_point)              !!
 !!   core_radial      -- one core density and its radial derivatives       !!
@@ -29,7 +31,9 @@
 !! densities shape the density only (basins, critical points) and never
 !! enter an electron count. With needed, stops, after listing every atom
 !! concerned, when an element/core-size pair has no core density. Without
-!! it those atoms are left out, with nothing printed.
+!! it those atoms are left out, with nothing printed. Gd, Tb and Dy have two
+!! cores of 54 electrons, told apart by core_has_4f: with needed, the output
+!! says which one an atom has.
 !! arguments:
 !!   needed (in) .true. if every ECP atom must have its core density
 !! (atoms from basis_set and common /coord/, fills ecp_core_mod)
@@ -38,14 +42,16 @@
       subroutine rho_core_setup(needed)
       use basis_set, only: natoms
       use elements_mod, only: element_symbol
+      use output_mod, only: print_value
       use ecp_core_mod
       implicit none
       logical, intent(in) :: needed
+      logical, external :: core_has_4f
       integer, allocatable :: iz(:),ncore(:)
       double precision, allocatable :: zeff(:)
       double precision :: x0,dx,kappa,y(core_npt)
       integer :: i,k,n,sizes(6)
-      logical :: found,missing
+      logical :: found,missing,f8
       character(len=40) :: list
       character(len=2) :: sym
 
@@ -67,7 +73,8 @@
       missing=.false.
       do i=1,natoms
         if(ncore(i).le.0) cycle
-        call ecp_core_table(iz(i),ncore(i),found,x0,dx,kappa,y)
+        f8=core_has_4f(i,iz(i),ncore(i))
+        call ecp_core_table(iz(i),ncore(i),f8,found,x0,dx,kappa,y)
         if(.not.found.and..not.needed) cycle
         if(.not.found) then
           call ecp_core_sizes(iz(i),n,sizes)
@@ -81,6 +88,16 @@
      +      trim(sym),': ',trim(list),')'
           missing=.true.
           cycle
+        end if
+        if(needed.and.ncore(i).eq.54.and.iz(i).ge.64.and.iz(i).le.66)
+     +    then
+          write(list,'(a,a,i0,a)') 'ECP core of 54 electrons on ',
+     +      trim(adjustl(element_symbol(iz(i)))),i
+          if(f8) then
+            call print_value(trim(list),'4f shell in the core')
+          else
+            call print_value(trim(list),'4f shell in the valence')
+          end if
         end if
         k=k+1
         core_atom(k)=i
@@ -100,6 +117,43 @@
      +    'every ECP atom. TFVC does not need them.'
         call apost_stop('No core density for an ECP atom')
       end if
+
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: core_has_4f
+!! Gd, Tb and Dy have two kinds of ECPs of 54 electrons: with the core
+!! [Kr]4d10 5s2 5p6 (CRENBL, the 4f shell in the valence) and with
+!! [Kr]4d10 4f8 (lcecp and the Stuttgart MWB ones, 5s and 5p in the
+!! valence). The .fchk gives only the number of electrons, but the f
+!! functions of the atom differ: a 4f shell in the valence needs tight
+!! ones (largest exponent 79 or more in the sets of the Basis Set
+!! Exchange), the others have polarization functions only (at most 1.7).
+!! .true. for a 54-electron core with the 4f shell, .false. for every
+!! other atom.
+!! arguments:
+!!   ia    (in) the atom
+!!   iz    (in) its atomic number
+!!   ncore (in) electrons its ECP replaces
+!! (exponents from basis_set)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      logical function core_has_4f(ia,iz,ncore)
+      use basis_set, only: numprim,nlm,iptoat,expp
+      implicit none
+      integer, intent(in) :: ia,iz,ncore
+      double precision, parameter :: ftight=10.0d0
+      integer :: ip
+
+      core_has_4f=.false.
+      if(ncore.ne.54.or.iz.lt.64.or.iz.gt.66) return
+      do ip=1,numprim
+        if(iptoat(ip).eq.ia.and.sum(nlm(ip,1:3)).eq.3.and.
+     +     expp(ip).ge.ftight) return
+      end do
+      core_has_4f=.true.
 
       end
 

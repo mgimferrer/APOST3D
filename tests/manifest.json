@@ -7386,6 +7386,139 @@
       ]
     },
     {
+      "name": "TbF3-LCECP-QTAIM",
+      "description": "TbF3, PBE0 with the lcecp-1-SVP ECP of Tb and def2-SVP on F (Gaussian 16), QTAIM: this ECP replaces 54 electrons with the 4f shell in the core, while others of the same size (CRENBL) have 5s and 5p there. The program must take the core density with 4f8. With the other one the charge of Tb is about 0.07 e lower.",
+      "tags": [
+        "dft",
+        "rks",
+        "qtaim",
+        "ecp",
+        "gaussian"
+      ],
+      "abs_tol": 0.0002,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "QTAIM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Tb1 +: 4f shell in the core"
+        },
+        {
+          "label": "A density maximum at every nucleus",
+          "type": "present",
+          "pattern": "Nuclear attractors +: 4\\b"
+        },
+        {
+          "label": "Tb atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Tb\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.247229,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "TbF3-LCECP-TFVCALL",
+      "description": "TbF3 (the TbF3-LCECP-QTAIM file), TFVCALL: the core density of the 54-electron ECP with the 4f shell in the core.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Tb1 +: 4f shell in the core"
+        },
+        {
+          "label": "Tb atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Tb\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.242446,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "ECP core electrons outside Tb1",
+          "pattern": "ECP core electrons outside Tb1\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0552,
+          "tol_abs": 0.0001
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "GdF2-CRENBL-TFVCALL",
+      "description": "GdF2+ (octet), UKS PBE0 with CRENBL on Gd and def2-SVP on F (Gaussian 16), TFVCALL: the other ECP of 54 electrons, with 5s and 5p in the core and the seven 4f electrons in the valence.",
+      "tags": [
+        "dft",
+        "uks",
+        "openshell",
+        "tfvcall",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The core density taken",
+          "type": "present",
+          "pattern": "ECP core of 54 electrons on Gd1 +: 4f shell in the valence"
+        },
+        {
+          "label": "Gd atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Gd\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.285332,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No warning",
+          "type": "absent",
+          "pattern": "WARNING"
+        }
+      ]
+    },
+    {
       "name": "IrH3-TFVC",
       "description": "IrH3, PBE0/def2-SVP from Gaussian 16, 60-electron ECP on Ir, Ir-H bonds of 1.50 A: TFVC. The outer shell of Ir has a density maximum about as far from the midpoint of the bond as the Ir-H minimum. The border must be the minimum (Ir +0.46, with the maximum +9.57).",
       "tags": [

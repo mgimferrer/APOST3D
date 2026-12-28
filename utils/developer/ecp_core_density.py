@@ -21,9 +21,10 @@ atom  (needs pySCF and the basis_set_exchange package)
   for the lanthanides: 46 + n (n = 1 to 13) is [Kr]4d10 plus n electrons
   in 4f, computed from the ion [Xe]4f^n (in neutral La and Ce the 4f shell
   is empty or diffuse), and 54 is the 5s5p core [Kr]4d10 5s2 5p6
-  (CRENBL/CRENBS; the lcecp 4f8-in-core ECPs of Gd, Tb and Dy have the
-  same size and are not supported). The spherical core density on a
-  logarithmic radial grid is saved as <El>-<ncore>-radial.npz.
+  (CRENBL/CRENBS). Gd, Tb and Dy also have ECPs of 54 electrons with 4f8 in
+  the core (lcecp): that core is asked for as 54f, [Kr]4d10 4f8. The
+  spherical core density on a logarithmic radial grid is saved as
+  <El>-<ncore>-radial.npz.
 
 table (numpy/scipy only: rerun with --retable from the .npz files)
   ln(rho) at 300 points uniform in ln(r), from 1e-6 bohr to where the
@@ -60,20 +61,29 @@ BASIS = "dyall-ae4z"
 L_LETTERS = "spdf"
 
 
-def core_shells(symbol, ncore):
+def parse_core(text):
+    """Core size and whether a 54-electron lanthanide core is the one with
+    4f8 instead of 5s5p: '54' gives (54, False) and '54f' (54, True)."""
+    f8 = text.endswith("f")
+    ncore = int(text.rstrip("f"))
+    if f8 and ncore != 54:
+        raise ValueError("only the core of 54 electrons has a second form (54f)")
+    return ncore, f8
+
+
+def core_shells(symbol, ncore, f8=False):
     """Core shells of a core size: number of full shells per l (s, p, d,
     f) and the electrons of a partly filled last shell (l, n), from
-    pySCF's ECP core configurations."""
+    pySCF's ECP core configurations. f8: the 54-electron core with 4f8."""
     from pyscf import gto
     # lanthanide ECPs with 4f in the core: [Kr]4d10 + n 4f electrons,
     # n = 1 to 13 (pySCF's table stops at n = 12). 54 is the 5s5p core
     # ([Kr]4d10 5s2 5p6, CRENBL/CRENBS) and 60 the full 4f14, both from
     # pySCF's table. Gd, Tb and Dy also have a 4f8-in-core ECP of 54
-    # electrons (lcecp): the same core size with another core, which an
-    # .fchk cannot tell apart, so that pair is generated as the 5s5p core
-    # only and flagged in ecp_cores_bse.txt
+    # electrons (lcecp): the same core size with another core, 54f here.
+    # APOST-3D tells them apart by the f functions of the atom (core_is_4f)
     if 57 <= gto.charge(symbol) <= 71 and 46 < ncore < 60:
-        if ncore == 54:
+        if ncore == 54 and not f8:
             return [5, 4, 2, 0], None
         return [4, 3, 2, 0], (3, ncore - 46)
     nshell = list(gto.ecp.core_configuration(ncore, atom_symbol=symbol))
@@ -261,7 +271,7 @@ def table_and_write(meta, r, rho, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("symbol", nargs="?")
-    ap.add_argument("ncore", type=int, nargs="*")
+    ap.add_argument("ncore", nargs="*", help="core sizes, 54f for 54 electrons with 4f8")
     ap.add_argument("--out", default=".")
     ap.add_argument("--retable", nargs="+", metavar="NPZ")
     a = ap.parse_args()
@@ -270,7 +280,8 @@ def main():
         for f in a.retable:
             d = np.load(f, allow_pickle=True)
             meta = json.loads(str(d["meta"]))
-            out = os.path.join(a.out, "%s-%d.json" % (meta["symbol"], meta["ncore"]))
+            out = os.path.join(a.out, "%s-%d%s.json" % (
+                meta["symbol"], meta["ncore"], "f" if meta.get("core_4f8") else ""))
             table_and_write(meta, d["r"], d["rho"], out)
         return
 
@@ -279,8 +290,9 @@ def main():
     t0 = time.time()
     r, w_r = radial_grid(6000)
     atoms = {}
-    for ncore in a.ncore:
-        nshell, partial = core_shells(symbol, ncore)
+    for label in a.ncore:
+        ncore, f8 = parse_core(label)
+        nshell, partial = core_shells(symbol, ncore, f8)
         conf, charge = atom_config(symbol, partial)
         if (conf, charge) not in atoms:
             atoms[(conf, charge)] = atom_scf(symbol, conf, charge)
@@ -288,6 +300,7 @@ def main():
         rho, _ = core_density(mol, mf, nshell, partial, r)
         meta = {
             "Z": gto.charge(symbol), "symbol": symbol, "ncore": ncore,
+            "core_4f8": f8,
             "core_shells": {L_LETTERS[l]: nshell[l] for l in range(4)},
             "partial_shell": None if partial is None else
             {"l": L_LETTERS[partial[0]], "electrons": partial[1]},
@@ -298,9 +311,9 @@ def main():
             "atom_charge": charge,
             "atom_energy": float(mf.e_tot),
         }
-        npz = os.path.join(a.out, "%s-%d-radial.npz" % (symbol, ncore))
+        npz = os.path.join(a.out, "%s-%s-radial.npz" % (symbol, label))
         np.savez(npz, r=r, w_r=w_r, rho=rho, meta=json.dumps(meta))
-        out = os.path.join(a.out, "%s-%d.json" % (symbol, ncore))
+        out = os.path.join(a.out, "%s-%s.json" % (symbol, label))
         table_and_write(meta, r, rho, out)
     print("time %.1f s" % (time.time() - t0))
 
