@@ -35,7 +35,7 @@
 !! become up to a hundred times slower (small molecules). It gets one thread
 !! here. So does an OpenMP build that brings an OpenMP library of its own
 !! (Homebrew: LLVM's, next to gfortran's libgomp), which has the same two
-!! teams. The others, and MKL, are left as they are. A user who sets
+!! teams. The others are left as they are. A user who sets
 !! OPENBLAS_NUM_THREADS decides, and nothing is changed.
 !! The library is asked at run time (dlopen, dlsym), because only OpenBLAS
 !! has these routines. Without them nothing is done.

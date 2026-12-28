@@ -211,8 +211,7 @@ fi
 echo "  OpenBLAS found via: $OPENBLAS_METHOD"
 
 # Which of the three builds of OpenBLAS it is. The OpenMP one is the fastest
-# for large molecules, the results are the same with all. Other libraries
-# (MKL) don't have the function: nothing is printed for them.
+# for large molecules, the results are the same with all.
 cat > "$OPENBLAS_TEST_DIR/k.f90" <<'EOF'
 program k
   use iso_c_binding, only: c_int
