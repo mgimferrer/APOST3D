@@ -238,14 +238,14 @@ results file holds the same points, see
 ## ECP atoms
 
 An effective core potential removes the core electrons from the
-wavefunction, and with them the density maximum at the nucleus that
-QTAIM needs. APOST-3D adds a spherical core density to every atom with an
-ECP, as AIMAll does with the core densities that Gaussian writes into a
-`.wfx` file. The core densities are part of the program: one for every
-element and core size of the ECPs of the [Basis Set
-Exchange](https://www.basissetexchange.org) (Li to Og), from
-scalar-relativistic all-electron atoms. An ECP outside that list stops
-the run, naming the core sizes available for the element.
+wavefunction, and with them the density maximum at the nucleus that QTAIM
+needs. APOST-3D adds a spherical core density to every atom with an ECP
+(also with [`TFVCALL`](aim.md#atoms-with-an-ecp)), as AIMAll does with the
+core densities that Gaussian writes into a `.wfx` file. The core densities
+are part of the program: one for every element and core size of the ECPs
+of the [Basis Set Exchange](https://www.basissetexchange.org) (Li to Og),
+from scalar-relativistic all-electron atoms. An ECP outside that list
+stops the run, naming the core sizes available for the element.
 
 Gd, Tb and Dy have two kinds of ECPs of 54 electrons: with the 5s and 5p
 shells in the core (CRENBL) and with the 4f shell in the core (lcecp and

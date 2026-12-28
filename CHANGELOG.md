@@ -14,6 +14,12 @@ the documentation page with the details. The full history is in
   [QTAIM atoms](docs/source/guide/qtaim.md).
 - **AIMAll's basins**: `AIMALL-INT` runs the analyses on the `.int` files
   of AIMAll. See [QTAIM atoms](docs/source/guide/qtaim.md#aimalls-basins-aimall-int).
+- **TFVC atoms for calculations with ECPs**: `TFVCALL` in `# METHOD` is
+  `TFVC` with the core densities of the effective core potentials added
+  when it places the borders between atoms. It is recommended for every
+  calculation with an ECP, and it is needed with large cores, where `TFVC`
+  fails. Without ECPs both give the same numbers. See [Atoms with an
+  ECP](docs/source/guide/aim.md#atoms-with-an-ecp).
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
   `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
   [# GRID](docs/source/input/grid.md#presets).
@@ -45,6 +51,11 @@ the documentation page with the details. The full history is in
   `# GRID` gives the old borders, and together with `QUADRATURE LEGACY` the
   numbers of 5.0. See
   [# GRID](docs/source/input/grid.md#advanced-borders-between-atoms).
+- **`TFVC` stops when an ECP makes it fail**: with some large cores the border
+  between two atoms fell inside the core, and the charges were meaningless
+  (+6 for iodine in HI with LANL2DZ). The run now stops, names the pairs and
+  recommends `TFVCALL`. See
+  [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See
@@ -55,6 +66,13 @@ the documentation page with the details. The full history is in
   `libopenblas_openmp-devel`, on Fedora and RHEL the build script finds it
   by itself. The results are the same with all of them. See
   [Which OpenBLAS](docs/source/installation.md#which-openblas).
+
+### Fixed
+
+- **`TFVC` with short bonds between a 5d metal with an ECP and H**: the
+  border could be placed at the outer shell of the metal and not at the
+  density minimum of the bond, which gave wrong charges (Ir in IrH₃: +9.57,
+  now +0.46).
 
 ## [5.0.2] — 2026-12-15
 

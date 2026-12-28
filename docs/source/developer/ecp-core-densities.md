@@ -3,11 +3,13 @@
 `QTAIM` needs a density maximum at every nucleus, which an ECP removes
 together with the core electrons. APOST-3D adds a spherical core density
 to the valence density of each atom with an ECP, wherever the density
-defines the shape of the atoms: the critical points and the basins. The
+defines the shape of the atoms: the critical points and the basins. `TFVCALL`
+uses the same core densities to place the borders between the atoms. The
 core densities are compiled into the program, so users never generate
 them. This page is for developers who regenerate them, for example when
 the Basis Set Exchange gains new ECPs. What users see is on
-[QTAIM atoms](../guide/qtaim.md#ecp-atoms).
+[QTAIM atoms](../guide/qtaim.md#ecp-atoms) and
+[Atoms with an ECP](../guide/aim.md#atoms-with-an-ecp).
 
 ## In the program
 
@@ -35,6 +37,14 @@ The core densities shape the basins but are counted apart: the charges
 count the core electrons in the basin where they lie (`core_moved`, used
 by the charge printers of `pop.f`), and the populations, localization
 and delocalization indices and EFOs stay those of the orbitals.
+
+With `TFVCALL`, `tfvcall_setup` loads the tables and lists them in the
+output. `khi` (`wat.f`) calls `core_density_list`, which adds the cores to
+the density along each pair of atoms, and then looks for the extrema as if
+no atom had an ECP. `core_electrons_moved` integrates each core over the
+cells of the other atoms for the charges. `TFVC` and `BECKE-RHO` use the
+tables only in `core_border_check`, which compares the core with the
+valence density at the borders and stops when a border lies inside a core.
 
 ## Generating the tables
 

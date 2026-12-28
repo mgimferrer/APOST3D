@@ -17,6 +17,10 @@ relevant references at the top.
 - P. Salvador and E. Ramos-Cordoba, *J. Chem. Phys.*, **2013**, 139,
   071103. DOI: [10.1063/1.4817543](https://doi.org/10.1063/1.4817543)
 
+For `TFVCALL` cite the same paper and say that the atoms are TFVC "with ECP
+core densities, APOST-3D 5.1"
+([Atoms with an ECP](guide/aim.md#atoms-with-an-ecp)).
+
 **QTAIM** ([QTAIM atoms](guide/qtaim.md))
 
 - R. F. W. Bader, *Atoms in Molecules: A Quantum Theory*, Oxford

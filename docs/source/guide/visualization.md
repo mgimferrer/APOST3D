@@ -17,7 +17,7 @@ Cube files show an effective orbital exactly as the program computes it.
 
 For figures of EFOs, and above all for publication, we **highly
 recommend** the cube files (`CUBE` in `# METHOD`) or, with `BECKE`,
-`BECKE-RHO` or `TFVC` atoms, the
+`BECKE-RHO`, `TFVC` or `TFVCALL` atoms, the
 [unweighted `.fchk` file opened in APOST3Dview](#the-unweighted-files).
 Both show the exact EFOs. With a real-space scheme, the orbitals of
 `<jobname>-EOS-EFOs.fchk` and `<jobname>-GEOS-EFOs.fchk` are fits to the
@@ -45,7 +45,7 @@ orbitals directly from the wavefunction. It is under development.
 | `<jobname>-OSLOs-preortho.fchk` | `OSLO` with `PRINT_NONORTHO` | The OSLOs before orthogonalization |
 | `<jobname>-EOS-EFOs.fchk` | `EOS` | Effective fragment orbitals: alpha in the Alpha set, beta in the Beta set (only alpha for closed shells) |
 | `<jobname>-GEOS-EFOs.fchk` | `GEOS` | Paired orbitals in the Alpha set, unpaired ones in the Beta set (see [GEOS](../methods/geos.md#orbitals-in-the-fchk-file)) |
-| `<jobname>-EOS-EFOs-unweighted.fchk`, `<jobname>-GEOS-EFOs-unweighted.fchk` | `EOS`, `GEOS` with `BECKE`, `BECKE-RHO` or `TFVC` atoms | The same EFOs before the multiplication by the fragment's weight (see [below](#the-unweighted-files)) |
+| `<jobname>-EOS-EFOs-unweighted.fchk`, `<jobname>-GEOS-EFOs-unweighted.fchk` | `EOS`, `GEOS` with `BECKE`, `BECKE-RHO`, `TFVC` or `TFVCALL` atoms | The same EFOs before the multiplication by the fragment's weight (see [below](#the-unweighted-files)) |
 
 Each file is a copy of the input `.fchk` whose molecular orbitals are
 replaced by the analysis orbitals. The geometry and basis set are
@@ -71,7 +71,7 @@ the weight function of its fragment:
 | File | Holds | Use it for |
 |---|---|---|
 | `<jobname>-EOS-EFOs.fchk`, `-GEOS-EFOs.fchk` | The projection of the EFO onto the basis set: an approximation, of quality `Fit (%)` | Programs that show the orbitals stored in a `.fchk` file, browsing all EFOs at once |
-| `<jobname>-EOS-EFOs-unweighted.fchk`, `-GEOS-EFOs-unweighted.fchk` (`BECKE`, `BECKE-RHO`, `TFVC`) | The basis-set vector φ, exact (the EFO is w_F × φ) | APOST3Dview, which multiplies by w_F, and programs that apply w_F themselves |
+| `<jobname>-EOS-EFOs-unweighted.fchk`, `-GEOS-EFOs-unweighted.fchk` (`BECKE`, `BECKE-RHO`, `TFVC`, `TFVCALL`) | The basis-set vector φ, exact (the EFO is w_F × φ) | APOST3Dview, which multiplies by w_F, and programs that apply w_F themselves |
 | Cube files (`CUBE`) | w_F × φ on a grid: the EFO, exact | The shape of the EFO, in any program that reads cube files |
 
 With a Hilbert-space scheme the EFOs of the first file are exact, and no
@@ -135,15 +135,15 @@ paired EFO), as a fraction of the cube's largest value:
 | `.fchk` orbital multiplied by w_F once more | up to 0.67 |
 
 To see the exact shape of an orbital, write its cube file (`CUBE` in
-`# METHOD`, see [Cube files](#cube-files)) or, with `BECKE`, `BECKE-RHO`
-or `TFVC` atoms, open the results file in APOST3Dview (see
+`# METHOD`, see [Cube files](#cube-files)) or, with `BECKE`, `BECKE-RHO`,
+`TFVC` or `TFVCALL` atoms, open the results file in APOST3Dview (see
 [below](#the-unweighted-files)). The cube file holds the exact orbital
 times the fragment's weight, on the same scale as the `.fchk` orbital, so
 the same isovalue can be used for both.
 
 ### The unweighted files
 
-With `BECKE`, `BECKE-RHO` or `TFVC` atoms, EOS and GEOS also write
+With `BECKE`, `BECKE-RHO`, `TFVC` or `TFVCALL` atoms, EOS and GEOS also write
 `<jobname>-EOS-EFOs-unweighted.fchk` (or `-GEOS-EFOs-unweighted.fchk`),
 with the same orbitals, in the same order, as the file above, but taken
 **before** the multiplication by the fragment's weight w_F. Each of
@@ -163,7 +163,7 @@ first file. A QTAIM basin ends sharply at its surface, which a basis set
 cannot follow: the fits of the first file are lower than with TFVC, and
 `Fit (%)` tells by how much.
 
-**In APOST3Dview.** With `BECKE`, `BECKE-RHO` or `TFVC` atoms,
+**In APOST3Dview.** With `BECKE`, `BECKE-RHO`, `TFVC` or `TFVCALL` atoms,
 APOST3Dview reads the unweighted file and multiplies each orbital by its
 fragment's weight function, rebuilt from the results file, which
 reproduces the cube file of the orbital. With `HIRSH` and `HIRSH-IT` it
@@ -178,7 +178,7 @@ default every orbital of each fragment is written, core ones included
 
 **File names**: `<jobname>_<scheme><density>_<X><n>_<i>[beta].cube`
 
-- `<scheme>`: `tfvc`, `becke`, `beckerho`, `hirsh`, `hirsh-it`,
+- `<scheme>`: `tfvc`, `tfvcall`, `becke`, `beckerho`, `hirsh`, `hirsh-it`,
   `mulliken` or `lowdin` (also for `LOWDIN-DAVIDSON` and `NAO-BASIS`)
 - `<density>`: empty for EFFAO/EOS, and `_paired`, `_unpaired` or
   `_paired_neg` for GEOS and EFFAO-U

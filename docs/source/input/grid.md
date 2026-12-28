@@ -257,13 +257,14 @@ The output names the quadrature and counts the points left after pruning:
 | ------- | ----- | ------- | ----------- |
 | `BORDER` | `LEGACY` | the exact position | Borders of `TFVC` and `TFVCALL` on the points of the density scan, as up to version 5.0. |
 
-`TFVC` puts the border between two atoms where the density along the line
-between them has its minimum. The program looks for it on points separated by
-1/1000 of the distance, and a parabola through the three densities around the
-lowest one gives the exact position. Up to version 5.0 the border was the
-point itself, up to half a step away. This changes the charges by 0.003
-electrons in a typical molecule and by 0.009 at most in our tests, and it made
-the charges of a series of geometries jump a little from one to the next.
+`TFVC` and `TFVCALL` put the border between two atoms where the density
+along the line between them has its minimum. The program looks for it on
+points separated by 1/1000 of the distance, and a parabola through the
+three densities around the lowest one gives the exact position. Up to
+version 5.0 the border was the point itself, up to half a step away. This
+changes the charges by 0.003 electrons in a typical molecule and by 0.009
+at most in our tests, and it made the charges of a series of geometries
+jump a little from one to the next.
 
 `BORDER LEGACY` gives the old borders back, for any analysis, ENPART
 included. `BECKE-RHO` always uses the points of the scan, so there it changes
@@ -274,9 +275,10 @@ stops the run.
 
 Up to version 5.0 the default one-electron grid had 40 radial and 146
 angular points per atom, with the `LEGACY` radial points and without
-pruning. `QUADRATURE LEGACY` gives it back. With `TFVC` add `BORDER LEGACY`,
-for the [borders](#advanced-borders-between-atoms) of 5.0, and the numbers are
-the same:
+pruning. `QUADRATURE LEGACY` gives it back. With `TFVC` (5.0 had no
+`TFVCALL`) add `BORDER LEGACY`, for the
+[borders](#advanced-borders-between-atoms) of 5.0, and the numbers are the
+same:
 
 ```text
 # METHOD

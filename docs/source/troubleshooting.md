@@ -255,10 +255,19 @@ attractor), or a nucleus without one. The lines above give its position.
 Non-nuclear attractors are not supported yet: use `TFVC`. See
 [QTAIM atoms](guide/qtaim.md#non-nuclear-attractors).
 
+**`STOP TFVC border inside the core of an ECP atom. Use TFVCALL`**,
+**`STOP No extremum of density found. Use TFVCALL`**
+With `TFVC` or `BECKE-RHO` and an ECP, the density of the orbitals alone
+does not separate two atoms, and their charges would be meaningless. The
+lines above name the pairs. Write `TFVCALL` in place of `TFVC`: it adds the
+core densities of the ECPs. See
+[Atoms with an ECP](guide/aim.md#atoms-with-an-ecp).
+
 **`STOP No core density for an ECP atom`**
 An atom carries an ECP whose core size has no core density in APOST-3D
 (the line above lists the sizes available for the element). `QTAIM`
-needs it to find the basins. See [ECP atoms](guide/qtaim.md#ecp-atoms).
+needs it to find the basins, and `TFVCALL` to place the borders. See
+[ECP atoms](guide/qtaim.md#ecp-atoms).
 
 **`STOP AIMALL-INT: .int file missing`**, and the other `AIMALL-INT:`
 stops about its files

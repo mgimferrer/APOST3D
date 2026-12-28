@@ -167,10 +167,10 @@ and a neutral NO still holds, but with significant covalency.
   any viewer that reads `.fchk` files. With a real-space scheme they are
   basis-set approximations, not to be used to judge an EFO's shape (see
   [Visualizing orbitals](../guide/visualization.md#orbital-fchk-files)).
-- `<jobname>-EOS-EFOs-unweighted.fchk` with `BECKE`, `BECKE-RHO` or
-  `TFVC` atoms: the same EFOs before the multiplication by the fragment's
-  weight, for viewers that apply it themselves (see
-  [The unweighted files](../guide/visualization.md#the-unweighted-files)).
+- `<jobname>-EOS-EFOs-unweighted.fchk` with `BECKE`, `BECKE-RHO`, `TFVC`
+  or `TFVCALL` atoms: the same EFOs before the multiplication by the
+  fragment's weight, for viewers that apply it themselves (see [The
+  unweighted files](../guide/visualization.md#the-unweighted-files)).
 - Cube files of selected EFOs with `CUBE`.
 
 ## Checking the result
