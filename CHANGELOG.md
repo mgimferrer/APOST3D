@@ -56,6 +56,11 @@ the documentation page with the details. The full history is in
   (+6 for iodine in HI with LANL2DZ). The run now stops, names the pairs and
   recommends `TFVCALL`. See
   [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
+- **Clearer messages**: a run with ghost atoms stops and names them (`TFVC`,
+  `TFVCALL`, `BECKE-RHO` and `QTAIM` cannot give them a domain), and a warning
+  appears when the nuclear charges of the `.fchk` file do not match its number
+  of electrons. See
+  [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

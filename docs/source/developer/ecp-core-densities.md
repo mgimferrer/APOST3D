@@ -32,6 +32,10 @@ Exchange. The limit is 10.
 cores, which `rho_at_point` adds to the valence part: a natural cubic
 spline in ln r, a parabola with the value and slope of the spline inside
 10⁻⁶ bohr, exponential beyond the table with the slope of its last interval.
+Ghost atoms (nuclear charge 0) are not ECP atoms: `ghost_atoms_print` names
+them, and the run stops. `check_nuclear_charges` (`input2.f`) warns when the
+nuclear charges do not match the number of electrons, as in a file that has
+an ECP and the full nuclear charge.
 
 The core densities shape the basins but are counted apart: the charges
 count the core electrons in the basin where they lie (`core_moved`, used

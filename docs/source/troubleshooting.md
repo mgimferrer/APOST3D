@@ -260,6 +260,19 @@ attractor), or a nucleus without one. The lines above give its position.
 Non-nuclear attractors are not supported yet: use `TFVC`. See
 [QTAIM atoms](guide/qtaim.md#non-nuclear-attractors).
 
+**`STOP Ghost atoms have no atomic domain`**
+The wavefunction has ghost atoms: basis functions without a nucleus, as in a
+counterpoise calculation. `TFVC`, `TFVCALL`, `BECKE-RHO` and `QTAIM` find the
+atoms in the density, which has no maximum there. Use a wavefunction without
+ghost atoms.
+
+**`WARNING: the nuclear charges and the total charge of the .fchk file give ... electrons`**
+The numbers of the `.fchk` file do not fit together, so the atomic charges
+are wrong. The usual reason is an ECP: the program that wrote the file gave the
+full nuclear charge, and not the one without the core electrons. `TFVCALL`
+and `QTAIM` then do not see the ECP. Write the file again with one of the
+[supported programs](guide/wavefunctions.md).
+
 **`STOP TFVC border inside the core of an ECP atom. Use TFVCALL`**,
 **`STOP No extremum of density found. Use TFVCALL`**
 With `TFVC` or `BECKE-RHO` and an ECP, the density of the orbitals alone
