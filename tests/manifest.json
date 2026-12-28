@@ -7933,7 +7933,7 @@
     },
     {
       "name": "HI-TFVCALL-NOCORE",
-      "description": "The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available.",
+      "description": "The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available. The nuclear charges then do not match the number of electrons, which gives a warning.",
       "tags": [
         "tfvcall",
         "ecp",
@@ -7960,6 +7960,273 @@
           "label": "No analysis",
           "type": "absent",
           "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Nuclear charges and electrons do not match",
+          "type": "present",
+          "pattern": "WARNING: the nuclear charges and the total charge of the .fchk file give 9 electrons, the wavefunction has 8"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVCALL-EOS",
+      "description": "The HI-LANL2DZ-TFVCALL file with EOS, CUBE, DOINT and SCATT-FACT: TFVCALL with a large ECP core in the analyses that write files. The charges of the .int and .xrsf files count the core electrons as the output does.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "eos",
+        "cube",
+        "doint",
+        "fragments",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "EOS",
+        "DOFRAGS",
+        "CUBE",
+        "CUBE/MAX_OCC",
+        "CUBE/MIN_OCC",
+        "DOINT",
+        "SCATT-FACT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "I TFVCALL atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.233219,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "I oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cube files of TFVCALL",
+          "type": "cube_files",
+          "glob": "*_tfvcall_FR*.cube",
+          "count": 8
+        },
+        {
+          "label": "Charge of I in its .int file",
+          "type": "files",
+          "glob": "*_I2.int",
+          "count": 1,
+          "pattern": "NET CHARGE\\s+0\\.2332[12]"
+        },
+        {
+          "label": "Charges in the .xrsf file",
+          "type": "files",
+          "glob": "*.xrsf",
+          "count": 1,
+          "pattern": "charge\\s+=\\s+-0\\.2332[12][\\s\\S]*charge\\s+=\\s+0\\.2332[12]"
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-TFVCALL-POLAR",
+      "description": "The HI-LANL2DZ-TFVCALL file with POLAR: the atomic dipoles and bond charges are those of the orbitals, without the ECP core densities, and add up to the dipole moment.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvcall",
+        "ecp",
+        "polar",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL",
+        "POLAR"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Note about the core densities",
+          "type": "present",
+          "pattern": "bond charges of POLAR are those of the orbitals"
+        },
+        {
+          "label": "Bond charge",
+          "section": "BOND CHARGES",
+          "pattern": "1\\s+H\\s+-\\s+2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.2231138335749,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total dipole, z (au)",
+          "section": "MOLECULAR DIPOLE MOMENT",
+          "pattern": "Total\\s+\\S+\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.3390746329741,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "NaH-LANL2DZ-TFVC",
+      "description": "NaH, PBE0/LANL2DZ from Gaussian 16, 10-electron ECP on Na: the density of the orbitals has no extremum between the atoms. TFVC must stop and recommend TFVCALL.",
+      "tags": [
+        "tfvc",
+        "ecp",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No extremum of density found\\. Use TFVCALL"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "Li2-CEP31G-TFVC",
+      "description": "Li2, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on Li: the density has a maximum at the middle of the bond. It is the right border and far outside the cores, so TFVC must not stop.",
+      "tags": [
+        "dft",
+        "rks",
+        "tfvc",
+        "ecp",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "The border is a maximum",
+          "type": "present",
+          "pattern": "selecting maximum closest to midpoint"
+        },
+        {
+          "label": "Li-Li radius ratio",
+          "pattern": "Atom pair   1 -   2 : subdivision +\\d+, ratio +([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 1e-05
+        },
+        {
+          "label": "Li atomic charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Li\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "HF-GHOST-TFVC",
+      "description": "HF with the basis functions of a ghost O atom, PBE0/6-31G(d,p) from Gaussian 16: TFVC finds no border with an atom without a nucleus. The run must stop, name the ghost atom and not blame an ECP.",
+      "tags": [
+        "tfvc",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Ghost atoms have no atomic domain"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Ghost atom named",
+          "type": "present",
+          "pattern": "WARNING: Ghost atom O3 \\(nuclear charge 0\\)"
+        },
+        {
+          "label": "No advice about ECPs",
+          "type": "absent",
+          "pattern": "Use TFVCALL"
+        }
+      ]
+    },
+    {
+      "name": "HF-GHOST-TFVCALL",
+      "description": "The HF-GHOST-TFVC file with TFVCALL: a ghost atom is not an atom with an ECP. The run must stop with the same message.",
+      "tags": [
+        "tfvcall",
+        "expected-stop",
+        "gaussian"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVCALL"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Ghost atoms have no atomic domain"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        },
+        {
+          "label": "Ghost atom named",
+          "type": "present",
+          "pattern": "Ghost atom O3 \\(nuclear charge 0\\)"
+        },
+        {
+          "label": "Not taken for an ECP",
+          "type": "absent",
+          "pattern": "ECP on O"
         }
       ]
     },

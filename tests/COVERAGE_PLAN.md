@@ -56,7 +56,11 @@ Don't write tests expecting these to work:
   (since `f607504`; before, the first was silently skipped and the second
   ran UEFFAO instead).
 - `TFVC` or `BECKE-RHO` with a border inside an ECP core: stop
-  (`HI-LANL2DZ-TFVC`, at a minimum, `IrH3-TFVC-STOP`, at a maximum).
+  (`HI-LANL2DZ-TFVC`, at a minimum, `IrH3-TFVC-STOP`, at a maximum). With an
+  ECP and no extremum: stop (`NaH-LANL2DZ-TFVC`). A right maximum runs
+  (`Li2-CEP31G-TFVC`).
+- `TFVC`, `TFVCALL` or `QTAIM` with ghost atoms: stop (`HF-GHOST-TFVC`,
+  `HF-GHOST-TFVCALL`).
 - `TFVCALL` or `QTAIM` with an ECP that has no core density: stop
   (`HI-TFVCALL-NOCORE`).
 - `BORDER` with a value that is not `LEGACY` or without borders: stop
@@ -96,7 +100,7 @@ Don't write tests expecting these to work:
 | **EDAIQA** | ① (needs two extra `.fchk`) | ② | ② | ? | ? | ? | ? | ? |
 | **POLAR** | ✅ `H2O-RHF-FIELD`, `H2O-T-UB3LYP-FIELD` | ② | ② | ? | ? | ? | ? | ? |
 | **DOINT** | ✅ `H2O-DOINT` | ② | ② | ✅ `NaBH3--UHF-DOINT` | ② | ② | ② | ② |
-| **SCATT-FACT**, **TOPOLOGY** | ② | ② | ② | ? | ? | ? | ? | ? |
+| **SCATT-FACT**, **TOPOLOGY** | charges only, `HI-LANL2DZ-TFVCALL-EOS` | ② | ② | ? | ? | ? | ? | ? |
 
 The `.fchk` method field (line 2) is read as a whole word:
 `H2O-RM06HF-METHOD` checks that a functional name containing `HF`
@@ -104,7 +108,9 @@ reads as KS-DFT.
 
 `TFVCALL` takes the same code as `TFVC` in every tool, so it is tested for
 what differs. The borders and charges: a large core (`HI-LANL2DZ-TFVCALL`), a
-60-electron core with OSLO (`PtCl2NH32-TFVCALL`), the two cores of 54 electrons
+60-electron core with OSLO (`PtCl2NH32-TFVCALL`), a large core with EOS, CUBE,
+DOINT and SCATT-FACT, whose files give the charges (`HI-LANL2DZ-TFVCALL-EOS`),
+and with POLAR (`HI-LANL2DZ-TFVCALL-POLAR`), the two cores of 54 electrons
 (`TbF3-LCECP-TFVCALL`, `GdF2-CRENBL-TFVCALL`). No change without ECPs
 (`CH3F-TFVCALL`, the numbers of `CH3F`) and in the energies of ENPART
 (`HI-ECP-G16-TFVCALL`).

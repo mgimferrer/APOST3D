@@ -366,6 +366,7 @@ def evaluate_file_check(rundir: Path, check: dict) -> dict:
     Apply one check to the files a run wrote.
 
       files       the files matching `glob` number `count`
+                  (and, with `pattern`, every one has a match of it)
       cube_files  the same, and every one follows the cube layout
       fchk_files  the same, and every real value of every one carries its
                   exponent letter (and, with `blocks`, every one has those
@@ -402,6 +403,13 @@ def evaluate_file_check(rundir: Path, check: dict) -> dict:
         result["status"] = "pass"
         result["message"] = f"{count} .fchk file(s), every real value readable"
         return result
+    if "pattern" in check:
+        bad = [p.name for p in found
+               if not re.search(check["pattern"], p.read_text(errors="replace"))]
+        if bad:
+            result["status"] = "fail"
+            result["message"] = f"pattern {check['pattern']!r} not in {', '.join(bad)}"
+            return result
     result["status"] = "pass"
     result["message"] = f"{count} file(s) {check['glob']}"
     return result

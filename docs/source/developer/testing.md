@@ -281,7 +281,13 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH3F-TFVCALL` | The CH3F run with TFVCALL: no atom has an ECP, so every number is that of TFVC (the reference values are those of CH3F) | `dft oslo tfvcall rks fragments` |
 | `PtCl2NH32-TFVCALL` | cis-PtCl2(NH3)2 (the PtCl2NH32-ECP-ORCA file), 60-electron ECP on Pt: TFVCALL with OSLO. A small part of the Pt core lies in the ligands and counts there in the charges | `dft oslo tfvcall rks fragments orca transition-metal ecp` |
 | `HI-ECP-G16-TFVCALL` | HI, RHF/def2-SVP, 28-electron ECP on I (the HI-ECP-G16 file): ENPART (HF) with TFVCALL. The energies are those of the orbitals, without the core densities | `hf enpart tfvcall rhf gaussian ecp` |
-| `HI-TFVCALL-NOCORE` | The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available | `tfvcall ecp expected-stop` |
+| `HI-TFVCALL-NOCORE` | The HI-LANL2DZ-TFVCALL file with the nuclear charge of I set to 8, as if an ECP replaced 45 electrons: no core density for that size, the run must stop and list the sizes available. The nuclear charges then do not match the number of electrons, which gives a warning | `tfvcall ecp expected-stop` |
+| `HI-LANL2DZ-TFVCALL-EOS` | The HI-LANL2DZ-TFVCALL file with EOS, CUBE, DOINT and SCATT-FACT: TFVCALL with a large ECP core in the analyses that write files. The charges of the .int and .xrsf files count the core electrons as the output does | `dft rks tfvcall ecp eos cube doint fragments gaussian` |
+| `HI-LANL2DZ-TFVCALL-POLAR` | The HI-LANL2DZ-TFVCALL file with POLAR: the atomic dipoles and bond charges are those of the orbitals, without the ECP core densities, and add up to the dipole moment | `dft rks tfvcall ecp polar gaussian` |
+| `NaH-LANL2DZ-TFVC` | NaH, PBE0/LANL2DZ from Gaussian 16, 10-electron ECP on Na: the density of the orbitals has no extremum between the atoms. TFVC must stop and recommend TFVCALL | `tfvc ecp expected-stop gaussian` |
+| `Li2-CEP31G-TFVC` | Li2, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on Li: the density has a maximum at the middle of the bond. It is the right border and far outside the cores, so TFVC must not stop | `dft rks tfvc ecp gaussian` |
+| `HF-GHOST-TFVC` | HF with the basis functions of a ghost O atom, PBE0/6-31G(d,p) from Gaussian 16: TFVC finds no border with an atom without a nucleus. The run must stop, name the ghost atom and not blame an ECP | `tfvc expected-stop gaussian` |
+| `HF-GHOST-TFVCALL` | The HF-GHOST-TFVC file with TFVCALL: a ghost atom is not an atom with an ECP. The run must stop with the same message | `tfvcall expected-stop gaussian` |
 | `LiH-35-CAS22-QTAIM` | LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM | `casscf pyscf dm qtaim spin` |
 | `Li2-QTAIM-NNA` | Li2, RHF/6-311+G(d) at 2.673 A from Gaussian 16: the density has a maximum between the nuclei (a non-nuclear attractor), not supported yet. The run must stop after naming it | `hf rhf qtaim gaussian expected-stop` |
 | `B2-QTAIM-NNA` | Triplet B2, UPBE0/def2-SVP at 1.63 A from pySCF (utils/apost3d.py): two flat non-nuclear attractors 0.30 bohr apart, on either side of the bond midpoint, so only the gradient paths from the bond point between them find them. The run must stop after naming both | `dft uks qtaim pyscf expected-stop` |
@@ -358,7 +364,8 @@ Two more types check the files a run writes, in place of the output:
 {"label": "EFO .fchk", "type": "fchk_files", "glob": "*-EFOs-unweighted.fchk", "count": 1}
 ```
 
-`files` passes when exactly `count` files match `glob`. `cube_files` also
+`files` passes when exactly `count` files match `glob`, and with a
+`pattern` when each of them also contains a match of it. `cube_files` also
 reads every matching file and checks the cube layout: the extra line of
 orbital indices only with a negative atom count, then exactly one value
 per grid point, each a readable number (a value written without its

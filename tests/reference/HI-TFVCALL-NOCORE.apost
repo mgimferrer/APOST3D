@@ -106,6 +106,8 @@
   Number of atoms                         : 2
   Number of basis functions               : 10
   Primitive gaussians                     : 16
+  WARNING: the nuclear charges and the total charge of the .fchk file give 9 electrons, the wavefunction has 8:
+  the atomic charges will be wrong. With an ECP the nuclear charge must be the one without the core electrons
   Spin density                            : built from the MOs
   Doubly occupied MOs                     : 4
   SCF energy (au)                         :     -11.9763797
@@ -118,7 +120,7 @@
   Atomic definition                       : TFVCALL (TFVC with the ECP core densities)
 
   TIMING CPU  :: Initialization                                    0.01 s
-  TIMING WALL :: Initialization                                    0.01 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
