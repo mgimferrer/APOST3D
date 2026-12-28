@@ -97,6 +97,7 @@
       call kiir()
       write(*,'(a)') ''
       call print_value('OpenMP threads',omp_get_max_threads())
+      call blas_threads()
 
 !! the grid is set in # GRID; a second argument stops with a message !!
       CALL GETARG(2,cgridarg)

@@ -147,6 +147,9 @@ fi
 #      search path so step 2 catches it uniformly.
 #   4. Bare -lopenblas, relying on the default linker search path or an
 #      HPC `module load` that already exported LIBRARY_PATH/LD_LIBRARY_PATH.
+# As in the Makefile, the OpenMP build that Fedora and RHEL install next to
+# the plain one (libopenblaso) is preferred, unless a folder of LIBRARY_PATH
+# (an HPC module) has an OpenBLAS: the linker takes that one.
 # Links a real test program, not just a file-existence check.
 # ------------------------------------------------------------------------------
 if [[ -n "${OPENBLAS_DIR:-}" ]]; then
@@ -167,6 +170,19 @@ else
     OPENBLAS_LDFLAGS="-lopenblas"
     OPENBLAS_METHOD="default linker search path"
   fi
+  obl_module=no
+  IFS=: read -ra obl_dirs <<< "${LIBRARY_PATH:-}"
+  for d in "${obl_dirs[@]+"${obl_dirs[@]}"}"; do
+    if [[ -n "$d" ]] && compgen -G "$d/libopenblas.*" >/dev/null; then obl_module=yes; fi
+  done
+  if [[ "$(echo $OPENBLAS_LDFLAGS)" == "-lopenblas" && $obl_module == no ]]; then
+    obl_plain="$(gfortran -print-file-name=libopenblas.so)"
+    obl_openmp="$(gfortran -print-file-name=libopenblaso.so)"
+    if [[ "$obl_openmp" == /* && "$(dirname "$obl_plain")" == "$(dirname "$obl_openmp")" ]]; then
+      OPENBLAS_LDFLAGS="-lopenblaso"
+      OPENBLAS_METHOD="$OPENBLAS_METHOD (the OpenMP build, libopenblaso)"
+    fi
+  fi
 fi
 
 OPENBLAS_TEST_DIR="$(mktemp -d)"
@@ -185,7 +201,7 @@ if ! gfortran "$OPENBLAS_TEST_DIR/t.f90" $OPENBLAS_LDFLAGS -o "$OPENBLAS_TEST_DI
   echo "       Tried via: $OPENBLAS_METHOD"
   echo "       Install it with:"
   echo "         macOS:  brew install openblas"
-  echo "         Ubuntu: sudo apt install libopenblas-dev"
+  echo "         Ubuntu: sudo apt install libopenblas-openmp-dev"
   echo "         Fedora: sudo dnf install openblas-devel"
   echo "       Nonstandard install location? Point at it directly:"
   echo "         export OPENBLAS_DIR=/path/to/openblas"
@@ -193,6 +209,40 @@ if ! gfortran "$OPENBLAS_TEST_DIR/t.f90" $OPENBLAS_LDFLAGS -o "$OPENBLAS_TEST_DI
   exit 1
 fi
 echo "  OpenBLAS found via: $OPENBLAS_METHOD"
+
+# Which of the three builds of OpenBLAS it is. The OpenMP one is the fastest
+# for large molecules, the results are the same with all. Other libraries
+# (MKL) don't have the function: nothing is printed for them.
+cat > "$OPENBLAS_TEST_DIR/k.f90" <<'EOF'
+program k
+  use iso_c_binding, only: c_int
+  interface
+    function openblas_get_parallel() bind(c)
+      import :: c_int
+      integer(c_int) :: openblas_get_parallel
+    end function
+  end interface
+  print '(i0)', openblas_get_parallel()
+end program k
+EOF
+# shellcheck disable=SC2086
+if gfortran "$OPENBLAS_TEST_DIR/k.f90" $OPENBLAS_LDFLAGS -o "$OPENBLAS_TEST_DIR/k" &>/dev/null; then
+  case "$("$OPENBLAS_TEST_DIR/k" 2>/dev/null)" in
+    2) if [[ "$(uname -s)" == Darwin ]]; then
+         echo "  OpenBLAS threads  : one (Homebrew's OpenBLAS, see blas_threads in sources/util.f)"
+       else
+         echo "  OpenBLAS threads  : OpenMP"
+       fi ;;
+    1) OPENBLAS_KIND="threads of its own (pthreads)" ;;
+    0) OPENBLAS_KIND="none" ;;
+  esac
+  if [[ -n "${OPENBLAS_KIND:-}" ]]; then
+    echo "  OpenBLAS threads  : $OPENBLAS_KIND"
+    echo "                      Fine for small molecules. Large ones run faster with the"
+    echo "                      OpenMP build (Ubuntu: libopenblas-openmp-dev), see"
+    echo "                      https://apost3d.readthedocs.io/en/latest/installation.html"
+  fi
+fi
 rm -rf "$OPENBLAS_TEST_DIR"
 
 # ------------------------------------------------------------------------------

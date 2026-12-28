@@ -14,8 +14,12 @@ test suite). On most systems one command installs them all:
 
 ```bash
 sudo apt update
-sudo apt install gfortran gcc make libopenblas-dev cmake python3 curl
+sudo apt install gfortran gcc make libopenblas-openmp-dev cmake python3 curl
 ```
+
+`libopenblas-openmp-dev` is the OpenBLAS that shares the threads of
+APOST-3D. The usual `libopenblas-dev` works too, but large molecules run
+slower with it (see [Which OpenBLAS](#which-openblas)).
 
 **Fedora, RHEL, Rocky Linux, AlmaLinux**
 
@@ -26,7 +30,7 @@ sudo dnf install gcc-gfortran gcc make openblas-devel cmake python3 curl
 **openSUSE**
 
 ```bash
-sudo zypper install gcc-fortran gcc make openblas-devel cmake python3 curl
+sudo zypper install gcc-fortran gcc make libopenblas_openmp-devel cmake python3 curl
 ```
 
 **macOS** (with [Homebrew](https://brew.sh))
@@ -214,3 +218,32 @@ see [Troubleshooting](troubleshooting.md).
 
 To compile with `make` directly instead of the script, see
 [Building with make](developer/building.md).
+
+## Which OpenBLAS
+
+There are three builds of OpenBLAS, and the results are the same with all
+of them. The build script prints which one it found:
+
+| `OpenBLAS threads` | Where it comes from | With APOST-3D |
+|---|---|---|
+| `OpenMP` | `libopenblas-openmp-dev` (Debian, Ubuntu), `openblas-devel` (Fedora, RHEL), `libopenblas_openmp-devel` (openSUSE), `conda install "openblas=*=openmp*"` | Recommended: the matrix products of large molecules use all the threads |
+| `threads of its own (pthreads)` | `libopenblas-dev` (Debian, Ubuntu), `openblas-devel` (openSUSE), conda's default | One thread, set by APOST-3D: the threads of OpenBLAS and those of the program would slow each other down |
+| `none` | some HPC modules | One thread |
+
+The OpenBLAS of Homebrew has an OpenMP library of its own, and also gets one
+thread.
+
+With one thread in OpenBLAS, small molecules take the same time, and those
+with several hundred basis functions three to four times longer. If both
+packages of Debian or Ubuntu are installed, the system uses
+`libopenblas-dev`. The commands
+
+```bash
+sudo apt install libopenblas-openmp-dev
+sudo apt remove libopenblas-pthread-dev libopenblas0-pthread
+bash make_compile.sh
+```
+
+leave only the OpenMP one and build the program again. APOST-3D doesn't
+change the threads of OpenBLAS when the variable `OPENBLAS_NUM_THREADS` is
+set.

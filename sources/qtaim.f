@@ -1446,7 +1446,10 @@
 !! ----------------------------------------------------------------------
 !! subroutine: sym3_eig
 !! Eigenvalues (ascending) and eigenvectors (columns) of a symmetric 3x3
-!! matrix, LAPACK dsyev. Thread-safe.
+!! matrix, by cyclic Jacobi rotations (Golub and Van Loan, Matrix
+!! Computations, algorithm 8.4.2). Thread-safe. No LAPACK call here: the
+!! threads of the search and of the basins call this routine at the same
+!! time, and an OpenBLAS built without threads does not allow that.
 !! arguments:
 !!   a (in)   (3,3) the matrix
 !!   b (out)  (3) eigenvalues, ascending
@@ -1457,12 +1460,73 @@
       implicit none
       double precision, intent(in) :: a(3,3)
       double precision, intent(out) :: b(3),u(3,3)
-      double precision :: wk(16)
-      integer :: info
+      double precision, parameter :: eps=1.0d-17
+      integer, parameter :: maxsweep=30
+      double precision :: h(3,3),big,off,tau,t,c,s,x,y
+      integer :: isw,p,q,k,i
 
-      u=a
-      call dsyev('V','U',3,u,3,b,wk,16,info)
-      if(info.ne.0) call apost_stop('dsyev failed in sym3_eig')
+      u=0.0d0
+      do k=1,3
+        u(k,k)=1.0d0
+      end do
+!! scaled to a largest element of 1, so that no square over- or underflows !!
+      big=maxval(abs(a))
+      if(big.eq.0.0d0) then
+        b=0.0d0
+        return
+      end if
+      h=a/big
+
+      do isw=1,maxsweep
+        off=max(abs(h(1,2)),abs(h(1,3)),abs(h(2,3)))
+        if(off.le.eps) exit
+        do p=1,2
+          do q=p+1,3
+            if(abs(h(p,q)).le.eps) cycle
+!! the rotation of p and q that makes h(p,q) zero !!
+            tau=(h(q,q)-h(p,p))/(2.0d0*h(p,q))
+            t=sign(1.0d0,tau)/(abs(tau)+sqrt(1.0d0+tau*tau))
+            c=1.0d0/sqrt(1.0d0+t*t)
+            s=t*c
+            h(p,p)=h(p,p)-t*h(p,q)
+            h(q,q)=h(q,q)+t*h(p,q)
+            h(p,q)=0.0d0
+            h(q,p)=0.0d0
+            k=6-p-q
+            x=h(k,p)
+            y=h(k,q)
+            h(k,p)=c*x-s*y
+            h(k,q)=s*x+c*y
+            h(p,k)=h(k,p)
+            h(q,k)=h(k,q)
+            do i=1,3
+              x=u(i,p)
+              y=u(i,q)
+              u(i,p)=c*x-s*y
+              u(i,q)=s*x+c*y
+            end do
+          end do
+        end do
+      end do
+      if(off.gt.eps) call apost_stop('sym3_eig did not converge')
+
+      do k=1,3
+        b(k)=h(k,k)*big
+      end do
+!! ascending order !!
+      do p=1,2
+        do q=p+1,3
+          if(b(q).ge.b(p)) cycle
+          x=b(p)
+          b(p)=b(q)
+          b(q)=x
+          do i=1,3
+            x=u(i,p)
+            u(i,p)=u(i,q)
+            u(i,q)=x
+          end do
+        end do
+      end do
 
       end
 

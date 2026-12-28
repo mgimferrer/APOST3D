@@ -19,7 +19,81 @@
 !!   symmetrize      -- lower triangle onto the upper one (build_Smp,       !!
 !!                       build_Sinv)                                        !!
 !!   solvesystem     -- linear system by Gauss-Jordan elimination (POLAR)   !!
+!!   blas_threads    -- one thread for an OpenBLAS built with its own       !!
+!!                       threads (pthreads), called once by main.f         !!
 !! *********************************************************************** !!
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: blas_threads
+!! OpenBLAS comes in three builds: with OpenMP threads, with threads of its
+!! own (pthreads, the default of Debian, Ubuntu and conda) and without
+!! threads. The threads of the second compete with those of the program:
+!! after an OpenMP loop both teams wait on the same CPUs, and the block
+!! loops of numint.f and util.f, which alternate loops and matrix products,
+!! become up to a hundred times slower (small molecules). It gets one thread
+!! here. So does an OpenMP build that brings an OpenMP library of its own
+!! (Homebrew: LLVM's, next to gfortran's libgomp), which has the same two
+!! teams. The others, and MKL, are left as they are. A user who sets
+!! OPENBLAS_NUM_THREADS decides, and nothing is changed.
+!! The library is asked at run time (dlopen, dlsym), because only OpenBLAS
+!! has these routines. Without them nothing is done.
+!! arguments: none
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine blas_threads()
+      use, intrinsic :: iso_c_binding
+      implicit none
+      interface
+        function dlopen(name,mode) bind(c,name='dlopen')
+          import :: c_ptr,c_int
+          type(c_ptr), value :: name
+          integer(c_int), value :: mode
+          type(c_ptr) :: dlopen
+        end function dlopen
+        function dlsym(handle,name) bind(c,name='dlsym')
+          import :: c_ptr,c_funptr,c_char
+          type(c_ptr), value :: handle
+          character(kind=c_char), intent(in) :: name(*)
+          type(c_funptr) :: dlsym
+        end function dlsym
+        function get_parallel() bind(c)
+          import :: c_int
+          integer(c_int) :: get_parallel
+        end function get_parallel
+        subroutine set_num_threads(n) bind(c)
+          import :: c_int
+          integer(c_int), value :: n
+        end subroutine set_num_threads
+      end interface
+      integer(c_int), parameter :: rtld_lazy=1,pthreads=1
+      procedure(get_parallel), pointer :: fget
+      procedure(set_num_threads), pointer :: fset
+      type(c_ptr) :: h
+      type(c_funptr) :: pget,pset
+      integer :: lenv,istat
+      logical :: twoteams
+
+      call get_environment_variable('OPENBLAS_NUM_THREADS',
+     +  length=lenv,status=istat)
+      if(istat.eq.0.and.lenv.gt.0) return
+
+!! the program itself and the libraries it was linked with !!
+      h=dlopen(c_null_ptr,rtld_lazy)
+      if(.not.c_associated(h)) return
+      pget=dlsym(h,'openblas_get_parallel'//c_null_char)
+      pset=dlsym(h,'openblas_set_num_threads'//c_null_char)
+      if(.not.c_associated(pget).or..not.c_associated(pset)) return
+      call c_f_procpointer(pget,fget)
+      call c_f_procpointer(pset,fset)
+!! acc_init is only in libgomp, kmp_set_blocktime only in LLVM's and !!
+!! Intel's library: both means two OpenMP libraries in the program   !!
+      twoteams=c_associated(dlsym(h,'acc_init'//c_null_char)).and.
+     +  c_associated(dlsym(h,'kmp_set_blocktime'//c_null_char))
+      if(fget().eq.pthreads.or.twoteams) call fset(1_c_int)
+
+      end
 
 !! ***** !!
 

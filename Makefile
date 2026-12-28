@@ -121,6 +121,11 @@ endif
 ##   4. Bare -lopenblas -- last resort, relying on the default linker
 ##      search path or an HPC `module load` that already exported
 ##      LIBRARY_PATH/LD_LIBRARY_PATH.
+## Fedora and RHEL install three builds side by side: libopenblas (no
+## threads), libopenblasp (pthreads) and libopenblaso (OpenMP). The OpenMP
+## one is taken when it lies next to the libopenblas found: it shares the
+## threads of the program (see blas_threads, util.f). Not when a folder of
+## LIBRARY_PATH (an HPC module) has an OpenBLAS: the linker takes that one.
 ifdef OPENBLAS_DIR
 OPENBLAS_LIB = -L$(OPENBLAS_DIR)/lib -lopenblas
 else
@@ -135,13 +140,25 @@ OPENBLAS_LIB = -L$(BREW_OPENBLAS_PREFIX)/lib -lopenblas
 else
 OPENBLAS_LIB = -lopenblas
 endif
+ifeq ($(strip $(OPENBLAS_LIB)) $(wildcard $(addsuffix /libopenblas.*,$(subst :, ,$(LIBRARY_PATH)))),-lopenblas )
+OPENBLAS_FILES := $(foreach l,openblas openblaso,$(shell $(FC) -print-file-name=lib$(l).so 2>/dev/null))
+ifeq ($(words $(sort $(dir $(OPENBLAS_FILES)))) $(notdir $(lastword $(OPENBLAS_FILES))),1 libopenblaso.so)
+ifneq ($(filter /%,$(lastword $(OPENBLAS_FILES))),)
+OPENBLAS_LIB := -lopenblaso
 endif
+endif
+endif
+endif
+
+## dlopen/dlsym (blas_threads, util.f): in its own library before glibc 2.34,
+## an empty one after it and on macOS
+DL_LIB = -ldl
 
 ## LINK STAMP: objects/.link_libs holds the libraries apost3d and gen_hirsh
 ## are linked with, and is rewritten only when they change (another
 ## OPENBLAS_DIR or libxc), so that both are relinked then: their objects
 ## alone wouldn't tell make. Not for clean/help/coverage, which link nothing.
-LINK_LIBS  := $(strip $(LIBXC_LIB) $(OPENBLAS_LIB))
+LINK_LIBS  := $(strip $(LIBXC_LIB) $(OPENBLAS_LIB) $(DL_LIB))
 LINK_STAMP := $(OBJDIR)/.link_libs
 ifneq ($(filter-out clean help coverage,$(or $(MAKECMDGOALS),all)),)
 _link_stamp := $(shell mkdir -p $(OBJDIR) && \
@@ -191,7 +208,7 @@ $(SIMPLE_UTILS): $(UTILDIR)/%: $(UTILOBJDIR)/%.o
 # gen_hirsh calls quad(); program objects come as a whole with modules.o,
 # and they need OpenMP at link time
 $(UTILDIR)/gen_hirsh: $(UTILOBJDIR)/gen_hirsh.o $(OBJ_LIST_NOMAIN) $(QUAD_OBJ) $(LINK_STAMP)
-	$(FC) $(FFLAGS) $(filter-out $(LINK_STAMP),$^) $(LIBXC_LIB) $(OPENBLAS_LIB) -o $@
+	$(FC) $(FFLAGS) $(filter-out $(LINK_STAMP),$^) $(LIBXC_LIB) $(OPENBLAS_LIB) $(DL_LIB) -o $@
 
 ## BUILD DIRECTORIES
 $(OBJDIR) $(UTILOBJDIR):
@@ -205,7 +222,7 @@ $(LINK_STAMP):
 apost3d: $(OBJ_LIST) $(QUAD_OBJ) $(LINK_STAMP)
 	$(FC) $(FFLAGS) \
 	  $(OBJ_LIST) $(QUAD_OBJ) \
-	  $(LIBXC_LIB) $(OPENBLAS_LIB) \
+	  $(LIBXC_LIB) $(OPENBLAS_LIB) $(DL_LIB) \
 	  -o $(APOST3D_PATH)/apost3d
 
 ## LEBEDEV QUADRATURE OBJECT

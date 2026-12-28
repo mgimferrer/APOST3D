@@ -49,6 +49,12 @@ the documentation page with the details. The full history is in
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See
   [# GRID](docs/source/input/grid.md).
+- **OpenBLAS with OpenMP recommended**: large molecules run up to four times
+  faster with it than with the other builds of OpenBLAS. On Debian and
+  Ubuntu it is `libopenblas-openmp-dev`, on openSUSE
+  `libopenblas_openmp-devel`, on Fedora and RHEL the build script finds it
+  by itself. The results are the same with all of them. See
+  [Which OpenBLAS](docs/source/installation.md#which-openblas).
 
 ## [5.0.2] — 2026-12-15
 

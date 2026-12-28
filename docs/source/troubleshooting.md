@@ -100,6 +100,22 @@ one.
 **Segmentation fault**
 Run `ulimit -s unlimited` before the program (in job scripts too).
 
+**The program is much slower than expected**
+Check the threads first: `OpenMP threads` in the output must be the number
+of CPUs of the job (`OMP_NUM_THREADS`). Then check OpenBLAS:
+
+- Run the program once with `OPENBLAS_VERBOSE=2` in front of the command.
+  The line `Core:` names the processor code that OpenBLAS uses. `Prescott`
+  or `Nehalem` on a recent computer means that this OpenBLAS is older than
+  the processor (the 0.3.12 of RHEL 8 on Intel Ice Lake, for example) and
+  runs three to four times slower. Install a newer OpenBLAS, or choose the code
+  by hand: `export OPENBLAS_CORETYPE=SkylakeX` for processors with
+  AVX-512, `Haswell` for Intel ones with AVX2 only and `Zen` for AMD.
+- Large molecules run faster with the OpenMP build of OpenBLAS, see
+  [Which OpenBLAS](installation.md#which-openblas).
+- Do not set `OPENBLAS_NUM_THREADS`. With the OpenBLAS of
+  `libopenblas-dev` a value above 1 makes small molecules ten times slower.
+
 **The output ends without `...Normal Termination of APOST-3D...`**
 The run stopped early. The reason is in the last lines of the output
 (redirect the errors too: `> jobname.apost 2>&1`).
