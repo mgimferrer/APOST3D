@@ -119,7 +119,7 @@
   Oxidation states                        : EOS (effective oxidation states)
   Local spin                              : SPIN
   Fragments                               : 3 (see # FRAGMENTS)
-  Wavefunction source                     : QCHEM
+  Wavefunction source                     : Q-Chem (recognized in the .fchk)
 
   # FRAGMENTS (3 fragments)
   Fragment  1 :   1
@@ -146,7 +146,7 @@
   Smallest overlap with the free atoms    :       0.975062
   Electrons outside the IAOs              :       0.000000
 
-  TIMING CPU  :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.00 s
   TIMING WALL :: Atomic definition                                 0.00 s
 
   -----------------------------
@@ -475,7 +475,7 @@
 
   TIMING CPU  :: EFFAO computation                                 0.01 s
   TIMING WALL :: EFFAO computation                                 0.00 s
-  TIMING CPU  :: EOS analysis                                      0.06 s
+  TIMING CPU  :: EOS analysis                                      0.05 s
   TIMING WALL :: EOS analysis                                      0.01 s
 
   ...Normal Termination of APOST-3D...

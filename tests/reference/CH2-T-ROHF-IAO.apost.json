@@ -21,7 +21,7 @@
     }
   },
   "input": {
-    "text": "# METHOD\nIAO\nSPIN\nEFFAO\nCUBE\nQCHEM\nDOFRAGS\n#\n# FRAGMENTS\n2\n2\n1 2\n-1\n#\n# CUBE\nMAX_OCC 700\nMIN_OCC 300\n#\n",
+    "text": "# METHOD\nIAO\nSPIN\nEFFAO\nCUBE\nDOFRAGS\n#\n# FRAGMENTS\n2\n2\n1 2\n-1\n#\n# CUBE\nMAX_OCC 700\nMIN_OCC 300\n#\n",
     "atomic_definition": {
       "keyword": "IAO",
       "name": "Intrinsic atomic orbitals",
@@ -514,8 +514,8 @@
     "job_name": "CH2-T-ROHF-IAO",
     "input_file": "CH2-T-ROHF-IAO.inp",
     "wavefunction_file": "CH2-T-ROHF-IAO.fchk",
-    "date": "2026-12-30T22:20:22+01:00",
-    "id": "2026-12-30T22:20:22+01:00/9f1e",
+    "date": "2026-12-30T22:42:46+01:00",
+    "id": "2026-12-30T22:42:46+01:00/8a7e",
     "threads": 8,
     "status": "normal",
     "stop_message": null

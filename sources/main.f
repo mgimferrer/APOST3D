@@ -396,7 +396,7 @@
 !      iopt(92) =
 !      iopt(93) =
 !      iopt(94) =
-      iopt(95) = iqchem
+!      iopt(95) =
       iopt(96) = ifolitol
 !      iopt(97) =
       iopt(98) = ioslofchk

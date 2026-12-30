@@ -118,7 +118,7 @@
   Atomic definition                       : IAO (Hilbert space)
   Oxidation states                        : EOS (effective oxidation states)
   Fragments                               : 3 (see # FRAGMENTS)
-  Wavefunction source                     : QCHEM
+  Wavefunction source                     : Q-Chem (recognized in the .fchk)
 
   # FRAGMENTS (3 fragments)
   Fragment  1 :   1
@@ -126,7 +126,7 @@
   Fragment  3 :   3
 
   TIMING CPU  :: Initialization                                    0.06 s
-  TIMING WALL :: Initialization                                    0.45 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -138,8 +138,8 @@
   Smallest overlap with the free atoms    :       0.981473
   Electrons outside the IAOs              :       0.000000
 
-  TIMING CPU  :: Atomic definition                                 0.03 s
-  TIMING WALL :: Atomic definition                                 0.16 s
+  TIMING CPU  :: Atomic definition                                 0.01 s
+  TIMING WALL :: Atomic definition                                 0.00 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -291,8 +291,8 @@
   ---------------------------------------------
   Total (diagonal and one triangle)       :      10.000000
 
-  TIMING CPU  :: Population analysis                               0.03 s
-  TIMING WALL :: Population analysis                               0.04 s
+  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
     EFFECTIVE FRAGMENT ORBITALS (EFOs)

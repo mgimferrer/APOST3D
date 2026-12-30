@@ -116,6 +116,7 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Wavefunction source                     : Q-Chem (recognized in the .fchk)
 
   TIMING CPU  :: Initialization                                    0.06 s
   TIMING WALL :: Initialization                                    0.03 s

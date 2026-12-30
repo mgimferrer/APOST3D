@@ -136,7 +136,7 @@ Grids: `H2O-ANGULAR-5810` runs the largest Lebedev-Laikov angular grid
 Lebedev-Laikov grid.
 
 Still untested regardless of scheme:
-- **Interfaces:** `WFN`, `DM/DMRG` (`QCHEM`, `DM/PYSCF` and `DM/ORCA`
+- **Interfaces:** `WFN`, `DM/DMRG` (Q-Chem files, recognized by the program (`CH2-T-QCHEM-EOS`, `H2O-IAO`), `DM/PYSCF` and `DM/ORCA`
   are tested; ORCA wavefunctions come through `utils/orca2fchk.py`,
   tested by the 15 `*-ORCA` tests, and need no keyword).
 - **Other keywords:** `OS-CENTROID`, `DOATOMS`, and the `ENPART`

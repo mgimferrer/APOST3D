@@ -183,7 +183,7 @@
     {"id": "DM/DMRG",         "key": "DMRG",              "section": "# DM",       "category": "interface",
      "description": "Read 1-/2-RDM from DMRG (Block/StackBlock) formatted files",                           "priority": "medium"},
     {"id": "QCHEM",           "key": "QCHEM",             "section": "# METHOD",   "category": "interface",
-     "description": "Read wavefunction from a Q-Chem formatted checkpoint file",                              "priority": "high"},
+     "description": "Does nothing since 5.1: Q-Chem .fchk files are recognized by their layout",               "priority": "low"},
     {"id": "WFN",             "key": "WFN",               "section": "# METHOD",   "category": "interface",
      "description": "Read wavefunction from a .wfn (AIM) formatted file",                                    "priority": "medium"},
     {"id": "DENS",            "key": "DENS",              "section": "# METHOD",   "category": "interface",

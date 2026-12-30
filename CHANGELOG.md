@@ -66,6 +66,10 @@ the documentation page with the details. The full history is in
   orthonormal. Q-Chem can write such files after an OSLO calculation, and the
   results were wrong without any sign. See
   [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
+- **Q-Chem files are recognized automatically**: EOS and GEOS write their
+  `.fchk` file of orbitals from a Q-Chem file without the keyword `QCHEM`.
+  Until now the run ended with a Fortran error when it was missing. See
+  [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

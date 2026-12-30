@@ -80,9 +80,9 @@ wavefunctions only, and ENPART and OSLO stop with it (see
 ## Q-Chem
 
 Ask Q-Chem for the formatted checkpoint file with `GUI = 2` in the
-`$rem` section, and add
-`QCHEM` to `# METHOD` when EOS or GEOS write their `.fchk` file of
-orbitals (OSLO's works without it).
+`$rem` section. APOST-3D recognizes these files by itself, so no keyword is
+needed. Older inputs with `QCHEM` in `# METHOD` still work: the keyword
+does nothing now.
 
 **After an OSLO calculation in Q-Chem** (`OSLO 1` in `$rem`): Q-Chem
 writes the OSLOs in place of the occupied orbitals, and they are not always

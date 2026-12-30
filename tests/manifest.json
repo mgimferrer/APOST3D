@@ -977,6 +977,11 @@
           "pattern": "FOLI\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
           "ref": 1.0,
           "tol_abs": 0.0002
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
         }
       ]
     },
@@ -9095,7 +9100,6 @@
       "keywords": [
         "IAO",
         "EOS",
-        "QCHEM",
         "DOFRAGS"
       ],
       "checks": [
@@ -9159,6 +9163,11 @@
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 85.78,
           "tol_abs": 0.01
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
         }
       ]
     },
@@ -9219,7 +9228,6 @@
         "IAO",
         "SPIN",
         "EOS",
-        "QCHEM",
         "DOFRAGS"
       ],
       "checks": [
@@ -9360,7 +9368,6 @@
         "SPIN",
         "EFFAO",
         "CUBE",
-        "QCHEM",
         "DOFRAGS"
       ],
       "checks": [
@@ -9472,7 +9479,6 @@
         "IAO",
         "SPIN",
         "EOS",
-        "QCHEM",
         "DOFRAGS"
       ],
       "checks": [
@@ -9937,6 +9943,44 @@
           "label": "No analysis",
           "type": "absent",
           "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-QCHEM-EOS",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, TFVC, EOS without the keyword QCHEM: the EFO .fchk is written from a source with the coefficients before the energies.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "tfvc",
+        "eos",
+        "effao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
+        },
+        {
+          "label": "EFO file written",
+          "type": "present",
+          "pattern": "EFO file \\(\\.fchk\\)\\s+: CH2-T-QCHEM-EOS-EOS-EFOs\\.fchk"
+        },
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
         }
       ]
     },

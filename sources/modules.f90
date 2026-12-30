@@ -1057,7 +1057,7 @@
                                              !! persists across ueffao3d_frag's per-fragment loop, unlike scratch p0
    real*8, allocatable :: p0poolcoef(:,:,:)  !! p0poolcoef(igr,igr,2) -- pooled+sorted+igr-truncated EFO coefficients per
                                              !! spin channel, built by eos_analysis, feeds the shared .fchk EFO writer
-                                             !! (print.f's rwf_effao_orbprint/uwf_effao_orbprint)
+                                             !! (print.f's efo_fchk_write)
    real*8, allocatable :: p0rawcoef(:,:,:)   !! p0rawcoef(igr,igr,nat) -- the same EFOs before the fragment weight (real
                                              !! space): the cube file holds them times w_F
    real*8, allocatable :: p0poolraw(:,:,:)   !! p0poolraw(igr,igr,2) -- p0rawcoef pooled as p0poolcoef, for the

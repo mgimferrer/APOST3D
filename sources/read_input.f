@@ -34,6 +34,7 @@
       common /iops/iopt(200)
 
       dimension navect(maxat),missat(maxat)
+      logical fchk_is_qchem
       character*80 namedm,linedm
 
 !! every input needs # METHOD !!
@@ -585,10 +586,10 @@
 
       end if
 
-!! .fchk files from Q-Chem: their layout differs from Gaussian's,      !!
-!! which matters for the .fchk files the program writes                 !!
+!! .fchk files from Q-Chem are recognized by their layout, for the      !!
+!! summary only. The keyword QCHEM of older inputs does nothing.        !!
       iqchem=0
-      call readchar("# METHOD","QCHEM",iqchem)
+      if(fchk_is_qchem()) iqchem=1
 
 !! end of OSLO options !!
 
