@@ -282,11 +282,14 @@
 !! into atomic and diatomic terms (E. Ramos-Cordoba et al., J. Chem.
 !! Theory Comput. 2012, 8, 1270). spincorr (corr.f) does the same for
 !! correlated wavefunctions.
+!! IAO atoms have one set of matrices per spin (satb of iao_mod): Ps S^A
+!! is then Pa Sa^A - Pb Sb^A, whose sum over the atoms is still Ps S.
 !! arguments:
 !!   sat (in)  (nbasis,nbasis,natoms) atomic overlap matrices S^A
 !! author:
 !! ----------------------------------------------------------------------
       subroutine fspindec(sat)
+      use iao_mod, only: satb
       use basis_set
       use ao_matrices
       use input_options_mod, only: idofr
@@ -321,9 +324,16 @@
         do mu=1,nbasis
           do nu=1,nbasis
             x=0.d0
-            do itau=1,nbasis
-              x=x+ps(mu,itau)*sat(itau,nu,iat)
-            enddo
+            if(allocated(satb)) then
+              do itau=1,nbasis
+                x=x+pa(mu,itau)*sat(itau,nu,iat)-
+     +            pb(mu,itau)*satb(itau,nu,iat)
+              enddo
+            else
+              do itau=1,nbasis
+                x=x+ps(mu,itau)*sat(itau,nu,iat)
+              enddo
+            end if
             tt(mu,nu,iat)=x
             tts(mu,nu)=tts(mu,nu)+x
           enddo

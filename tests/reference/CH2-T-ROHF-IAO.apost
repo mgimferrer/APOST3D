@@ -116,6 +116,7 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Local spin                              : SPIN
 
   --------------------
     NATURAL ORBITALS
@@ -231,5 +232,36 @@
 
   TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
+
+  -----------------------------
+    DOING LOCAL SPIN ANALYSIS
+  -----------------------------
+
+  Wavefunction                            : single determinant
+
+  ----------------------------------
+    EFFECTIVELY UNPAIRED ELECTRONS
+  ----------------------------------
+
+  Atom            IAO
+  -------------------
+    1  C     1.981987
+    2  H     0.009007
+    3  H     0.009007
+  -------------------
+  Total unpaired electrons N_D            :       2.000000
+
+  -----------------------------
+    S^2 DECOMPOSITION (a=3/4)
+  -----------------------------
+
+  -------------------------------------------
+                 1  C        2  H        3  H
+  -------------------------------------------
+    1  C     1.976667    0.002437    0.002437
+    2  H     0.002437    0.006792    0.000001
+    3  H     0.002437    0.000001    0.006792
+  -------------------------------------------
+  Total <S^2>                             :       2.000000
 
   ...Normal Termination of APOST-3D...

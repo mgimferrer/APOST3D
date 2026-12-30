@@ -9168,18 +9168,20 @@
     },
     {
       "name": "CH2-T-IAO",
-      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem.",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
       "tags": [
         "hf",
         "iao",
         "uhf",
         "openshell",
-        "qchem"
+        "qchem",
+        "spin"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO"
+        "IAO",
+        "SPIN"
       ],
       "checks": [
         {
@@ -9227,23 +9229,59 @@
           "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 0.0,
           "tol_abs": 2e-06
+        },
+        {
+          "label": "C unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.001919,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.032885)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.032885,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_C",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.151272,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_CH",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.040065,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.016442)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.016442,
+          "tol_abs": 2e-05
         }
       ]
     },
     {
       "name": "CH2-T-ROHF-IAO",
-      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem.",
+      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
       "tags": [
         "hf",
         "iao",
         "rohf",
         "openshell",
-        "qchem"
+        "qchem",
+        "spin"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO"
+        "IAO",
+        "SPIN"
       ],
       "checks": [
         {
@@ -9279,24 +9317,60 @@
           "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 0.0,
           "tol_abs": 2e-06
+        },
+        {
+          "label": "C unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981987,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.000000)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_C",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.976667,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_CH",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.002437,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.000000)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 2e-05
         }
       ]
     },
     {
       "name": "FeCl2-IAO",
-      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem.",
+      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
       "tags": [
         "hf",
         "iao",
         "uhf",
         "openshell",
         "qchem",
-        "transition-metal"
+        "transition-metal",
+        "spin"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO"
+        "IAO",
+        "SPIN"
       ],
       "checks": [
         {
@@ -9332,6 +9406,40 @@
           "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 0.0,
           "tol_abs": 2e-06
+        },
+        {
+          "label": "Fe unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.920772,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 4.033342)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.033342,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_Fe",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 5.905911,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_FeCl",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+Fe\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.006924,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 6.016671)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.016671,
+          "tol_abs": 2e-05
         }
       ]
     },

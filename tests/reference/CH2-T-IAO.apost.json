@@ -21,7 +21,7 @@
     }
   },
   "input": {
-    "text": "# METHOD\nIAO\n#\n",
+    "text": "# METHOD\nIAO\nSPIN\n#\n",
     "atomic_definition": {
       "keyword": "IAO",
       "name": "Intrinsic atomic orbitals",
@@ -83,6 +83,25 @@
         "valence_total": [3.9216601705307674E+000, 9.7569860878257220E-001, 9.7569860878257664E-001],
         "valence_bonded": [1.9398324490612553E+000, 9.7041196387435436E-001, 9.7041196387437223E-001],
         "valence_free": [1.9818277214695121E+000, 5.2866449082178413E-003, 5.2866449082044076E-003]
+      }
+    },
+    "local_spin": {
+      "scheme": "IAO",
+      "wavefunction": "single determinant",
+      "total_unpaired_electrons": 2.0328845222291818E+000,
+      "total_s2": 2.0164422586488953E+000,
+      "atoms": {
+        "unpaired_electrons": [2.0019186340083897E+000, 1.5482944110397892E-002, 1.5482944110394100E-002],
+        "s2": {
+          "values": [
+            [2.1512722452966493E+000, -4.0065304582177289E-002, -4.0065304582164861E-002],
+            [-4.0065304582177289E-002, 1.1521936713743958E-002, 1.1936791267229028E-003],
+            [-4.0065304582164861E-002, 1.1936791267229028E-003, 1.1521936713741068E-002]
+          ],
+          "symmetric": true,
+          "diagonal": "local spin",
+          "off_diagonal": "spin coupling"
+        }
       }
     }
   },
@@ -199,14 +218,58 @@
       "unit": null,
       "decimals": 6,
       "signed": false
+    },
+    {
+      "id": "local_spin.total_unpaired_electrons",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/total_unpaired_electrons",
+      "kind": "scalar",
+      "title": "Total unpaired electrons N_D (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.total_s2",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/total_s2",
+      "kind": "scalar",
+      "title": "Total <S^2> (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.atoms.unpaired_electrons",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/atoms/unpaired_electrons",
+      "kind": "atom_vector",
+      "title": "Effectively unpaired electrons (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "local_spin.atoms.s2",
+      "analysis": "local_spin",
+      "spin": null,
+      "path": "/analyses/local_spin/atoms/s2",
+      "kind": "atom_matrix",
+      "title": "S^2 decomposition (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
     }
   ],
   "run": {
     "job_name": "CH2-T-IAO",
     "input_file": "CH2-T-IAO.inp",
     "wavefunction_file": "CH2-T-IAO.fchk",
-    "date": "2026-12-30T10:55:24+01:00",
-    "id": "2026-12-30T10:55:24+01:00/fc29",
+    "date": "2026-12-30T20:33:31+01:00",
+    "id": "2026-12-30T20:33:31+01:00/b8f5",
     "threads": 8,
     "status": "normal",
     "stop_message": null

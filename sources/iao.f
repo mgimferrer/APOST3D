@@ -23,7 +23,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine iao_input_checks(iposthf)
-      use input_options_mod, only: ndens0,ieffao,ispin,idoint
+      use input_options_mod, only: ndens0,ieffao,idoint
       implicit none
       integer, intent(in) :: iposthf
       integer :: nocc(2)
@@ -43,8 +43,6 @@
       end if
       if(ieffao.ne.0) call apost_stop(' EFFAO, UEFFAO, EOS and GEOS '//
      +  'are not available with IAO')
-      if(lopen.and.ispin.eq.1)
-     +  call apost_stop(' SPIN is not available with IAO')
       if(lopen.and.idoint.eq.1) then
         write(*,'(2x,a)') 'The .int files hold one set of atomic '//
      +    'overlaps, and IAO has one per spin in an open shell'
