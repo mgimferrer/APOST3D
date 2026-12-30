@@ -21,6 +21,10 @@
 !!                      three above and by other files' .inp readers)     !!
 !!   int_locate      -- rewind + scan + fixed-column integer read (.fchk) !!
 !!   real_locate     -- rewind + scan + fixed-column real*8 read (.fchk)  !!
+!! checks of the .fchk:                                                   !!
+!!   check_nuclear_charges -- warning when they do not fit the electrons  !!
+!!   check_orbitals  -- stop when the orbitals are not orthonormal        !!
+!!   not_finite      -- NaN or infinity in a number                       !!
 !! ********************************************************************** !!
 
 !! ***** !!
@@ -380,6 +384,19 @@
         call print_value('SCF energy',escf,ndec,'au')
       else
         call print_value('SCF energy','not in the .fchk','au')
+      end if
+
+!! orbitals in use: the occupied ones, inactive and active of a CASSCF, !!
+!! all of a CI or coupled-cluster wavefunction                          !!
+      if(icas.eq.1) then
+        call check_orbitals('alpha',norb,c)
+        if(kop.eq.1) call check_orbitals('beta',norb,cb)
+      else if(icisd.eq.1) then
+        call check_orbitals('alpha',igr0,c)
+        if(kop.eq.1) call check_orbitals('beta',igr0,cb)
+      else
+        call check_orbitals('alpha',nalf,c)
+        if(kop.eq.1) call check_orbitals('beta',nb,cb)
       end if
 
 !! the same summary in the results file; no energy in the .fchk -> null !!
@@ -1331,6 +1348,86 @@
      +  ' electrons, the wavefunction has ',nelectr,':'
       write(*,'(2x,a)') 'the atomic charges will be wrong. With an ECP '//
      +  'the nuclear charge must be the one without the core electrons'
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_orbitals
+!! Stops when the orbitals in use are not orthonormal: densities and
+!! populations made from them would be wrong without any other sign. The
+!! .fchk files of Q-Chem after OSLO can have such orbitals.
+!! arguments:
+!!   cspin (in)  'alpha' or 'beta', for the message
+!!   m     (in)  number of orbitals to check, the first ones
+!!   co    (in)  (nbasis,m) their coefficients
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_orbitals(cspin,m,co)
+      use basis_set, only: nbasis,s
+      implicit none
+      character(len=*), intent(in) :: cspin
+      integer, intent(in) :: m
+      double precision, intent(in) :: co(nbasis,m)
+      double precision, allocatable :: sc(:,:),g(:,:)
+      double precision, parameter :: xorth=1.0d-4
+      double precision :: dmax
+      logical, external :: not_finite
+      logical :: lbad
+      integer :: i,j
+
+      if(m.le.0) return
+      allocate(sc(nbasis,m),g(m,m))
+      call dgemm('N','N',nbasis,m,nbasis,1.0d0,s,nbasis,co,nbasis,
+     +  0.0d0,sc,nbasis)
+      call dgemm('T','N',m,m,nbasis,1.0d0,co,nbasis,sc,nbasis,0.0d0,g,m)
+      dmax=0.0d0
+      lbad=.false.
+      do j=1,m
+        g(j,j)=g(j,j)-1.0d0
+        do i=1,m
+          if(not_finite(g(i,j))) then
+            lbad=.true.
+          else
+            dmax=max(dmax,abs(g(i,j)))
+          end if
+        end do
+      end do
+      deallocate(sc,g)
+      if(.not.lbad.and.dmax.le.xorth) return
+
+      write(*,'(a)') ''
+      if(lbad) then
+        write(*,'(2x,a,a,a)') 'The ',cspin,' orbitals of the .fchk '//
+     +    'file have values that are not numbers (NaN)'
+      else
+        write(*,'(2x,a,a,a,es8.1)') 'The ',cspin,' orbitals of the '//
+     +    '.fchk file are not orthonormal, largest deviation: ',dmax
+      end if
+      write(*,'(2x,a)') 'Every result made from them would be wrong. '//
+     +  'Q-Chem can write such orbitals after an OSLO'
+      write(*,'(2x,a)') 'calculation (oslo 1): use the .fchk file of a '//
+     +  'run without it'
+      call apost_stop(' Orbitals of the .fchk not orthonormal')
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! function: not_finite
+!! True for NaN and infinity. Read from the bits (exponent all ones): with
+!! -ffast-math the compiler takes every comparison with NaN as impossible.
+!! arguments:
+!!   x (in) number to check
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      logical function not_finite(x)
+      use iso_fortran_env, only: int64
+      implicit none
+      double precision, intent(in) :: x
+      integer(int64), parameter :: iexpo=int(z'7FF0000000000000',int64)
+
+      not_finite=iand(transfer(x,iexpo),iexpo).eq.iexpo
       end
 
 !! ***** !!

@@ -58,6 +58,8 @@ total density of an open shell, with `CUBE`: `CH2-T-ROHF-IAO`.
 
 Don't write tests expecting these to work:
 
+- A `.fchk` file whose orbitals are not orthonormal or have a `NaN`: stop, with
+  every atomic definition (`CH2-T-QCHEM-OSLO`, `CH2-T-NAN`).
 - `HIRSH` + `DOATOMS`, `EOS` + `DOATOMS`: stop.
 - `GEOS`/`EFFAO-U` + any Hilbert-space scheme, or + `DOATOMS`: stop
   (since `f607504`; before, the first was silently skipped and the second

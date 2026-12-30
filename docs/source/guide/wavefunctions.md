@@ -84,6 +84,11 @@ Ask Q-Chem for the formatted checkpoint file with `GUI = 2` in the
 `QCHEM` to `# METHOD` when EOS or GEOS write their `.fchk` file of
 orbitals (OSLO's works without it).
 
+**After an OSLO calculation in Q-Chem** (`OSLO 1` in `$rem`): Q-Chem
+writes the OSLOs in place of the occupied orbitals, and they are not always
+orthonormal. APOST-3D then stops with `Orbitals of the .fchk not
+orthonormal`. Use the file of a calculation without `OSLO`.
+
 **Correlated densities**: in a gradient job (`JOBTYPE force` or `opt`)
 with a correlated method such as MP2, Q-Chem writes the relaxed
 correlated density in place of the SCF one, so the default `DENS 1`

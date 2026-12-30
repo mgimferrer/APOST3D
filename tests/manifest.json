@@ -9903,6 +9903,74 @@
           "tol_abs": 2e-06
         }
       ]
+    },
+    {
+      "name": "CH2-T-QCHEM-OSLO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3 after an OSLO calculation: the beta orbitals in the file are not orthonormal. The run must stop and name the spin.",
+      "tags": [
+        "hf",
+        "openshell",
+        "tfvc",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Orbitals of the .fchk not orthonormal"
+        },
+        {
+          "label": "Spin and deviation",
+          "type": "present",
+          "pattern": "The beta orbitals of the .fchk file are not orthonormal, largest deviation:\\s+6.7E-01"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-NAN",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3 with a NaN written into the first beta orbital. The run must stop: the compiler options hide a NaN from normal comparisons.",
+      "tags": [
+        "hf",
+        "openshell",
+        "tfvc",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Orbitals of the .fchk not orthonormal"
+        },
+        {
+          "label": "NaN named",
+          "type": "present",
+          "pattern": "The beta orbitals of the .fchk file have values that are not numbers"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
     }
   ]
 }

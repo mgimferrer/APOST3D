@@ -61,6 +61,11 @@ the documentation page with the details. The full history is in
   appears when the nuclear charges of the `.fchk` file do not match its number
   of electrons. See
   [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
+- **Damaged orbitals stop the run**: the orbitals of the `.fchk` file are
+  checked with every atomic definition, and the run stops when they are not
+  orthonormal. Q-Chem can write such files after an OSLO calculation, and the
+  results were wrong without any sign. See
+  [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

@@ -86,6 +86,12 @@ without its block (`# OSLO` may be empty).
 A file listed in the [`# DM` block](input/dm.md) (named in the line
 above) is not in the folder.
 
+**`STOP Orbitals of the .fchk not orthonormal`**
+The orbitals in the `.fchk` file are damaged, and every result made from
+them would be wrong. The line above names the spin and the size of the
+error. The usual cause is an OSLO calculation in Q-Chem: see
+[Q-Chem](guide/wavefunctions.md#q-chem).
+
 **`error while loading shared libraries: libopenblas.so.0: cannot open shared object file`**,
 or **`` version `GFORTRAN_10' not found ``** (or another library)
 The program can't find a library it was built with. In a job script, load

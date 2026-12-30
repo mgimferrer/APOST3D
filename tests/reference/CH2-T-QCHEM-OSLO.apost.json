@@ -1,0 +1,20 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "index": [],
+  "run": {
+    "job_name": "CH2-T-QCHEM-OSLO",
+    "input_file": "CH2-T-QCHEM-OSLO.inp",
+    "wavefunction_file": "CH2-T-QCHEM-OSLO.fchk",
+    "date": "2026-12-30T20:30:19+01:00",
+    "id": "2026-12-30T20:30:19+01:00/3ba6",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "Orbitals of the .fchk not orthonormal"
+  }
+}
