@@ -46,8 +46,9 @@ populations and EFOs), `NAO-BASIS` (distinct, needs a `.nao` file),
 `LOWDIN-W` (distinct; EFFAO/EOS stop with it), `IAO` (`iao.f`, one set of
 atomic overlap matrices per spin in open shells). Populations and bond orders
 with `IAO`: closed shells `H2O-IAO`, `ZnH2-IAO`, `KH-IAO`, ECPs `AuH-IAO` (60
-electrons), `HI-IAO` (28), `SrH2-IAO` (approximate functions), open shells
-`CH2-T-IAO` (UHF), `CH2-T-ROHF-IAO`, `FeCl2-IAO` (3d metal).
+electrons), `HI-IAO` (28), `HBr-PP-IAO` and `CuH-PP-IAO` (10), `SrH2-IAO`
+(approximate functions), open shells
+`CH2-T-IAO` (UHF), `CH2-T-ROHF-IAO`, `FeCl2-IAO` (3d metal), these three with `SPIN`.
 
 ---
 
@@ -68,7 +69,7 @@ Don't write tests expecting these to work:
 - `IAO` with an element or an ECP without free-atom functions: stop
   (`HI-LANL2DZ-IAO`). `IAO` with occupied orbitals that are not orthonormal, or
   with a `NaN`: stop (`CH2-T-NAN-IAO`). `IAO` with a correlated wavefunction, `DENS` above 1, an
-  EFO analysis, or `SPIN` or `DOINT` in an open shell: stop.
+  EFO analysis, or `DOINT` in an open shell: stop.
 - `TFVCALL` or `QTAIM` with an ECP that has no core density: stop
   (`HI-TFVCALL-NOCORE`).
 - `BORDER` with a value that is not `LEGACY` or without borders: stop

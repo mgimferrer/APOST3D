@@ -197,7 +197,6 @@
       use elements_mod, only: element_symbol
       use iao_mod
       implicit none
-      integer, external :: minao_core
       double precision, allocatable :: zeff(:),ep(:),cp(:,:),h(:,:)
       double precision, allocatable :: rp(:,:),rb(:,:)
       integer, allocatable :: iz(:),ncore(:),lp(:,:)
@@ -227,7 +226,10 @@
         ncore(iat)=iz(iat)-nint(zeff(iat))
         if(nint(zeff(iat)).eq.0) then
           ncore(iat)=-1
-        else if(minao_core(iz(iat)).ne.ncore(iat)) then
+          cycle
+        end if
+        call minao_shell(iz(iat),ncore(iat),0,nex,ncon,ex,co)
+        if(ncon.eq.0) then
           missing=.true.
           if(ncore(iat).eq.0) then
             write(*,'(2x,a,i0,1x,a,a)') 'Atom ',iat,
@@ -243,9 +245,9 @@
       end do
       if(missing) then
         write(*,'(2x,a)') 'The free-atom functions (MINAO) exist for H'//
-     +    ' to Kr without an ECP, and with ECPs of 28'
-        write(*,'(2x,a)') 'electrons (Rb to Xe), 46 (Cs, Ba) and 60 '//
-     +    '(Hf to Rn), as those of def2-TZVP'
+     +    ' to Kr without an ECP, and with ECPs of 10'
+        write(*,'(2x,a)') 'electrons (Cu to Kr), 28 (Rb to Xe), 46 '//
+     +    '(Cs, Ba) and 60 (Hf to Rn)'
         call apost_stop(' No free-atom functions for an element')
       end if
       call iao_print(natoms,iz,ncore)

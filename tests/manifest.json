@@ -9647,6 +9647,93 @@
           "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
+    },
+    {
+      "name": "HBr-PP-IAO",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP), charge and bond order as Molpro.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Br",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Br"
+        },
+        {
+          "label": "Br IAO charge (Molpro: -0.13562)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Br\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.135623,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Br-H bond order (Molpro: 0.981607)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.981607,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "CuH-PP-IAO",
+      "description": "CuH, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP) with one d function. Molpro has two and gives 0.35053.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Cu",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Cu"
+        },
+        {
+          "label": "Cu IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Cu\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.364304,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cu-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867283,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
     }
   ]
 }

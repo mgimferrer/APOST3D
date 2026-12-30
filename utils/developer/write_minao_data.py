@@ -6,28 +6,33 @@ Usage: write_minao_data.py OUT.f MINAO.LIBMOL
 
 The minimal basis sets of G. Knizia (MINAO: the occupied functions of cc-pVTZ,
 MINAO-PP: those of cc-pVTZ-PP without the core of the ECP) from two sources:
-  pySCF (needs `import pyscf`)  every element it has
+  pySCF (needs `import pyscf`)  every set it has
   MINAO.LIBMOL                  bases/minao.libmol of IboView 2021-10-19, for K,
-                                Rb, Sr, Cs and Ba, which pySCF does not have
+                                Rb, Sr, Cs and Ba, and Cu to Kr with an ECP of
+                                10 electrons, which pySCF does not have
 
 Nothing is written when a set does not hold the electrons it should, or when
 the functions of an all-electron set do not have 0, 1, 2, ... radial nodes (a
-missing shell, as the 2p of Zn in minao.libmol).
+missing shell, as the 2p of Zn in minao.libmol). The sets for 10 electrons must
+lie in the space of the cc-pVTZ-PP basis of pySCF.
 """
 import re
 import sys
 from math import gamma
 
 import numpy as np
+from pyscf import gto
 from pyscf.data.elements import ELEMENTS
 from pyscf.gto import basis
 
-FROM_LIBMOL = {"K": 0, "Rb": 28, "Sr": 28, "Cs": 46, "Ba": 46}
-ZS = [z for z in range(1, 87) if z <= 38 or 39 <= z <= 56 or z >= 72]
+ZS = [z for z in range(1, 87) if z <= 56 or z >= 72]
+ZS_10 = list(range(29, 37))  # Cu to Kr, second set, for an ECP of 10 electrons
+FROM_LIBMOL = [("K", 0), ("Rb", 28), ("Sr", 28), ("Cs", 46), ("Ba", 46)] + [
+    (ELEMENTS[z], 10) for z in ZS_10]
 
 
 def ncore_of(z):
-    """Electrons of the ECP that a set is made for."""
+    """Electrons of the ECP that the first set of an element is made for."""
     if z <= 36:
         return 0
     if z <= 54:
@@ -89,7 +94,8 @@ def check(z, ncore, shells):
     # subshells of the neutral atoms in filling order, minus the core of the ECP
     order = [(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (4, 0), (3, 2), (4, 1), (5, 0), (4, 2),
              (5, 1), (6, 0), (4, 3), (5, 2), (6, 1)]
-    core = {0: [], 28: [(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)]}
+    core = {0: [], 10: [(1, 0), (2, 0), (2, 1)]}
+    core[28] = core[10] + [(3, 0), (3, 1), (3, 2)]
     core[46] = core[28] + [(4, 0), (4, 1), (4, 2)]
     core[60] = core[46] + [(4, 3)]
     left, want = z, {}
@@ -108,7 +114,23 @@ def check(z, ncore, shells):
             n = [nodes(l, ex, c) for c in cons]
             if n != list(range(len(cons))):
                 return "nodes %s for l = %d" % (n, l)
+    if ncore == 10:
+        x = outside_ccpvtzpp(ELEMENTS[z], shells)
+        if x > 1e-10:
+            return "part outside cc-pVTZ-PP: %.1e" % x
     return ""
+
+
+def outside_ccpvtzpp(elem, shells):
+    """Largest part of a function outside the space of cc-pVTZ-PP."""
+    spin = ELEMENTS.index(elem) % 2
+    big = gto.M(atom=elem, basis="cc-pvtz-pp", ecp="cc-pvtz-pp", spin=spin, verbose=0)
+    own = [[l] + [[float(e)] + [float(c) for c in row] for e, row in zip(ex, cons.T)]
+           for l, (ex, cons) in sorted(shells.items())]
+    small = gto.M(atom=elem, basis={elem: own}, ecp="cc-pvtz-pp", spin=spin, verbose=0)
+    s, s12 = big.intor("int1e_ovlp"), gto.intor_cross("int1e_ovlp", big, small)
+    inside = np.einsum("pi,pi->i", s12, np.linalg.solve(s, s12))
+    return float(np.max(1 - inside / np.diag(small.intor("int1e_ovlp"))))
 
 
 def lines_of(values, fmt, per_line):
@@ -128,16 +150,15 @@ def real(x):
 def main():
     out, libmol = sys.argv[1], read_libmol(sys.argv[2])
     index, values, bad = [], [], []
-    for z in ZS:
-        elem, ncore = ELEMENTS[z], ncore_of(z)
-        if elem in FROM_LIBMOL:
-            assert ncore == FROM_LIBMOL[elem]
+    for z, ncore in sorted([(z, ncore_of(z)) for z in ZS] + [(z, 10) for z in ZS_10]):
+        elem = ELEMENTS[z]
+        if (elem, ncore) in FROM_LIBMOL:
             shells = libmol[elem, "MINAO" if ncore == 0 else "MINAO-PP"]
         else:
             shells = read_pyscf(elem)
         msg = check(z, ncore, shells)
         if msg:
-            bad.append("%s: %s" % (elem, msg))
+            bad.append("%s, core of %d electrons: %s" % (elem, ncore, msg))
         for l in sorted(shells):
             ex, cons = shells[l]
             index.append((z, ncore, l, len(ex), len(cons), len(values)))
@@ -151,7 +172,6 @@ def main():
 !! FREE-ATOM BASIS FUNCTIONS OF THE IAO ATOMS -- written by                !!
 !! utils/developer/write_minao_data.py: do not edit by hand.               !!
 !!   minao_shell -- one shell (element, ECP core, angular momentum)        !!
-!!   minao_cores -- the ECP core that the set of an element is made for    !!
 !! *********************************************************************** !!
 
 !! ----------------------------------------------------------------------
@@ -160,16 +180,16 @@ def main():
 !! occupied functions of a free atom, for one angular momentum. The minimal
 !! basis sets of G. Knizia (J. Chem. Theory Comput. 2013, 9, 4834), %d
 !! elements. MINAO: the first functions of cc-pVTZ, H to Kr. MINAO-PP: those
-!! of cc-pVTZ-PP, for ECPs of 28 (Y to Xe) and 60 electrons (Hf to Rn). Rb,
-!! Sr (28 electrons), Cs and Ba (46): dhf-TZVPP, approximate. Taken from
-!! pySCF (Apache 2.0 licence), and K, Rb, Sr, Cs and Ba from the file
-!! minao.libmol of IboView (GPL version 3).
+!! of cc-pVTZ-PP, for ECPs of 10 (Cu to Kr), 28 (Y to Xe) and 60 electrons
+!! (Hf to Rn). Rb, Sr (28 electrons), Cs and Ba (46): dhf-TZVPP, approximate.
+!! Taken from pySCF (Apache 2.0 licence), and K, Rb, Sr, Cs, Ba and the ones
+!! for 10 electrons from the file minao.libmol of IboView (GPL version 3).
 !! arguments:
 !!   iz    (in)   atomic number
 !!   ncore (in)   electrons the ECP replaces, 0 without an ECP
 !!   l     (in)   angular momentum, 0 to 2
 !!   nex   (out)  number of exponents
-!!   ncon  (out)  number of functions, 0 when there is no such shell
+!!   ncon  (out)  number of functions, 0 when there is no such shell or set
 !!   ex    (out)  (mxe) exponents
 !!   co    (out)  (mxe,mxc) coefficients of each function
 !! author: MGimf
@@ -191,7 +211,7 @@ def main():
         L += lines_of([s[col] for s in index], lambda x: "%5d" % x, 15)
     for z, ncore, l, nex, ncon, off in index:
         last = off + nex * (1 + ncon)
-        L.append("!! %s, %s !!" % (ELEMENTS[z], "spd"[l]))
+        L.append("!! %s, %s%s !!" % (ELEMENTS[z], "spd"[l], ", ECP of %d electrons" % ncore if ncore == 10 else ""))
         L.append("      data (v(i),i=%d,%d) /" % (off + 1, last))
         L += lines_of(values[off:last], real, 5)
     L += """
@@ -213,34 +233,8 @@ def main():
       end do
 
       end
-
-!! ----------------------------------------------------------------------
-!! function: minao_core
-!! Electrons of the ECP that the free-atom functions of an element are made
-!! for (0: no ECP), -1 when the element has none.
-!! arguments:
-!!   iz (in)  atomic number
-!! author: MGimf
-!! ----------------------------------------------------------------------
-      integer function minao_core(iz)
-      implicit none
-      integer, intent(in) :: iz
-
-      minao_core=-1
-      if(iz.ge.1.and.iz.le.36) then
-        minao_core=0
-      else if(iz.ge.37.and.iz.le.54) then
-        minao_core=28
-      else if(iz.eq.55.or.iz.eq.56) then
-        minao_core=46
-      else if(iz.ge.72.and.iz.le.86) then
-        minao_core=60
-      end if
-
-      end""".split("\n")
+""".rstrip("\n").split("\n")
     text = "\n".join(L) + "\n"
-    text = text.replace("minao_cores -- the ECP core that the set of an element is made for    !!",
-                        "minao_core  -- the ECP core that the set of an element is made for    !!")
     long = [l for l in text.split("\n") if len(l) > 132]
     if long:
         sys.exit("lines above 132 columns")

@@ -126,6 +126,6 @@
 
   Hilbert-space atoms                     : intrinsic atomic orbitals
   Atom 2 I: no free-atom functions for an ECP of 46 electrons
-  The free-atom functions (MINAO) exist for H to Kr without an ECP, and with ECPs of 28
-  electrons (Rb to Xe), 46 (Cs, Ba) and 60 (Hf to Rn), as those of def2-TZVP
+  The free-atom functions (MINAO) exist for H to Kr without an ECP, and with ECPs of 10
+  electrons (Cu to Kr), 28 (Rb to Xe), 46 (Cs, Ba) and 60 (Hf to Rn)
 STOP No free-atom functions for an element
