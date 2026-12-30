@@ -39,6 +39,8 @@
      "description": "Weighted Löwdin populations",                                                             "priority": "low"},
     {"id": "NAO-BASIS",       "key": "NAO-BASIS",         "section": "# METHOD",   "category": "population",
      "description": "Natural atomic orbital basis populations",                                                "priority": "medium"},
+    {"id": "IAO",             "key": "IAO",               "section": "# METHOD",   "category": "population",
+     "description": "Intrinsic atomic orbital populations (MINAO free-atom functions)",                        "priority": "high"},
     {"id": "OPOP",            "key": "OPOP",              "section": "# METHOD",   "category": "population",
      "description": "Overlap population analysis",                                                             "priority": "low"},
 

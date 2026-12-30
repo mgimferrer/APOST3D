@@ -1,0 +1,63 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "unrestricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 43,
+    "n_electrons": 8,
+    "n_alpha": 5,
+    "n_beta": 3,
+    "energy_au": null,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nIAO\n#\n",
+    "atomic_definition": {
+      "keyword": "IAO",
+      "name": "Intrinsic atomic orbitals",
+      "short_name": "IAO",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 3,
+    "atomic_numbers": [6, 1, 1],
+    "symbols": ["C", "H", "H"],
+    "nuclear_charges": [6.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 1.9388590000000000E-001],
+      [0.0000000000000000E+000, 1.8681832500000000E+000, -5.8165770100000003E-001],
+      [0.0000000000000000E+000, -1.8681832500000000E+000, -5.8165770100000003E-001]
+    ]
+  },
+  "fragments": [],
+  "analyses": {
+    "iao": {
+      "elements": ["C", "H"],
+      "free_atom_sets": ["MINAO", "MINAO"],
+      "ecp_core_electrons": [0, 0]
+    }
+  },
+  "index": [],
+  "run": {
+    "job_name": "CH2-T-NAN-IAO",
+    "input_file": "CH2-T-NAN-IAO.inp",
+    "wavefunction_file": "CH2-T-NAN-IAO.fchk",
+    "date": "2026-12-30T10:55:24+01:00",
+    "id": "2026-12-30T10:55:24+01:00/597d",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "Occupied orbitals not orthonormal"
+  }
+}

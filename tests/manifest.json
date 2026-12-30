@@ -9077,6 +9077,468 @@
           "tol_abs": 2e-05
         }
       ]
+    },
+    {
+      "name": "H2O-IAO",
+      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: charges as Q-Chem (-0.727359) and Molpro, bond order as Molpro (0.867599).",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "O IAO charge (Q-Chem: -0.727359)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727359,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.363679,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H bond order (Molpro: 0.867599)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867599,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.735198,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "ZnH2-IAO",
+      "description": "ZnH2, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: the charge of Zn as Molpro (Q-Chem has no 2p shell in its MINAO of Zn).",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Zn IAO charge (Molpro: 1.12573)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Zn\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.125733,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Zn-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+Zn\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.492096,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem.",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "One set per spin",
+          "type": "present",
+          "pattern": "IAOs\\s+: 7 \\(alpha and beta separately\\)"
+        },
+        {
+          "label": "C IAO charge (Q-Chem: -0.314086)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.314086,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.140365,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.969916,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.92166,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C free valence",
+          "section": "FREE VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981828,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-ROHF-IAO",
+      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem.",
+      "tags": [
+        "hf",
+        "iao",
+        "rohf",
+        "openshell",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "C IAO charge (Q-Chem: -0.315825)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.315825,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981095,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.974548,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.913123,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "FeCl2-IAO",
+      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem.",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Fe IAO charge (Q-Chem: 1.490483)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.490483,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.959372,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe-Cl bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+Fe\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.410636,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 4.636572,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "KH-IAO",
+      "description": "KH, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: the free-atom functions of K, charges as Q-Chem.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "K IAO charge (Q-Chem: 0.659373)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+K\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.659373,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "AuH-IAO",
+      "description": "AuH, RHF/def2-TZVP from pySCF, IAO atoms: ECP of 60 electrons (MINAO-PP), charge and bond order as Molpro.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Au",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Au"
+        },
+        {
+          "label": "Au IAO charge (Molpro: 0.16273)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Au\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.162722,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Au-H bond order (Molpro: 0.973519)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.973522,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-IAO",
+      "description": "HI, RHF/def2-TZVP from pySCF, IAO atoms: ECP of 28 electrons (MINAO-PP), charge as pySCF's IAOs.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "I IAO charge (pySCF: -0.030317)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.030317,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "SrH2-IAO",
+      "description": "SrH2, RHF/def2-TZVP from pySCF, IAO atoms: the approximate free-atom functions of Sr, with their warning.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Warning",
+          "type": "present",
+          "pattern": "WARNING: the free-atom functions of Sr are approximate"
+        },
+        {
+          "label": "Sr IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Sr\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.55915,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-IAO",
+      "description": "HI/LANL2DZ (the HI-LANL2DZ-TFVC file), IAO atoms: no free-atom functions for the 46-electron ECP of iodine, the run must stop.",
+      "expected_rc": 1,
+      "tags": [
+        "iao",
+        "ecp",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "Atom 2 I: no free-atom functions for an ECP of 46 electrons"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No free-atom functions for an element"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-NAN-IAO",
+      "description": "The file of CH2-T-IAO with a NaN in the first beta orbital, as Q-Chem 6.3 and 6.4 write it after OSLO in open shells: the run must stop.",
+      "expected_rc": 1,
+      "tags": [
+        "iao",
+        "openshell",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "The occupied orbitals of the .fchk file are not orthonormal"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Occupied orbitals not orthonormal"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }

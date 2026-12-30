@@ -1,0 +1,187 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 39,
+    "n_electrons": 20,
+    "n_alpha": 10,
+    "n_beta": 10,
+    "energy_au": null,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nIAO\n#\n",
+    "atomic_definition": {
+      "keyword": "IAO",
+      "name": "Intrinsic atomic orbitals",
+      "short_name": "IAO",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [19, 1],
+    "symbols": ["K", "H"],
+    "nuclear_charges": [1.9000000000000000E+001, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 4.2329865199999999E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {
+    "iao": {
+      "elements": ["K", "H"],
+      "free_atom_sets": ["MINAO", "MINAO"],
+      "ecp_core_electrons": [0, 0],
+      "n_iaos": 11,
+      "separate_spins": false,
+      "smallest_overlap": 9.6461189959744664E-001,
+      "electrons_outside": 0.0000000000000000E+000
+    },
+    "populations": {
+      "scheme": "IAO",
+      "atoms": {
+        "electrons": [1.8340627427316083E+001, 1.6593725947096594E+000],
+        "charges": [6.5937257268391747E-001, -6.5937259470965937E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [1.8568986380883917E+001, 1.4310136416744905E+000],
+          "charges": [4.3101361911608294E-001, -4.3101364167449052E-001]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "IAO",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [1.8058013557569900E+001, 5.6522778230474469E-001],
+            [5.6522778230474469E-001, 1.3767587040367335E+000]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [5.6522773949236438E-001, 5.6522778134585172E-001],
+        "valence_bonded": [5.6522778230474469E-001, 5.6522778230474469E-001],
+        "valence_free": [-4.2812380307566400E-008, -9.5889296503059995E-010]
+      }
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "KH-IAO",
+    "input_file": "KH-IAO.inp",
+    "wavefunction_file": "KH-IAO.fchk",
+    "date": "2026-12-30T10:55:24+01:00",
+    "id": "2026-12-30T10:55:24+01:00/35d2",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}
