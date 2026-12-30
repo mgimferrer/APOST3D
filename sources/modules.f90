@@ -8,6 +8,7 @@
 !!   ao_matrices       -- MO coefficient/density matrices (c/p/cb/ps/pa/  !!
 !!                         pb/c_no/occ_no)                                !!
 !!                         CONTAINS build_ao_matrices                     !!
+!!   iao_mod           -- intrinsic atomic orbitals (IAO atoms)            !!
 !!   integration_grid  -- atom-centered grid (Nrad/Nang/pha/phb/rr00,     !!
 !!                         Lebedev th/ph/w, radial wr/xr)                 !!
 !!                         CONTAINS build_integration_grid                !!
@@ -612,6 +613,34 @@
    END SUBROUTINE build_ao_matrices
 
    END MODULE ao_matrices
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! module: iao_mod
+!! The intrinsic atomic orbitals of the IAO atoms, filled by toiao (iao.f).
+!! Alpha and beta have their own IAOs, so an open shell needs a second set
+!! of atomic overlap matrices, satb: it is allocated only then, and the
+!! analyses take it for the beta density.
+!!   mxe,mxc   largest number of exponents and functions of a free-atom
+!!             shell (iao_data.f)
+!!   niao      number of IAOs of each spin
+!!   iaoat     (niao) atom of each IAO
+!!   ciao      (nbasis,niao,2) IAO coefficients, alpha and beta (the alpha
+!!             ones alone in a closed shell)
+!!   satb      (nbasis,nbasis,natoms) atomic overlap matrices of beta
+!!   s12,smin  overlaps of the free-atom functions with the basis functions
+!!             (nbasis,niao) and among them (niao,niao), only inside toiao
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE iao_mod
+   implicit none
+   integer, parameter :: mxe=20,mxc=4
+   integer :: niao=0
+   integer, allocatable :: iaoat(:)
+   double precision, allocatable :: ciao(:,:,:),satb(:,:,:)
+   double precision, allocatable :: s12(:,:),smin(:,:)
+   END MODULE iao_mod
 
 !! ***** !!
 
@@ -1835,6 +1864,8 @@
    character(len=80) :: dmfile1,dmfile2   !! # DM file names, for INPUT SUMMARY
 
 !! atoms in molecules (Hilbert-space + real-space AIM selection) !!
+!! imulli -> 0 real space, 1 Mulliken, 2 Lowdin, 3 Lowdin-Davidson, 4 NAO,
+!!           5 weighted Lowdin, 6 IAO
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
    integer :: ibecke,itfvcdef
 !! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
