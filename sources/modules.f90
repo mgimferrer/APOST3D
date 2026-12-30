@@ -3,7 +3,8 @@
 !! per-atom EFO/NAO/QTAIM scratch arrays, timers, .inp keyword flags      !!
 !!   basis_set         -- basis-set data (primitives, contraction         !!
 !!                         coeffs, AO overlap S)                          !!
-!!                         CONTAINS build_basis, do_overlap               !!
+!!                         CONTAINS build_basis, do_overlap,              !!
+!!                         primitive_overlap                              !!
 !!   ao_matrices       -- MO coefficient/density matrices (c/p/cb/ps/pa/  !!
 !!                         pb/c_no/occ_no)                                !!
 !!                         CONTAINS build_ao_matrices                     !!
@@ -480,8 +481,6 @@
 !! ********************************************************************* !!
    subroutine do_overlap()
    IMPLICIT DOUBLE PRECISION(A-H,O-Z)
-   PARAMETER(PI=4.0d0*DATAN(1.0d0),TOL=1.0d-8)
-   dimension AminusB(3)
    real*8, allocatable ::sp(:,:)
 
 !! Not worth OMP... !!
@@ -489,44 +488,8 @@
    allocate(s(nbasis,nbasis))
    do ia=1,numprim
      do ib=1,ia
-       sp(ia,ib)=0.0d0
-       do ixyz=1,3 !! screening of primitives: skip pairs exactly zero by symmetry along this direction  !!
-         AminusB(ixyz)=coord(ixyz,iptoat(ia))-coord(ixyz,iptoat(ib))
-         ii=mod(nlm(ia,ixyz)+nlm(ib,ixyz),2)
-         if(abs(AminusB(ixyz)).lt.TOL.and.ii.ne.0) go to 111
-       end do
-       gamma_p=expp(ia)+expp(ib)
-       eta_p=(expp(ia)*expp(ib))/gamma_p
-       do_ov=PI**(3.0d0/2.0d0)/gamma_p**(3.0d0/2.0d0)
-       do ixyz=1,3 !! accumulate the overlap integral along all 3 directions !!
-         do_ov=do_ov*fact(nlm(ia,ixyz))*fact(nlm(ib,ixyz))/(2.0d0**(nlm(ia,ixyz)+nlm(ib,ixyz)))
-         if(abs(AminusB(ixyz)).gt.TOL) do_ov=do_ov*exp(-eta_p*AminusB(ixyz)**2.0d0)
-         sum_i=0.0d0
-         do i1=0,nlm(ia,ixyz)/2
-           j1=nlm(ia,ixyz)-2*i1
-           do i2=0,nlm(ib,ixyz)/2
-             j2=nlm(ib,ixyz)-2*i2
-             j=j1+j2
-             facij=fact(i1)*fact(j1)*fact(i2)*fact(j2)*expp(ia)**(nlm(ia,ixyz)-i1)*expp(ib)**(nlm(ib,ixyz)-i2)
-             sum_r=0.0d0
-             if(abs(AminusB(ixyz)).gt.TOL) then !! avoid 0^0 !!
-               do ir=0,j/2
-                 xfac=eta_p**(j-ir)*(2.0d0*AminusB(ixyz))**(j-2*ir)/(fact(ir)*fact(j-2*ir))
-                 if(MOD(ir,2).ne.0) xfac=-xfac
-                 sum_r=sum_r+xfac
-               end do
-             else if(mod(j,2).eq.0) then
-               sum_r=eta_p**(j/2)/fact(j/2)
-               if(mod(j/2,2).ne.0) sum_r=-sum_r
-             end if
-             if(MOD(j1,2).ne.0) sum_r=-sum_r
-             sum_i=sum_i+sum_r*fact(j)/facij
-           end do
-         end do
-         do_ov=do_ov*sum_i
-       end do
-       sp(ia,ib)=do_ov
-111   if(ia.ne.ib) sp(ib,ia)=sp(ia,ib)
+       sp(ia,ib)=primitive_overlap(expp(ia),nlm(ia,:),coord(:,iptoat(ia)),expp(ib),nlm(ib,:),coord(:,iptoat(ib)))
+       if(ia.ne.ib) sp(ib,ia)=sp(ia,ib)
      end do
    end do
 
@@ -548,6 +511,65 @@
    end do
    deallocate(sp)
    end subroutine do_overlap
+
+!! ----------------------------------------------------------------------
+!! function: primitive_overlap
+!! Overlap integral of two Cartesian Gaussian primitives,
+!! x^l y^m z^n exp(-alpha r^2) with r from each centre, without their
+!! normalization. Exactly zero when the symmetry along one direction makes
+!! it zero.
+!! arguments:
+!!   ea,eb (in)  exponents
+!!   la,lb (in)  (3) powers of x, y and z
+!!   ra,rb (in)  (3) centres (bohr)
+!! author: PSalse, MGimf
+!! ----------------------------------------------------------------------
+   pure function primitive_overlap(ea,la,ra,eb,lb,rb) result(do_ov)
+   implicit none
+   real*8, intent(in) :: ea,eb,ra(3),rb(3)
+   integer, intent(in) :: la(3),lb(3)
+   real*8, parameter :: PI=4.0d0*DATAN(1.0d0),TOL=1.0d-8
+   real*8 :: do_ov,AminusB(3),gamma_p,eta_p,sum_i,sum_r,facij,xfac
+   integer :: ixyz,ii,i1,i2,j1,j2,j,ir
+
+!! screening: skip pairs exactly zero by symmetry along one direction !!
+   do_ov=0.0d0
+   do ixyz=1,3
+     AminusB(ixyz)=ra(ixyz)-rb(ixyz)
+     ii=mod(la(ixyz)+lb(ixyz),2)
+     if(abs(AminusB(ixyz)).lt.TOL.and.ii.ne.0) return
+   end do
+   gamma_p=ea+eb
+   eta_p=(ea*eb)/gamma_p
+   do_ov=PI**(3.0d0/2.0d0)/gamma_p**(3.0d0/2.0d0)
+   do ixyz=1,3 !! accumulate the overlap integral along all 3 directions !!
+     do_ov=do_ov*fact(la(ixyz))*fact(lb(ixyz))/(2.0d0**(la(ixyz)+lb(ixyz)))
+     if(abs(AminusB(ixyz)).gt.TOL) do_ov=do_ov*exp(-eta_p*AminusB(ixyz)**2.0d0)
+     sum_i=0.0d0
+     do i1=0,la(ixyz)/2
+       j1=la(ixyz)-2*i1
+       do i2=0,lb(ixyz)/2
+         j2=lb(ixyz)-2*i2
+         j=j1+j2
+         facij=fact(i1)*fact(j1)*fact(i2)*fact(j2)*ea**(la(ixyz)-i1)*eb**(lb(ixyz)-i2)
+         sum_r=0.0d0
+         if(abs(AminusB(ixyz)).gt.TOL) then !! avoid 0^0 !!
+           do ir=0,j/2
+             xfac=eta_p**(j-ir)*(2.0d0*AminusB(ixyz))**(j-2*ir)/(fact(ir)*fact(j-2*ir))
+             if(MOD(ir,2).ne.0) xfac=-xfac
+             sum_r=sum_r+xfac
+           end do
+         else if(mod(j,2).eq.0) then
+           sum_r=eta_p**(j/2)/fact(j/2)
+           if(mod(j/2,2).ne.0) sum_r=-sum_r
+         end if
+         if(MOD(j1,2).ne.0) sum_r=-sum_r
+         sum_i=sum_i+sum_r*fact(j)/facij
+       end do
+     end do
+     do_ov=do_ov*sum_i
+   end do
+   end function primitive_overlap
 
    END MODULE basis_set 
 
