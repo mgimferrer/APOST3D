@@ -109,6 +109,8 @@
       if(ilow.eq.1) imulli=4
       call readchar("# METHOD","LOWDIN-W",ilow)
       if(ilow.eq.1) imulli=5
+      call readchar("# METHOD","IAO",ilow)
+      if(ilow.eq.1) imulli=6
       call readchar("# METHOD","HIRSH",ihirsh)
       call readchar("# METHOD","HIRSH-IT",ihirsh0)
       if(ihirsh0.eq.1) ihirsh=2
@@ -950,13 +952,13 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=14
+      integer, parameter :: nkeys=15
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL'/
+     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL','IAO'/
 
       n=0
       given=' '

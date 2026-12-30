@@ -292,6 +292,7 @@
         if(imulli.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
         if(imulli.eq.4) cval='NAO-BASIS (Hilbert space)'
         if(imulli.eq.5) cval='LOWDIN-W (Hilbert space)'
+        if(imulli.eq.6) cval='IAO (Hilbert space)'
         call print_value('Atomic definition',trim(cval))
       end if
       if(ndens0.gt.1) call print_value('Density (DENS)',ndens0)
@@ -582,6 +583,10 @@
           ckey='LOWDIN-W'
           cname='Weighted Lowdin'
           cshort='Lowdin-W'
+        else if(imulli.eq.6) then
+          ckey='IAO'
+          cname='Intrinsic atomic orbitals'
+          cshort='IAO'
         end if
       else if(ihirsh.eq.1) then
         ckey='HIRSH'

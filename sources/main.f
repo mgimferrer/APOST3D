@@ -255,6 +255,7 @@
         if(ieoscent.ne.0)
      +    call apost_stop('Cant do OS-CENTROID with AIMALL-INT')
       end if
+      if(imulli.eq.6) call iao_input_checks(iposthf)
       if(ieos.eq.1.and.idoat.eq.1) call apost_stop('Cant do EOS with DOATOMS')
 !! GEOS/EFFAO-U (ieffao=3) exist only on the real-space fragment path   !!
 !! (effao3d_u), not with Hilbert-space atoms or DOATOMS                  !!
@@ -559,6 +560,10 @@
         else if(imulli.eq.5) then
           call print_value('Hilbert-space atoms','weighted Lowdin basis')
           call tolow2(sat)
+        else if(imulli.eq.6) then
+          call print_value('Hilbert-space atoms',
+     +      'intrinsic atomic orbitals')
+          call toiao(sat)
         end if
 
 !! QTAIM atoms from the .int files of AIMAll: no grid. The grid arrays  !!
