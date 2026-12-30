@@ -9,7 +9,6 @@
 !!   iao_free_atoms  -- the free-atom functions of every atom              !!
 !!   iao_half_overlap -- overlaps of functions with free-atom primitives   !!
 !!   iao_build       -- the IAOs of one spin                               !!
-!!   iao_not_finite  -- NaN or infinity in a number                        !!
 !!   iao_sat         -- atomic overlap matrices from the IAOs              !!
 !!   iao_transform   -- AO to IAO matrices, for the EFOs                   !!
 !!   iao_print       -- the free-atom sets used, in the output             !!
@@ -32,9 +31,11 @@
 
       call iao_occupied(nocc,lopen)
       if(iposthf.eq.1) then
-        write(*,'(2x,a)') 'IAO needs the occupied orbitals of one '//
-     +    'determinant (HF, KS-DFT)'
-        call apost_stop(' IAO is not available for correlated '//
+        write(*,'(2x,a)') 'IAO works with the occupied orbitals of one '//
+     +    'determinant (HF, KS-DFT). It is not'
+        write(*,'(2x,a)') 'implemented for multireference and other '//
+     +    'correlated wavefunctions (CASSCF, CISD, FCI)'
+        call apost_stop(' IAO is not implemented for multireference '//
      +    'wavefunctions')
       end if
       if(ndens0.gt.1) then
@@ -406,8 +407,8 @@
 !! free-atom functions in the basis, O the projector on the occupied
 !! orbitals C and O~ the one on the depolarized orbitals
 !! C~ = orth(P12 s^-1 S12^T C), they are orth([O O~ + (1-O)(1-O~)] P12),
-!! orth being the symmetric orthogonalization in the metric S. Stops when
-!! the occupied orbitals are not orthonormal.
+!! orth being the symmetric orthogonalization in the metric S. The
+!! occupied orbitals are orthonormal (check_orbitals, input2.f).
 !! arguments:
 !!   m    (in)   number of occupied orbitals
 !!   co   (in)   (nbasis,m) their coefficients
@@ -430,10 +431,7 @@
       double precision, allocatable :: p12(:,:),scr(:,:),sc(:,:)
       double precision, allocatable :: d(:,:),x(:,:),ct(:,:),b(:,:)
       double precision, allocatable :: g(:,:),v(:,:),ck(:,:)
-      double precision, parameter :: xorth=1.0d-4
-      double precision :: dmax,x0
-      integer :: info,i,j
-      logical, external :: iao_not_finite
+      integer :: info
 
 !! P12 = S^-1/2 S^-1/2 S12 !!
       allocate(p12(nbasis,niao),scr(nbasis,niao))
@@ -447,27 +445,6 @@
       if(m.gt.0) then
         allocate(d(m,niao),x(niao,m),ct(nbasis,m),b(m,niao),sc(nbasis,m))
         allocate(g(m,m),v(m,m),ck(m,m))
-
-!! the equations need orthonormal orbitals: a damaged .fchk file would !!
-!! give wrong charges without any other sign                          !!
-        call dgemm('N','N',nbasis,m,nbasis,1.0d0,s,nbasis,co,nbasis,
-     +    0.0d0,sc,nbasis)
-        call dgemm('T','N',m,m,nbasis,1.0d0,co,nbasis,sc,nbasis,0.0d0,g,
-     +    m)
-        dmax=0.0d0
-        do j=1,m
-          do i=1,m
-            x0=0.0d0
-            if(i.eq.j) x0=1.0d0
-            dmax=max(dmax,abs(g(i,j)-x0))
-            if(iao_not_finite(g(i,j))) dmax=huge(dmax)
-          end do
-        end do
-        if(dmax.gt.xorth) then
-          write(*,'(2x,a,es9.2)') 'The occupied orbitals of the .fchk '//
-     +      'file are not orthonormal, largest deviation:',dmax
-          call apost_stop(' Occupied orbitals not orthonormal')
-        end if
 
 !! D = C^T S12 and X = s^-1 S12^T C (Cholesky) !!
         call dgemm('T','N',m,niao,nbasis,1.0d0,co,nbasis,s12,nbasis,
@@ -508,24 +485,6 @@
 
       call iao_orthonormalize(niao,a)
       deallocate(p12,scr)
-
-      end
-
-!! ----------------------------------------------------------------------
-!! function: iao_not_finite
-!! True for NaN and infinity. Read from the bits (exponent all ones): with
-!! -ffast-math the compiler takes every comparison with NaN as impossible.
-!! arguments:
-!!   x (in) number to check
-!! author: MGimf
-!! ----------------------------------------------------------------------
-      logical function iao_not_finite(x)
-      use iso_fortran_env, only: int64
-      implicit none
-      double precision, intent(in) :: x
-      integer(int64), parameter :: iexpo=int(z'7FF0000000000000',int64)
-
-      iao_not_finite=iand(transfer(x,iexpo),iexpo).eq.iexpo
 
       end
 

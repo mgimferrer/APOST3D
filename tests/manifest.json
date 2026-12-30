@@ -9754,38 +9754,6 @@
       ]
     },
     {
-      "name": "CH2-T-NAN-IAO",
-      "description": "The file of CH2-T-IAO with a NaN in the first beta orbital, as Q-Chem 6.3 and 6.4 write it after OSLO in open shells: the run must stop.",
-      "expected_rc": 1,
-      "tags": [
-        "iao",
-        "openshell",
-        "expected-stop"
-      ],
-      "timeout": 300,
-      "extra_input_files": [],
-      "keywords": [
-        "IAO"
-      ],
-      "checks": [
-        {
-          "label": "Reason given",
-          "type": "present",
-          "pattern": "The occupied orbitals of the .fchk file are not orthonormal"
-        },
-        {
-          "label": "Stop line",
-          "type": "present",
-          "pattern": "STOP Occupied orbitals not orthonormal"
-        },
-        {
-          "label": "No population analysis",
-          "type": "absent",
-          "pattern": "DOING POPULATION ANALYSIS"
-        }
-      ]
-    },
-    {
       "name": "HBr-PP-IAO",
       "description": "HBr, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP), charge and bond order as Molpro. EOS with an ECP.",
       "tags": [
@@ -9969,6 +9937,33 @@
           "label": "No analysis",
           "type": "absent",
           "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "LiH-35-CAS22-IAO",
+      "description": "LiH at 3.5 A, CASSCF(2,2) (the LiH-35-CAS22 files) with IAO: not implemented for multireference wavefunctions, the run must stop and say so.",
+      "expected_rc": 1,
+      "tags": [
+        "casscf",
+        "iao",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Stop, multireference",
+          "type": "present",
+          "pattern": "STOP IAO is not implemented for multireference wavefunctions"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
     }

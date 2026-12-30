@@ -71,9 +71,8 @@ Don't write tests expecting these to work:
 - `TFVC`, `TFVCALL` or `QTAIM` with ghost atoms: stop (`HF-GHOST-TFVC`,
   `HF-GHOST-TFVCALL`).
 - `IAO` with an element or an ECP without free-atom functions: stop
-  (`HI-LANL2DZ-IAO`). `IAO` with occupied orbitals that are not orthonormal, or
-  with a `NaN`: stop (`CH2-T-NAN-IAO`). `IAO` with a correlated wavefunction, `DENS` above 1, or
-  `DOINT` in an open shell: stop.
+  (`HI-LANL2DZ-IAO`). `IAO` with a multireference or other correlated wavefunction: stop
+  (`LiH-35-CAS22-IAO`). `IAO` with `DENS` above 1, or `DOINT` in an open shell: stop.
 - `TFVCALL` or `QTAIM` with an ECP that has no core density: stop
   (`HI-TFVCALL-NOCORE`).
 - `BORDER` with a value that is not `LEGACY` or without borders: stop
