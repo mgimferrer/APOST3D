@@ -116,6 +116,12 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Oxidation states                        : EOS (effective oxidation states)
+  Fragments                               : 2 (see # FRAGMENTS)
+
+  # FRAGMENTS (2 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2
 
   TIMING CPU  :: Initialization                                    0.05 s
   TIMING WALL :: Initialization                                    0.02 s
@@ -131,7 +137,7 @@
   Smallest overlap with the free atoms    :       0.973563
   Electrons outside the IAOs              :       0.000000
 
-  TIMING CPU  :: Atomic definition                                 0.01 s
+  TIMING CPU  :: Atomic definition                                 0.00 s
   TIMING WALL :: Atomic definition                                 0.00 s
 
   -----------------------------
@@ -151,6 +157,17 @@
   -------------------------------
   Total     26.000000   26.000000
 
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          0.864377    0.860958
+    2         25.135623   25.139042
+  ---------------------------------
+  Total       26.000000   26.000000
+
   ------------------------
     TOTAL ATOMIC CHARGES
   ------------------------
@@ -161,6 +178,17 @@
     2 Br    -0.135623   -0.139042
   -------------------------------
   Total      0.000000    0.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          0.135623    0.139042
+    2         -0.135623   -0.139042
+  ---------------------------------
+  Total        0.000000    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -183,6 +211,17 @@
     2 Br     0.981606
   -------------------
 
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.981607
+    2          0.981606
+  ---------------------
+  Total        1.963213
+
   --------------------------
     VALENCES USED IN BONDS
   --------------------------
@@ -195,6 +234,17 @@
     2 Br     0.981607
   -------------------
 
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.981607
+    2          0.981607
+  ---------------------
+  Total        1.963213
+
   -----------------
     FREE VALENCES
   -----------------
@@ -205,7 +255,92 @@
     2 Br     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.000000
+    2          0.000000
+  ---------------------
+  Total        0.000000
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          0.373574    0.981607
+    2          0.981607   24.644819
+  ---------------------------------
+  Total (diagonal and one triangle)       :      26.000000
+
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : IAO (Hilbert space)
+  Densities                               : alpha (beta equal to alpha)
+  EFO occupation cutoff                   :        0.00100
+
+  -----------------
+    ALPHA DENSITY
+  -----------------
+
+  Fragment 1
+  Net occupation                          :        0.43219
+  Net       0.4322
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 2
+  Net occupation                          :       12.56781
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+            1.0000   1.0000   1.0000   1.0000   0.5678
+  Left out by the cutoff (net)            :        0.00000
+
+  ------------------------
+    EOS, ALPHA ELECTRONS
+  ------------------------
+
+  EFOs in the assignment                  : 14
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       0.00          -         0.432
+      2      13.00      0.568             -
+  -----------------------------------------
+  Reliability index R (%)                 :         63.562
+
+  ----------------
+    BETA DENSITY
+  ----------------
+
+  The beta density equals the alpha one: the beta electrons are assigned as the alpha ones
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1             1.00
+      2            -1.00
+  ----------------------
+  Total             0.00
+  Overall reliability index R (%)         :         63.562
+
+  EFO file (.fchk)                        : HBr-PP-IAO-EOS-EFOs.fchk
+
+  TIMING CPU  :: EFFAO computation                                 0.00 s
+  TIMING WALL :: EFFAO computation                                 0.00 s
+  TIMING CPU  :: EOS analysis                                      0.02 s
+  TIMING WALL :: EOS analysis                                      0.00 s
 
   ...Normal Termination of APOST-3D...

@@ -49,6 +49,8 @@ with `IAO`: closed shells `H2O-IAO`, `ZnH2-IAO`, `KH-IAO`, ECPs `AuH-IAO` (60
 electrons), `HI-IAO` (28), `HBr-PP-IAO` and `CuH-PP-IAO` (10), `SrH2-IAO`
 (approximate functions), open shells
 `CH2-T-IAO` (UHF), `CH2-T-ROHF-IAO`, `FeCl2-IAO` (3d metal), these three with `SPIN`.
+`EOS` with `IAO`: `H2O-IAO`, `HBr-PP-IAO` (ECP), `CH2-T-IAO`, `FeCl2-IAO`. `EFFAO` with `IAO` and the
+total density of an open shell, with `CUBE`: `CH2-T-ROHF-IAO`.
 
 ---
 
@@ -68,8 +70,8 @@ Don't write tests expecting these to work:
   `HF-GHOST-TFVCALL`).
 - `IAO` with an element or an ECP without free-atom functions: stop
   (`HI-LANL2DZ-IAO`). `IAO` with occupied orbitals that are not orthonormal, or
-  with a `NaN`: stop (`CH2-T-NAN-IAO`). `IAO` with a correlated wavefunction, `DENS` above 1, an
-  EFO analysis, or `DOINT` in an open shell: stop.
+  with a `NaN`: stop (`CH2-T-NAN-IAO`). `IAO` with a correlated wavefunction, `DENS` above 1, or
+  `DOINT` in an open shell: stop.
 - `TFVCALL` or `QTAIM` with an ECP that has no core density: stop
   (`HI-TFVCALL-NOCORE`).
 - `BORDER` with a value that is not `LEGACY` or without borders: stop

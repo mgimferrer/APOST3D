@@ -9080,17 +9080,23 @@
     },
     {
       "name": "H2O-IAO",
-      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: charges as Q-Chem (-0.727359) and Molpro, bond order as Molpro (0.867599).",
+      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: charges as Q-Chem (-0.727359) and Molpro, bond order as Molpro (0.867599). EOS with the atoms as fragments.",
       "tags": [
         "hf",
         "iao",
         "rhf",
-        "qchem"
+        "qchem",
+        "eos",
+        "effao",
+        "fragments"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO"
+        "IAO",
+        "EOS",
+        "QCHEM",
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -9126,6 +9132,33 @@
           "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 0.0,
           "tol_abs": 2e-06
+        },
+        {
+          "label": "O net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.36368,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 85.78,
+          "tol_abs": 0.01
         }
       ]
     },
@@ -9168,20 +9201,26 @@
     },
     {
       "name": "CH2-T-IAO",
-      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EOS: the EFOs of each spin in its own IAOs.",
       "tags": [
         "hf",
         "iao",
         "uhf",
         "openshell",
         "qchem",
-        "spin"
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
         "IAO",
-        "SPIN"
+        "SPIN",
+        "EOS",
+        "QCHEM",
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -9263,25 +9302,66 @@
           "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 2.016442,
           "tol_abs": 2e-05
+        },
+        {
+          "label": "C net occupation, alpha",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.22723,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C net occupation, beta",
+          "section": "BETA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.08686,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 57.149,
+          "tol_abs": 0.01
         }
       ]
     },
     {
       "name": "CH2-T-ROHF-IAO",
-      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
+      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EFFAO of the total density of an open shell: alpha and beta in their own IAOs, added function by function.",
       "tags": [
         "hf",
         "iao",
         "rohf",
         "openshell",
         "qchem",
-        "spin"
+        "spin",
+        "effao",
+        "cube",
+        "fragments"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
         "IAO",
-        "SPIN"
+        "SPIN",
+        "EFFAO",
+        "CUBE",
+        "QCHEM",
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -9351,12 +9431,29 @@
           "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 2.0,
           "tol_abs": 2e-05
+        },
+        {
+          "label": "CH net occupation, total density",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 7.15791,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H net occupation, total density",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.84209,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cube file of an EFO",
+          "type": "present",
+          "pattern": "_iao_FR1_4\\.cube"
         }
       ]
     },
     {
       "name": "FeCl2-IAO",
-      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values.",
+      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EOS: Fe(II).",
       "tags": [
         "hf",
         "iao",
@@ -9364,13 +9461,19 @@
         "openshell",
         "qchem",
         "transition-metal",
-        "spin"
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
         "IAO",
-        "SPIN"
+        "SPIN",
+        "EOS",
+        "QCHEM",
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -9440,6 +9543,40 @@
           "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 6.016671,
           "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe net occupation, alpha",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 14.23444,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe net occupation, beta",
+          "section": "BETA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.27507,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.01
         }
       ]
     },
@@ -9650,18 +9787,23 @@
     },
     {
       "name": "HBr-PP-IAO",
-      "description": "HBr, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP), charge and bond order as Molpro.",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP), charge and bond order as Molpro. EOS with an ECP.",
       "tags": [
         "hf",
         "iao",
         "rhf",
         "ecp",
-        "pyscf"
+        "pyscf",
+        "eos",
+        "effao",
+        "fragments"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO"
+        "IAO",
+        "EOS",
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -9688,6 +9830,33 @@
           "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 0.0,
           "tol_abs": 2e-06
+        },
+        {
+          "label": "Br net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 12.56781,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Br oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 63.562,
+          "tol_abs": 0.01
         }
       ]
     },

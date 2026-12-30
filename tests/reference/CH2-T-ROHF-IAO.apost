@@ -116,7 +116,21 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Effective atomic orbitals               : EFFAO
   Local spin                              : SPIN
+  Fragments                               : 2 (see # FRAGMENTS)
+  Wavefunction source                     : QCHEM
+  Cube files                              : CUBE (see # CUBE)
+
+  # CUBE
+  Largest net occupation                  : 0.700 (MAX_OCC 700)
+  Smallest net occupation                 : 0.300 (MIN_OCC 300)
+  Grid spacing (bohr)                     : 0.250
+  Box margin (bohr)                       : 5.000
+
+  # FRAGMENTS (2 fragments)
+  Fragment  1 :   1   2
+  Fragment  2 :   3
 
   --------------------
     NATURAL ORBITALS
@@ -159,6 +173,17 @@
   -------------------------------
   Total      8.000000    8.000000
 
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          7.157912    7.154299
+    2          0.842088    0.845701
+  ---------------------------------
+  Total        8.000000    8.000000
+
   ------------------------
     TOTAL ATOMIC CHARGES
   ------------------------
@@ -172,6 +197,17 @@
   Total      0.000000    0.000000
 
   --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1         -0.157912   -0.154299
+    2          0.157912    0.154299
+  ---------------------------------
+  Total        0.000000    0.000000
+
+  --------------------
     SPIN POPULATIONS
   --------------------
 
@@ -182,6 +218,17 @@
     3  H     0.009453    0.020942
   -------------------------------
   Total      2.000000    2.000000
+
+  -----------------------------
+    FRAGMENT SPIN POPULATIONS
+  -----------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          1.990547    1.979058
+    2          0.009453    0.020942
+  ---------------------------------
+  Total        2.000000    2.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -206,6 +253,17 @@
     3  H     0.974917
   -------------------
 
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          4.888040
+    2          0.974917
+  ---------------------
+  Total        5.862957
+
   --------------------------
     VALENCES USED IN BONDS
   --------------------------
@@ -219,6 +277,17 @@
     3  H     0.974974
   -------------------
 
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          2.924071
+    2          0.974974
+  ---------------------
+  Total        3.899045
+
   -----------------
     FREE VALENCES
   -----------------
@@ -230,7 +299,30 @@
     3  H    -0.000057
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          1.963969
+    2         -0.000057
+  ---------------------
+  Total        1.963912
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          6.670425    0.974974
+    2          0.974974    0.354600
+  ---------------------------------
+  Total (diagonal and one triangle)       :       8.000000
+
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   -----------------------------
@@ -251,6 +343,17 @@
   -------------------
   Total unpaired electrons N_D            :       2.000000
 
+  -------------------------------
+    FRAGMENT UNPAIRED ELECTRONS
+  -------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          1.990993
+    2          0.009007
+  ---------------------
+  Total        2.000000
+
   -----------------------------
     S^2 DECOMPOSITION (a=3/4)
   -----------------------------
@@ -263,5 +366,58 @@
     3  H     0.002437    0.000001    0.006792
   -------------------------------------------
   Total <S^2>                             :       2.000000
+
+  --------------------------------------
+    FRAGMENT S^2 DECOMPOSITION (a=3/4)
+  --------------------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          1.988332    0.002438
+    2          0.002438    0.006792
+  ---------------------------------
+  Total (all elements)                    :       2.000000
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : IAO (Hilbert space)
+  Densities                               : total
+  EFO occupation cutoff                   :        0.00100
+
+  Fragment 1
+  Net occupation                          :        7.15791
+  Net       2.0000   2.0000   1.2039   1.0000   0.9540
+  Left out by the cutoff (net)            :        0.00000
+
+  Cube files, fragment 1
+  Grid points (x, y, z)                   : 41 x 48 x 44
+
+    EFO   Net occ.   Norm in cube   File
+  ---------------------------------------------------------------
+      3     1.2039         1.0061   CH2-T-ROHF-IAO_iao_FR1_3.cube
+      4     1.0000         0.9985   CH2-T-ROHF-IAO_iao_FR1_4.cube
+      5     0.9540         0.9995   CH2-T-ROHF-IAO_iao_FR1_5.cube
+  ---------------------------------------------------------------
+
+  Fragment 2
+  Net occupation                          :        0.84209
+  Net       0.8421
+  Left out by the cutoff (net)            :        0.00000
+
+  Cube files, fragment 2
+  Grid points (x, y, z)                   : 41 x 41 x 41
+
+    EFO   Net occ.   Norm in cube   File
+  ---------------------------------------------------------------
+      1     0.8421         0.9995   CH2-T-ROHF-IAO_iao_FR2_1.cube
+  ---------------------------------------------------------------
+
+  TIMING CPU  :: EFFAO computation                                 0.88 s
+  TIMING WALL :: EFFAO computation                                 0.24 s
+  TIMING CPU  :: EOS analysis                                      0.00 s
+  TIMING WALL :: EOS analysis                                      0.00 s
 
   ...Normal Termination of APOST-3D...

@@ -116,9 +116,17 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Oxidation states                        : EOS (effective oxidation states)
+  Fragments                               : 3 (see # FRAGMENTS)
+  Wavefunction source                     : QCHEM
+
+  # FRAGMENTS (3 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2
+  Fragment  3 :   3
 
   TIMING CPU  :: Initialization                                    0.06 s
-  TIMING WALL :: Initialization                                    0.04 s
+  TIMING WALL :: Initialization                                    0.45 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -130,8 +138,8 @@
   Smallest overlap with the free atoms    :       0.981473
   Electrons outside the IAOs              :       0.000000
 
-  TIMING CPU  :: Atomic definition                                 0.00 s
-  TIMING WALL :: Atomic definition                                 0.00 s
+  TIMING CPU  :: Atomic definition                                 0.03 s
+  TIMING WALL :: Atomic definition                                 0.16 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -151,6 +159,18 @@
   -------------------------------
   Total     10.000000   10.000000
 
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          0.636321    0.658710
+    2          8.727359    8.682580
+    3          0.636321    0.658710
+  ---------------------------------
+  Total       10.000000   10.000000
+
   ------------------------
     TOTAL ATOMIC CHARGES
   ------------------------
@@ -162,6 +182,18 @@
     3  H     0.363679    0.341290
   -------------------------------
   Total      0.000000    0.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          0.363679    0.341290
+    2         -0.727359   -0.682580
+    3          0.363679    0.341290
+  ---------------------------------
+  Total        0.000000    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -186,6 +218,18 @@
     3  H     0.867737
   -------------------
 
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.867737
+    2          1.735198
+    3          0.867737
+  ---------------------
+  Total        3.470672
+
   --------------------------
     VALENCES USED IN BONDS
   --------------------------
@@ -199,6 +243,18 @@
     3  H     0.867737
   -------------------
 
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.867737
+    2          1.735198
+    3          0.867737
+  ---------------------
+  Total        3.470672
+
   -----------------
     FREE VALENCES
   -----------------
@@ -210,7 +266,100 @@
     3  H     0.000000
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.01 s
-  TIMING WALL :: Population analysis                               0.00 s
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.000000
+    2          0.000000
+    3          0.000000
+  ---------------------
+  Total        0.000000
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------------------
+                      1           2           3
+  ---------------------------------------------
+    1          0.202452    0.867599    0.000138
+    2          0.867599    7.859760    0.867599
+    3          0.000138    0.867599    0.202452
+  ---------------------------------------------
+  Total (diagonal and one triangle)       :      10.000000
+
+  TIMING CPU  :: Population analysis                               0.03 s
+  TIMING WALL :: Population analysis                               0.04 s
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : IAO (Hilbert space)
+  Densities                               : alpha (beta equal to alpha)
+  EFO occupation cutoff                   :        0.00100
+
+  -----------------
+    ALPHA DENSITY
+  -----------------
+
+  Fragment 1
+  Net occupation                          :        0.31816
+  Net       0.3182
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 2
+  Net occupation                          :        4.36368
+  Net       1.0000   1.0000   1.0000   0.6877   0.6760
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 3
+  Net occupation                          :        0.31816
+  Net       0.3182
+  Left out by the cutoff (net)            :        0.00000
+
+  ------------------------
+    EOS, ALPHA ELECTRONS
+  ------------------------
+
+  EFOs in the assignment                  : 7
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       0.00          -         0.318
+      2       5.00      0.676             -
+      3       0.00          -         0.318
+  -----------------------------------------
+  Reliability index R (%)                 :         85.780
+
+  ----------------
+    BETA DENSITY
+  ----------------
+
+  The beta density equals the alpha one: the beta electrons are assigned as the alpha ones
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1             1.00
+      2            -2.00
+      3             1.00
+  ----------------------
+  Total             0.00
+  Overall reliability index R (%)         :         85.780
+
+  EFO file (.fchk)                        : H2O-IAO-EOS-EFOs.fchk
+
+  TIMING CPU  :: EFFAO computation                                 0.00 s
+  TIMING WALL :: EFFAO computation                                 0.00 s
+  TIMING CPU  :: EOS analysis                                      0.04 s
+  TIMING WALL :: EOS analysis                                      0.01 s
 
   ...Normal Termination of APOST-3D...

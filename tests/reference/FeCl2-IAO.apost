@@ -116,7 +116,15 @@
 
   # METHOD
   Atomic definition                       : IAO (Hilbert space)
+  Oxidation states                        : EOS (effective oxidation states)
   Local spin                              : SPIN
+  Fragments                               : 3 (see # FRAGMENTS)
+  Wavefunction source                     : QCHEM
+
+  # FRAGMENTS (3 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2
+  Fragment  3 :   3
 
   --------------------
     NATURAL ORBITALS
@@ -130,8 +138,8 @@
      0.00465   0.00152   0.00064   0.00045   0.00045   0.00020   0.00020   0.00006
      0.00006   0.00004   0.00003   0.00002   0.00002
 
-  TIMING CPU  :: Initialization                                    0.25 s
-  TIMING WALL :: Initialization                                    0.18 s
+  TIMING CPU  :: Initialization                                    0.27 s
+  TIMING WALL :: Initialization                                    0.19 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -164,6 +172,18 @@
   -------------------------------
   Total     60.000000   60.000000
 
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1         24.509517   24.944453
+    2         17.745241   17.527774
+    3         17.745241   17.527774
+  ---------------------------------
+  Total       60.000000   60.000000
+
   ------------------------
     TOTAL ATOMIC CHARGES
   ------------------------
@@ -177,6 +197,18 @@
   Total      0.000000    0.000000
 
   --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          1.490483    1.055547
+    2         -0.745241   -0.527774
+    3         -0.745241   -0.527774
+  ---------------------------------
+  Total        0.000000    0.000000
+
+  --------------------
     SPIN POPULATIONS
   --------------------
 
@@ -187,6 +219,18 @@
     3 Cl     0.020314   -0.005591
   -------------------------------
   Total      4.000000    4.000000
+
+  -----------------------------
+    FRAGMENT SPIN POPULATIONS
+  -----------------------------
+
+  Frag.             IAO    Mulliken
+  ---------------------------------
+    1          3.959372    4.011182
+    2          0.020314   -0.005591
+    3          0.020314   -0.005591
+  ---------------------------------
+  Total        4.000000    4.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -211,6 +255,18 @@
     3 Cl     0.462723
   -------------------
 
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          4.636572
+    2          0.462723
+    3          0.462723
+  ---------------------
+  Total        5.562019
+
   --------------------------
     VALENCES USED IN BONDS
   --------------------------
@@ -224,6 +280,18 @@
     3 Cl     0.460076
   -------------------
 
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          0.821271
+    2          0.460076
+    3          0.460076
+  ---------------------
+  Total        1.741424
+
   -----------------
     FREE VALENCES
   -----------------
@@ -235,8 +303,33 @@
     3 Cl     0.002647
   -------------------
 
-  TIMING CPU  :: Population analysis                               0.03 s
-  TIMING WALL :: Population analysis                               0.00 s
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          3.815301
+    2          0.002647
+    3          0.002647
+  ---------------------
+  Total        3.820595
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------------------
+                      1           2           3
+  ---------------------------------------------
+    1         24.098882    0.410636    0.410636
+    2          0.410636   17.515203    0.049441
+    3          0.410636    0.049441   17.515203
+  ---------------------------------------------
+  Total (diagonal and one triangle)       :      60.000000
+
+  TIMING CPU  :: Population analysis                               0.05 s
+  TIMING WALL :: Population analysis                               0.01 s
 
   -----------------------------
     DOING LOCAL SPIN ANALYSIS
@@ -256,6 +349,18 @@
   -------------------
   Total unpaired electrons N_D            :       4.033342
 
+  -------------------------------
+    FRAGMENT UNPAIRED ELECTRONS
+  -------------------------------
+
+  Frag.             IAO
+  ---------------------
+    1          3.920772
+    2          0.056285
+    3          0.056285
+  ---------------------
+  Total        4.033342
+
   -----------------------------
     S^2 DECOMPOSITION (a=3/4)
   -----------------------------
@@ -268,5 +373,120 @@
     3 Cl     0.006924   -0.000123    0.041655
   -------------------------------------------
   Total <S^2>                             :       6.016671
+
+  --------------------------------------
+    FRAGMENT S^2 DECOMPOSITION (a=3/4)
+  --------------------------------------
+
+  ---------------------------------------------
+                      1           2           3
+  ---------------------------------------------
+    1          5.905911    0.006924    0.006924
+    2          0.006924    0.041655   -0.000123
+    3          0.006924   -0.000123    0.041655
+  ---------------------------------------------
+  Total (all elements)                    :       6.016671
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : IAO (Hilbert space)
+  Densities                               : alpha and beta separately
+  EFO occupation cutoff                   :        0.00100
+
+  -----------------
+    ALPHA DENSITY
+  -----------------
+
+  Fragment 1
+  Net occupation                          :       14.23444
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+            1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   0.2344
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 2
+  Net occupation                          :        8.88278
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+            0.8828
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 3
+  Net occupation                          :        8.88278
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+            0.8828
+  Left out by the cutoff (net)            :        0.00000
+
+  ------------------------
+    EOS, ALPHA ELECTRONS
+  ------------------------
+
+  EFOs in the assignment                  : 33
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1      14.00      1.000         0.234
+      2       9.00      0.883             -
+      3       9.00      0.883             -
+  -----------------------------------------
+  Reliability index R (%)                 :        100.000
+
+  ----------------
+    BETA DENSITY
+  ----------------
+
+  Fragment 1
+  Net occupation                          :       10.27507
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000   1.0000
+            1.0000   1.0000   0.2041   0.0336   0.0336   0.0037
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 2
+  Net occupation                          :        8.86246
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   0.9981   0.9832   0.9832
+            0.8980
+  Left out by the cutoff (net)            :        0.00000
+
+  Fragment 3
+  Net occupation                          :        8.86246
+  Net       1.0000   1.0000   1.0000   1.0000   1.0000   0.9981   0.9832   0.9832
+            0.8980
+  Left out by the cutoff (net)            :        0.00000
+
+  -----------------------
+    EOS, BETA ELECTRONS
+  -----------------------
+
+  EFOs in the assignment                  : 32
+  Electron assignment                     : integer
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1      10.00      1.000         0.204
+      2       9.00      0.898             -
+      3       9.00      0.898             -
+  -----------------------------------------
+  Reliability index R (%)                 :        100.000
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1             2.00
+      2            -1.00
+      3            -1.00
+  ----------------------
+  Total             0.00
+  Overall reliability index R (%)         :        100.000
+
+  EFO file (.fchk)                        : FeCl2-IAO-EOS-EFOs.fchk
+
+  TIMING CPU  :: EFFAO computation                                 0.05 s
+  TIMING WALL :: EFFAO computation                                 0.01 s
+  TIMING CPU  :: EOS analysis                                      0.15 s
+  TIMING WALL :: EOS analysis                                      0.08 s
 
   ...Normal Termination of APOST-3D...

@@ -11,6 +11,7 @@
 !!   iao_build       -- the IAOs of one spin                               !!
 !!   iao_not_finite  -- NaN or infinity in a number                        !!
 !!   iao_sat         -- atomic overlap matrices from the IAOs              !!
+!!   iao_transform   -- AO to IAO matrices, for the EFOs                   !!
 !!   iao_print       -- the free-atom sets used, in the output             !!
 !! *********************************************************************** !!
 
@@ -23,7 +24,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine iao_input_checks(iposthf)
-      use input_options_mod, only: ndens0,ieffao,idoint
+      use input_options_mod, only: ndens0,idoint
       implicit none
       integer, intent(in) :: iposthf
       integer :: nocc(2)
@@ -41,8 +42,6 @@
      +    'which belong to the SCF density: use DENS 1'
         call apost_stop(' DENS above 1 with IAO')
       end if
-      if(ieffao.ne.0) call apost_stop(' EFFAO, UEFFAO, EOS and GEOS '//
-     +  'are not available with IAO')
       if(lopen.and.idoint.eq.1) then
         write(*,'(2x,a)') 'The .int files hold one set of atomic '//
      +    'overlaps, and IAO has one per spin in an open shell'
@@ -598,6 +597,34 @@
      +    sa(1,k1),nbasis,0.0d0,satx(1,1,iat),nbasis)
       end do
       deallocate(sa)
+
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: iao_transform
+!! Matrices of the IAOs A of one spin in the shape that the Hilbert-space
+!! EFOs use. There are fewer IAOs than basis functions: the columns after
+!! the last IAO are zero.
+!! arguments:
+!!   ispin (in)   1 alpha, 2 beta (a closed shell has one set)
+!!   splus (out)  (nbasis,nbasis) S A, density to the IAOs
+!!   sm    (out)  (nbasis,nbasis) A, IAOs in the AO basis
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine iao_transform(ispin,splus,sm)
+      use basis_set, only: nbasis,s
+      use iao_mod, only: niao,ciao
+      implicit none
+      integer, intent(in) :: ispin
+      double precision, intent(out) :: splus(nbasis,nbasis)
+      double precision, intent(out) :: sm(nbasis,nbasis)
+      integer :: is
+
+      is=min(ispin,size(ciao,3))
+      sm=0.0d0
+      sm(:,1:niao)=ciao(:,:,is)
+      call dgemm('N','N',nbasis,nbasis,nbasis,1.0d0,s,nbasis,sm,
+     +  nbasis,0.0d0,splus,nbasis)
 
       end
 

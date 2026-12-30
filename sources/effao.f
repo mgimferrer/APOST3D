@@ -955,9 +955,9 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: ueffaolow_frag
-!! Hilbert-space EFOs with Lowdin, Davidson-Lowdin or NAO atoms: for
-!! each fragment, the block of the density on its orthogonal basis
-!! functions, diagonalized; prints the occupations and stores them in
+!! Hilbert-space EFOs with Lowdin, Davidson-Lowdin, NAO or IAO atoms: for
+!! each fragment, the block of the density on its orthogonal functions,
+!! diagonalized; prints the occupations and stores them in
 !! effao_mod (EFOs already in the AO basis, net = gross).
 !! arguments:
 !!   icase (in)  0 total density, 1 alpha, 2 beta
@@ -969,6 +969,7 @@
       use ao_matrices
       use effao_mod, only: p0,p0net,p0gro,ip0,p0coef
       use nao_mod, only: unao,ssnao
+      use iao_mod, only: niao,iaoat
       use input_options_mod, only: ieos
 
       implicit real*8(A-H,O-Z)
@@ -982,6 +983,7 @@
       dimension iao_frag(nmax)
 
       allocatable :: s0(:,:), sm(:,:), c0(:,:), splus(:,:), pp0(:,:)
+      allocatable :: s0b(:,:)
       allocatable :: occn(:)
 
       icube   = Iopt(13)
@@ -993,14 +995,21 @@
       ALLOCATE(s0(igr,igr),sm(igr,igr),splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),occn(igr))
 
-!! AO-to-fragment map. !!
+!! map of the orthogonal functions to the fragments: one per AO, or the !!
+!! IAOs, which are fewer (the functions after the last IAO stay at 0)   !!
       iao_frag=0
       do ifrag=1,icufr
         do icenter=1,nfrlist(ifrag)
           jcenter=ifrlist(icenter,ifrag)
-          do mu=llim(jcenter),iulim(jcenter)
-            iao_frag(mu)=ifrag
-          end do
+          if(imulli.eq.6) then
+            do mu=1,niao
+              if(iaoat(mu).eq.jcenter) iao_frag(mu)=ifrag
+            end do
+          else
+            do mu=llim(jcenter),iulim(jcenter)
+              iao_frag(mu)=ifrag
+            end do
+          end if
         end do
       end do
 
@@ -1023,6 +1032,9 @@
       else if(imulli.eq.3) then
 !! Davidson-Lowdin orthogonal basis, same as its populations (tolow) !!
         call davidson_lowdin(igr,splus,sm)
+      else if(imulli.eq.6) then
+!! IAOs of the spin of the density (alpha for the total one) !!
+        call iao_transform(max(icase,1),splus,sm)
       else
         splus=s12p
         sm=s12m
@@ -1035,7 +1047,20 @@
 
 !! transform P with Splus into the orthogonalized basis -- EFOs are      !!
 !! back-transformed to the AO basis after diagonalization, below.        !!
-      call to_lowdin_basis(igr,splus,s0)
+!! The total density of an open shell with IAO atoms: each spin in its  !!
+!! own IAOs, added function by function                                  !!
+      if(imulli.eq.6.and.icase.eq.0.and.kop.ne.0) then
+        ALLOCATE(s0b(igr,igr))
+        s0=pa
+        s0b=pb
+        call to_lowdin_basis(igr,splus,s0)
+        call iao_transform(2,splus,c0)
+        call to_lowdin_basis(igr,splus,s0b)
+        s0=s0+s0b
+        DEALLOCATE(s0b)
+      else
+        call to_lowdin_basis(igr,splus,s0)
+      end if
 
 !! loop over fragments -- one diagonalization per fragment avoids having !!
 !! to reorder eigenvalues afterward.                                     !!
@@ -1056,7 +1081,7 @@
 !! back-transform: EFOs expanded over the full basis set. !!
         call to_AO_basis(igr,igr,sm,C0)
 
-!! number of basis functions of the fragment: at most that many EFOs !!
+!! number of orthogonal functions of the fragment: at most that many EFOs !!
         imaxeff=0
         do i=1,igr
           if(iao_frag(i).eq.ifrag) imaxeff=imaxeff+1

@@ -1796,6 +1796,8 @@
 
       if (imulli.eq.1) then
         name2="mulliken"
+      else if (imulli.eq.6) then
+        name2="iao"
       else if (imulli.gt.1) then
         name2="lowdin"
       else
