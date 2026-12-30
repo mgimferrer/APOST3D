@@ -15,6 +15,7 @@
       subroutine fborder(sat,val)
       use basis_set
       use ao_matrices
+      use iao_mod, only: satb
       use input_options_mod, only: icorr
       implicit real*8(a-h,o-z)
       include 'parameter.h'
@@ -24,11 +25,20 @@
       dimension sat(nbasis,nbasis,natoms),val(maxat,3)
 
       dimension rindex(maxat,maxat),tindex(maxat),diag(maxat)
-      allocatable rr(:,:)
+      allocatable rr(:,:),xab(:)
 
-      allocate(rr(natoms,natoms))
+      allocate(rr(natoms,natoms),xab(natoms))
       rr=0.d0
-      call bond_order_traces(p,sat,nbasis,natoms,rr)
+!! IAO atoms of an open shell: each spin has its own atomic overlap     !!
+!! matrices. rr holds the terms of equal spin, and the mixed ones enter !!
+!! the total valence only: they cancel in the bond orders               !!
+      if(allocated(satb)) then
+        call bond_order_traces(pa,sat,nbasis,natoms,rr)
+        call bond_order_traces(pb,satb,nbasis,natoms,rr)
+        call mixed_spin_traces(pa,sat,pb,satb,nbasis,natoms,xab)
+      else
+        call bond_order_traces(p,sat,nbasis,natoms,rr)
+      end if
 
 !! diag(iat) is taken before the Ps term below: the total valence      !!
 !! follows Mayer's open-shell definition (from P only), while the bond  !!
@@ -36,12 +46,16 @@
 !! free valence (total valence minus the sum of bond orders).           !!
       do iat=1,natoms
         diag(iat)=rr(iat,iat)
+        if(allocated(satb)) diag(iat)=diag(iat)+2.d0*xab(iat)
       enddo
 
 !! Ps contribution: open-shell single determinant, or the 1-RDM of a !!
 !! correlated wavefunction (zero for a singlet)                      !!
-      if(kop.ne.0.or.icorr.ne.0) call bond_order_traces(ps,sat,nbasis,
-     +  natoms,rr)
+      if(allocated(satb)) then
+        rr=2.d0*rr
+      else if(kop.ne.0.or.icorr.ne.0) then
+        call bond_order_traces(ps,sat,nbasis,natoms,rr)
+      end if
 
       do iat=1,natoms
         do ibt=1,natoms
@@ -103,7 +117,7 @@
       call print_atom_table('FREE VALENCES',' ',
      +  'FRAGMENT FREE VALENCES',diag)
 
-      deallocate(rr)
+      deallocate(rr,xab)
 
       return
       end
@@ -147,6 +161,46 @@
         end do
       end do
       deallocate(scr,u,x)
+
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: mixed_spin_traces
+!! Tr(Pa Sa^A Pb Sb^A) of every atom, the alpha-beta part of the one-center
+!! term of the total valence when alpha and beta have their own atomic
+!! overlap matrices (IAO atoms).
+!! arguments:
+!!   da,sa (in)   (ndim,ndim), (ndim,ndim,nat0) density and atomic overlap
+!!                matrices of alpha
+!!   db,sb (in)   the same for beta
+!!   ndim  (in)   number of basis functions
+!!   nat0  (in)   number of atoms
+!!   x     (out)  (nat0) the traces
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine mixed_spin_traces(da,sa,db,sb,ndim,nat0,x)
+      implicit none
+      integer, intent(in) :: ndim,nat0
+      real*8, intent(in) :: da(ndim,ndim),sa(ndim,ndim,nat0)
+      real*8, intent(in) :: db(ndim,ndim),sb(ndim,ndim,nat0)
+      real*8, intent(out) :: x(nat0)
+      real*8, allocatable :: ta(:,:),tb(:,:)
+      integer :: iat,i,j
+
+      allocate(ta(ndim,ndim),tb(ndim,ndim))
+      do iat=1,nat0
+        call dgemm('N','N',ndim,ndim,ndim,1.0d0,da,ndim,sa(1,1,iat),
+     +    ndim,0.0d0,ta,ndim)
+        call dgemm('N','N',ndim,ndim,ndim,1.0d0,db,ndim,sb(1,1,iat),
+     +    ndim,0.0d0,tb,ndim)
+        x(iat)=0.0d0
+        do j=1,ndim
+          do i=1,ndim
+            x(iat)=x(iat)+ta(i,j)*tb(j,i)
+          end do
+        end do
+      end do
+      deallocate(ta,tb)
 
       end
 
@@ -358,6 +412,7 @@
       subroutine population_density(sat)
       use basis_set
       use ao_matrices
+      use iao_mod, only: satb
       use output_mod, only: print_value
       implicit real*8(a-h,o-z)
       include 'parameter.h'
@@ -422,6 +477,25 @@
         qat(kat,2)=0.d0
       enddo
 !$OMP END PARALLEL DO
+
+!! IAO atoms of an open shell: alpha and beta with their own atomic      !!
+!! overlap matrices                                                      !!
+      if(allocated(satb)) then
+!$OMP PARALLEL DO PRIVATE(mu,nu,xa,xb)
+        do kat=1,natoms
+          xa=0.d0
+          xb=0.d0
+          do mu=1,nbasis
+            do nu=1,nbasis
+              xa=xa+pa(mu,nu)*sat(mu,nu,kat)
+              xb=xb+pb(mu,nu)*satb(mu,nu,kat)
+            enddo
+          enddo
+          qat(kat,1)=xa+xb
+          qsat(kat,1)=xa-xb
+        enddo
+!$OMP END PARALLEL DO
+      end if
 
 !! second (P*S) contribution -- same O(igr)-only reasoning as above      !!
       do mu=1,nbasis
