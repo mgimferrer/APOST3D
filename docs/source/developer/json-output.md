@@ -262,7 +262,7 @@ Written with `EFFAO` or `UEFFAO` without `EOS`, and with `EFFAO-U`.
 
 The `efos` table has one row per EFO above the occupation cutoff,
 fragment by fragment: `fragments`, `shares`, `net` (net occupation) and, in real
-space, `gross` (gross occupation) and, except for `EFFAO-U`,
+space, `gross` (gross occupation, also with `EFFAO-U` and Mulliken atoms) and, except for `EFFAO-U`,
 `fit_percent` (how closely the EFO's least-squares projection onto the
 basis set, the orbital EOS and GEOS write to their `.fchk` file,
 reproduces the fragment-weighted orbital).
@@ -319,8 +319,8 @@ place of the alpha and beta electrons:
 | Key | Content |
 |---|---|
 | `scheme` | as in `populations` |
-| `paired`, `unpaired` | `reliability_percent`, `frontier`, `frontier_efos` and `efos` as in `eos` (for `paired`, occupations run from 0 to 2: λ_LO = 2 when `last_occupied` is empty, and R = 100 min(1, (λ_LO − λ_FU)/2 + 0.5)). The `efos` rows follow the orbitals of the channel in `orbital_file`: paired EFOs are its alpha orbitals, unpaired ones its beta orbitals. `electrons` is 2 or 0 for a paired EFO and 1 or 0 for an unpaired one |
-| `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
+| `paired`, `unpaired` | `reliability_percent`, `frontier`, `frontier_efos` and `efos` as in `eos` (for `paired`, occupations run from 0 to 2: λ_LO = 2 when `last_occupied` is empty, and R = 100 min(1, (λ_LO − λ_FU)/2 + 0.5)). The `efos` rows follow the orbitals of the channel in `orbital_file`: paired EFOs are its alpha orbitals, unpaired ones its beta orbitals. With Hilbert-space atoms there is no `fit_percent`, and `gross` only with Mulliken atoms. `electrons` is 2 or 0 for a paired EFO and 1 or 0 for an unpaired one |
+| `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it, real space only) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
 | `fragments` | `oxidation_states`, `electrons_paired`, `electrons_unpaired` |
 | `reliability_percent` | the overall R |
 | `d_occ` | the occupation distance d_occ, the root of the summed squared deviations between the pooled occupations and the electrons assigned to them (an assigned electron with no EFO counts as occupation 0), see [GEOS](../methods/geos.md#checking-the-result) |

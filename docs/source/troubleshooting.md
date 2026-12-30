@@ -321,7 +321,6 @@ don't hold. See [QTAIM atoms](guide/qtaim.md#requirements-and-input).
 The atomic dipoles of POLAR on QTAIM basins have not been checked
 against those of AIMAll yet. Use `TFVC` for POLAR.
 
-**`STOP GEOS/EFFAO-U need a real-space AIM (e.g. TFVC)`**,
 **`STOP ENPART needs a real-space AIM (e.g. TFVC)`**,
 **`STOP OSLO needs a real-space AIM (e.g. TFVC)`**,
 **`STOP POLAR needs a real-space AIM (e.g. TFVC)`**

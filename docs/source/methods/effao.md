@@ -64,7 +64,8 @@ With a Hilbert-space definition (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`,
 density matrix in the basis of that scheme (Mayer's original formulation):
 the original basis functions for `MULLIKEN`, the orthogonalized ones for
 the others, the same basis as their populations. There is a single set of
-occupations.
+occupations, except for `EFFAO-U` with `MULLIKEN`, which also gives the gross
+ones (see [GEOS](geos.md#hilbert-space-atoms)).
 
 Three variants differ in the density that is analyzed:
 
@@ -72,7 +73,7 @@ Three variants differ in the density that is analyzed:
 |---|---|---|
 | `EFFAO` | Total density | 0 to 2 |
 | `UEFFAO` | Alpha and beta densities, separately | 0 to 1 |
-| `EFFAO-U` | Paired and unpaired densities, separately (the orbitals of [GEOS](geos.md), without its oxidation states, with an occupation cutoff of 0.0001 and no `Fit (%)`). Real-space schemes only | up to 2 (paired, with slightly negative ones reported only by [GEOS](geos.md)), 0 to 1 (unpaired) |
+| `EFFAO-U` | Paired and unpaired densities, separately (the orbitals of [GEOS](geos.md), without its oxidation states, with an occupation cutoff of 0.0001 and no `Fit (%)`) | up to 2 (paired, with slightly negative ones reported only by [GEOS](geos.md)), 0 to 1 (unpaired) |
 
 For a closed-shell wavefunction, `UEFFAO` computes the alpha orbitals
 only, since the beta ones are the same.
@@ -81,7 +82,7 @@ only, since the beta ones are the same.
 
 - Any atomic definition (`TFVC` recommended,
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), see
-  [Atoms in molecules](../guide/aim.md)). `EFFAO-U` needs a real-space one.
+  [Atoms in molecules](../guide/aim.md)). `LOWDIN-W` has no EFOs.
 - Any wavefunction.
 - Fragments are optional. Without `DOFRAGS` every atom is a fragment, and
   the result is the set of effective atomic orbitals.
@@ -163,8 +164,8 @@ state.
 
 With a Hilbert-space scheme (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`,
 `NAO-BASIS`) only one set of occupations is
-printed (there is no separate gross occupation and no `Fit (%)`). Mulliken
-occupations can slightly exceed 1.
+printed (there is no separate gross occupation and no `Fit (%)`), except for
+`EFFAO-U` with `MULLIKEN`. Mulliken occupations can slightly exceed 1.
 
 ## Files written
 

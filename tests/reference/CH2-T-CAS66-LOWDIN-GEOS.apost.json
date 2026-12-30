@@ -1,0 +1,634 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "CASSCF",
+    "n_basis_functions": 13,
+    "n_electrons": 8,
+    "n_alpha": 5,
+    "n_beta": 3,
+    "energy_au": -3.8947460534308632E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nLOWDIN\nGEOS\nDOFRAGS\n#\n# FRAGMENTS\n3\n1\n1\n1\n2\n1\n3\n#\n",
+    "atomic_definition": {
+      "keyword": "LOWDIN",
+      "name": "Lowdin",
+      "short_name": "Lowdin",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 3,
+    "atomic_numbers": [6, 1, 1],
+    "symbols": ["C", "H", "H"],
+    "nuclear_charges": [6.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 1.9464179100000001E-001],
+      [0.0000000000000000E+000, 1.8802774900000001E+000, -5.8392537200000005E-001],
+      [0.0000000000000000E+000, -1.8802774900000001E+000, -5.8392537200000005E-001]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    },
+    {
+      "id": 3,
+      "atoms": [3]
+    }
+  ],
+  "analyses": {
+    "populations": {
+      "scheme": "LOWDIN",
+      "atoms": {
+        "electrons": [6.2206939607888909E+000, 8.8965302141988400E-001, 8.8965302141988500E-001],
+        "charges": [-2.2069396078889092E-001, 1.1034697858011600E-001, 1.1034697858011500E-001]
+      },
+      "fragments": {
+        "electrons": [6.2206939607888909E+000, 8.8965302141988400E-001, 8.8965302141988500E-001],
+        "charges": [-2.2069396078889092E-001, 1.1034697858011600E-001, 1.1034697858011500E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [6.2620974504533047E+000, 8.6895127658767879E-001, 8.6895127658767868E-001],
+          "charges": [-2.6209745045330468E-001, 1.3104872341232121E-001, 1.3104872341232132E-001]
+        },
+        "fragments": {
+          "electrons": [6.2620974504533047E+000, 8.6895127658767879E-001, 8.6895127658767868E-001],
+          "charges": [-2.6209745045330468E-001, 1.3104872341232121E-001, 1.3104872341232132E-001]
+        }
+      }
+    },
+    "geos": {
+      "scheme": "LOWDIN",
+      "paired": {
+        "reliability_percent": 6.1576398548156462E+001,
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 3,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [1.0589999385191096E+000, null, null],
+            "first_unoccupied": [null, 8.2747196755597863E-001, 8.2747196755598040E-001]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 3,
+              "fragment": 1,
+              "occupation": 1.0589999385191096E+000
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 4,
+              "fragment": 2,
+              "occupation": 8.2747196755597863E-001
+            },
+            {
+              "efo_row": 5,
+              "fragment": 3,
+              "occupation": 8.2747196755598040E-001
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 7,
+          "fchk_orbitals": "alpha",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [1],
+              [2],
+              [3],
+              [2],
+              [3]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [1.9989442882805419E+000, 1.0993498883043693E+000, 1.0589999385191096E+000, 8.2747196755597863E-001, 8.2747196755598040E-001, 9.2612769421442365E-003, 9.2612769421443475E-003],
+            "electrons": [2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7]
+          }
+        }
+      },
+      "unpaired": {
+        "reliability_percent": 1.0000000000000000E+002,
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 3,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [9.7675712613741350E-001, null, null],
+            "first_unoccupied": [4.4162551706625759E-002, 5.0676370822671561E-002, 5.0676370822670687E-002]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 2,
+              "fragment": 1,
+              "occupation": 9.7675712613741350E-001
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 3,
+              "fragment": 2,
+              "occupation": 5.0676370822671561E-002
+            },
+            {
+              "efo_row": 4,
+              "fragment": 3,
+              "occupation": 5.0676370822670687E-002
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 10,
+          "fchk_orbitals": "beta",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [2],
+              [3],
+              [1],
+              [1],
+              [1],
+              [1],
+              [2],
+              [3]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [1.0000000000000002E+000, 9.7675712613741350E-001, 5.0676370822671561E-002, 5.0676370822670687E-002, 4.4162551706625759E-002, 4.1962515978689316E-002, 6.0533122707683018E-003, 2.3835064436205922E-003, 2.2434060990894154E-003, 2.2434060990892853E-003],
+            "electrons": [1.0000000000000000E+000, 1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          }
+        }
+      },
+      "negative_efos": {
+        "rows": "orbital",
+        "n_rows": 0,
+        "fchk_orbitals": "alpha",
+        "columns": [
+          {
+            "key": "fragments",
+            "title": "Fragments",
+            "unit": null,
+            "decimals": 0,
+            "signed": false
+          },
+          {
+            "key": "shares",
+            "title": "Fragment shares",
+            "unit": null,
+            "decimals": 5,
+            "signed": false
+          },
+          {
+            "key": "net",
+            "title": "Net occupation",
+            "unit": null,
+            "decimals": 4,
+            "signed": true
+          },
+          {
+            "key": "gross",
+            "title": "Gross occupation",
+            "unit": null,
+            "decimals": 4,
+            "signed": true
+          },
+          {
+            "key": "fchk_column",
+            "title": "Column in the .fchk file",
+            "unit": null,
+            "decimals": 0,
+            "signed": false
+          }
+        ],
+        "data": {
+          "fragments": [],
+          "shares": [],
+          "net": [],
+          "gross": [],
+          "fchk_column": []
+        }
+      },
+      "fragments": {
+        "oxidation_states": [-2.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+        "electrons_paired": [6.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+        "electrons_unpaired": [2.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000]
+      },
+      "reliability_percent": 6.1576398548156462E+001,
+      "rmsd": 6.2004879889352504E-001,
+      "d_occ": 1.7537628414567419E+000,
+      "delta_d_occ": 5.0654208816230839E-001,
+      "orbital_file": "CH2-T-CAS66-LOWDIN-GEOS-GEOS-EFOs.fchk",
+      "orbital_file_id": "2026-12-30T22:58:24+01:00/ae9b"
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Lowdin)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Lowdin)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Lowdin)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Lowdin)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "geos.paired.reliability_percent",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, paired (Lowdin)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.paired.frontier",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/frontier",
+      "kind": "table",
+      "title": "GEOS frontier EFOs, paired (Lowdin)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.paired.efos",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/efos",
+      "kind": "table",
+      "title": "EFOs, paired (Lowdin)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.reliability_percent",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, unpaired (Lowdin)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.frontier",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/frontier",
+      "kind": "table",
+      "title": "GEOS frontier EFOs, unpaired (Lowdin)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.efos",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/efos",
+      "kind": "table",
+      "title": "EFOs, unpaired (Lowdin)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.negative_efos",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/negative_efos",
+      "kind": "table",
+      "title": "GEOS negative paired EFOs (Lowdin)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.fragments.oxidation_states",
+      "analysis": "geos",
+      "spin": "total",
+      "path": "/analyses/geos/fragments/oxidation_states",
+      "kind": "fragment_vector",
+      "title": "GEOS oxidation states (Lowdin)",
+      "unit": null,
+      "decimals": 2,
+      "signed": true
+    },
+    {
+      "id": "geos.fragments.electrons_paired",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/fragments/electrons_paired",
+      "kind": "fragment_vector",
+      "title": "GEOS electrons, paired (Lowdin)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "geos.fragments.electrons_unpaired",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/fragments/electrons_unpaired",
+      "kind": "fragment_vector",
+      "title": "GEOS electrons, unpaired (Lowdin)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "geos.reliability_percent",
+      "analysis": "geos",
+      "spin": "total",
+      "path": "/analyses/geos/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R (Lowdin)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.rmsd",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/rmsd",
+      "kind": "scalar",
+      "title": "RMSD of the GEOS electron assignment (Lowdin)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "geos.d_occ",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/d_occ",
+      "kind": "scalar",
+      "title": "Occupation distance d_occ of the GEOS electron assignment (Lowdin)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "geos.delta_d_occ",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/delta_d_occ",
+      "kind": "scalar",
+      "title": "Delta d_occ of the GEOS electron assignment, runner-up (Lowdin)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "CH2-T-CAS66-LOWDIN-GEOS",
+    "input_file": "CH2-T-CAS66-LOWDIN-GEOS.inp",
+    "wavefunction_file": "CH2-T-CAS66-LOWDIN-GEOS.fchk",
+    "date": "2026-12-30T22:58:24+01:00",
+    "id": "2026-12-30T22:58:24+01:00/ae9b",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}

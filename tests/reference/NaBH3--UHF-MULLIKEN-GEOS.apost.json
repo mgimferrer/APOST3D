@@ -1,0 +1,847 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "unrestricted",
+    "method": "Hartree-Fock",
+    "n_basis_functions": 47,
+    "n_electrons": 20,
+    "n_alpha": 10,
+    "n_beta": 10,
+    "energy_au": -1.8824847559800841E+002,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nMULLIKEN\nGEOS\nDOFRAGS\n#\n# FRAGMENTS\n5\n1\n1\n1\n2\n1\n3\n1\n4\n1\n5\n#\n",
+    "atomic_definition": {
+      "keyword": "MULLIKEN",
+      "name": "Mulliken",
+      "short_name": "Mulliken",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 5,
+    "atomic_numbers": [11, 5, 1, 1, 1],
+    "symbols": ["Na", "B", "H", "H", "H"],
+    "nuclear_charges": [1.1000000000000000E+001, 5.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [-1.1029073900000001E-023, -5.2613953699999997E-008, 2.1909991600000001E+000],
+      [-1.1029073900000001E-023, -5.2613953699999997E-008, -2.9467672100000000E+000],
+      [9.1396010599999997E-007, 2.2792701599999998E+000, -3.1223852299999999E+000],
+      [1.9739054500000000E+000, -1.1396359500000000E+000, -3.1223852299999999E+000],
+      [-1.9739063699999999E+000, -1.1396343700000000E+000, -3.1223852299999999E+000]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    },
+    {
+      "id": 3,
+      "atoms": [3]
+    },
+    {
+      "id": 4,
+      "atoms": [4]
+    },
+    {
+      "id": 5,
+      "atoms": [5]
+    }
+  ],
+  "analyses": {
+    "populations": {
+      "scheme": "MULLIKEN",
+      "atoms": {
+        "electrons": [1.1344362614996635E+001, 5.2667607369038532E+000, 1.1296255545320670E+000, 1.1296255549307952E+000, 1.1296255551316272E+000],
+        "charges": [-3.4436261499663523E-001, -2.6676073690385316E-001, -1.2962555453206703E-001, -1.2962555493079519E-001, -1.2962555513162721E-001],
+        "spin": [-7.1959589819564684E-001, 9.4193170639525181E-001, -7.4111934932531848E-002, -7.4111934934249654E-002, -7.4111934924614820E-002]
+      },
+      "fragments": {
+        "electrons": [1.1344362614996635E+001, 5.2667607369038532E+000, 1.1296255545320670E+000, 1.1296255549307952E+000, 1.1296255551316272E+000],
+        "charges": [-3.4436261499663523E-001, -2.6676073690385316E-001, -1.2962555453206703E-001, -1.2962555493079519E-001, -1.2962555513162721E-001],
+        "spin": [-7.1959589819564684E-001, 9.4193170639525181E-001, -7.4111934932531848E-002, -7.4111934934249654E-002, -7.4111934924614820E-002]
+      }
+    },
+    "bond_orders": {
+      "scheme": "MULLIKEN",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [1.1085187454498364E+001, 4.4834251047203089E-001, 2.3335949434842337E-002, 2.3335949442038272E-002, 2.3335949416995620E-002],
+            [4.4834251047203089E-001, 3.6268931900903030E+000, 9.4379752728951072E-001, 9.4379752764286495E-001, 9.4379752647251081E-001],
+            [2.3335949434842337E-002, 9.4379752728951072E-001, 6.6016645502392723E-001, -1.4107639566640948E-002, -1.4107639393175476E-002],
+            [2.3335949442038272E-002, 9.4379752764286495E-001, -1.4107639566640948E-002, 6.6016645546120201E-001, -1.4107639289103762E-002],
+            [2.3335949416995620E-002, 9.4379752647251081E-001, -1.4107639393175476E-002, -1.4107639289103762E-002, 6.6016645566742593E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [1.4261968518190926E+000, 3.8365856915092174E+000, 9.4434346595297236E-001, 9.4434346587589468E-001, 9.4434346586086670E-001],
+        "valence_bonded": [5.1835035876590707E-001, 3.2797350918769173E+000, 9.3891819776453656E-001, 9.3891819822915856E-001, 9.3891819720722725E-001],
+        "valence_free": [9.0784649305318554E-001, 5.5685059963230010E-001, 5.4252681884358056E-003, 5.4252676467361205E-003, 5.4252686536394590E-003]
+      },
+      "fragments": {
+        "matrix": {
+          "values": [
+            [1.1085187454498364E+001, 4.4834251047203089E-001, 2.3335949434842337E-002, 2.3335949442038272E-002, 2.3335949416995620E-002],
+            [4.4834251047203089E-001, 3.6268931900903030E+000, 9.4379752728951072E-001, 9.4379752764286495E-001, 9.4379752647251081E-001],
+            [2.3335949434842337E-002, 9.4379752728951072E-001, 6.6016645502392723E-001, -1.4107639566640948E-002, -1.4107639393175476E-002],
+            [2.3335949442038272E-002, 9.4379752764286495E-001, -1.4107639566640948E-002, 6.6016645546120201E-001, -1.4107639289103762E-002],
+            [2.3335949416995620E-002, 9.4379752647251081E-001, -1.4107639393175476E-002, -1.4107639289103762E-002, 6.6016645566742593E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order",
+          "total": 2.0000000032663092E+001,
+          "total_rule": "diagonal and one triangle"
+        },
+        "valence_total": [1.4261968518190926E+000, 3.8365856915092174E+000, 9.4434346595297236E-001, 9.4434346587589468E-001, 9.4434346586086670E-001],
+        "valence_bonded": [5.1835035876590707E-001, 3.2797350918769173E+000, 9.3891819776453656E-001, 9.3891819822915856E-001, 9.3891819720722725E-001],
+        "valence_free": [9.0784649305318554E-001, 5.5685059963230010E-001, 5.4252681884358056E-003, 5.4252676467361205E-003, 5.4252686536394590E-003]
+      },
+      "overlap_populations": {
+        "atoms": {
+          "matrix": {
+            "values": [
+              [1.1174054928224955E+001, 1.7095432839305874E-001, -2.1554721499999707E-004, -2.1554721355153167E-004, -2.1554719282692900E-004],
+              [1.7095432839305874E-001, 3.8923003803323559E+000, 4.0116867626824537E-001, 4.0116867628467312E-001, 4.0116867562552094E-001],
+              [-2.1554721499999707E-004, 4.0116867626824537E-001, 7.9461982836825973E-001, -3.2973701407383274E-002, -3.2973701482055438E-002],
+              [-2.1554721355153167E-004, 4.0116867628467312E-001, -3.2973701407383274E-002, 7.9461982872400672E-001, -3.2973701456950034E-002],
+              [-2.1554719282692900E-004, 4.0116867562552094E-001, -3.2973701482055438E-002, -3.2973701456950034E-002, 7.9461982963793876E-001]
+            ],
+            "symmetric": true,
+            "diagonal": "self overlap population",
+            "off_diagonal": "overlap population"
+          }
+        },
+        "fragments": {
+          "matrix": {
+            "values": [
+              [1.1174054928224955E+001, 1.7095432839305874E-001, -2.1554721499999707E-004, -2.1554721355153167E-004, -2.1554719282692900E-004],
+              [1.7095432839305874E-001, 3.8923003803323559E+000, 4.0116867626824537E-001, 4.0116867628467312E-001, 4.0116867562552094E-001],
+              [-2.1554721499999707E-004, 4.0116867626824537E-001, 7.9461982836825973E-001, -3.2973701407383274E-002, -3.2973701482055438E-002],
+              [-2.1554721355153167E-004, 4.0116867628467312E-001, -3.2973701407383274E-002, 7.9461982872400672E-001, -3.2973701456950034E-002],
+              [-2.1554719282692900E-004, 4.0116867562552094E-001, -3.2973701482055438E-002, -3.2973701456950034E-002, 7.9461982963793876E-001]
+            ],
+            "symmetric": true,
+            "diagonal": "self overlap population",
+            "off_diagonal": "overlap population",
+            "total": 2.0000000016494976E+001,
+            "total_rule": "all elements"
+          }
+        }
+      }
+    },
+    "geos": {
+      "scheme": "MULLIKEN",
+      "paired": {
+        "reliability_percent": 6.0046537451677494E+001,
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 5,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [1.9993132406890921E+000, 2.0022766862219736E+000, 1.1409893464805476E+000, 1.1409893474154509E+000, 1.1409893466203431E+000],
+            "first_unoccupied": [3.1253671205106642E-001, 9.4005859744699771E-001, -1.8313278297196835E-002, -1.8313278279009068E-002, -1.8313278296574542E-002]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 7,
+              "fragment": 3,
+              "occupation": 1.1409893464805476E+000
+            },
+            {
+              "efo_row": 8,
+              "fragment": 4,
+              "occupation": 1.1409893474154509E+000
+            },
+            {
+              "efo_row": 9,
+              "fragment": 5,
+              "occupation": 1.1409893466203431E+000
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 10,
+              "fragment": 2,
+              "occupation": 9.4005859744699771E-001
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 20,
+          "fchk_orbitals": "alpha",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "gross",
+              "title": "Gross occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [2],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [3],
+              [4],
+              [5],
+              [2],
+              [2],
+              [2],
+              [1],
+              [1],
+              [1],
+              [1],
+              [2],
+              [4],
+              [3],
+              [5]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [2.0086654450701578E+000, 2.0020057050899109E+000, 1.9999973727372613E+000, 2.0000800681956408E+000, 2.0000800681954920E+000, 1.9990245210124797E+000, 7.7583106998338602E-001, 7.7583107083181346E-001, 7.7583107159887899E-001, 4.9184175238457611E-001, 3.8480957554526818E-001, 3.8480957685526584E-001, 2.3288922281944133E-001, 1.2690395989359562E-003, 1.2690396032165403E-003, 3.0964304283999426E-004, 7.7527796937410928E-003, 1.6416341215141441E-003, 1.6416341252477157E-003, 1.6416341305512884E-003],
+            "gross": [2.0022766862219736E+000, 2.0007707023384862E+000, 1.9999976568184437E+000, 1.9999805902004237E+000, 1.9999805902006071E+000, 1.9993132406890921E+000, 1.1409893464805476E+000, 1.1409893474154509E+000, 1.1409893466203431E+000, 9.4005859744699771E-001, 7.9154635408651963E-001, 7.9154635704554210E-001, 3.1253671205106642E-001, 1.6716544116294196E-002, 1.6716544196614589E-002, 1.2421643703074735E-002, 5.8852931626275119E-003, -1.8313278279009068E-002, -1.8313278297196835E-002, -1.8313278296574542E-002],
+            "electrons": [2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+          }
+        }
+      },
+      "unpaired": {
+        "reliability_percent": 1.0000000000000000E+002,
+        "frontier": {
+          "rows": "fragment",
+          "n_rows": 5,
+          "columns": [
+            {
+              "key": "last_occupied",
+              "title": "Last occupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            },
+            {
+              "key": "first_unoccupied",
+              "title": "First unoccupied EFO",
+              "unit": null,
+              "decimals": 3,
+              "signed": false
+            }
+          ],
+          "data": {
+            "last_occupied": [8.7401531802577970E-001, 6.8944295036000658E-001, null, null, null],
+            "first_unoccupied": [1.6831313586800126E-001, 5.4423488743506410E-003, 3.6507084153895052E-003, 3.6507079398982473E-003, 3.6507091230322743E-003]
+          }
+        },
+        "frontier_efos": {
+          "last_occupied": [
+            {
+              "efo_row": 2,
+              "fragment": 2,
+              "occupation": 6.8944295036000658E-001
+            }
+          ],
+          "first_unoccupied": [
+            {
+              "efo_row": 3,
+              "fragment": 1,
+              "occupation": 1.6831313586800126E-001
+            }
+          ]
+        },
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 15,
+          "fchk_orbitals": "beta",
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "gross",
+              "title": "Gross occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            },
+            {
+              "key": "electrons",
+              "title": "Assigned electrons",
+              "unit": null,
+              "decimals": 2,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [2],
+              [1],
+              [2],
+              [3],
+              [4],
+              [5],
+              [2],
+              [2],
+              [4],
+              [3],
+              [5],
+              [1],
+              [2],
+              [2]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [8.9090300496248687E-001, 5.9822446530427675E-001, 9.5342507900398055E-002, 1.8160727112089898E-002, 1.6791341594227890E-002, 1.6791341134104836E-002, 1.6791341221691236E-002, 2.2590780760773487E-003, 2.2590792171279209E-003, 1.8270247882683568E-004, 1.8270250572981924E-004, 1.8270252279202422E-004, 2.9921820639183019E-004, 1.7056217649771412E-004, 7.9627656858973471E-004],
+            "gross": [8.7401531802577970E-001, 6.8944295036000658E-001, 1.6831313586800126E-001, 5.4423488743506410E-003, 3.6507084153895052E-003, 3.6507079398982473E-003, 3.6507091230322743E-003, 7.1768929594313380E-004, 7.1769201403555540E-004, 5.5468040200670873E-004, 5.5468042000038288E-004, 5.5468010220172418E-004, -3.5036378642557561E-004, -5.3742888241132842E-004, -9.9159889397799298E-004],
+            "electrons": [1.0000000000000000E+000, 1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+          }
+        }
+      },
+      "negative_efos": {
+        "rows": "orbital",
+        "n_rows": 1,
+        "fchk_orbitals": "alpha",
+        "columns": [
+          {
+            "key": "fragments",
+            "title": "Fragments",
+            "unit": null,
+            "decimals": 0,
+            "signed": false
+          },
+          {
+            "key": "shares",
+            "title": "Fragment shares",
+            "unit": null,
+            "decimals": 5,
+            "signed": false
+          },
+          {
+            "key": "net",
+            "title": "Net occupation",
+            "unit": null,
+            "decimals": 4,
+            "signed": true
+          },
+          {
+            "key": "gross",
+            "title": "Gross occupation",
+            "unit": null,
+            "decimals": 4,
+            "signed": true
+          },
+          {
+            "key": "fchk_column",
+            "title": "Column in the .fchk file",
+            "unit": null,
+            "decimals": 0,
+            "signed": false
+          }
+        ],
+        "data": {
+          "fragments": [
+            [1]
+          ],
+          "shares": [
+            [1.0000000000000000E+000]
+          ],
+          "net": [-4.9471994006400177E-002],
+          "gross": [-5.6240071675058796E-002],
+          "fchk_column": [47]
+        }
+      },
+      "fragments": {
+        "oxidation_states": [0.0000000000000000E+000, 2.0000000000000000E+000, -1.0000000000000000E+000, -1.0000000000000000E+000, -1.0000000000000000E+000],
+        "electrons_paired": [1.0000000000000000E+001, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000, 2.0000000000000000E+000],
+        "electrons_unpaired": [1.0000000000000000E+000, 1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000]
+      },
+      "reliability_percent": 6.0046537451677494E+001,
+      "rmsd": 4.7909596202732807E-001,
+      "d_occ": 2.1425822776775272E+000,
+      "delta_d_occ": 2.9818419283975706E-001,
+      "orbital_file": "NaBH3--UHF-MULLIKEN-GEOS-GEOS-EFOs.fchk",
+      "orbital_file_id": "2026-12-30T22:58:24+01:00/b366"
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.atoms.spin",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/spin",
+      "kind": "atom_vector",
+      "title": "Spin populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.spin",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/spin",
+      "kind": "fragment_vector",
+      "title": "Fragment spin populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment bond orders (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.fragments.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_total",
+      "kind": "fragment_vector",
+      "title": "Fragment total valences (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_bonded",
+      "kind": "fragment_vector",
+      "title": "Fragment valences used in bonds (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_free",
+      "kind": "fragment_vector",
+      "title": "Fragment free valences (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.overlap_populations.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/overlap_populations/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Overlap populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.overlap_populations.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/overlap_populations/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment overlap populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "geos.paired.reliability_percent",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, paired (Mulliken)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.paired.frontier",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/frontier",
+      "kind": "table",
+      "title": "GEOS frontier EFOs, paired (Mulliken)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.paired.efos",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/paired/efos",
+      "kind": "table",
+      "title": "EFOs, paired (Mulliken)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.reliability_percent",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R, unpaired (Mulliken)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.frontier",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/frontier",
+      "kind": "table",
+      "title": "GEOS frontier EFOs, unpaired (Mulliken)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.unpaired.efos",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/unpaired/efos",
+      "kind": "table",
+      "title": "EFOs, unpaired (Mulliken)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.negative_efos",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/negative_efos",
+      "kind": "table",
+      "title": "GEOS negative paired EFOs (Mulliken)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "geos.fragments.oxidation_states",
+      "analysis": "geos",
+      "spin": "total",
+      "path": "/analyses/geos/fragments/oxidation_states",
+      "kind": "fragment_vector",
+      "title": "GEOS oxidation states (Mulliken)",
+      "unit": null,
+      "decimals": 2,
+      "signed": true
+    },
+    {
+      "id": "geos.fragments.electrons_paired",
+      "analysis": "geos",
+      "spin": "paired",
+      "path": "/analyses/geos/fragments/electrons_paired",
+      "kind": "fragment_vector",
+      "title": "GEOS electrons, paired (Mulliken)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "geos.fragments.electrons_unpaired",
+      "analysis": "geos",
+      "spin": "unpaired",
+      "path": "/analyses/geos/fragments/electrons_unpaired",
+      "kind": "fragment_vector",
+      "title": "GEOS electrons, unpaired (Mulliken)",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    },
+    {
+      "id": "geos.reliability_percent",
+      "analysis": "geos",
+      "spin": "total",
+      "path": "/analyses/geos/reliability_percent",
+      "kind": "scalar",
+      "title": "Reliability index R (Mulliken)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "geos.rmsd",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/rmsd",
+      "kind": "scalar",
+      "title": "RMSD of the GEOS electron assignment (Mulliken)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "geos.d_occ",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/d_occ",
+      "kind": "scalar",
+      "title": "Occupation distance d_occ of the GEOS electron assignment (Mulliken)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "geos.delta_d_occ",
+      "analysis": "geos",
+      "spin": null,
+      "path": "/analyses/geos/delta_d_occ",
+      "kind": "scalar",
+      "title": "Delta d_occ of the GEOS electron assignment, runner-up (Mulliken)",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "NaBH3--UHF-MULLIKEN-GEOS",
+    "input_file": "NaBH3--UHF-MULLIKEN-GEOS.inp",
+    "wavefunction_file": "NaBH3--UHF-MULLIKEN-GEOS.fchk",
+    "date": "2026-12-30T22:58:24+01:00",
+    "id": "2026-12-30T22:58:24+01:00/b366",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}

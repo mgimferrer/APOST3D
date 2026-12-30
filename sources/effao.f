@@ -4,7 +4,9 @@
 !!   efo_section_header -- opens the section (definition, densities,
 !!                         occupation cutoff)
 !!   ueffao3d_frag      -- real-space EFOs of each fragment
-!!   ueffaolow_frag     -- Lowdin, Davidson-Lowdin or NAO EFOs
+!!   hilbert_fragments, hilbert_basis -- fragment of each function, and
+!!                         the orthogonal basis of the Hilbert-space atoms
+!!   ueffaolow_frag     -- Lowdin, Davidson-Lowdin, NAO or IAO EFOs
 !!   ueffaomull_frag    -- Mulliken EFOs
 !!   ueffao3d           -- real-space EFOs of single atoms (DOATOMS)
 !!   eos_analysis       -- electron assignment and oxidation states
@@ -954,6 +956,92 @@
 !! ****** !!
 
 !! ----------------------------------------------------------------------
+!! subroutine: hilbert_fragments
+!! Fragment of each function of the Hilbert-space basis: one function per
+!! AO, or the IAOs, which are fewer (0 after the last one, and for the
+!! atoms outside the fragments).
+!! arguments:
+!!   iao_frag (out)  (nmax) fragment of each function
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine hilbert_fragments(iao_frag)
+
+      use basis_set, only: llim,iulim
+      use iao_mod, only: niao,iaoat
+      use input_options_mod, only: imulli
+
+      implicit real*8(a-h,o-z)
+      include 'parameter.h'
+
+      common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
+
+      dimension iao_frag(nmax)
+
+      iao_frag=0
+      do ifrag=1,icufr
+        do icenter=1,nfrlist(ifrag)
+          jcenter=ifrlist(icenter,ifrag)
+          if(imulli.eq.6) then
+            do mu=1,niao
+              if(iaoat(mu).eq.jcenter) iao_frag(mu)=ifrag
+            end do
+          else
+            do mu=llim(jcenter),iulim(jcenter)
+              iao_frag(mu)=ifrag
+            end do
+          end if
+        end do
+      end do
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: hilbert_basis
+!! Orthogonal basis of the Lowdin, Davidson-Lowdin, NAO and IAO atoms:
+!! splus^T P splus is the density P in that basis, and the columns of sm
+!! are its functions in the AO basis.
+!! arguments:
+!!   ispin (in)   1 alpha, 2 beta: IAO atoms have one basis per spin
+!!   splus (out)  (nbasis,nbasis)
+!!   sm    (out)  (nbasis,nbasis)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine hilbert_basis(ispin,splus,sm)
+
+      use basis_set, only: nbasis,s12p,s12m
+      use nao_mod, only: unao,ssnao
+      use input_options_mod, only: imulli
+
+      implicit real*8(a-h,o-z)
+
+      integer,intent(in) :: ispin
+      dimension splus(nbasis,nbasis),sm(nbasis,nbasis)
+
+      if(imulli.eq.4) then
+!! NAO-to-AO matrix -- note the transpose, ssnao is nonsymmetric. !!
+        do i=1,nbasis
+          do j=1,nbasis
+            splus(i,j)=ssnao(j,i)
+            sm(i,j)=unao(i,j)
+          end do
+        end do
+      else if(imulli.eq.3) then
+!! Davidson-Lowdin orthogonal basis, same as its populations (tolow) !!
+        call davidson_lowdin(nbasis,splus,sm)
+      else if(imulli.eq.6) then
+        call iao_transform(ispin,splus,sm)
+      else
+        splus=s12p
+        sm=s12m
+      end if
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
 !! subroutine: ueffaolow_frag
 !! Hilbert-space EFOs with Lowdin, Davidson-Lowdin, NAO or IAO atoms: for
 !! each fragment, the block of the density on its orthogonal functions,
@@ -968,8 +1056,6 @@
       use basis_set
       use ao_matrices
       use effao_mod, only: p0,p0net,p0gro,ip0,p0coef
-      use nao_mod, only: unao,ssnao
-      use iao_mod, only: niao,iaoat
       use input_options_mod, only: ieos
 
       implicit real*8(A-H,O-Z)
@@ -995,23 +1081,7 @@
       ALLOCATE(s0(igr,igr),sm(igr,igr),splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),occn(igr))
 
-!! map of the orthogonal functions to the fragments: one per AO, or the !!
-!! IAOs, which are fewer (the functions after the last IAO stay at 0)   !!
-      iao_frag=0
-      do ifrag=1,icufr
-        do icenter=1,nfrlist(ifrag)
-          jcenter=ifrlist(icenter,ifrag)
-          if(imulli.eq.6) then
-            do mu=1,niao
-              if(iaoat(mu).eq.jcenter) iao_frag(mu)=ifrag
-            end do
-          else
-            do mu=llim(jcenter),iulim(jcenter)
-              iao_frag(mu)=ifrag
-            end do
-          end if
-        end do
-      end do
+      call hilbert_fragments(iao_frag)
 
       if(icase.eq.0) then
         s0=p
@@ -1021,24 +1091,8 @@
         s0=pb
       end if
 
-      if(imulli.eq.4) then
-!! NAO-to-AO matrix -- note the transpose, ssnao is nonsymmetric. !!
-        do i=1,igr
-          do j=1,igr
-            splus(i,j)=ssnao(j,i)
-            sm(i,j)=unao(i,j)
-          end do
-        end do
-      else if(imulli.eq.3) then
-!! Davidson-Lowdin orthogonal basis, same as its populations (tolow) !!
-        call davidson_lowdin(igr,splus,sm)
-      else if(imulli.eq.6) then
-!! IAOs of the spin of the density (alpha for the total one) !!
-        call iao_transform(max(icase,1),splus,sm)
-      else
-        splus=s12p
-        sm=s12m
-      end if
+!! IAO atoms: IAOs of the spin of the density (alpha for the total one) !!
+      call hilbert_basis(max(icase,1),splus,sm)
       if(icase.eq.1) then
         call print_box('ALPHA DENSITY')
       else if(icase.eq.2) then

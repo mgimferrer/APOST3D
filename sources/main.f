@@ -143,7 +143,7 @@
       idono=0
       if(icas.eq.1.or.icisd.eq.1) iposthf=1
       iopt(65)=iposthf
-!! GEOS and EFFAO-U (ieffao=3, effao3d_u) need occ_no/c_no even for a  !!
+!! GEOS and EFFAO-U (ieffao=3) need occ_no/c_no even for a  !!
 !! restricted SD wavefunction -- there they're just the canonical MOs   !!
 !! (integer occupied), giving a trivially ~0 unpaired channel, same as  !!
 !! a plain restricted-wavefunction EFFAO run -- so force natural        !!
@@ -257,10 +257,7 @@
       end if
       if(imulli.eq.6) call iao_input_checks(iposthf)
       if(ieos.eq.1.and.idoat.eq.1) call apost_stop('Cant do EOS with DOATOMS')
-!! GEOS/EFFAO-U (ieffao=3) exist only on the real-space fragment path   !!
-!! (effao3d_u), not with Hilbert-space atoms or DOATOMS                  !!
-      if(ieffao.eq.3.and.imulli.ne.0)
-     +  call apost_stop('GEOS/EFFAO-U need a real-space AIM (e.g. TFVC)')
+!! GEOS/EFFAO-U (ieffao=3) work with fragments, not with DOATOMS !!
       if(ieffao.eq.3.and.idoat.eq.1) call apost_stop('Cant do GEOS/EFFAO-U with DOATOMS')
 !! weighted Lowdin (LOWDIN-W) has no EFO construction of its own        !!
       if(ieffao.ne.0.and.imulli.eq.5) then
@@ -757,7 +754,7 @@
       if (ieffao.ne.0) then
 
 !! accumulate eos_analysis time separately (see print_timer calls below). !!
-!! not wired up for ieffao.eq.3 (GEOS) -- effao3d_u times as EFFAO only. !!
+!! not wired up for ieffao.eq.3 (GEOS), timed as EFFAO only.              !!
         xeos_cpu=ZERO
         xeos_wall=ZERO
 
@@ -782,8 +779,12 @@
      +    dble(ieffthr)/1000.0d0)
         if(ieffao.ne.3.and.idoat.eq.0) call efo_json_open()
 
+!! GEOS and EFFAO-U with Hilbert-space atoms !!
+        if(imulli.ge.1.and.ieffao.eq.3) then
+          call effaohilb_u(iueos)
+
 !! Mulliken !!
-        if(imulli.eq.1) then
+        else if(imulli.eq.1) then
           if(ieffao.eq.1) then
             call ueffaomull_frag(0)
           else if (ieffao.eq.2) then

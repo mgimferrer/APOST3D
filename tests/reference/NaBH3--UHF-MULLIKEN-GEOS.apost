@@ -1,0 +1,563 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   15 December 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
+        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 8
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Unrestricted
+  Calculation type                        : Hartree-Fock
+  Number of atoms                         : 5
+  Number of basis functions               : 47
+  Primitive gaussians                     : 125
+  Spin density                            : read from the .fchk
+  Alpha / beta electrons                  : 10 / 10
+  SCF energy (au)                         :    -188.2484756
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : MULLIKEN (Hilbert space)
+  Overlap populations                     : OPOP
+  Oxidation states                        : GEOS (generalized effective oxidation states)
+  Fragments                               : 5 (see # FRAGMENTS)
+
+  # FRAGMENTS (5 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2
+  Fragment  3 :   3
+  Fragment  4 :   4
+  Fragment  5 :   5
+
+  --------------------
+    NATURAL ORBITALS
+  --------------------
+
+  Occupation numbers (>1.0e-6):
+     2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   1.99960   1.99960
+     1.99722   1.36193   0.63807   0.00278   0.00040   0.00040   0.00000   0.00000
+     0.00000
+
+  TIMING CPU  :: Initialization                                    0.29 s
+  TIMING WALL :: Initialization                                    0.23 s
+
+  -----------------------------
+    SETTING ATOMIC DEFINITION
+  -----------------------------
+
+  Hilbert-space atoms                     : Mulliken
+
+  TIMING CPU  :: Atomic definition                                 0.00 s
+  TIMING WALL :: Atomic definition                                 0.00 s
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : MULLIKEN (Hilbert space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom       Mulliken
+  -------------------
+    1 Na    11.344363
+    2  B     5.266761
+    3  H     1.129626
+    4  H     1.129626
+    5  H     1.129626
+  -------------------
+  Total     20.000000
+
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1         11.344363
+    2          5.266761
+    3          1.129626
+    4          1.129626
+    5          1.129626
+  ---------------------
+  Total       20.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom       Mulliken
+  -------------------
+    1 Na    -0.344363
+    2  B    -0.266761
+    3  H    -0.129626
+    4  H    -0.129626
+    5  H    -0.129626
+  -------------------
+  Total     -1.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1         -0.344363
+    2         -0.266761
+    3         -0.129626
+    4         -0.129626
+    5         -0.129626
+  ---------------------
+  Total       -1.000000
+
+  --------------------
+    SPIN POPULATIONS
+  --------------------
+
+  Atom       Mulliken
+  -------------------
+    1 Na    -0.719596
+    2  B     0.941932
+    3  H    -0.074112
+    4  H    -0.074112
+    5  H    -0.074112
+  -------------------
+  Total      0.000000
+
+  -----------------------------
+    FRAGMENT SPIN POPULATIONS
+  -----------------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1         -0.719596
+    2          0.941932
+    3         -0.074112
+    4         -0.074112
+    5         -0.074112
+  ---------------------
+  Total        0.000000
+
+  -----------------------------
+    OVERLAP POPULATION MATRIX
+  -----------------------------
+
+  -------------------------------------------------------------------
+                 1 Na        2  B        3  H        4  H        5  H
+  -------------------------------------------------------------------
+    1 Na    11.174055    0.170954   -0.000216   -0.000216   -0.000216
+    2  B     0.170954    3.892300    0.401169    0.401169    0.401169
+    3  H    -0.000216    0.401169    0.794620   -0.032974   -0.032974
+    4  H    -0.000216    0.401169   -0.032974    0.794620   -0.032974
+    5  H    -0.000216    0.401169   -0.032974   -0.032974    0.794620
+  -------------------------------------------------------------------
+
+  --------------------------------
+    FRAGMENT OVERLAP POPULATIONS
+  --------------------------------
+
+  ---------------------------------------------------------------------
+                      1           2           3           4           5
+  ---------------------------------------------------------------------
+    1         11.174055    0.170954   -0.000216   -0.000216   -0.000216
+    2          0.170954    3.892300    0.401169    0.401169    0.401169
+    3         -0.000216    0.401169    0.794620   -0.032974   -0.032974
+    4         -0.000216    0.401169   -0.032974    0.794620   -0.032974
+    5         -0.000216    0.401169   -0.032974   -0.032974    0.794620
+  ---------------------------------------------------------------------
+  Total (all elements)                    :      20.000000
+
+  ---------------------
+    BOND ORDER MATRIX
+  ---------------------
+
+  -------------------------------------------------------------------
+                 1 Na        2  B        3  H        4  H        5  H
+  -------------------------------------------------------------------
+    1 Na    11.085187    0.448343    0.023336    0.023336    0.023336
+    2  B     0.448343    3.626893    0.943798    0.943798    0.943798
+    3  H     0.023336    0.943798    0.660166   -0.014108   -0.014108
+    4  H     0.023336    0.943798   -0.014108    0.660166   -0.014108
+    5  H     0.023336    0.943798   -0.014108   -0.014108    0.660166
+  -------------------------------------------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom       Mulliken
+  -------------------
+    1 Na     1.426197
+    2  B     3.836586
+    3  H     0.944343
+    4  H     0.944343
+    5  H     0.944343
+  -------------------
+
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1          1.426197
+    2          3.836586
+    3          0.944343
+    4          0.944343
+    5          0.944343
+  ---------------------
+  Total        8.095813
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom       Mulliken
+  -------------------
+    1 Na     0.518350
+    2  B     3.279735
+    3  H     0.938918
+    4  H     0.938918
+    5  H     0.938918
+  -------------------
+
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1          0.518350
+    2          3.279735
+    3          0.938918
+    4          0.938918
+    5          0.938918
+  ---------------------
+  Total        6.614840
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom       Mulliken
+  -------------------
+    1 Na     0.907846
+    2  B     0.556851
+    3  H     0.005425
+    4  H     0.005425
+    5  H     0.005425
+  -------------------
+
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.        Mulliken
+  ---------------------
+    1          0.907846
+    2          0.556851
+    3          0.005425
+    4          0.005425
+    5          0.005425
+  ---------------------
+  Total        1.480973
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------------------------------------------
+                      1           2           3           4           5
+  ---------------------------------------------------------------------
+    1         11.085187    0.448343    0.023336    0.023336    0.023336
+    2          0.448343    3.626893    0.943798    0.943798    0.943798
+    3          0.023336    0.943798    0.660166   -0.014108   -0.014108
+    4          0.023336    0.943798   -0.014108    0.660166   -0.014108
+    5          0.023336    0.943798   -0.014108   -0.014108    0.660166
+  ---------------------------------------------------------------------
+  Total (diagonal and one triangle)       :      20.000000
+
+  TIMING CPU  :: Population analysis                               0.10 s
+  TIMING WALL :: Population analysis                               0.03 s
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : MULLIKEN (Hilbert space)
+  Densities                               : paired and unpaired
+  EFO occupation cutoff                   :        0.00010
+
+  ------------------
+    PAIRED DENSITY
+  ------------------
+
+  Fragment 1
+  Net occupation                          :       10.23692
+  Net       2.0020   2.0001   2.0001   2.0000   1.9990   0.2329   0.0013   0.0013
+            0.0003
+  Gross occupation                        :       10.35843
+  Gross     2.0008   2.0000   2.0000   2.0000   1.9993   0.3125   0.0167   0.0167
+            0.0124
+  Left out by the cutoff (net)            :       -0.04956
+  Left out by the cutoff (gross)          :       -0.05629
+
+  Fragment 2
+  Net occupation                          :        3.27788
+  Net       2.0087   0.4918   0.3848   0.3848   0.0078
+  Gross occupation                        :        4.53131
+  Gross     2.0023   0.9401   0.7915   0.7915   0.0059
+  Left out by the cutoff (net)            :       -0.00749
+  Left out by the cutoff (gross)          :        0.04065
+
+  Fragment 3
+  Net occupation                          :        0.77747
+  Net       0.7758   0.0016
+  Gross occupation                        :        1.12268
+  Gross     1.1410  -0.0183
+  Left out by the cutoff (net)            :        0.00009
+  Left out by the cutoff (gross)          :        0.00183
+
+  Fragment 4
+  Net occupation                          :        0.77747
+  Net       0.7758   0.0016
+  Gross occupation                        :        1.12268
+  Gross     1.1410  -0.0183
+  Left out by the cutoff (net)            :        0.00009
+  Left out by the cutoff (gross)          :        0.00183
+
+  Fragment 5
+  Net occupation                          :        0.77747
+  Net       0.7758   0.0016
+  Gross occupation                        :        1.12268
+  Gross     1.1410  -0.0183
+  Left out by the cutoff (net)            :        0.00009
+  Left out by the cutoff (gross)          :        0.00183
+
+  --------------------
+    UNPAIRED DENSITY
+  --------------------
+
+  Fragment 1
+  Net occupation                          :        0.98654
+  Net       0.8909   0.0953   0.0003
+  Gross occupation                        :        1.04198
+  Gross     0.8740   0.1683  -0.0004
+  Left out by the cutoff (net)            :        0.00015
+  Left out by the cutoff (gross)          :        0.00024
+
+  Fragment 2
+  Net occupation                          :        0.62187
+  Net       0.5982   0.0182   0.0023   0.0023   0.0008   0.0002
+  Gross occupation                        :        0.69479
+  Gross     0.6894   0.0054   0.0007   0.0007  -0.0010  -0.0005
+  Left out by the cutoff (net)            :        0.00004
+  Left out by the cutoff (gross)          :        0.00001
+
+  Fragment 3
+  Net occupation                          :        0.01697
+  Net       0.0168   0.0002
+  Gross occupation                        :        0.00421
+  Gross     0.0037   0.0006
+  Left out by the cutoff (net)            :        0.00008
+  Left out by the cutoff (gross)          :        0.00091
+
+  Fragment 4
+  Net occupation                          :        0.01697
+  Net       0.0168   0.0002
+  Gross occupation                        :        0.00421
+  Gross     0.0037   0.0006
+  Left out by the cutoff (net)            :        0.00008
+  Left out by the cutoff (gross)          :        0.00091
+
+  Fragment 5
+  Net occupation                          :        0.01697
+  Net       0.0168   0.0002
+  Gross occupation                        :        0.00421
+  Gross     0.0037   0.0006
+  Left out by the cutoff (net)            :        0.00008
+  Left out by the cutoff (gross)          :        0.00091
+
+  Electrons, density                      :       20.00000
+  Electrons, sum of the fragments         :       20.00000
+  Unpaired electrons, density             :        1.75237
+  Unpaired electrons, sum of fragments    :        1.75237
+
+  ----------------------------
+    GEOS ELECTRON ASSIGNMENT
+  ----------------------------
+
+  EFOs in the assignment                  : 35
+  WARNING: 1 paired EFO(s) with net occupation below -0.0250 left out of the assignment
+
+  Frag.  Net occ.  Gross occ.
+  ---------------------------
+      1   -0.0495     -0.0562
+  ---------------------------
+
+  Ideal assignment                        : 10 electron pairs, 0 unpaired electrons
+  d_occ of the ideal assignment           :        2.44077
+
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
+  -----------------------------------------------------------------------
+    1      2  0.9401      1    0.8740      2    0.6894  2.14258  accepted
+    2      5  1.1410      1    0.1683      2    0.0054  2.60904  rejected
+  -----------------------------------------------------------------------
+  d_occ of the electron assignment        :        2.14258
+  Delta d_occ (runner-up)                 :        0.29818
+
+  --------------------------
+    GEOS, PAIRED ELECTRONS
+  --------------------------
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1      10.00      1.999         0.313
+      2       2.00      2.002         0.940
+      3       2.00      1.141        -0.018
+      4       2.00      1.141        -0.018
+      5       2.00      1.141        -0.018
+  -----------------------------------------
+  Reliability index R (%)                 :         60.047
+  Paired occupations (0 to 2) are halved in R
+
+  ----------------------------
+    GEOS, UNPAIRED ELECTRONS
+  ----------------------------
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       1.00      0.874         0.168
+      2       1.00      0.689         0.005
+      3       0.00          -         0.004
+      4       0.00          -         0.004
+      5       0.00          -         0.004
+  -----------------------------------------
+  Reliability index R (%)                 :        100.000
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1             0.00
+      2             2.00
+      3            -1.00
+      4            -1.00
+      5            -1.00
+  ----------------------
+  Total            -1.00
+  Overall reliability index R (%)         :         60.047
+
+  EFO file (.fchk)                        : NaBH3--UHF-MULLIKEN-GEOS-GEOS-EFOs.fchk
+
+  TIMING CPU  :: EFFAO computation                                 0.03 s
+  TIMING WALL :: EFFAO computation                                 0.02 s
+  TIMING CPU  :: EOS analysis                                      0.00 s
+  TIMING WALL :: EOS analysis                                      0.00 s
+
+  ...Normal Termination of APOST-3D...

@@ -61,7 +61,7 @@ Don't write tests expecting these to work:
 - A `.fchk` file whose orbitals are not orthonormal or have a `NaN`: stop, with
   every atomic definition (`CH2-T-QCHEM-OSLO`, `CH2-T-NAN`).
 - `HIRSH` + `DOATOMS`, `EOS` + `DOATOMS`: stop.
-- `GEOS`/`EFFAO-U` + any Hilbert-space scheme, or + `DOATOMS`: stop
+- `GEOS`/`EFFAO-U` + `LOWDIN-W`, or + `DOATOMS`: stop
   (since `f607504`; before, the first was silently skipped and the second
   ran UEFFAO instead).
 - `TFVC` or `BECKE-RHO` with a border inside an ECP core: stop
@@ -103,7 +103,7 @@ Don't write tests expecting these to work:
 |---|---|---|---|---|---|---|---|---|
 | **Populations / bond orders** (always computed) | ✅ all TFVC tests | ✅ `CH3F-BECKE-RHO-EOS` | ✅ `CH3F-HIRSH`, `CH3F-HIRSH-IT` | ✅ `NaBH3--UHF` | ✅ `FeCN5NO3--UBLYP` | ✅ `NaBH3--UHF-DAVIDSON` | ✅ `CH3F-NAO` (Cartesian d), `H2O-NAO-pVDZ` (spherical d) | ② |
 | **EFFAO / EOS** (`effao.f`) | ✅ `FeCO2-PBEPBE` (closed-shell, beta skipped), `NaBH3--UHF-UEFFAO` (UEFFAO per atom), `FeCl4-EOS-ORCA` (3d metal, UKS), `PdCl4-EOS-ORCA` (4d metal, ECP), `MnCl4-ROKS-ORCA` (ROKS), `Cu2OH2NH34-BS-ORCA` (broken-symmetry UKS; unweighted EFO `.fchk` with values below 1e-99) | ✅ `CH3F-BECKE-RHO-EOS` | ✅ `CH3F-HIRSH`, `CH3F-HIRSH-IT` | ✅ `NaBH3--UHF` | ✅ `FeCN5NO3--UBLYP` (open-shell, both spins) | ✅ `NaBH3--UHF-DAVIDSON` | ✅ `CH3F-NAO` | stop |
-| **GEOS / EFFAO-U** (`ueos.f`) | ✅ `NaBH3--B3LYP-GEOS`, `LiH-32-FCI`, `CH3F-EFFAO-U` (EFFAO-U alone), `FeCl4-GEOS-ORCA` (3d metal, UKS), `PdCl4-GEOS-ORCA` (4d metal, ECP), `CH2-T-ROHF-GEOS-ORCA` (ROHF: Beta blocks added to the `.fchk`) | ② | ② | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **GEOS / EFFAO-U** (`ueos.f`) | ✅ `CH2-T-CAS66-LOWDIN-GEOS`, `NaBH3--UHF-MULLIKEN-GEOS`, `CH2-T-IAO-GEOS`, `CH3F-NAO-GEOS`, `LiH-32-FCI-DAVIDSON` (Hilbert space), `NaBH3--B3LYP-GEOS`, `LiH-32-FCI`, `CH3F-EFFAO-U` (EFFAO-U alone), `FeCl4-GEOS-ORCA` (3d metal, UKS), `PdCl4-GEOS-ORCA` (4d metal, ECP), `CH2-T-ROHF-GEOS-ORCA` (ROHF: Beta blocks added to the `.fchk`) | ② | ② | ➖ | ➖ | ➖ | ➖ | ➖ |
 | **CUBE** | ✅ `CH3F-EOS-CUBE`, `LiH-32-FCI` (`NEG_EFOS`) | ② | ② | ② | ② | ≈dup | ② | ② |
 | **OSLO** (`oslo.f`) | ✅ `CH3F`, `FeO4-2`, `CH3F-pySCF` (pySCF `.fchk`), `H2O-Dimer-RHF-OSLO` (after ENPART), `H2-T-OSLO` (no beta electrons), `C3H7F-OSLO-CLOSE` (close-alternative warning), `PtCl2NH32-ECP-ORCA` (ORCA, ECP on the metal only, per-atom basis), `CH2-T-ROHF-OSLO-ORCA` (ROHF: Beta blocks added to the `.fchk`) | ② | ② | ✅ `CH3F-OSLO-MULLIKEN` | ✅ `FeCN5NO3--UBLYP-t2` | ≈dup of LOWDIN | ✅ `CH3F-OSLO-NAO` (`# OSLO NAO-BASIS`) | not an OSLO option |
 | **ENPART** (`enpart.f`, `enpart_dft.f`) | ✅ `H2O-T-B3LYP`, `C2H6-B3LYP`, `H2O-Dimer-RHF`, `HI-ECP-pySCF` (pseudopotential), `LiH-35-CAS22`, `H2O-T-BLYP`, `H2O-SVWN`, `H2O-Dimer-BLYP`, `H2O-Dimer-B3LYP`; ORCA files: `HI-ECP-ORCA`, `H2O-B3LYP-CPCM-ORCA`, `OH-UKS-ORCA`, `CH2-T-ROHF-ORCA` (ROHF), `H2O-CAS44-ORCA`, `H2O-TPSSH-ORCA` (hybrid meta-GGA, libxc 457) | ① | ① | ➖ | ➖ | ➖ | ➖ | ➖ |

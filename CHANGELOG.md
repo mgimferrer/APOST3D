@@ -27,6 +27,10 @@ the documentation page with the details. The full history is in
   points placed from the basis functions of each atom, and `PRUNING` leaves
   out the angular points that some shells don't need. See
   [# GRID](docs/source/input/grid.md#advanced-radial-quadrature-and-pruning).
+- **GEOS and EFFAO-U with Hilbert-space atoms**: they work now with
+  `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` atoms, for single
+  determinants and correlated wavefunctions. See
+  [GEOS](docs/source/methods/geos.md#hilbert-space-atoms).
 - **Results file 1.3**: a `qtaim` block with the critical points and the
   integration quality of each basin, and an `integration_grid` block. See
   [Results file](docs/source/developer/json-output.md#qtaim).

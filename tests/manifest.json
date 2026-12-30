@@ -10010,6 +10010,328 @@
           "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
+    },
+    {
+      "name": "CH2-T-CAS66-LOWDIN-GEOS",
+      "description": "CH2 triplet, CASSCF(6,6) from pySCF, Lowdin atoms: GEOS in Hilbert space for a multireference wavefunction. The electrons and the unpaired electrons of the fragments add up to those of the density.",
+      "tags": [
+        "casscf",
+        "openshell",
+        "lowdin",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 8,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.17716,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.17716,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 61.576,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "No unweighted EFO file with Hilbert-space atoms",
+          "type": "absent",
+          "pattern": "Unweighted EFO file"
+        },
+        {
+          "label": "No Fit row: the EFOs are exact",
+          "type": "absent",
+          "pattern": "Fit \\(%\\)"
+        }
+      ]
+    },
+    {
+      "name": "NaBH3--UHF-MULLIKEN-GEOS",
+      "description": "NaBH3 anion, broken-symmetry UHF, Mulliken atoms: GEOS with gross occupations, which add up to the electrons, and one negative paired EFO.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "mulliken",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "MULLI",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 20,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 1.75237,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 1.75237,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Na oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "B oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 60.047,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "B paired EFO #2, net",
+          "section": "    PAIRED DENSITY",
+          "pattern": "Fragment 2\\s*\\n[\\s\\S]*?\\n  Net\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.4918,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "B paired EFO #2, gross",
+          "section": "    PAIRED DENSITY",
+          "pattern": "Fragment 2\\s*\\n[\\s\\S]*?\\n  Gross\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.9401,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Negative paired EFO, net",
+          "section": "left out of the assignment",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.0495,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Negative paired EFO, gross",
+          "section": "left out of the assignment",
+          "pattern": "\\n\\s+1\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.0562,
+          "tol_abs": 0.0002
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-GEOS",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: GEOS. The fragments add up to the exact number of electrons, and to 2.02733 unpaired electrons (exact: 2.03288), because alpha and beta have different IAOs.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "iao",
+        "geos",
+        "effao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 8,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.03288,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.02733,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 65.782,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Note on the unpaired electrons",
+          "type": "present",
+          "pattern": "alpha and beta have different IAOs"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-NAO-GEOS",
+      "description": "Fluoromethane, RKS, NAO basis: GEOS of a closed shell in Hilbert space, the same oxidation states and R as EOS (CH3F-NAO).",
+      "tags": [
+        "dft",
+        "rks",
+        "nao",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH3F-NAO-GEOS.nao"
+      ],
+      "keywords": [
+        "NAO-BASIS",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 18,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 94.026,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "LiH-32-FCI-DAVIDSON",
+      "description": "LiH at 3.2 A, FCI, Lowdin-Davidson atoms: EFFAO-U in Hilbert space, with cube files of the negative paired EFOs.",
+      "tags": [
+        "fci",
+        "lowdin",
+        "effao",
+        "fragments",
+        "cube"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN-DAVIDSON",
+        "EFFAO-U",
+        "CUBE",
+        "DOFRAGS",
+        "CUBE/MAX_OCC",
+        "CUBE/MIN_OCC",
+        "CUBE/NEG_EFOS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.88239,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.88239,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No oxidation-state assignment",
+          "type": "absent",
+          "pattern": "OXIDATION STATES"
+        },
+        {
+          "label": "Cube file of a negative paired EFO",
+          "type": "present",
+          "pattern": "lowdin_paired_neg_FR\\d_1\\.cube"
+        }
+      ]
     }
   ]
 }

@@ -197,9 +197,9 @@ set or is not an NAO file (another NBO matrix).
 |---|---|---|---|---|
 | [Population analysis](../methods/population.md) | yes | yes | yes | yes |
 | [EFFAO, UEFFAO](../methods/effao.md) | yes | yes | yes | yes |
-| [EFFAO-U](../methods/effao.md) | yes | no | yes | yes |
+| [EFFAO-U](../methods/effao.md) | yes | yes | yes | yes |
 | [EOS](../methods/eos.md) | yes | yes | yes | yes |
-| [GEOS](../methods/geos.md) | yes | no | yes | yes |
+| [GEOS](../methods/geos.md) | yes | yes | yes | yes |
 | [OSLO](../methods/oslo.md) | yes | only for the fragment populations, in `# OSLO` | yes | no |
 | [SPIN](../methods/spin.md) | yes | yes | yes | yes |
 | [ENPART](../methods/enpart.md) | yes | no | no | no |

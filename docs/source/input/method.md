@@ -41,9 +41,9 @@ number of the following can be added:
 | ------- | -------- | ----- |
 | `EFFAO` | [Effective atomic/fragment orbitals](../methods/effao.md) of the total density | |
 | `UEFFAO` | Effective atomic/fragment orbitals of the alpha and beta densities | |
-| `EFFAO-U` | Effective atomic/fragment orbitals of the paired and unpaired densities | real-space scheme |
+| `EFFAO-U` | Effective atomic/fragment orbitals of the paired and unpaired densities | |
 | `EOS` | [Effective oxidation states](../methods/eos.md) | `DOFRAGS` |
-| `GEOS` | [Generalized effective oxidation states](../methods/geos.md) | real-space scheme, `DOFRAGS` |
+| `GEOS` | [Generalized effective oxidation states](../methods/geos.md) | `DOFRAGS` |
 | `OSLO` | [Oxidation states from localized orbitals](../methods/oslo.md) | real-space scheme (not `AIMALL-INT`), `DOFRAGS`, a `# OSLO` block, single determinant |
 | `SPIN` | [Local spin analysis](../methods/spin.md) | `DM 2` for correlated wavefunctions |
 | `ENPART` | [Energy partitioning](../methods/enpart.md) (IQA) | real-space scheme (not `QTAIM` or `AIMALL-INT`), a `# ENPART` block, `DM 2` for correlated wavefunctions |
