@@ -113,7 +113,7 @@
       "scheme": "TFVC",
       "fragment_populations": "TFVC",
       "alpha": {
-        "sum_foli": 3.6907306308596084E+000,
+        "sum_foli": 3.6907306307852243E+000,
         "oslos": {
           "rows": "orbital",
           "n_rows": 2,
@@ -157,7 +157,7 @@
           ],
           "data": {
             "iteration": [1, 1],
-            "foli": [1.8453653154298038E+000, 1.8453653154298046E+000],
+            "foli": [1.8453653153926028E+000, 1.8453653153926213E+000],
             "fragments": [
               [1],
               [2]
@@ -228,7 +228,7 @@
         "electrons_beta": [0.0000000000000000E+000, 0.0000000000000000E+000]
       },
       "orbital_file": "H2-T-OSLO-CLOSE-OSLOs.fchk",
-      "orbital_file_id": "2026-12-26T12:39:18+01:00/6997"
+      "orbital_file_id": "2026-12-31T15:13:22+01:00/8648"
     }
   },
   "integration_grid": {
@@ -557,8 +557,8 @@
     "job_name": "H2-T-OSLO-CLOSE",
     "input_file": "H2-T-OSLO-CLOSE.inp",
     "wavefunction_file": "H2-T-OSLO-CLOSE.fchk",
-    "date": "2026-12-26T12:39:18+01:00",
-    "id": "2026-12-26T12:39:18+01:00/6997",
+    "date": "2026-12-31T15:13:22+01:00",
+    "id": "2026-12-31T15:13:22+01:00/8648",
     "threads": 8,
     "status": "normal",
     "stop_message": null

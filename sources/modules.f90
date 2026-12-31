@@ -3,10 +3,12 @@
 !! per-atom EFO/NAO/QTAIM scratch arrays, timers, .inp keyword flags      !!
 !!   basis_set         -- basis-set data (primitives, contraction         !!
 !!                         coeffs, AO overlap S)                          !!
-!!                         CONTAINS build_basis, do_overlap               !!
+!!                         CONTAINS build_basis, do_overlap,              !!
+!!                         primitive_overlap                              !!
 !!   ao_matrices       -- MO coefficient/density matrices (c/p/cb/ps/pa/  !!
 !!                         pb/c_no/occ_no)                                !!
 !!                         CONTAINS build_ao_matrices                     !!
+!!   iao_mod           -- intrinsic atomic orbitals (IAO atoms)            !!
 !!   integration_grid  -- atom-centered grid (Nrad/Nang/pha/phb/rr00,     !!
 !!                         Lebedev th/ph/w, radial wr/xr)                 !!
 !!                         CONTAINS build_integration_grid                !!
@@ -480,8 +482,6 @@
 !! ********************************************************************* !!
    subroutine do_overlap()
    IMPLICIT DOUBLE PRECISION(A-H,O-Z)
-   PARAMETER(PI=4.0d0*DATAN(1.0d0),TOL=1.0d-8)
-   dimension AminusB(3)
    real*8, allocatable ::sp(:,:)
 
 !! Not worth OMP... !!
@@ -489,44 +489,8 @@
    allocate(s(nbasis,nbasis))
    do ia=1,numprim
      do ib=1,ia
-       sp(ia,ib)=0.0d0
-       do ixyz=1,3 !! screening of primitives: skip pairs exactly zero by symmetry along this direction  !!
-         AminusB(ixyz)=coord(ixyz,iptoat(ia))-coord(ixyz,iptoat(ib))
-         ii=mod(nlm(ia,ixyz)+nlm(ib,ixyz),2)
-         if(abs(AminusB(ixyz)).lt.TOL.and.ii.ne.0) go to 111
-       end do
-       gamma_p=expp(ia)+expp(ib)
-       eta_p=(expp(ia)*expp(ib))/gamma_p
-       do_ov=PI**(3.0d0/2.0d0)/gamma_p**(3.0d0/2.0d0)
-       do ixyz=1,3 !! accumulate the overlap integral along all 3 directions !!
-         do_ov=do_ov*fact(nlm(ia,ixyz))*fact(nlm(ib,ixyz))/(2.0d0**(nlm(ia,ixyz)+nlm(ib,ixyz)))
-         if(abs(AminusB(ixyz)).gt.TOL) do_ov=do_ov*exp(-eta_p*AminusB(ixyz)**2.0d0)
-         sum_i=0.0d0
-         do i1=0,nlm(ia,ixyz)/2
-           j1=nlm(ia,ixyz)-2*i1
-           do i2=0,nlm(ib,ixyz)/2
-             j2=nlm(ib,ixyz)-2*i2
-             j=j1+j2
-             facij=fact(i1)*fact(j1)*fact(i2)*fact(j2)*expp(ia)**(nlm(ia,ixyz)-i1)*expp(ib)**(nlm(ib,ixyz)-i2)
-             sum_r=0.0d0
-             if(abs(AminusB(ixyz)).gt.TOL) then !! avoid 0^0 !!
-               do ir=0,j/2
-                 xfac=eta_p**(j-ir)*(2.0d0*AminusB(ixyz))**(j-2*ir)/(fact(ir)*fact(j-2*ir))
-                 if(MOD(ir,2).ne.0) xfac=-xfac
-                 sum_r=sum_r+xfac
-               end do
-             else if(mod(j,2).eq.0) then
-               sum_r=eta_p**(j/2)/fact(j/2)
-               if(mod(j/2,2).ne.0) sum_r=-sum_r
-             end if
-             if(MOD(j1,2).ne.0) sum_r=-sum_r
-             sum_i=sum_i+sum_r*fact(j)/facij
-           end do
-         end do
-         do_ov=do_ov*sum_i
-       end do
-       sp(ia,ib)=do_ov
-111   if(ia.ne.ib) sp(ib,ia)=sp(ia,ib)
+       sp(ia,ib)=primitive_overlap(expp(ia),nlm(ia,:),coord(:,iptoat(ia)),expp(ib),nlm(ib,:),coord(:,iptoat(ib)))
+       if(ia.ne.ib) sp(ib,ia)=sp(ia,ib)
      end do
    end do
 
@@ -548,6 +512,151 @@
    end do
    deallocate(sp)
    end subroutine do_overlap
+
+!! ----------------------------------------------------------------------
+!! function: primitive_overlap
+!! Overlap integral of two Cartesian Gaussian primitives,
+!! x^l y^m z^n exp(-alpha r^2) with r from each centre, without their
+!! normalization. Exactly zero when the symmetry along one direction makes
+!! it zero.
+!! arguments:
+!!   ea,eb (in)  exponents
+!!   la,lb (in)  (3) powers of x, y and z
+!!   ra,rb (in)  (3) centres (bohr)
+!! author: PSalse, MGimf
+!! ----------------------------------------------------------------------
+   pure function primitive_overlap(ea,la,ra,eb,lb,rb) result(do_ov)
+   implicit none
+   real*8, intent(in) :: ea,eb,ra(3),rb(3)
+   integer, intent(in) :: la(3),lb(3)
+   real*8, parameter :: PI=4.0d0*DATAN(1.0d0),TOL=1.0d-8
+   real*8 :: do_ov,AminusB(3),gamma_p,eta_p,sum_i,sum_r,facij,xfac
+   integer :: ixyz,ii,i1,i2,j1,j2,j,ir
+
+!! screening: skip pairs exactly zero by symmetry along one direction !!
+   do_ov=0.0d0
+   do ixyz=1,3
+     AminusB(ixyz)=ra(ixyz)-rb(ixyz)
+     ii=mod(la(ixyz)+lb(ixyz),2)
+     if(abs(AminusB(ixyz)).lt.TOL.and.ii.ne.0) return
+   end do
+   gamma_p=ea+eb
+   eta_p=(ea*eb)/gamma_p
+   do_ov=PI**(3.0d0/2.0d0)/gamma_p**(3.0d0/2.0d0)
+   do ixyz=1,3 !! accumulate the overlap integral along all 3 directions !!
+     do_ov=do_ov*fact(la(ixyz))*fact(lb(ixyz))/(2.0d0**(la(ixyz)+lb(ixyz)))
+     if(abs(AminusB(ixyz)).gt.TOL) do_ov=do_ov*exp(-eta_p*AminusB(ixyz)**2.0d0)
+     sum_i=0.0d0
+     do i1=0,la(ixyz)/2
+       j1=la(ixyz)-2*i1
+       do i2=0,lb(ixyz)/2
+         j2=lb(ixyz)-2*i2
+         j=j1+j2
+         facij=fact(i1)*fact(j1)*fact(i2)*fact(j2)*ea**(la(ixyz)-i1)*eb**(lb(ixyz)-i2)
+         sum_r=0.0d0
+         if(abs(AminusB(ixyz)).gt.TOL) then !! avoid 0^0 !!
+           do ir=0,j/2
+             xfac=eta_p**(j-ir)*(2.0d0*AminusB(ixyz))**(j-2*ir)/(fact(ir)*fact(j-2*ir))
+             if(MOD(ir,2).ne.0) xfac=-xfac
+             sum_r=sum_r+xfac
+           end do
+         else if(mod(j,2).eq.0) then
+           sum_r=eta_p**(j/2)/fact(j/2)
+           if(mod(j/2,2).ne.0) sum_r=-sum_r
+         end if
+         if(MOD(j1,2).ne.0) sum_r=-sum_r
+         sum_i=sum_i+sum_r*fact(j)/facij
+       end do
+     end do
+     do_ov=do_ov*sum_i
+   end do
+   end function primitive_overlap
+
+!! ----------------------------------------------------------------------
+!! subroutine: position_integrals
+!! Analytic integrals of x, y, z and r^2, from an origin, between every
+!! pair of basis functions. With b on centre B and x = (x-B) + B, x*b is
+!! b with one power more of x, plus B*b, and the same twice for x^2: they
+!! are sums of overlaps of primitives with powers l, l+1 and l+2.
+!! arguments:
+!!   orig (in)  (3) origin (bohr)
+!!   dip  (out) (nbasis,nbasis,3) integrals of x, y and z
+!!   r2   (out) (nbasis,nbasis) integrals of x^2+y^2+z^2
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   subroutine position_integrals(orig,dip,r2)
+   implicit none
+   real*8, intent(in) :: orig(3)
+   real*8, intent(out) :: dip(nbasis,nbasis,3),r2(nbasis,nbasis)
+!! pairs of primitives whose product is below exp(-xfar) are left out !!
+   real*8, parameter :: xfar=60.0d0
+   real*8, allocatable :: col(:,:)
+   real*8 :: ra(3),rb(3),b(3),ea,eb,cf,s0,s1,s2
+   integer :: ipmax(nbasis),la(3),lb(3),l1(3),mu,nu,ia,ib,k,l,ix
+
+!! last primitive of the functions 1 to nu !!
+   k=0
+   do nu=1,nbasis
+     do l=1,mmax
+       k=max(k,nprimbas(l,nu))
+     end do
+     ipmax(nu)=k
+   end do
+
+!! col: integrals of every primitive with the function nu !!
+!$OMP PARALLEL PRIVATE(col,ra,rb,b,ea,eb,cf,s0,s1,s2,la,lb,l1,mu,ia,ib,k,l,ix)
+   allocate(col(numprim,4))
+!$OMP DO SCHEDULE(DYNAMIC)
+   do nu=1,nbasis
+     col=0.0d0
+     l=1
+     do while(nprimbas(l,nu).ne.0)
+       ib=nprimbas(l,nu)
+       cf=coefpb(ib,nu)
+       eb=expp(ib)
+       lb=nlm(ib,:)
+       rb=coord(:,iptoat(ib))
+       b=rb-orig
+       do ia=1,ipmax(nu)
+         ea=expp(ia)
+         ra=coord(:,iptoat(ia))
+         if(ea*eb/(ea+eb)*sum((ra-rb)**2).gt.xfar) cycle
+         la=nlm(ia,:)
+         s0=primitive_overlap(ea,la,ra,eb,lb,rb)
+         do ix=1,3
+           l1=lb
+           l1(ix)=lb(ix)+1
+           s1=primitive_overlap(ea,la,ra,eb,l1,rb)
+           l1(ix)=lb(ix)+2
+           s2=primitive_overlap(ea,la,ra,eb,l1,rb)
+           col(ia,ix)=col(ia,ix)+cf*(s1+b(ix)*s0)
+           col(ia,4)=col(ia,4)+cf*(s2+2.0d0*b(ix)*s1+b(ix)*b(ix)*s0)
+         end do
+       end do
+       l=l+1
+     end do
+     do mu=1,nu
+       dip(mu,nu,:)=0.0d0
+       r2(mu,nu)=0.0d0
+       k=1
+       do while(nprimbas(k,mu).ne.0)
+         ia=nprimbas(k,mu)
+         dip(mu,nu,:)=dip(mu,nu,:)+coefpb(ia,mu)*col(ia,1:3)
+         r2(mu,nu)=r2(mu,nu)+coefpb(ia,mu)*col(ia,4)
+         k=k+1
+       end do
+     end do
+   end do
+!$OMP END DO
+   deallocate(col)
+!$OMP END PARALLEL
+   do nu=1,nbasis
+     do mu=1,nu-1
+       dip(nu,mu,:)=dip(mu,nu,:)
+       r2(nu,mu)=r2(mu,nu)
+     end do
+   end do
+   end subroutine position_integrals
 
    END MODULE basis_set 
 
@@ -590,6 +699,37 @@
    END SUBROUTINE build_ao_matrices
 
    END MODULE ao_matrices
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! module: iao_mod
+!! The intrinsic atomic orbitals of the IAO atoms, filled by toiao (iao.f).
+!! Alpha and beta have their own IAOs, so an open shell needs a second set
+!! of atomic overlap matrices, satb: it is allocated only then, and the
+!! analyses take it for the beta density.
+!!   mxe,mxc   largest number of exponents and functions of a free-atom
+!!             shell (iao_data.f)
+!!   niao      number of IAOs of each spin
+!!   iaoat     (niao) atom of each IAO
+!!   ciao      (nbasis,niao,2) IAO coefficients, alpha and beta (the alpha
+!!             ones alone in a closed shell)
+!!   satb      (nbasis,nbasis,natoms) atomic overlap matrices of beta
+!!   s12,smin  overlaps of the free-atom functions with the basis functions
+!!             (nbasis,niao) and among them (niao,niao), only inside toiao
+!!   lblock    .true. once the iao block of the results file is written: IAO
+!!             in # METHOD and IAO-REVISED in # OSLO have the same one
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   MODULE iao_mod
+   implicit none
+   integer, parameter :: mxe=20,mxc=4
+   integer :: niao=0
+   integer, allocatable :: iaoat(:)
+   double precision, allocatable :: ciao(:,:,:),satb(:,:,:)
+   double precision, allocatable :: s12(:,:),smin(:,:)
+   logical :: lblock=.false.
+   END MODULE iao_mod
 
 !! ***** !!
 
@@ -1006,7 +1146,7 @@
                                              !! persists across ueffao3d_frag's per-fragment loop, unlike scratch p0
    real*8, allocatable :: p0poolcoef(:,:,:)  !! p0poolcoef(igr,igr,2) -- pooled+sorted+igr-truncated EFO coefficients per
                                              !! spin channel, built by eos_analysis, feeds the shared .fchk EFO writer
-                                             !! (print.f's rwf_effao_orbprint/uwf_effao_orbprint)
+                                             !! (print.f's efo_fchk_write)
    real*8, allocatable :: p0rawcoef(:,:,:)   !! p0rawcoef(igr,igr,nat) -- the same EFOs before the fragment weight (real
                                              !! space): the cube file holds them times w_F
    real*8, allocatable :: p0poolraw(:,:,:)   !! p0poolraw(igr,igr,2) -- p0rawcoef pooled as p0poolcoef, for the
@@ -1813,7 +1953,12 @@
    character(len=80) :: dmfile1,dmfile2   !! # DM file names, for INPUT SUMMARY
 
 !! atoms in molecules (Hilbert-space + real-space AIM selection) !!
+!! imulli -> 0 real space, 1 Mulliken, 2 Lowdin, 3 Lowdin-Davidson, 4 NAO,
+!!           5 weighted Lowdin, 6 IAO
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
+!! IAO-REVISED (imulli=6 too): 1 for the revised construction of the IAOs
+!! (iao.f), in # METHOD and in # OSLO (ilow2=6)
+   integer :: iiaorev=0,iiaorev2=0
    integer :: ibecke,itfvcdef
 !! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
 !! the ECP core densities added (ecp_core.f)
@@ -1874,7 +2019,7 @@
 
 !! OSLO; branching iterations per channel: 1 = every channel, 2 = alpha, !!
 !! 3 = beta (BRANCH_ITERATION, BRANCH_ALPHA, BRANCH_BETA)                 !!
-   integer :: ioslo,ilow2,ifolitol,ioslofchk
+   integer :: ioslo,ilow2,ifolitol,ioslofchk,ioslorot
    integer, parameter :: maxbranch=20
    integer :: nbranch(3),ibranchit(maxbranch,3)
 

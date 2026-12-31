@@ -175,7 +175,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `HI-ECP-G16` | Same molecule from Gaussian 16, energies and ECP matrix appended by `get_energy_g16`: ENPART (HF), the ECP matrix printed with 6 significant digits leaves −0.08 kcal/mol in the E-N reference | `hf enpart tfvc rhf gaussian ecp` |
 | `H2O-Dimer-RHF-OSLO` | Same water dimer: ENPART and fragment OSLO in one input (OSLO after the energy decomposition), `VERBOSE 1` | `hf enpart oslo tfvc rhf fragments verbose` |
 | `FeCN5NO3--UBLYP` | [Fe(CN)₅NO]³⁻ doublet, UKS BLYP: LOWDIN, EFFAO, EOS, 7 fragments | `dft lowdin effao eos uks fragments openshell` |
-| `NaBH3--UHF` | NaBH3 anion, UHF: MULLIKEN, EOS | `hf uhf mulliken eos fragments` |
+| `NaBH3--UHF` | NaBH3 anion, UHF: MULLIKEN, EOS with gross occupations | `hf uhf mulliken eos fragments` |
 | `NaBH3--UHF-DAVIDSON` | Same wavefunction: LOWDIN-DAVIDSON, EFOs in the Davidson-Löwdin basis, EOS | `hf uhf lowdin eos effao fragments openshell` |
 | `FeCN5NO3--UBLYP-t2` | Same complex, UKS BLYP: TFVC + unrestricted OSLO with LOWDIN fragment populations, 7 fragments | `dft oslo lowdin tfvc uks fragments openshell` |
 | `LiH-35-CAS22` | LiH, CASSCF(2,2) from pySCF (`pySCF` in `# DM`): ENPART (CASSCF), every pair computed, and correlated local spin | `hf enpart casscf dm pyscf spin tfvc` |
@@ -196,18 +196,27 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2-TWO-AIM` | H2 with two atomic definitions in `# METHOD`: the run must stop while reading the input | `input expected-stop` |
 | `CH3F-EOS-LOWDIN` | Fluoromethane, RKS, Lowdin atoms: closed-shell Hilbert-space EOS, beta assigned as alpha | `dft eos effao lowdin rks fragments` |
 | `H2-T-EOS` | H2 triplet, UKS from pySCF: EOS with no beta electrons | `dft eos effao tfvc uks fragments` |
-| `H2-S-EOS` | H2 singlet, UKS from pySCF: EOS with one electron per channel shared between the two atoms (fractional assignment) | `dft eos effao tfvc uks fragments` |
+| `H2-S-EOS` | H2 singlet, UKS from pySCF: EOS with one electron per channel shared between the two atoms (fractional assignment), R 50 and 100 after the split | `dft eos effao tfvc uks fragments` |
+| `N2-EOS` | N₂, RHF from pySCF: three electrons per spin shared by three EFOs of each atom. R 50, and the value after the split uses the next EFO after all of them | `hf rhf eos effao tfvc pyscf fragments` |
 | `CH3F-GEOS` | Fluoromethane, RKS: GEOS on a closed shell, same oxidation states as EOS | `dft geos effao tfvc rks fragments` |
 | `LiH-32-FCI-LINDEP` | LiH at 3.2 Å, pySCF FCI/aug-cc-pVDZ with one near-linear dependency removed: GEOS with a negative paired EFO in a basis with fewer independent functions than basis functions | `fci geos effao tfvc pyscf fragments negative-efo lindep` |
 | `H2O-DOINT` | Water, RKS (the H2O-SVWN wavefunction), TFVC: DOINT writes one `.int` file per atom (lower triangle) and the `.files` list, whose matrices add up to the identity. `CUBE` without an EFO analysis (warning, no cube file) | `dft rks tfvc doint cube` |
 | `NaBH3--UHF-DOINT` | NaBH₃⁻, UHF, Mulliken atoms: DOINT for an unrestricted wavefunction (alpha and beta blocks, whole matrices) | `hf uhf mulliken doint` |
 | `LiH-35-CAS22-DOINT` | LiH at 3.5 Å, CASSCF(2,2) with `# DM PYSCF`, TFVC: DOINT in the natural-orbital basis | `casscf pyscf tfvc doint` |
+| `H2O-IAO-DOINT` | Water, RHF, IAO atoms: DOINT for a closed shell, files named `iao_` | `hf rhf iao doint qchem` |
+| `CH3F-NAO-DOINT` | Fluoromethane (the CH3F-NAO files), NAO atoms: DOINT, files named `nao_` | `dft rks nao doint` |
 | `CH3F-EOS-CUBE` | Fluoromethane, RKS, TFVC: EOS with fragments F and CH₃, a cube file for every EFO with net occupation below 1 | `dft rks tfvc eos effao fragments cube` |
 | `H2-CUBE-PADDING` | H2 singlet, UKS from pySCF, TFVC: EFFAO with cube files in a large box (`PADDING 30`, `SPACING 2.0`). The values below 10⁻⁹⁹ in its corners are written as 0, and the coarse grid gives the norm-above-1.1 warning | `dft effao tfvc uks cube` |
 | `CH3F-BECKE-RHO-EOS` | Fluoromethane, RKS, Becke atoms with radii from the density (`BECKE-RHO`): populations and EOS with fragments F and CH₃, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks becke-rho eos effao fragments` |
 | `H2O-BECKE-EFFAO` | Water, RKS, Becke atoms with fixed radii (`BECKE`): populations and EFFAO per atom | `dft rks becke effao` |
 | `NaBH3--UHF-UEFFAO` | NaBH₃⁻, UHF, TFVC: UEFFAO per atom, without EOS | `hf uhf tfvc effao` |
 | `CH3F-OSLO-MULLIKEN` | Fluoromethane, RKS: OSLO with Mulliken fragment populations (`# OSLO MULLIKEN`). Orbitals with a negative Mulliken population are no candidates | `dft rks oslo mulliken fragments` |
+| `CH4-OSLO-EQUAL` | Methane, RKS PBE0/def2-SVP from pySCF in a random orientation, every atom a fragment: OSLO with Löwdin populations and `ROTATE_EQUAL_SPREADS`. The three equivalent C orbitals have equal spreads and are [rotated to the most localized choice](../methods/oslo.md#orbitals-with-equal-spreads), so they are selected together | `dft rks oslo lowdin fragments pyscf` |
+| `H2O-IAO-OSLO` | Water, RHF/def2-TZVP from Q-Chem 6.3: OSLO with IAO atoms in `# METHOD`, the same values as the OSLO of Q-Chem | `hf rhf oslo iao fragments qchem` |
+| `CH2-T-IAO-OSLO` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3: OSLO with one set of IAOs per spin, the same FOLI values as Q-Chem. Three beta OSLOs span two orbitals, shared by their weights | `hf uhf openshell oslo iao fragments shared qchem` |
+| `HBr-PP-IAO-OSLO` | HBr, RHF/cc-pVTZ-PP from pySCF: TFVC atoms, and IAO atoms (MINAO-PP) for OSLO only (`# OSLO IAO`) | `hf rhf ecp oslo iao tfvc fragments pyscf` |
+| `PtCl2NH32-IAO-REVISED-OSLO` | cis-PtCl₂(NH₃)₂, RKS from ORCA, ECP on Pt: IAO atoms, and `IAO-REVISED` ones for OSLO only | `dft rks oslo iao fragments orca transition-metal ecp` |
+| `H2O-LOWDINW-OSLO` | Water, RHF: OSLO with `LOWDIN-W` atoms must stop | `input oslo lowdin expected-stop` |
 | `CH3F-HIRSH` | Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d: Hirshfeld atoms from `densoutput` (`gen_hirsh`, same level), populations and EOS with fragments F and CH₃ | `dft rks hirsh eos effao fragments` |
 | `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks hirsh-it eos effao fragments` |
 | `CH3F-NAO` | The same wavefunction, NAO atoms from the NBO `AONAO=W` file: the charges are NBO's natural charges. EOS with fragments F and CH₃ | `dft rks nao eos effao fragments` |
@@ -216,6 +225,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH2-T-CAS66` | CH₂ triplet, ROHF-based CASSCF(6,6)/6-31G from pySCF, `DM 2`: exchange-only bond orders of the 1-RDM (with its spin density), Mayer's improved bond orders, exchange-correlation bond orders (DI) and correlated local spin | `casscf dm pyscf spin tfvc openshell` |
 | `CH2-T-CAS66-DM1` | The same with `DM 1`: both bond-order matrices in the population analysis, no local spin | `casscf dm pyscf tfvc openshell` |
 | `CH2-T-CAS66-NODM` | The same without `# DM`: no bond orders or valences for a non-singlet, with a note | `casscf pyscf tfvc openshell` |
+| `CH2-T-CAS66-DM1-EOS` | EOS with `DM 1`: 5 alpha and 3 beta electrons, the two H share one of each spin | `casscf dm pyscf tfvc eos effao openshell fragments` |
+| `CH2-T-CAS66-NODM-EOS` | EOS without `# DM`: must stop and ask for the 1-RDM | `casscf pyscf tfvc eos openshell fragments expected-stop` |
 | `HF-G-ORCA` | Hydrogen fluoride, RHF from ORCA 6 (`utils/orca2fchk.py`) with cc-pVQZ (g shells) on F, the geometry of `HF-G-pySCF`: TFVC. The Mulliken charges equal ORCA's, which checks the order and signs of every shell type | `hf tfvc rhf orca g-functions` |
 | `HI-ECP-ORCA` | Hydrogen iodide, RHF/def2-SVP from ORCA with the def2 pseudopotential on I: ENPART (HF), with the ECP matrix written by `orca2fchk.py` | `hf enpart tfvc rhf orca ecp` |
 | `H2O-B3LYP-CPCM-ORCA` | Water, RKS B3LYP-D3BJ with CPCM from ORCA (`NoRI`): ENPART with ORCA's B3LYP (libxc 475). The reference energies leave out the solvent and dispersion terms | `dft enpart tfvc rks orca hybrid libxc-ids solvent` |
@@ -287,6 +298,33 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `NaH-LANL2DZ-TFVC` | NaH, PBE0/LANL2DZ from Gaussian 16, 10-electron ECP on Na: the density of the orbitals has no extremum between the atoms. TFVC must stop and recommend TFVCALL | `tfvc ecp expected-stop gaussian` |
 | `Li2-CEP31G-TFVC` | Li2, PBE0/CEP-31G from Gaussian 16, 2-electron ECP on Li: the density has a maximum at the middle of the bond. It is the right border and far outside the cores, so TFVC must not stop | `dft rks tfvc ecp gaussian` |
 | `HF-GHOST-TFVC` | HF with the basis functions of a ghost O atom, PBE0/6-31G(d,p) from Gaussian 16: TFVC finds no border with an atom without a nucleus. The run must stop, name the ghost atom and not blame an ECP | `tfvc expected-stop gaussian` |
+| `CH2-T-QCHEM-OSLO` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3 after an OSLO calculation: the beta orbitals in the file are not orthonormal. The run must stop and name the spin | `hf openshell tfvc expected-stop input` |
+| `CH2-T-QCHEM-EOS` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3, TFVC, EOS without the keyword `QCHEM`: the file has the coefficients before the energies, and the EFO `.fchk` must be written | `hf uhf openshell tfvc eos effao fragments qchem` |
+| `CH2-T-CAS66-LOWDIN-GEOS` | CH₂ triplet, CASSCF(6,6), Löwdin atoms: GEOS in Hilbert space, electrons and unpaired electrons add up to those of the density | `casscf openshell lowdin geos effao fragments` |
+| `NaBH3--UHF-MULLIKEN-GEOS` | NaBH₃⁻, broken-symmetry UHF, Mulliken atoms: GEOS with gross occupations and one negative paired EFO | `hf uhf openshell mulliken geos effao fragments` |
+| `H2O-IAO` | Water, RHF from Q-Chem 6.3, IAO atoms: charges as Q-Chem and Molpro, bond order as Molpro, EOS | `hf iao rhf qchem eos effao fragments` |
+| `H2O-IAO-REVISED` | The same with `IAO-REVISED` atoms: charges, bond order and R of EOS as an independent script | `hf iao rhf qchem eos effao fragments` |
+| `CH2-T-IAO` | CH₂ triplet, UHF from Q-Chem 6.3: one set of IAOs per spin, charges as Q-Chem, SPIN adds up to the exact values, EOS | `hf iao uhf openshell qchem spin eos effao fragments` |
+| `CH2-T-IAO-REVISED` | The same with `IAO-REVISED` atoms: charge, bond order and R of EOS as an independent script, SPIN adds up to the exact values | `hf iao uhf openshell qchem spin eos effao fragments` |
+| `CH2-T-ROHF-IAO` | CH₂ triplet, ROHF from Q-Chem 6.3: charges as Q-Chem, SPIN, EFFAO of the total density of an open shell, a cube file | `hf iao rohf openshell qchem spin effao cube fragments` |
+| `FeCl2-IAO` | FeCl₂ quintet, UHF from Q-Chem 6.3: open-shell 3d metal, charges as Q-Chem, SPIN, EOS with Fe(II) | `hf iao uhf openshell qchem transition-metal spin eos effao fragments` |
+| `ZnH2-IAO` | ZnH₂, RHF from Q-Chem 6.3: the charge of Zn as Molpro (Q-Chem has no 2p shell in its free-atom set of Zn) | `hf iao rhf qchem` |
+| `KH-IAO` | KH, RHF from Q-Chem 6.3: the free-atom functions of K, charges as Q-Chem | `hf iao rhf qchem` |
+| `AuH-IAO` | AuH, RHF/def2-TZVP from pySCF, ECP of 60 electrons: charge and bond order as Molpro | `hf iao rhf ecp pyscf transition-metal` |
+| `HI-IAO` | HI, RHF/def2-TZVP from pySCF, ECP of 28 electrons: charge as the IAOs of pySCF | `hf iao rhf ecp pyscf` |
+| `HBr-PP-IAO` | HBr, RHF/cc-pVTZ-PP from pySCF, ECP of 10 electrons: charge and bond order as Molpro, EOS | `hf iao rhf ecp pyscf eos effao fragments` |
+| `CuH-PP-IAO` | CuH, RHF/cc-pVTZ-PP from pySCF, ECP of 10 electrons: one d shell of Cu, where Molpro has two | `hf iao rhf ecp pyscf transition-metal` |
+| `SrH2-IAO` | SrH₂, RHF/def2-TZVP from pySCF: the approximate free-atom functions of Sr, with their warning | `hf iao rhf ecp pyscf` |
+| `HI-LANL2DZ-IAO` | HI/LANL2DZ, ECP of 46 electrons: no free-atom functions for it, the run must stop | `iao ecp expected-stop` |
+| `LiH-35-CAS22-IAO` | LiH at 3.5 Å, CASSCF(2,2): IAO does not work for multireference wavefunctions, the run must stop | `casscf iao expected-stop` |
+| `CH2-T-IAO-GEOS` | CH₂ triplet, UHF, IAO atoms: GEOS, with the note on the unpaired electrons | `hf uhf openshell iao geos effao fragments qchem` |
+| `HF-GHOST-IAO-GEOS` | HF with a ghost O atom, IAO atoms: GEOS with a fragment that has no functions | `iao geos effao fragments gaussian` |
+| `C-SMALLBASIS-IAO` | C atom without p functions: the basis set cannot hold the IAOs, the run must stop | `iao expected-stop input` |
+| `H2O-OSLO-TWO-SCHEMES` | Two schemes in `# OSLO`: the run must stop and name both | `input oslo expected-stop` |
+| `H2O-LOWDIN-SCATT-FACT` | SCATT-FACT with Hilbert-space atoms: the run must stop | `input lowdin expected-stop` |
+| `CH3F-NAO-GEOS` | Fluoromethane, RKS, NAO basis: GEOS of a closed shell, oxidation states and R as EOS in `CH3F-NAO` | `dft rks nao geos effao fragments` |
+| `LiH-32-FCI-DAVIDSON` | LiH at 3.2 Å, FCI, Löwdin-Davidson atoms: EFFAO-U and the cube files of negative paired EFOs | `fci lowdin effao fragments cube` |
+| `CH2-T-NAN` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3 with a `NaN` written into the first beta orbital. The run must stop | `hf openshell tfvc expected-stop input` |
 | `HF-GHOST-TFVCALL` | The HF-GHOST-TFVC file with TFVCALL: a ghost atom is not an atom with an ECP. The run must stop with the same message | `tfvcall expected-stop gaussian` |
 | `LiH-35-CAS22-QTAIM` | LiH at 3.5 A, CASSCF(2,2) with the pySCF RDMs (the LiH-35-CAS22 files), QTAIM: populations from the 1-RDM, delocalization indices and local spin from the 2-RDM | `casscf pyscf dm qtaim spin` |
 | `Li2-QTAIM-NNA` | Li2, RHF/6-311+G(d) at 2.673 A from Gaussian 16: the density has a maximum between the nuclei (a non-nuclear attractor), not supported yet. The run must stop after naming it | `hf rhf qtaim gaussian expected-stop` |

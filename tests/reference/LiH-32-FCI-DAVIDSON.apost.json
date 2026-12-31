@@ -1,0 +1,436 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "CASSCF",
+    "n_basis_functions": 44,
+    "n_electrons": 4,
+    "n_alpha": 2,
+    "n_beta": 2,
+    "energy_au": -7.9669918407160516E+000,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nLOWDIN-DAVIDSON\nEFFAO-U\nCUBE\nDOFRAGS\n#\n# FRAGMENTS\n2\n1\n1\n1\n2\n#\n# CUBE\nMAX_OCC 700\nMIN_OCC 300\nNEG_EFOS 25\n#\n",
+    "atomic_definition": {
+      "keyword": "LOWDIN-DAVIDSON",
+      "name": "Davidson-Lowdin",
+      "short_name": "Lowdin-Dav.",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [3, 1],
+    "symbols": ["Li", "H"],
+    "nuclear_charges": [3.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 6.0471235999999999E+000]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    }
+  ],
+  "analyses": {
+    "populations": {
+      "scheme": "LOWDIN-DAVIDSON",
+      "atoms": {
+        "electrons": [2.8915445894659912E+000, 1.1084554111814051E+000],
+        "charges": [1.0845541053400876E-001, -1.0845541118140511E-001]
+      },
+      "fragments": {
+        "electrons": [2.8915445894659912E+000, 1.1084554111814051E+000],
+        "charges": [1.0845541053400876E-001, -1.0845541118140511E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [2.8088791605909740E+000, 1.1911208400564224E+000],
+          "charges": [1.9112083940902602E-001, -1.9112084005642238E-001]
+        },
+        "fragments": {
+          "electrons": [2.8088791605909740E+000, 1.1911208400564224E+000],
+          "charges": [1.9112083940902602E-001, -1.9112084005642238E-001]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "LOWDIN-DAVIDSON",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [2.3500378809413260E+000, 6.4422238250716646E-001],
+            [6.4422238250716646E-001, 5.6454615228534544E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [1.0830134170493304E+000, 1.0878185177921194E+000],
+        "valence_bonded": [6.4422238250716646E-001, 6.4422238250716646E-001],
+        "valence_free": [4.3879103454216395E-001, 4.4359613528495290E-001]
+      },
+      "fragments": {
+        "matrix": {
+          "values": [
+            [2.3500378809413260E+000, 6.4422238250716646E-001],
+            [6.4422238250716646E-001, 5.6454615228534544E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order",
+          "total": 3.5588064157338382E+000,
+          "total_rule": "diagonal and one triangle"
+        },
+        "valence_total": [1.0830134170493304E+000, 1.0878185177921194E+000],
+        "valence_bonded": [6.4422238250716646E-001, 6.4422238250716646E-001],
+        "valence_free": [4.3879103454216395E-001, 4.4359613528495290E-001]
+      }
+    },
+    "effao": {
+      "scheme": "LOWDIN-DAVIDSON",
+      "paired": {
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 3,
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [2]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [1.9895594078584762E+000, 5.1187989379053822E-001, 7.0558800946994005E-001]
+          }
+        }
+      },
+      "unpaired": {
+        "efos": {
+          "rows": "orbital",
+          "n_rows": 16,
+          "columns": [
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "net",
+              "title": "Net occupation",
+              "unit": null,
+              "decimals": 4,
+              "signed": false
+            }
+          ],
+          "data": {
+            "fragments": [
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [1],
+              [2],
+              [2],
+              [2],
+              [2],
+              [2],
+              [2]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "net": [3.7514571280798403E-001, 4.3667202580258899E-002, 6.7363334765778386E-003, 5.8313784631204724E-003, 2.9931039867929282E-003, 1.7788267207591644E-003, 1.7788257662021791E-003, 2.5979674589149420E-004, 2.5979664733489301E-004, 2.4104924774027861E-004, 3.8250523083659077E-001, 4.8696792429575364E-002, 4.8607366735552897E-003, 3.5595470900372209E-003, 3.5595465593565479E-003, 2.2861295496208125E-004]
+          }
+        }
+      }
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment bond orders (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_total",
+      "kind": "fragment_vector",
+      "title": "Fragment total valences (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_bonded",
+      "kind": "fragment_vector",
+      "title": "Fragment valences used in bonds (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_free",
+      "kind": "fragment_vector",
+      "title": "Fragment free valences (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "effao.paired.efos",
+      "analysis": "effao",
+      "spin": "paired",
+      "path": "/analyses/effao/paired/efos",
+      "kind": "table",
+      "title": "EFOs, paired (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "effao.unpaired.efos",
+      "analysis": "effao",
+      "spin": "unpaired",
+      "path": "/analyses/effao/unpaired/efos",
+      "kind": "table",
+      "title": "EFOs, unpaired (Lowdin-Dav.)",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "LiH-32-FCI-DAVIDSON",
+    "input_file": "LiH-32-FCI-DAVIDSON.inp",
+    "wavefunction_file": "LiH-32-FCI-DAVIDSON.fchk",
+    "date": "2026-12-30T22:58:24+01:00",
+    "id": "2026-12-30T22:58:24+01:00/e26b",
+    "threads": 8,
+    "status": "normal",
+    "stop_message": null
+  }
+}

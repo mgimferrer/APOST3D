@@ -12,7 +12,23 @@ Real-space scheme
 
 Hilbert-space scheme
   An AIM scheme that assigns basis functions to atoms (Mulliken, Löwdin,
-  NAO). No integration grid is needed.
+  NAO, IAO). No integration grid is needed.
+
+IAO
+  Intrinsic atomic orbitals: a minimal set of atomic orbitals that holds the
+  occupied orbitals of the molecule exactly. See
+  [IAO atoms](guide/aim.md#iao-atoms).
+
+MINAO
+  The minimal set of free-atom orbitals from which the IAOs are built
+  (`MINAO-PP` for atoms with an ECP).
+
+NAO
+  Natural atomic orbitals, from the NBO program.
+
+ECP
+  Effective core potential (pseudopotential): it replaces the core electrons
+  of a heavy atom.
 
 Weight function
   In a real-space scheme, the function $w_A(\mathbf r)$ (between 0 and 1,
@@ -71,7 +87,9 @@ Reliability index
 R(%)
   How clear-cut an EOS or GEOS assignment is, from the occupation gap
   between the last occupied and the first unoccupied EFO: 100 for a gap of
-  half an electron or more, 50 for two equally plausible assignments.
+  half an electron or more, 50 for two equally plausible assignments. When
+  EOS shares electrons among fragments, R is 50 and a second value says how
+  far the next EFO is.
 
 Paired density
 Unpaired density

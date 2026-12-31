@@ -33,7 +33,7 @@
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
-        orbitals (NAO)
+        orbitals (NAO), intrinsic atomic orbitals (IAO)
 
       Analyses and their references:
       ------------------------------
@@ -95,7 +95,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 24
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -138,8 +138,8 @@
      2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
      2.00000
 
-  TIMING CPU  :: Initialization                                    0.93 s
-  TIMING WALL :: Initialization                                    0.11 s
+  TIMING CPU  :: Initialization                                    0.05 s
+  TIMING WALL :: Initialization                                    0.03 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -182,10 +182,10 @@
   Largest |L(A)|                          : 6.11E-06 (F2)
   Sum of L(A)                             : -2.44E-06
 
-  TIMING CPU  :: QTAIM critical points                             1.84 s
-  TIMING WALL :: QTAIM critical points                             0.16 s
-  TIMING CPU  :: QTAIM basins                                     60.04 s
-  TIMING WALL :: QTAIM basins                                     28.38 s
+  TIMING CPU  :: QTAIM critical points                             0.31 s
+  TIMING WALL :: QTAIM critical points                             0.07 s
+  TIMING CPU  :: QTAIM basins                                     62.20 s
+  TIMING WALL :: QTAIM basins                                     28.87 s
 
   Sum of atomic overlaps, largest error   : 7.42E-04 (from the analytic overlap S)
 
@@ -201,8 +201,8 @@
   C1    - H4      0.269547   -0.978701    0.0528    1.084759    1.084421
   C1    - H5      0.269613   -0.979238    0.0527    1.084631    1.084294
 
-  TIMING CPU  :: Atomic definition                                63.29 s
-  TIMING WALL :: Atomic definition                                28.62 s
+  TIMING CPU  :: Atomic definition                                62.99 s
+  TIMING WALL :: Atomic definition                                29.00 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -360,7 +360,7 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      17.999863
 
-  TIMING CPU  :: Population analysis                               0.05 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -472,8 +472,8 @@
   A viewer cannot cut the orbitals to the QTAIM basins. The EFO file holds each
   EFO times its basin fitted in the basis set, an approximation (Fit (%) above).
 
-  TIMING CPU  :: EFFAO computation                                 3.46 s
-  TIMING WALL :: EFFAO computation                                 0.18 s
+  TIMING CPU  :: EFFAO computation                                 1.55 s
+  TIMING WALL :: EFFAO computation                                 0.19 s
   TIMING CPU  :: EOS analysis                                      0.00 s
   TIMING WALL :: EOS analysis                                      0.00 s
 
@@ -481,7 +481,7 @@
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  Atomic definition (spreads)             : QTAIM (real space)
+  Spreads                                 : analytic integrals
   Fragment populations                    : QTAIM
   FOLI tolerance                          :        0.00100
   Densities                               : total (closed shell)
@@ -500,28 +500,28 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   14.20200     0.02112   7.02760
-     2   13.52803     0.02559   6.41360
-     3   13.52660     0.02559   6.41362
-     4    6.90673     0.00088  33.79976
-     5    2.42679     0.78282   1.39125
-     6    1.70898     0.97186   1.04330
-     7    1.70865     0.97186   1.04330
-     8    1.27935     0.99734   1.00400
+     1   14.20209     0.02112   7.02767
+     2   13.52906     0.02559   6.41393
+     3   13.52627     0.02559   6.41337
+     4    6.90673     0.00088  33.79959
+     5    2.42682     0.78282   1.39125
+     6    1.70880     0.97185   1.04332
+     7    1.70857     0.97187   1.04329
+     8    1.27933     0.99734   1.00400
      9    0.04119     0.99999   1.00002
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   12.22930     0.03105   5.85383
-     2    9.50788     0.03067   5.88782
-     3    9.50736     0.03063   5.89112
-     4    8.16951     0.00033  55.36486
-     5    5.10067     0.19699   2.72502
-     6    4.52249     0.97197   1.04313
-     7    4.52103     0.97180   1.04340
-     8    3.46327     0.96963   1.04684
+     1   12.22930     0.03105   5.85379
+     2    9.50745     0.03064   5.89013
+     3    9.50740     0.03066   5.88840
+     4    8.16951     0.00033  55.36582
+     5    5.10065     0.19699   2.72502
+     6    4.52235     0.97181   1.04339
+     7    4.52190     0.97196   1.04315
+     8    3.46336     0.96963   1.04684
      9    0.15637     0.99985   1.00023
   -------------------------------------
 
@@ -552,29 +552,29 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   14.20041     0.02108   7.03508
-     2   13.52803     0.02559   6.41360
-     3   13.52660     0.02559   6.41362
-     4    2.43029     0.78360   1.38964
-     5    1.70898     0.97186   1.04330
-     6    1.70865     0.97186   1.04330
-     7    1.27935     0.99734   1.00401
+     1   14.20050     0.02107   7.03515
+     2   13.52906     0.02559   6.41393
+     3   13.52627     0.02559   6.41337
+     4    2.43032     0.78360   1.38964
+     5    1.70880     0.97185   1.04332
+     6    1.70857     0.97187   1.04329
+     7    1.27933     0.99734   1.00401
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   12.22639     0.03098   5.86049
-     2    9.50788     0.03067   5.88782
-     3    9.50736     0.03063   5.89112
-     4    5.10715     0.19733   2.72348
-     5    4.52249     0.97197   1.04313
-     6    4.52103     0.97180   1.04340
-     7    3.46329     0.96968   1.04676
+     1   12.22639     0.03098   5.86045
+     2    9.50745     0.03064   5.89013
+     3    9.50740     0.03066   5.88840
+     4    5.10714     0.19733   2.72348
+     5    4.52235     0.97181   1.04339
+     6    4.52190     0.97196   1.04315
+     7    3.46338     0.96968   1.04676
   -------------------------------------
 
   Lowest FOLI value (fragment 1)          :        1.00401
-  Next FOLI value (fragment 2)            :        1.04313
+  Next FOLI value (fragment 2)            :        1.04315
 
   Selected orbitals
   Orb.  Frag.      FOLI
@@ -582,16 +582,16 @@
      7      1   1.00401
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.03913
+  Delta-FOLI                              :        0.03914
   Orbitals left to assign                 : 6
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     5      1   1.04330    0.00000
-     6      1   1.04330    0.00000
-     5      2   1.04313    0.00000
-     6      2   1.04340    0.00000
+     5      1   1.04332    0.00000
+     6      1   1.04329    0.00000
+     5      2   1.04339    0.00000
+     6      2   1.04315    0.00000
   --------------------------------
   Largest overlap with the selected OSLOs :        0.00000
 
@@ -602,27 +602,27 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   14.20041     0.02108   7.03508
-     2   13.52803     0.02559   6.41360
-     3   13.52660     0.02559   6.41362
-     4    2.43029     0.78360   1.38964
-     5    1.70898     0.97186   1.04330
-     6    1.70865     0.97186   1.04330
+     1   14.20050     0.02107   7.03515
+     2   13.52906     0.02559   6.41393
+     3   13.52627     0.02559   6.41337
+     4    2.43032     0.78360   1.38964
+     5    1.70880     0.97185   1.04332
+     6    1.70857     0.97187   1.04329
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    9.50788     0.03067   5.88782
-     2    9.50736     0.03063   5.89112
-     3    6.53620     0.21561   2.64740
-     4    4.52249     0.97197   1.04313
-     5    4.52103     0.97180   1.04340
-     6    3.47233     0.97971   1.03101
+     1    9.50745     0.03064   5.89013
+     2    9.50740     0.03066   5.88840
+     3    6.53628     0.21561   2.64741
+     4    4.52235     0.97181   1.04339
+     5    4.52190     0.97196   1.04315
+     6    3.47243     0.97971   1.03101
   -------------------------------------
 
   Lowest FOLI value (fragment 2)          :        1.03101
-  Next FOLI value (fragment 2)            :        1.04313
+  Next FOLI value (fragment 2)            :        1.04315
 
   Selected orbitals
   Orb.  Frag.      FOLI
@@ -630,16 +630,16 @@
      6      2   1.03101
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.01213
+  Delta-FOLI                              :        0.01214
   Orbitals left to assign                 : 5
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     5      1   1.04330    0.00000
-     6      1   1.04330    0.00000
-     4      2   1.04313    0.00000
-     5      2   1.04340    0.00000
+     5      1   1.04332    0.00000
+     6      1   1.04329    0.00000
+     4      2   1.04339    0.00000
+     5      2   1.04315    0.00000
   --------------------------------
   Largest overlap with the selected OSLOs :        0.00000
 
@@ -650,36 +650,36 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   13.52803     0.02559   6.41360
-     2   13.52660     0.02559   6.41362
-     3    3.01018     0.78439   1.38799
-     4    1.70898     0.97186   1.04330
-     5    1.70865     0.97186   1.04330
+     1   13.52906     0.02559   6.41393
+     2   13.52628     0.02559   6.41337
+     3    3.01017     0.78439   1.38799
+     4    1.70880     0.97185   1.04332
+     5    1.70857     0.97187   1.04329
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    9.50788     0.03067   5.88782
-     2    9.50736     0.03063   5.89112
-     3    6.53620     0.21561   2.64740
-     4    4.52249     0.97197   1.04313
-     5    4.52103     0.97180   1.04340
+     1    9.50745     0.03064   5.89013
+     2    9.50740     0.03066   5.88840
+     3    6.53628     0.21561   2.64741
+     4    4.52235     0.97181   1.04339
+     5    4.52190     0.97196   1.04315
   -------------------------------------
 
-  Lowest FOLI value (fragment 2)          :        1.04313
+  Lowest FOLI value (fragment 2)          :        1.04315
   Next FOLI value (fragment 1)            :        1.38799
 
   Selected orbitals
   Orb.  Frag.      FOLI
   ---------------------
-     4      1   1.04330
-     5      1   1.04330
-     4      2   1.04313
-     5      2   1.04340
+     4      1   1.04332
+     5      1   1.04329
+     4      2   1.04339
+     5      2   1.04315
   ---------------------
   OSLOs selected                          : 4
-  Delta-FOLI                              :        0.34486
+  Delta-FOLI                              :        0.34484
   Orbitals left to assign                 : 1
 
   Next OSLOs against the selected ones
@@ -696,17 +696,17 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    3.01018     0.78439   1.38799
+     1    3.01017     0.78439   1.38799
   -------------------------------------
 
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1    6.53620     0.21561   2.64740
+     1    6.53628     0.21561   2.64741
   -------------------------------------
 
   Lowest FOLI value (fragment 1)          :        1.38799
-  Next FOLI value (fragment 2)            :        2.64740
+  Next FOLI value (fragment 2)            :        2.64741
 
   Selected orbitals
   Orb.  Frag.      FOLI
@@ -714,7 +714,7 @@
      1      1   1.38799
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        1.25941
+  Delta-FOLI                              :        1.25942
   Orbitals left to assign                 : 0
 
   Close alternatives: not checked, no orbital left after this selection
@@ -728,31 +728,31 @@
   Before orthogonalization
   OSLO              1         2         3         4         5
   Iteration         1         1         2         3         4
-  FOLI        1.00002   1.00023   1.00401   1.03101   1.04330
+  FOLI        1.00002   1.00023   1.00401   1.03101   1.04332
   -----------------------------------------------------------
-  Frag.   1   0.99999   0.00015   0.99734   0.02028   0.97186
-  Frag.   2   0.00001   0.99985   0.00267   0.97971   0.02818
+  Frag.   1   0.99999   0.00015   0.99734   0.02028   0.97185
+  Frag.   2   0.00001   0.99985   0.00267   0.97971   0.02816
   -----------------------------------------------------------
 
   OSLO              6         7         8         9
   Iteration         4         4         4         5
-  FOLI        1.04330   1.04313   1.04340   1.38799
+  FOLI        1.04329   1.04339   1.04315   1.38799
   -------------------------------------------------
-  Frag.   1   0.97186   0.02807   0.02810   0.78439
-  Frag.   2   0.02813   0.97197   0.97180   0.21561
+  Frag.   1   0.97187   0.02809   0.02808   0.78439
+  Frag.   2   0.02815   0.97181   0.97196   0.21561
   -------------------------------------------------
 
   After orthogonalization (the orbitals of the .fchk file)
   OSLO              1         2         3         4         5
   -----------------------------------------------------------
   Frag.   1   0.99999   0.00015   0.99734   0.02028   0.97435
-  Frag.   2   0.00001   0.99985   0.00267   0.97971   0.02568
+  Frag.   2   0.00001   0.99985   0.00267   0.97971   0.02567
   -----------------------------------------------------------
 
   OSLO              6         7         8         9
   -------------------------------------------------
-  Frag.   1   0.97435   0.02310   0.02310   0.78439
-  Frag.   2   0.02564   0.97694   0.97680   0.21561
+  Frag.   1   0.97436   0.02310   0.02310   0.78439
+  Frag.   2   0.02566   0.97680   0.97694   0.21561
   -------------------------------------------------
 
   -----------------------------
@@ -766,7 +766,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     1.62 s
-  TIMING WALL :: OSLO analysis                                     1.17 s
+  TIMING CPU  :: OSLO analysis                                     0.06 s
+  TIMING WALL :: OSLO analysis                                     0.01 s
 
   ...Normal Termination of APOST-3D...

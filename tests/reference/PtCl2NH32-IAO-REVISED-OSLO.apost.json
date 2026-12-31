@@ -1,0 +1,523 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 221,
+    "n_electrons": 72,
+    "n_alpha": 36,
+    "n_beta": 36,
+    "energy_au": -1.1526433248353139E+003,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nIAO\nOSLO\nDOFRAGS\n#\n# OSLO\nIAO-REVISED\n#\n# FRAGMENTS\n5\n1\n1\n1\n2\n1\n3\n4\n4 5 6 7\n-1\n#\n",
+    "atomic_definition": {
+      "keyword": "IAO",
+      "name": "Intrinsic atomic orbitals",
+      "short_name": "IAO",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 11,
+    "atomic_numbers": [78, 17, 17, 7, 1, 1, 1, 7, 1, 1, 1],
+    "symbols": ["Pt", "Cl", "Cl", "N", "H", "H", "H", "N", "H", "H", "H"],
+    "nuclear_charges": [1.8000000000000000E+001, 1.7000000000000000E+001, 1.7000000000000000E+001, 7.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 7.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [-1.2393456100000000E-001, -1.2394102600000000E-001, 2.0009961099999999E-004],
+      [4.2489477800000000E+000, -3.6397310999999999E-001, -1.3737218600000001E-001],
+      [-3.6412163700000000E-001, 4.2488747299999998E+000, 1.3722049200000000E-001],
+      [-4.0778051000000000E+000, 2.3106291400000001E-001, 1.2599909400000001E-001],
+      [-5.0243270600000001E+000, -4.1259917299999999E-001, -1.4492159700000000E+000],
+      [-4.9353467400000000E+000, -5.1026926100000003E-001, 1.7092115100000000E+000],
+      [-4.2471510099999996E+000, 2.1950876899999998E+000, 1.9160095099999999E-001],
+      [2.3111840200000000E-001, -4.0777663300000002E+000, -1.2596340700000000E-001],
+      [-4.1255063199999997E-001, -5.0244493800000001E+000, 1.4491529700000001E+000],
+      [-5.1018789099999995E-001, -4.9351581099999997E+000, -1.7092678500000000E+000],
+      [2.1951453900000000E+000, -4.2470820099999997E+000, -1.9156570500000000E-001]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    },
+    {
+      "id": 3,
+      "atoms": [3]
+    },
+    {
+      "id": 4,
+      "atoms": [4, 5, 6, 7]
+    },
+    {
+      "id": 5,
+      "atoms": [8, 9, 10, 11]
+    }
+  ],
+  "analyses": {
+    "iao": {
+      "elements": ["Pt", "Cl", "N", "H"],
+      "free_atom_sets": ["MINAO-PP", "MINAO", "MINAO", "MINAO"],
+      "ecp_core_electrons": [60, 0, 0, 0],
+      "n_iaos": 44,
+      "separate_spins": false,
+      "smallest_overlap": 9.0260300633989055E-001,
+      "electrons_outside": 0.0000000000000000E+000
+    },
+    "populations": {
+      "scheme": "IAO",
+      "atoms": {
+        "electrons": [1.7232805388518528E+001, 1.7573931919384140E+001, 1.7572115298402657E+001, 7.6805507860258082E+000, 7.1343723255956615E-001, 7.1348959775907994E-001, 7.0321932267631027E-001, 7.6807435539734303E+000, 7.1346523076221779E-001, 7.1351458610721019E-001, 7.0272708514451587E-001],
+        "charges": [7.6719461148147161E-001, -5.7393191938414034E-001, -5.7211529840265740E-001, -6.8055078602580821E-001, 2.8656276744043385E-001, 2.8651040224092006E-001, 2.9678067732368973E-001, -6.8074355397343034E-001, 2.8653476923778221E-001, 2.8648541389278981E-001, 2.9727291485548413E-001]
+      },
+      "fragments": {
+        "electrons": [1.7232805388518528E+001, 1.7573931919384140E+001, 1.7572115298402657E+001, 9.8106969390207652E+000, 9.8104504559873753E+000],
+        "charges": [7.6719461148147161E-001, -5.7393191938414034E-001, -5.7211529840265740E-001, 1.8930306097923544E-001, 1.8954954401262580E-001]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [1.7586154795201647E+001, 1.7488707353058484E+001, 1.7457176339883940E+001, 7.5822824557649371E+000, 7.1674577715354304E-001, 7.1687507265883643E-001, 7.1136808236964388E-001, 7.6282651075893986E+000, 7.1702915098922126E-001, 7.1714396069762787E-001, 6.7825190961948600E-001],
+          "charges": [4.1384520479835274E-001, -4.8870735305848356E-001, -4.5717633988394013E-001, -5.8228245576493709E-001, 2.8325422284645696E-001, 2.8312492734116357E-001, 2.8863191763035612E-001, -6.2826510758939857E-001, 2.8297084901077874E-001, 2.8285603930237213E-001, 3.2174809038051400E-001]
+        },
+        "fragments": {
+          "electrons": [1.7586154795201647E+001, 1.7488707353058484E+001, 1.7457176339883940E+001, 9.7272713879469617E+000, 9.7406901288957339E+000],
+          "charges": [4.1384520479835274E-001, -4.8870735305848356E-001, -4.5717633988394013E-001, 2.7272861205303955E-001, 2.5930987110426629E-001]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "IAO",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [1.6398746566013980E+001, 4.5777780893714426E-001, 4.5924121544853080E-001, 3.4375437686978305E-001, 1.0565969118209386E-002, 1.0551642124059213E-002, 1.0843996189388050E-002, 3.4345726631982282E-001, 1.0545984255047399E-002, 1.0530147096856790E-002, 1.0849225701433625E-002],
+            [4.5777780893714426E-001, 1.7219000027300297E+001, 3.4960117756618912E-002, 9.8777560919504362E-002, 1.1874201330965893E-003, 1.1939271185798673E-003, 2.1801418293800187E-004, 5.3882987347658215E-002, 2.9593911261577809E-003, 2.9736991188346615E-003, 5.5932858662257952E-002],
+            [4.5924121544853080E-001, 3.4960117756618912E-002, 1.7215978554753718E+001, 5.4150906815829063E-002, 2.9585182607826241E-003, 2.9741026293103527E-003, 5.6182235257780863E-002, 9.9192922864799332E-002, 1.1926610934561489E-003, 1.1991685428179449E-003, 2.2164270221377541E-004],
+            [3.4375437686978305E-001, 9.8777560919504362E-002, 5.4150906815829063E-002, 6.1019985463413455E+000, 9.0222150387980871E-001, 9.0224417843166194E-001, 8.4318398953645235E-001, 1.2214577406357979E-002, 1.3515201052544625E-004, 1.3367322402068745E-004, 2.8856365941490786E-004],
+            [1.0565969118209386E-002, 1.1874201330965893E-003, 2.9585182607826241E-003, 9.0222150387980871E-001, 2.5449634240112590E-001, 1.8119659234303045E-004, 5.6984317476786554E-004, 1.3514886676388435E-004, 3.0949045398446102E-005, 4.9663928419111815E-006, 2.6265041655471770E-005],
+            [1.0551642124059213E-002, 1.1939271185798673E-003, 2.9741026293103527E-003, 9.0224417843166194E-001, 1.8119659234303045E-004, 2.5453370305520701E-001, 5.7005863740885033E-004, 1.3374728674102440E-004, 4.9672839778762510E-006, 3.1365270210935619E-005, 2.6604342092940253E-005],
+            [1.0843996189388050E-002, 2.1801418293800187E-004, 5.6182235257780863E-002, 8.4318398953645235E-001, 5.6984317476786554E-004, 5.7005863740885033E-004, 2.4725870789266355E-001, 2.8873393237265245E-004, 2.5963225621986550E-005, 2.6330361781205054E-005, 1.2065747727537018E-005],
+            [3.4345726631982282E-001, 5.3882987347658215E-002, 9.9192922864799332E-002, 1.2214577406357979E-002, 1.3514886676388435E-004, 1.3374728674102440E-004, 2.8873393237265245E-004, 6.1022637560534232E+000, 9.0225055511623564E-001, 9.0227441534706199E-001, 8.4312924392840927E-001],
+            [1.0545984255047399E-002, 2.9593911261577809E-003, 1.1926610934561489E-003, 1.3515201052544625E-004, 3.0949045398446102E-005, 4.9672839778762510E-006, 2.5963225621986550E-005, 9.0225055511623564E-001, 2.5451631775329264E-001, 1.8110066130853727E-004, 5.7110291947874746E-004],
+            [1.0530147096856790E-002, 2.9736991188346615E-003, 1.1991685428179449E-003, 1.3367322402068745E-004, 4.9663928419111815E-006, 3.1365270210935619E-005, 2.6330361781205054E-005, 9.0227441534706199E-001, 1.8110066130853727E-004, 2.5455153229387156E-001, 5.7124163649301368E-004],
+            [1.0849225701433625E-002, 5.5932858662257952E-002, 2.2164270221377541E-004, 2.8856365941490786E-004, 2.6265041655471770E-005, 2.6604342092940253E-005, 1.2065747727537018E-005, 8.4312924392840927E-001, 5.7110291947874746E-004, 5.7124163649301368E-004, 2.4691267809785367E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [1.6681176450090973E+000, 7.0986378416768758E-001, 7.1227348729787821E-001, 3.1571044793689254E+000, 9.1788178031688050E-001, 9.1791178940774587E-001, 9.1192122956729338E-001, 3.1569595958400143E+000, 9.1789782601785030E-001, 9.1792610762667726E-001, 9.1162881409332441E-001],
+        "valence_bonded": [1.6681176320602755E+000, 7.0986378530279060E-001, 7.1227349137213991E-001, 3.1571044827533581E+000, 9.1788178050566793E-001, 9.1791178971638598E-001, 9.1192123024623928E-001, 3.1569595984162229E+000, 9.1789782673720799E-001, 9.1792610765222771E-001, 9.1162881434117726E-001],
+        "valence_free": [1.2948821792591048E-008, -1.1351030115847038E-009, -4.0742617057887287E-009, -3.3844327340659675E-009, -1.8878743013317489E-010, -3.0864011346665166E-010, -6.7894589950157069E-010, -2.5762085797964573E-009, -7.1935768453101900E-010, -2.5550450644118428E-011, -2.4785284935546770E-010]
+      },
+      "fragments": {
+        "matrix": {
+          "values": [
+            [1.6398746566013980E+001, 4.5777780893714426E-001, 4.5924121544853080E-001, 3.7571598430143971E-001, 3.7538262337316064E-001],
+            [4.5777780893714426E-001, 1.7219000027300297E+001, 3.4960117756618912E-002, 1.0137692235411881E-001, 1.1574893625490862E-001],
+            [4.5924121544853080E-001, 3.4960117756618912E-002, 1.7215978554753718E+001, 1.1626576296370290E-001, 1.0180639520328720E-001],
+            [3.7571598430143971E-001, 1.0137692235411881E-001, 1.1626576296370290E-001, 9.5072580699427860E+000, 1.3519073097504893E-002],
+            [3.7538262337316064E-001, 1.1574893625490862E-001, 1.0180639520328720E-001, 1.3519073097504893E-002, 9.5072219438074281E+000]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order",
+          "total": 7.2000000001508610E+001,
+          "total_rule": "diagonal and one triangle"
+        },
+        "valence_total": [1.6681176450090973E+000, 7.0986378416768758E-001, 7.1227348729787821E-001, 5.9048192786608453E+000, 5.9044123435778664E+000],
+        "valence_bonded": [1.6681176320602755E+000, 7.0986378530279060E-001, 7.1227349137213991E-001, 5.9048192832216513E+000, 5.9044123471468355E+000],
+        "valence_free": [1.2948821792591048E-008, -1.1351030115847038E-009, -4.0742617057887287E-009, -4.5608061771673647E-009, -3.5689695643270625E-009]
+      }
+    },
+    "oslo": {
+      "scheme": "IAO",
+      "fragment_populations": "IAO-REVISED",
+      "total": {
+        "sum_foli": 3.7382408557441508E+001,
+        "oslos": {
+          "rows": "orbital",
+          "n_rows": 36,
+          "fchk_orbitals": "alpha",
+          "columns": [
+            {
+              "key": "iteration",
+              "title": "Iteration",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "foli",
+              "title": "FOLI",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "iteration": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13],
+            "foli": [1.0003202315046693E+000, 1.0002017100929672E+000, 1.0000344869153239E+000, 1.0000134634783924E+000, 1.0000006609110865E+000, 1.0000043277449284E+000, 1.0002029576394689E+000, 1.0000349642024053E+000, 1.0000139056195940E+000, 1.0000006416268341E+000, 1.0000043095538371E+000, 1.0004813485955233E+000, 1.0000741914735574E+000, 1.0004798088455527E+000, 1.0000744736031584E+000, 1.0018022248096823E+000, 1.0013497982126085E+000, 1.0013589594780026E+000, 1.0024272265383987E+000, 1.0024663160836520E+000, 1.0035300359900290E+000, 1.0030729433905226E+000, 1.0029732452076985E+000, 1.0071841806434860E+000, 1.0071705299715195E+000, 1.0127049785680426E+000, 1.0149563378305981E+000, 1.0142863891285303E+000, 1.0167031632173622E+000, 1.0164214815269861E+000, 1.0359603295941884E+000, 1.0360302919988220E+000, 1.2540124383400477E+000, 1.2542128496135017E+000, 1.3453140529662089E+000, 1.3465293025243208E+000],
+            "fragments": [
+              [1],
+              [2],
+              [2],
+              [2],
+              [2],
+              [2],
+              [3],
+              [3],
+              [3],
+              [3],
+              [3],
+              [4],
+              [4],
+              [5],
+              [5],
+              [1],
+              [4],
+              [5],
+              [1],
+              [1],
+              [1],
+              [2],
+              [3],
+              [4],
+              [5],
+              [1],
+              [1],
+              [1],
+              [2],
+              [3],
+              [2],
+              [3],
+              [4],
+              [5],
+              [2],
+              [3]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "fchk_column": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
+          }
+        }
+      },
+      "fragments": {
+        "oxidation_states": [2.0000000000000000E+000, -1.0000000000000000E+000, -1.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+        "electrons": [1.6000000000000000E+001, 1.8000000000000000E+001, 1.8000000000000000E+001, 1.0000000000000000E+001, 1.0000000000000000E+001]
+      },
+      "orbital_file": "PtCl2NH32-IAO-REVISED-OSLO-OSLOs.fchk",
+      "orbital_file_id": "2026-12-31T18:17:56+01:00/29fc"
+    }
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment bond orders (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_total",
+      "kind": "fragment_vector",
+      "title": "Fragment total valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_bonded",
+      "kind": "fragment_vector",
+      "title": "Fragment valences used in bonds (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_free",
+      "kind": "fragment_vector",
+      "title": "Fragment free valences (IAO)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "oslo.total.sum_foli",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/total/sum_foli",
+      "kind": "scalar",
+      "title": "Sum of the FOLI values, total",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "oslo.total.oslos",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/total/oslos",
+      "kind": "table",
+      "title": "OSLOs, total",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "oslo.fragments.oxidation_states",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/fragments/oxidation_states",
+      "kind": "fragment_vector",
+      "title": "OSLO oxidation states",
+      "unit": null,
+      "decimals": 2,
+      "signed": true
+    },
+    {
+      "id": "oslo.fragments.electrons",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "OSLO electrons",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "PtCl2NH32-IAO-REVISED-OSLO",
+    "input_file": "PtCl2NH32-IAO-REVISED-OSLO.inp",
+    "wavefunction_file": "PtCl2NH32-IAO-REVISED-OSLO.fchk",
+    "date": "2026-12-31T18:17:56+01:00",
+    "id": "2026-12-31T18:17:56+01:00/29fc",
+    "threads": 2,
+    "status": "normal",
+    "stop_message": null
+  }
+}

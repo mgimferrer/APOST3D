@@ -3,6 +3,7 @@
 !! fragment orbitals of the paired and unpaired densities, and the
 !! electron assignment across both.
 !!   effao3d_u     -- EFOs of the paired and unpaired densities
+!!   effaohilb_u   -- the same with Hilbert-space atoms
 !!   ueos_analysis -- electron assignment, oxidation states, .fchk order
 !! ----------------------------------------------------------------------
 
@@ -434,6 +435,326 @@
 !! ****** !!
 
 !! ----------------------------------------------------------------------
+!! subroutine: effaohilb_u
+!! EFOs of the paired and unpaired densities with Hilbert-space atoms:
+!! for each fragment, the block of each density on its functions,
+!! diagonalized. With P the density in an orthogonal basis (Lowdin,
+!! Davidson-Lowdin, NAO, IAO), unpaired U = 2P - PP (Takatsuka) and
+!! paired P - U. There net = gross. IAO atoms of an open shell: P is the
+!! sum of both spins, each in its own IAOs, so U is not exact (the output
+!! gives the exact number of unpaired electrons too), and the EFOs are
+!! drawn with the alpha IAOs.
+!! Mulliken: the block on the basis functions, orthogonalized within the
+!! fragment, U = 2P - PSP. The gross occupation of EFO i, coefficients c,
+!! is c^T S_FF (DS)_FF c, its Mulliken gross population: net plus half
+!! of the overlap population with the other fragments. The sum over the
+!! EFOs is the Mulliken population of the fragment.
+!! Cutoffs, negative paired EFOs, cube files and assignment: as effao3d_u.
+!! arguments:
+!!   iueos  (in)  1: GEOS (assignment and .fchk); 0: EFFAO-U
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine effaohilb_u(iueos)
+
+      use basis_set, only: s
+      use ao_matrices, only: p,pa,pb
+      use effao_mod, only: p0,p0net,p0gro,ip0
+      use input_options_mod, only: inegefos,inegcubthr,imulli
+      use output_mod, only: print_value
+      use json_mod
+
+      implicit real*8(a-h,o-z)
+      include 'parameter.h'
+
+      integer,intent(in) :: iueos
+
+      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+      common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
+      common /iops/iopt(200)
+      common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
+
+      dimension iao_frag(nmax)
+      allocatable :: dens(:,:,:),dgro(:,:,:),splus(:,:),sm(:,:)
+      allocatable :: ps(:,:),scr(:,:),dfrag(:,:),vec(:,:),sfrag(:,:)
+      allocatable :: sfm(:,:),sfp(:,:),wgro(:,:),coef(:,:)
+      allocatable :: occn(:),occg(:),fitp(:)
+      integer, allocatable :: idx(:)
+      allocatable :: iup0(:,:),up0net(:,:,:),up0gro(:,:,:),up0coef(:,:,:,:)
+      allocatable :: up0fit(:,:,:),poolcoef(:,:,:),poolraw(:,:,:)
+      allocatable :: ineg_frg(:),xneg_net(:,:),xneg_gro(:,:),cneg(:,:,:)
+      allocatable :: xneg_fit(:,:)
+      logical lmull
+      character*20 ckey,cspace
+      character*60 cname
+      character*12 cshort
+      character(len=30) :: ctype
+
+      icube=iopt(13)
+      lmull=imulli.eq.1
+
+!! the cutoffs of effao3d_u !!
+      xminocc=1.0d-4
+      xminocc_neg=-0.025d0
+
+      call efo_section_header(0,xminocc)
+      call hilbert_fragments(iao_frag)
+
+      ALLOCATE(dens(igr,igr,2),splus(igr,igr),sm(igr,igr))
+      ALLOCATE(ps(igr,igr),scr(igr,igr))
+
+!! PS, for the exact number of unpaired electrons 2 Tr(PS) - Tr(PSPS) !!
+      call dgemm('N','N',igr,igr,igr,1.0d0,p,igr,s,igr,0.0d0,ps,igr)
+      xelec=ZERO
+      xunp=ZERO
+      do i=1,igr
+        xelec=xelec+ps(i,i)
+        xunp=xunp+TWO*ps(i,i)
+        do j=1,igr
+          xunp=xunp-ps(i,j)*ps(j,i)
+        end do
+      end do
+
+!! paired (1) and unpaired (2) densities: AO basis for Mulliken, else in !!
+!! the orthogonal basis                                                 !!
+      if(lmull) then
+        dens(:,:,1)=p
+        call dgemm('N','N',igr,igr,igr,1.0d0,ps,igr,p,igr,0.0d0,scr,igr)
+      else
+        call hilbert_basis(1,splus,sm)
+        if(imulli.eq.6.and.kop.ne.0) then
+          dens(:,:,1)=pa
+          call to_lowdin_basis(igr,splus,dens(1,1,1))
+          call hilbert_basis(2,splus,scr)
+          dens(:,:,2)=pb
+          call to_lowdin_basis(igr,splus,dens(1,1,2))
+          dens(:,:,1)=dens(:,:,1)+dens(:,:,2)
+        else
+          dens(:,:,1)=p
+          call to_lowdin_basis(igr,splus,dens(1,1,1))
+        end if
+        call dgemm('N','N',igr,igr,igr,1.0d0,dens,igr,dens,igr,0.0d0,
+     +    scr,igr)
+      end if
+      do i=1,igr
+        do j=1,igr
+          xx=dens(j,i,1)
+          dens(j,i,2)=TWO*xx-scr(j,i)
+          dens(j,i,1)=scr(j,i)-xx
+        end do
+      end do
+
+!! Mulliken: DS of each density, for the gross occupations !!
+      if(lmull) then
+        ALLOCATE(dgro(igr,igr,2))
+        do icase=1,2
+          call dgemm('N','N',igr,igr,igr,1.0d0,dens(1,1,icase),igr,s,igr,
+     +      0.0d0,dgro(1,1,icase),igr)
+        end do
+      end if
+
+      if(iueos.eq.1) then
+        ALLOCATE(iup0(2,icufr),up0net(2,igr,icufr),up0gro(2,igr,icufr),
+     +    up0coef(igr,igr,2,icufr),poolcoef(igr,igr,2),
+     +    up0fit(2,igr,icufr),poolraw(igr,igr,2))
+        ALLOCATE(ineg_frg(icufr),xneg_net(igr,icufr),
+     +    xneg_gro(igr,icufr),cneg(igr,igr,icufr),xneg_fit(igr,icufr))
+!! the EFOs are exact in the basis set: no fit !!
+        up0fit=100.0d0
+        xneg_fit=ZERO
+        ineg_frg=0
+      else
+        call atomic_definition_names(ckey,cname,cshort,cspace)
+        call json_begin_object('effao')
+        call json_value('scheme',trim(ckey))
+      end if
+
+      xsumall=ZERO
+      do icase=1,2
+        if(icase.eq.1) call print_box('PAIRED DENSITY')
+        if(icase.eq.2) call print_box('UNPAIRED DENSITY')
+        xsum=ZERO
+
+        do ifrag=1,icufr
+
+!! functions of the fragment !!
+          ALLOCATE(idx(igr))
+          m=0
+          do mu=1,igr
+            if(iao_frag(mu).eq.ifrag) then
+              m=m+1
+              idx(m)=mu
+            end if
+          end do
+          ALLOCATE(dfrag(m,m),vec(m,m),coef(igr,m))
+          ALLOCATE(occn(m),occg(m),fitp(m))
+          do j=1,m
+            do i=1,m
+              dfrag(i,j)=dens(idx(i),idx(j),icase)
+            end do
+          end do
+
+!! a fragment of ghost atoms can have no function (m=0): no EFOs !!
+          coef=ZERO
+          if(lmull.and.m.gt.0) then
+            ALLOCATE(sfrag(m,m),sfm(m,m),sfp(m,m),wgro(m,m))
+            do j=1,m
+              do i=1,m
+                sfrag(i,j)=s(idx(i),idx(j))
+                vec(i,j)=dgro(idx(i),idx(j),icase)
+              end do
+            end do
+            call dgemm('N','N',m,m,m,1.0d0,sfrag,m,vec,m,0.0d0,wgro,m)
+            call build_Smp(m,sfrag,sfm,sfp,0)
+            call to_lowdin_basis(m,sfp,dfrag)
+            call diagonalize(m,m,dfrag,vec,0)
+            call to_AO_basis(m,m,sfm,vec)
+            do k=1,m
+              xx=ZERO
+              do j=1,m
+                do i=1,m
+                  xx=xx+vec(i,k)*wgro(i,j)*vec(j,k)
+                end do
+              end do
+              occg(k)=xx
+              do i=1,m
+                coef(idx(i),k)=vec(i,k)
+              end do
+            end do
+            DEALLOCATE(sfrag,sfm,sfp,wgro)
+          else if(m.gt.0) then
+            call diagonalize(m,m,dfrag,vec,0)
+            do k=1,m
+              occg(k)=dfrag(k,k)
+              do i=1,m
+                do mu=1,igr
+                  coef(mu,k)=coef(mu,k)+sm(mu,idx(i))*vec(i,k)
+                end do
+              end do
+            end do
+          end if
+          do k=1,m
+            occn(k)=dfrag(k,k)
+          end do
+
+!! kept EFOs (net occupations in decreasing order), and the clearly    !!
+!! negative ones of the paired density, last in the list                !!
+          imaxo=0
+          do k=1,m
+            if(occn(k).lt.xminocc) exit
+            imaxo=k
+          end do
+          ineg=0
+          if(icase.eq.1) then
+            do k=m,imaxo+1,-1
+              if(occn(k).gt.xminocc_neg) exit
+              ineg=ineg+1
+            end do
+          end if
+
+          xnetall=ZERO
+          xgroall=ZERO
+          do i=1,m
+            xnetall=xnetall+occn(i)
+            if(lmull) xgroall=xgroall+dgro(idx(i),idx(i),icase)
+          end do
+          if(.not.lmull) xgroall=xnetall
+          xsum=xsum+xgroall
+          xmaxo=ZERO
+          xgro=ZERO
+          do k=1,imaxo
+            xmaxo=xmaxo+occn(k)
+            xgro=xgro+occg(k)
+          end do
+
+          if(ifrag.gt.1) write(*,'(a)') ''
+          call print_efo_block('Fragment',ifrag,imaxo,xmaxo,occn,lmull,
+     +      xgro,occg,.false.,fitp,xnetall-xmaxo,xgroall-xgro)
+
+          do k=1,imaxo
+            p0(1:igr,k)=coef(:,k)
+            p0net(k,ifrag)=occn(k)
+            p0gro(k,ifrag)=occg(k)
+            if(iueos.eq.1) then
+              up0net(icase,k,ifrag)=occn(k)
+              up0gro(icase,k,ifrag)=occg(k)
+              up0coef(:,k,icase,ifrag)=coef(:,k)
+            end if
+          end do
+          ip0(ifrag)=imaxo
+          if(iueos.eq.1) then
+            iup0(icase,ifrag)=imaxo
+            if(icase.eq.1) ineg_frg(ifrag)=ineg
+            do ii=1,ineg
+              k=m-ineg+ii
+              xneg_net(ii,ifrag)=occn(k)
+              xneg_gro(ii,ifrag)=occg(k)
+              cneg(:,ii,ifrag)=coef(:,k)
+            end do
+          end if
+
+          if(icube.eq.1) call cubegen_new(ifrag,icase+2)
+
+!! # CUBE NEG_EFOS: paired EFOs with net occ. <= -inegcubthr/1000, from !!
+!! the most negative, staged in the first columns of p0 for the call    !!
+          inegc=0
+          if(icube.eq.1.and.inegefos.eq.1.and.icase.eq.1) then
+            xnegthr=-REAL(inegcubthr)/1000.0d0
+            do k=m,imaxo+1,-1
+              if(occn(k).gt.xnegthr) exit
+              inegc=inegc+1
+            end do
+          end if
+          if(inegc.gt.0) then
+            do ii=1,inegc
+              k=m-ii+1
+              p0(1:igr,ii)=coef(:,k)
+              p0net(ii,ifrag)=occn(k)
+              p0gro(ii,ifrag)=occg(k)
+            end do
+            ip0(ifrag)=inegc
+            call cubegen_new(ifrag,5)
+            do k=1,min(inegc,imaxo)
+              p0(1:igr,k)=coef(:,k)
+              p0net(k,ifrag)=occn(k)
+              p0gro(k,ifrag)=occg(k)
+            end do
+            ip0(ifrag)=imaxo
+          end if
+
+          DEALLOCATE(idx,dfrag,vec,coef,occn,occg,fitp)
+        end do
+        xsumall=xsumall+xsum
+        if(iueos.eq.0) call json_efo_channel(icase+2,lmull,.false.)
+      end do
+      if(iueos.eq.0) call json_end()
+
+!! sums over the fragments, against the exact values of the density !!
+      write(*,'(a)') ''
+      call print_value('Electrons, density',xelec,5)
+      call print_value('Electrons, sum of the fragments',xsumall,5)
+      call print_value('Unpaired electrons, density',xunp,5)
+      call print_value('Unpaired electrons, sum of fragments',xsum,5)
+      if(imulli.eq.6.and.kop.ne.0.and.abs(xsum-xunp).ge.5.0d-6) then
+        write(*,'(2x,a)') 'The sum of the unpaired electrons is not '//
+     +    'exact: alpha and beta have different IAOs'
+      end if
+
+      if(iueos.eq.1) then
+        call ueos_analysis(iup0,up0gro,up0coef,poolcoef,
+     +    ineg_frg,xneg_net,xneg_gro,cneg,xminocc_neg,xneg_fit,
+     +    up0net,up0fit,up0coef,cneg,poolraw)
+
+!! paired EFOs as Alpha and unpaired ones as Beta orbitals, as effao3d_u !!
+        ctype="-GEOS-EFOs"
+        call efo_fchk_write(poolcoef(:,:,1),poolcoef(:,:,2),
+     +    lorb(2).gt.0,ctype)
+      end if
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
 !! subroutine: ueos_analysis
 !! GEOS electron assignment: pools the paired and unpaired EFOs of all
 !! fragments, sorted by gross occupation; starts from every electron
@@ -468,7 +789,7 @@
 
       use output_mod, only: print_value
       use json_mod
-      use input_options_mod, only: xthresh,iaimint
+      use input_options_mod, only: xthresh,iaimint,imulli
       implicit real*8(a-h,o-z)
       include 'parameter.h'
 
@@ -497,6 +818,7 @@
       integer, allocatable :: ifr(:),icol(:)
       real*8, allocatable :: xn(:),xf(:),xg(:),xe(:)
       logical, allocatable :: lcol(:),lok(:)
+      logical lfit,lgross
 
       allocatable :: tmp_occup(:)
       integer, allocatable :: tmp_iorbat(:),tmp_iorbslot(:)
@@ -509,6 +831,11 @@
       dimension npool(2)
       allocatable :: xnegnet_pool(:),xneggro_pool(:),neg_frg(:),neg_slot(:)
       character*60 cval
+
+!! the fit of the .fchk orbitals exists in real space only (not with    !!
+!! AIMALL-INT), the gross occupations also with Mulliken atoms           !!
+      lfit=imulli.eq.0.and.iaimint.eq.0
+      lgross=imulli.le.1
 
 !! pool every fragment's EFOs into one list per channel (1=paired,      !!
 !! 2=unpaired); iorbslot keeps each pooled slot's local (within-        !!
@@ -622,8 +949,8 @@
      +    'EFO(s) with net occupation below ',xminocc_neg,
      +    ' left out of the assignment'
         write(*,'(a)') ''
-!! AIMALL-INT: no fit (no grid) !!
-        if(iaimint.eq.1) then
+!! no fit !!
+        if(.not.lfit) then
           write(*,'(2x,a)') 'Frag.  Net occ.  Gross occ.'
           write(*,'(2x,a)') repeat('-',27)
           do ii=1,nneg
@@ -956,7 +1283,7 @@
         cblk='alpha'
         if(icase.eq.2) cblk='beta'
         if(iaimint.eq.1) cblk=' '
-        call json_efo_table(n,ifr,xn,.true.,xg,iaimint.eq.0,xf,.true.,
+        call json_efo_table(n,ifr,xn,lgross,xg,lfit,xf,.true.,
      +    xe,icol,lcol,trim(cspin),trim(cblk))
         deallocate(ifr,icol,xn,xf,xg,xe,lcol)
         call json_end()
@@ -995,7 +1322,7 @@
       call json_column('shares','Fragment shares',' ',5,.false.)
       call json_column('net','Net occupation',' ',4,.true.)
       call json_column('gross','Gross occupation',' ',4,.true.)
-      if(iaimint.eq.0) call json_column('fit_percent','Fit','%',2,
+      if(lfit) call json_column('fit_percent','Fit','%',2,
      +  .false.)
       if(iaimint.eq.0) call json_column('fchk_column',
      +  'Column in the .fchk file',' ',0,.false.)
@@ -1013,7 +1340,7 @@
       call json_end()
       call json_vector('net',xn,nneg)
       call json_vector('gross',xg,nneg)
-      if(iaimint.eq.0) call json_vector('fit_percent',xf,nneg)
+      if(lfit) call json_vector('fit_percent',xf,nneg)
       if(iaimint.eq.0) call json_vector('fchk_column',icol,nneg)
       call json_end()
       call json_end()

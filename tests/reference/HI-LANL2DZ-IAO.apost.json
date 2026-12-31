@@ -1,0 +1,56 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 10,
+    "n_electrons": 8,
+    "n_alpha": 4,
+    "n_beta": 4,
+    "energy_au": -1.1976379700799709E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nIAO\n#\n",
+    "atomic_definition": {
+      "keyword": "IAO",
+      "name": "Intrinsic atomic orbitals",
+      "short_name": "IAO",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [1, 53],
+    "symbols": ["H", "I"],
+    "nuclear_charges": [1.0000000000000000E+000, 7.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 3.0405693299999998E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "HI-LANL2DZ-IAO",
+    "input_file": "HI-LANL2DZ-IAO.inp",
+    "wavefunction_file": "HI-LANL2DZ-IAO.fchk",
+    "date": "2026-12-30T20:33:31+01:00",
+    "id": "2026-12-30T20:33:31+01:00/f96f",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "No free-atom functions for an element"
+  }
+}

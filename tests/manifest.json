@@ -977,6 +977,11 @@
           "pattern": "FOLI\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
           "ref": 1.0,
           "tol_abs": 0.0002
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
         }
       ]
     },
@@ -1480,7 +1485,7 @@
     {
       "name": "NaBH3--UHF",
       "orbital_reference": true,
-      "description": "NaBH3 anion, UHF — MULLI (Mulliken atoms) and EOS in one run, 2 fragments.",
+      "description": "NaBH3 anion, UHF — MULLI (Mulliken atoms) and EOS in one run, 2 fragments. The gross occupations add up to the Mulliken population of the fragment, and EOS assigns with them.",
       "tags": [
         "hf",
         "uhf",
@@ -1533,7 +1538,7 @@
           "label": "EOS alpha reliability index R(%)",
           "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 1,
-          "ref": 89.768,
+          "ref": 92.496,
           "tol_abs": 0.02
         },
         {
@@ -1556,6 +1561,20 @@
           "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
           "ref": -1.0,
           "tol_abs": 0.05
+        },
+        {
+          "label": "EOS alpha gross occupation fragment 1",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 5.2797,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "EOS alpha gross occupation left out, fragment 1",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n[\\s\\S]*?cutoff \\(gross\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.03268,
+          "tol_abs": 0.0002
         }
       ]
     },
@@ -3911,7 +3930,7 @@
     {
       "name": "H2-S-EOS",
       "orbital_reference": true,
-      "description": "H2 singlet (pySCF UKS, symmetric), TFVC, one H per fragment: pseudo-degenerate EOS, one electron per channel split 0.50/0.50.",
+      "description": "H2 singlet (pySCF UKS, symmetric), TFVC, one H per fragment: pseudo-degenerate EOS, one electron per channel split 0.50/0.50, R 50 and 100 after the split.",
       "tags": [
         "dft",
         "eos",
@@ -3964,6 +3983,12 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 100.0,
           "tol_abs": 0.02
         }
@@ -4777,6 +4802,103 @@
       ]
     },
     {
+      "name": "H2O-IAO-DOINT",
+      "description": "Water, RHF (the H2O-IAO file), IAO atoms: DOINT writes one iao_ .int file per atom for a closed shell, and the atomic overlaps of the occupied orbitals add up to the identity.",
+      "tags": [
+        "hf",
+        "rhf",
+        "iao",
+        "doint",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "O charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727359,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "One iao_ .int file per atom",
+          "type": "files",
+          "glob": "*iao_*.int",
+          "count": 3
+        },
+        {
+          "label": "List of the .int files",
+          "type": "files",
+          "glob": "*iao.files",
+          "count": 1
+        },
+        {
+          "label": "Atomic overlaps add up to the identity",
+          "type": "absent",
+          "pattern": "WARNING: the atomic overlap matrices"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-NAO-DOINT",
+      "description": "Fluoromethane (the CH3F-NAO files), NAO atoms: DOINT writes one nao_ .int file per atom.",
+      "tags": [
+        "dft",
+        "rks",
+        "nao",
+        "doint"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH3F-NAO-DOINT.nao"
+      ],
+      "keywords": [
+        "NAO-BASIS",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "C charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.190406,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "One nao_ .int file per atom",
+          "type": "files",
+          "glob": "*nao_*.int",
+          "count": 5
+        },
+        {
+          "label": "List of the .int files",
+          "type": "files",
+          "glob": "*nao.files",
+          "count": 1
+        },
+        {
+          "label": "Atomic overlaps add up to the identity",
+          "type": "absent",
+          "pattern": "WARNING: the atomic overlap matrices"
+        }
+      ]
+    },
+    {
       "name": "CH3F-EOS-CUBE",
       "description": "Fluoromethane, RKS, TFVC: EOS with fragments F | CH3 and a cube file for every EFO with net occupation below 1 (default box and spacing).",
       "tags": [
@@ -5129,6 +5251,349 @@
           "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
           "ref": 1.0,
           "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "CH4-OSLO-EQUAL",
+      "description": "Methane, RKS PBE0/def2-SVP from pySCF, in a random orientation, every atom a fragment: OSLO with Lowdin populations and ROTATE_EQUAL_SPREADS. The three equivalent C orbitals of iteration 2 have equal spreads and are rotated to the most localized choice, so their FOLI values are equal and they are selected together.",
+      "tags": [
+        "dft",
+        "rks",
+        "oslo",
+        "lowdin",
+        "fragments",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/LOWDIN",
+        "OSLO/ROTATE_EQUAL_SPREADS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Equal spreads rotated",
+          "type": "present",
+          "pattern": "Orbitals 1 to 3: equal spreads, rotated"
+        },
+        {
+          "label": "Three OSLOs selected together",
+          "type": "present",
+          "pattern": "OSLOs selected\\s*:\\s*3"
+        },
+        {
+          "label": "Lowest FOLI value of C, iteration 2",
+          "section": "ITERATION 2",
+          "pattern": "Lowest FOLI value \\(fragment 1\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.12398,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.3712,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -4.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "H2O-IAO-OSLO",
+      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, OSLO with IAO atoms in # METHOD, the atoms as fragments: spreads, populations, FOLI values and oxidation states as the OSLO of Q-Chem (IAO, tolerance 0.01).",
+      "tags": [
+        "hf",
+        "rhf",
+        "oslo",
+        "iao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "Delta-FOLI, iteration 1",
+          "section": "ITERATION 1\\n",
+          "pattern": "Delta-FOLI\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.19592,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.26188,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-OSLO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, OSLO with IAO atoms, one set of IAOs per spin: iterations, spreads, populations and FOLI values as Q-Chem. In the beta channel three OSLOs span two orbitals, which are shared by their weights (Q-Chem gives equal shares: C -0.667).",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "oslo",
+        "iao",
+        "fragments",
+        "shared",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "Sum of the FOLI values (alpha)",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.61707,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values (beta)",
+          "section": "Shared orbitals",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 5.18436,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Share of C (beta)",
+          "section": "Shared orbitals",
+          "pattern": "\\n\\s*1\\s+(\\d+\\.\\d+)",
+          "ref": 0.52501,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.53,
+          "tol_abs": 0.011
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.26,
+          "tol_abs": 0.011
+        }
+      ]
+    },
+    {
+      "name": "HBr-PP-IAO-OSLO",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF (ECP of 10 electrons), TFVC atoms in # METHOD and IAO atoms (MINAO-PP) for OSLO only (# OSLO IAO): Br -1.",
+      "tags": [
+        "hf",
+        "rhf",
+        "ecp",
+        "oslo",
+        "iao",
+        "tfvc",
+        "fragments",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/IAO"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "MINAO-PP for Br",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Br"
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 13.83613,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Br oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "PtCl2NH32-IAO-REVISED-OSLO",
+      "description": "cis-PtCl2(NH3)2, RKS PBE0/def2-TZVP (the PtCl2NH32-ECP-ORCA file), IAO atoms in # METHOD and IAO-REVISED ones for OSLO only: both constructions in one run, with an ECP. Pt +2, Cl -1.",
+      "tags": [
+        "dft",
+        "rks",
+        "oslo",
+        "iao",
+        "fragments",
+        "orca",
+        "transition-metal",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/IAO-REVISED"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Pt charge, IAO",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.767195,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "IAO-REVISED fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO-REVISED \\(Hilbert space\\)"
+        },
+        {
+          "label": "Sum of the FOLI values (IAO: 37.38145)",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 37.38241,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Pt oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "H2O-LOWDINW-OSLO",
+      "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN-W atoms: not available, the run must stop and say so.",
+      "tags": [
+        "input",
+        "oslo",
+        "lowdin",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN-W",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP OSLO not available with LOWDIN-W"
+        },
+        {
+          "label": "No OSLO run",
+          "type": "absent",
+          "pattern": "Sum of the FOLI values"
         }
       ]
     },
@@ -9075,6 +9540,1726 @@
           "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
           "ref": 0.390924,
           "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-IAO",
+      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: charges as Q-Chem (-0.727359) and Molpro, bond order as Molpro (0.867599). EOS with the atoms as fragments.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "O IAO charge (Q-Chem: -0.727359)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727359,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.363679,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H bond order (Molpro: 0.867599)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867599,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.735198,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "O net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.36368,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 85.78,
+          "tol_abs": 0.01
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
+        }
+      ]
+    },
+    {
+      "name": "H2O-IAO-REVISED",
+      "description": "Water, RHF/def2-TZVP (the H2O-IAO file), IAO-REVISED atoms: charges, bond order and R of EOS as an independent script with the projectors of Senjean et al. 2021.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO-REVISED",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Revised construction",
+          "type": "present",
+          "pattern": "Hilbert-space atoms\\s*: intrinsic atomic orbitals, revised"
+        },
+        {
+          "label": "O charge, as an independent script (IAO: -0.727359)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727426,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H charge, as an independent script",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.363713,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H bond order, as an independent script (IAO: 0.867599)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867574,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.735148,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "O net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.363713,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as an independent script",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 85.783,
+          "tol_abs": 0.01
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
+        }
+      ]
+    },
+    {
+      "name": "ZnH2-IAO",
+      "description": "ZnH2, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: the charge of Zn as Molpro (Q-Chem has no 2p shell in its MINAO of Zn).",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Zn IAO charge (Molpro: 1.12573)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Zn\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.125733,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Zn-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+Zn\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.492096,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EOS: the EFOs of each spin in its own IAOs.",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem",
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "SPIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "One set per spin",
+          "type": "present",
+          "pattern": "IAOs\\s+: 7 \\(alpha and beta separately\\)"
+        },
+        {
+          "label": "C IAO charge (Q-Chem: -0.314086)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.314086,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.140365,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.969916,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.92166,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C free valence",
+          "section": "FREE VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981828,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "C unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.001919,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.032885)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.032885,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_C",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.151272,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_CH",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.040065,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.016442)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.016442,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C net occupation, alpha",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.22723,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C net occupation, beta",
+          "section": "BETA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.08686,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 57.149,
+          "tol_abs": 0.01
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-REVISED",
+      "description": "CH2 triplet, UHF/def2-TZVP (the CH2-T-IAO file), IAO-REVISED atoms, one set of IAOs per spin: charge, bond order and R of EOS as an independent script. SPIN: the unpaired electrons and <S^2> add up to the exact values, as with IAO.",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem",
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO-REVISED",
+        "SPIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "One set per spin",
+          "type": "present",
+          "pattern": "IAOs\\s+: 7 \\(alpha and beta separately\\)"
+        },
+        {
+          "label": "C charge, as an independent script (IAO: -0.314086)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.314152,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order, as an independent script (IAO: 0.969916)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.969905,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.032885)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.032885,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.016442)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.016442,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as an independent script",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 57.152,
+          "tol_abs": 0.01
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-ROHF-IAO",
+      "description": "CH2 triplet, ROHF/def2-TZVP from Q-Chem 6.3, IAO atoms: one set of IAOs per spin, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EFFAO of the total density of an open shell: alpha and beta in their own IAOs, added function by function.",
+      "tags": [
+        "hf",
+        "iao",
+        "rohf",
+        "openshell",
+        "qchem",
+        "spin",
+        "effao",
+        "cube",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "SPIN",
+        "EFFAO",
+        "CUBE",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "C IAO charge (Q-Chem: -0.315825)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.315825,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981095,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.974548,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.913123,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "C unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.981987,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.000000)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_C",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.976667,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_CH",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.002437,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.000000)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "CH net occupation, total density",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 7.15791,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H net occupation, total density",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.84209,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cube file of an EFO",
+          "type": "present",
+          "pattern": "_iao_FR1_4\\.cube"
+        }
+      ]
+    },
+    {
+      "name": "FeCl2-IAO",
+      "description": "FeCl2 quintet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: open-shell 3d metal, charges as Q-Chem. SPIN: unpaired electrons and <S^2> add up to the exact values. EOS: Fe(II).",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem",
+        "transition-metal",
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "SPIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Fe IAO charge (Q-Chem: 1.490483)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.490483,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe spin population",
+          "section": "SPIN POPULATIONS",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.959372,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe-Cl bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+Fe\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.410636,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 4.636572,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Fe unpaired electrons",
+          "section": "EFFECTIVELY UNPAIRED ELECTRONS",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.920772,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total unpaired electrons (exact: 4.033342)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.033342,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Local spin <S^2>_Fe",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+Fe\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 5.905911,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Spin coupling <S^2>_FeCl",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "1\\s+Fe\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.006924,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 6.016671)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.016671,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe net occupation, alpha",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 14.23444,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe net occupation, beta",
+          "section": "BETA DENSITY",
+          "pattern": "Fragment 1\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.27507,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Fe oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.01
+        }
+      ]
+    },
+    {
+      "name": "KH-IAO",
+      "description": "KH, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: the free-atom functions of K, charges as Q-Chem.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "K IAO charge (Q-Chem: 0.659373)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+K\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.659373,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "AuH-IAO",
+      "description": "AuH, RHF/def2-TZVP from pySCF, IAO atoms: ECP of 60 electrons (MINAO-PP), charge and bond order as Molpro.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Au",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Au"
+        },
+        {
+          "label": "Au IAO charge (Molpro: 0.16273)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Au\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.162722,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Au-H bond order (Molpro: 0.973519)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.973522,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-IAO",
+      "description": "HI, RHF/def2-TZVP from pySCF, IAO atoms: ECP of 28 electrons (MINAO-PP), charge as pySCF's IAOs.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "I IAO charge (pySCF: -0.030317)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+I\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.030317,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "SrH2-IAO",
+      "description": "SrH2, RHF/def2-TZVP from pySCF, IAO atoms: the approximate free-atom functions of Sr, with their warning.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Warning",
+          "type": "present",
+          "pattern": "WARNING: the free-atom functions of Sr are approximate"
+        },
+        {
+          "label": "Sr IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Sr\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.55915,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "HI-LANL2DZ-IAO",
+      "description": "HI/LANL2DZ (the HI-LANL2DZ-TFVC file), IAO atoms: no free-atom functions for the 46-electron ECP of iodine, the run must stop.",
+      "expected_rc": 1,
+      "tags": [
+        "iao",
+        "ecp",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Reason given",
+          "type": "present",
+          "pattern": "Atom 2 I: no free-atom functions for an ECP of 46 electrons"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP No free-atom functions for an element"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "HBr-PP-IAO",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP), charge and bond order as Molpro. EOS with an ECP.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Br",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Br"
+        },
+        {
+          "label": "Br IAO charge (Molpro: -0.13562)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Br\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.135623,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Br-H bond order (Molpro: 0.981607)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.981607,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Br net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 12.56781,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Br oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as proto20.py",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 63.562,
+          "tol_abs": 0.01
+        }
+      ]
+    },
+    {
+      "name": "CuH-PP-IAO",
+      "description": "CuH, RHF/cc-pVTZ-PP from pySCF, IAO atoms: ECP of 10 electrons (MINAO-PP) with one d function. Molpro has two and gives 0.35053.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "ecp",
+        "pyscf",
+        "transition-metal"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "MINAO-PP for Cu",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Cu"
+        },
+        {
+          "label": "Cu IAO charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+Cu\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.364304,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Cu-H bond order",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867283,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-QCHEM-OSLO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3 after an OSLO calculation: the beta orbitals in the file are not orthonormal. The run must stop and name the spin.",
+      "tags": [
+        "hf",
+        "openshell",
+        "tfvc",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Orbitals of the .fchk not orthonormal"
+        },
+        {
+          "label": "Spin and deviation",
+          "type": "present",
+          "pattern": "The beta orbitals of the .fchk file are not orthonormal, largest deviation:\\s+6.7E-01"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-NAN",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3 with a NaN written into the first beta orbital. The run must stop: the compiler options hide a NaN from normal comparisons.",
+      "tags": [
+        "hf",
+        "openshell",
+        "tfvc",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Orbitals of the .fchk not orthonormal"
+        },
+        {
+          "label": "NaN named",
+          "type": "present",
+          "pattern": "The beta orbitals of the .fchk file have values that are not numbers"
+        },
+        {
+          "label": "No analysis",
+          "type": "absent",
+          "pattern": "TOTAL ATOMIC CHARGES"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-QCHEM-EOS",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, TFVC, EOS without the keyword QCHEM: the EFO .fchk is written from a source with the coefficients before the energies.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "tfvc",
+        "eos",
+        "effao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
+        },
+        {
+          "label": "EFO file written",
+          "type": "present",
+          "pattern": "EFO file \\(\\.fchk\\)\\s+: CH2-T-QCHEM-EOS-EOS-EFOs\\.fchk"
+        },
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 53.033,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Alpha electrons not shared",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 55.8,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "LiH-35-CAS22-IAO",
+      "description": "LiH at 3.5 A, CASSCF(2,2) (the LiH-35-CAS22 files) with IAO: not implemented for multireference wavefunctions, the run must stop and say so.",
+      "expected_rc": 1,
+      "tags": [
+        "casscf",
+        "iao",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Stop, multireference",
+          "type": "present",
+          "pattern": "STOP IAO is not implemented for multireference wavefunctions"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS66-LOWDIN-GEOS",
+      "description": "CH2 triplet, CASSCF(6,6) from pySCF, Lowdin atoms: GEOS in Hilbert space for a multireference wavefunction. The electrons and the unpaired electrons of the fragments add up to those of the density.",
+      "tags": [
+        "casscf",
+        "openshell",
+        "lowdin",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 8,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.17716,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.17716,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 61.576,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "No unweighted EFO file with Hilbert-space atoms",
+          "type": "absent",
+          "pattern": "Unweighted EFO file"
+        },
+        {
+          "label": "No Fit row: the EFOs are exact",
+          "type": "absent",
+          "pattern": "Fit \\(%\\)"
+        }
+      ]
+    },
+    {
+      "name": "NaBH3--UHF-MULLIKEN-GEOS",
+      "description": "NaBH3 anion, broken-symmetry UHF, Mulliken atoms: GEOS with gross occupations, which add up to the electrons, and one negative paired EFO.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "mulliken",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "MULLI",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 20,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 1.75237,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 1.75237,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Na oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "B oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 60.047,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "B paired EFO #2, net",
+          "section": "    PAIRED DENSITY",
+          "pattern": "Fragment 2\\s*\\n[\\s\\S]*?\\n  Net\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.4918,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "B paired EFO #2, gross",
+          "section": "    PAIRED DENSITY",
+          "pattern": "Fragment 2\\s*\\n[\\s\\S]*?\\n  Gross\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.9401,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Negative paired EFO, net",
+          "section": "left out of the assignment",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.0495,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Negative paired EFO, gross",
+          "section": "left out of the assignment",
+          "pattern": "\\n\\s+1\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.0562,
+          "tol_abs": 0.0002
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-GEOS",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, IAO atoms: GEOS. The fragments add up to the exact number of electrons, and to 2.02733 unpaired electrons (exact: 2.03288), because alpha and beta have different IAOs.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "iao",
+        "geos",
+        "effao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 8,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.03288,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.02733,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 65.782,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Note on the unpaired electrons",
+          "type": "present",
+          "pattern": "alpha and beta have different IAOs"
+        }
+      ]
+    },
+    {
+      "name": "HF-GHOST-IAO-GEOS",
+      "description": "HF with the basis functions of a ghost O atom (the HF-GHOST-TFVC file), IAO atoms, HF and the ghost as fragments: GEOS with a fragment that has no functions, 0 and 0.",
+      "tags": [
+        "iao",
+        "geos",
+        "effao",
+        "fragments",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Ghost fragment without EFOs",
+          "type": "present",
+          "pattern": "Fragment 2\\s*\\n(?:.*\\n)?\\s*No EFO above the cutoff"
+        },
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "HF oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Ghost oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "C-SMALLBASIS-IAO",
+      "description": "C atom with three s functions and no p: the basis set cannot hold the IAOs, the run must stop and say so.",
+      "tags": [
+        "iao",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "Basis set too small for the IAOs"
+        }
+      ]
+    },
+    {
+      "name": "H2O-OSLO-TWO-SCHEMES",
+      "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN and IAO in # OSLO: the run must stop and name both.",
+      "tags": [
+        "input",
+        "oslo",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "More than one scheme in # OSLO"
+        }
+      ]
+    },
+    {
+      "name": "H2O-LOWDIN-SCATT-FACT",
+      "description": "Water, RHF (the H2O-IAO file), SCATT-FACT with LOWDIN atoms: it needs a real-space scheme, the run must stop.",
+      "tags": [
+        "input",
+        "lowdin",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "SCATT-FACT needs a real-space AIM"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-NAO-GEOS",
+      "description": "Fluoromethane, RKS, NAO basis: GEOS of a closed shell in Hilbert space, the same oxidation states and R as EOS (CH3F-NAO).",
+      "tags": [
+        "dft",
+        "rks",
+        "nao",
+        "geos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH3F-NAO-GEOS.nao"
+      ],
+      "keywords": [
+        "NAO-BASIS",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 18,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "F oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "CH3 oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 94.026,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "LiH-32-FCI-DAVIDSON",
+      "description": "LiH at 3.2 A, FCI, Lowdin-Davidson atoms: EFFAO-U in Hilbert space, with cube files of the negative paired EFOs.",
+      "tags": [
+        "fci",
+        "lowdin",
+        "effao",
+        "fragments",
+        "cube"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN-DAVIDSON",
+        "EFFAO-U",
+        "CUBE",
+        "DOFRAGS",
+        "CUBE/MAX_OCC",
+        "CUBE/MIN_OCC",
+        "CUBE/NEG_EFOS"
+      ],
+      "checks": [
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons of the density",
+          "pattern": "Unpaired electrons, density\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.88239,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Unpaired electrons, sum of the fragments",
+          "pattern": "Unpaired electrons, sum of fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.88239,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "No oxidation-state assignment",
+          "type": "absent",
+          "pattern": "OXIDATION STATES"
+        },
+        {
+          "label": "Cube file of a negative paired EFO",
+          "type": "present",
+          "pattern": "lowdin_paired_neg_FR\\d_1\\.cube"
+        }
+      ]
+    },
+    {
+      "name": "N2-EOS",
+      "description": "N2, RHF/6-31G* (pySCF), TFVC, one N per fragment: three electrons per spin shared by three EFOs of each atom, R 50 and the value after the split from the next EFO after all of them.",
+      "tags": [
+        "hf",
+        "rhf",
+        "eos",
+        "effao",
+        "tfvc",
+        "pyscf",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "EOS alpha electrons, fragment 1",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.5,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS alpha R(%) after the split",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 99.195,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 99.195,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS66-DM1-EOS",
+      "description": "CH2 triplet CASSCF(6,6), TFVC, EOS with the 1-RDM (DM 1), one atom per fragment: 5 alpha and 3 beta electrons, the two H share one of each spin.",
+      "tags": [
+        "casscf",
+        "dm",
+        "pyscf",
+        "tfvc",
+        "eos",
+        "effao",
+        "openshell",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH2-T-CAS66-DM1-EOS.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "EOS alpha electrons, fragment 1",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 4.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS beta electrons, fragment 1",
+          "section": "EOS, BETA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS alpha R(%) after the split",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 51.626,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "EOS beta R(%) after the split",
+          "section": "EOS, BETA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 59.226,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 51.626,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS66-NODM-EOS",
+      "description": "The same without the # DM block: the .fchk has no alpha and beta densities for EOS, the run must stop and ask for the 1-RDM.",
+      "expected_rc": 1,
+      "tags": [
+        "casscf",
+        "pyscf",
+        "tfvc",
+        "eos",
+        "openshell",
+        "fragments",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Stop, 1-RDM needed",
+          "type": "present",
+          "pattern": "STOP EOS and UEFFAO need the 1-RDM"
+        },
+        {
+          "label": "No assignment",
+          "type": "absent",
+          "pattern": "ELECTRON ASSIGNMENT|EOS, ALPHA ELECTRONS"
         }
       ]
     }

@@ -86,6 +86,12 @@ without its block (`# OSLO` may be empty).
 A file listed in the [`# DM` block](input/dm.md) (named in the line
 above) is not in the folder.
 
+**`STOP Orbitals of the .fchk not orthonormal`**
+The orbitals in the `.fchk` file are damaged, and every result made from
+them would be wrong. The line above names the spin and the size of the
+error. The usual cause is an OSLO calculation in Q-Chem: see
+[Q-Chem](guide/wavefunctions.md#q-chem).
+
 **`error while loading shared libraries: libopenblas.so.0: cannot open shared object file`**,
 or **`` version `GFORTRAN_10' not found ``** (or another library)
 The program can't find a library it was built with. In a job script, load
@@ -199,7 +205,7 @@ chosen by the program (or `ROTATION_2E`), `rr00` is `R0_2E`, and
 **`STOP Keyword not available in this version`**
 The line above names the keyword: `EDAIQA`, `TOPOLOGY`, `DAFH`,
 `SHANNON`, `WFN` or `READINT` in `# METHOD`, or `DMRG` in `# DM`. These
-analyses are not part of version 5.0.
+analyses are not part of version 5.
 
 **`STOP Wrong VERBOSE value in # METHOD`**
 `VERBOSE` needs its value, 0 or 1 (e.g. `VERBOSE 1`).
@@ -210,6 +216,19 @@ analyses are not part of version 5.0.
 **`STOP Wrong FOLI_TOLERANCE value in # OSLO`**
 `FOLI_TOLERANCE n` sets the tolerance 10⁻ⁿ, with *n* from 1 to 10 (e.g.
 `FOLI_TOLERANCE 3`, the default).
+
+**`STOP More than one scheme in # OSLO`**
+The line above names the schemes. Keep at most one, or none to use the atoms of
+`# METHOD`.
+
+**`STOP Wrong branching iteration in # OSLO`**
+The iterations of `BRANCH_ITERATION`, `BRANCH_ALPHA` and `BRANCH_BETA` are
+numbered from 1, as in the output.
+
+**`STOP Too many atoms`**, **`STOP Too many basis functions`**
+The program is compiled with a largest size, 500 atoms and 8000 basis
+functions. The line above says which one to raise, see
+[Preparing the wavefunction](guide/wavefunctions.md).
 
 **`WARNING: no calibrated rotation angles for ANGULAR_2E ...`**
 ENPART's two-electron grid uses an angular grid without calibrated
@@ -248,6 +267,38 @@ an incomplete one.
 [Preparing the wavefunction](guide/wavefunctions.md#gaussian)), and the
 line above the stop says what is wrong. See also
 [Atoms in molecules](guide/aim.md#hilbert-space-schemes).
+
+**`STOP No free-atom functions for an element`**
+`IAO` starts from the orbitals of the free atoms, and the program has none
+for this element with this ECP (the lines above name both). Use an ECP of
+one of the [sizes available](guide/aim.md#elements-and-ecps), or `TFVCALL`.
+
+**`STOP IAO is not implemented for multireference wavefunctions`**,
+**`STOP DENS above 1 with IAO`**
+`IAO` and `IAO-REVISED` work with the occupied orbitals of one determinant (HF, KS-DFT). Use
+`TFVC` for a correlated wavefunction or density.
+
+**`STOP Occupied orbital outside the free atoms`**, or the warning
+`one occupied orbital is mostly outside the free-atom functions`
+An occupied orbital has little to do with the orbitals of the free atoms (a
+Rydberg orbital or an electron bound outside the molecule, for
+example), so it belongs to no atom in this scheme. Use a real-space scheme.
+
+**`STOP Basis set too small for the IAOs`**
+The basis set of the calculation has too few functions, or no functions of one
+of the shells of a free atom. Use a larger basis set for the calculation, or
+another atomic definition.
+
+**`STOP More occupied orbitals than IAOs`**
+The minimal set has no room for all the occupied orbitals. Use a real-space
+scheme.
+
+**`STOP The IAOs do not hold all the electrons`**
+The density of the `.fchk` file is not that of its occupied orbitals, as in
+a file that holds a correlated density. Use the file of the SCF calculation.
+
+**`STOP Cant do DOINT with IAO in an open shell`**
+An `.int` file holds one set of atomic overlaps, and `IAO` has one per spin.
 
 **`STOP More than one atomic definition`**
 `# METHOD` names two atomic definitions (e.g. `TFVC` and `MULLIKEN`),
@@ -305,8 +356,7 @@ one basin per nucleus. Use `QTAIM` for a correlated wavefunction.
 ## Analyses
 
 **`STOP Cant do ENPART with QTAIM`**, **`STOP Cant do CUBE with QTAIM`**,
-**`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**,
-**`STOP Cant do OSLO with AIMALL-INT`**
+**`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**
 These analyses need the weight of each atom at the points of their own
 grids, or integrals over the basins that the `.int` files of AIMAll
 don't hold. See [QTAIM atoms](guide/qtaim.md#requirements-and-input).
@@ -315,13 +365,19 @@ don't hold. See [QTAIM atoms](guide/qtaim.md#requirements-and-input).
 The atomic dipoles of POLAR on QTAIM basins have not been checked
 against those of AIMAll yet. Use `TFVC` for POLAR.
 
-**`STOP GEOS/EFFAO-U need a real-space AIM (e.g. TFVC)`**,
 **`STOP ENPART needs a real-space AIM (e.g. TFVC)`**,
-**`STOP OSLO needs a real-space AIM (e.g. TFVC)`**,
-**`STOP POLAR needs a real-space AIM (e.g. TFVC)`**
-These analyses don't work with Mulliken, Löwdin or NAO atoms in
-`# METHOD`. For OSLO, those schemes can go in the
-[`# OSLO` block](input/oslo.md) instead, for the fragment populations.
+**`STOP POLAR needs a real-space AIM (e.g. TFVC)`**,
+**`STOP SCATT-FACT needs a real-space AIM (e.g. TFVC)`**
+These analyses don't work with Hilbert-space atoms (Mulliken, Löwdin, NAO,
+IAO) in `# METHOD`.
+
+**`STOP POLAR is not available for correlated wavefunctions`**
+POLAR works with HF and KS-DFT only.
+
+**`STOP OSLO not available with LOWDIN-W`**,
+**`STOP EFFAO/EOS not available with LOWDIN-W`**
+`LOWDIN-W` is for the population analysis and `SPIN` only. Use another atomic
+definition, e.g. `LOWDIN` or `IAO`.
 
 **`STOP Local Spin needs dm1 and dm2 for correlated WFs`**,
 **`STOP Enpart needs dm1 and dm2 for correlated WFs`**
@@ -343,6 +399,12 @@ write it (or the scheme you want) in the input (see
 `DM 1`/`DM 2` are set with an HF or KS-DFT `.fchk`. The RDM files go with
 the `.fchk` of the correlated calculation (CASSCF, FCI, CI) they come from.
 
+**`STOP EOS and UEFFAO need the 1-RDM (DM 1) for open-shell correlated wavefunctions`**
+The alpha and beta densities of an open-shell CASSCF, FCI or CI wavefunction
+come from its 1-RDM. Add `DM 1` to `# METHOD` and a
+[`# DM` block](input/dm.md) with the file. `EFFAO` and [GEOS](methods/geos.md)
+use the total density and work without it.
+
 **`STOP OSLO cannot be performed for multireference wavefunctions`**
 OSLO needs a single determinant (HF or KS-DFT). For correlated
 wavefunctions, use [EOS](methods/eos.md) or [GEOS](methods/geos.md).
@@ -359,7 +421,8 @@ all zero, so `SPIN` is skipped.
 (with `Electron assignment : fractional`)
 Not an error: frontier orbitals of different fragments have almost the
 same occupation, and the electrons are shared among them (fractional
-oxidation states). See [EOS](methods/eos.md).
+oxidation states). R(%) of that spin is 50, and `R (%) after the split, next EFO`
+says how clear-cut the shared assignment is. See [EOS](methods/eos.md#how-it-works).
 
 ### ENPART
 

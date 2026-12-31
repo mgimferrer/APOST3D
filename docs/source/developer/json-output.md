@@ -77,7 +77,7 @@ This page is the reference for its content.
 | Key | Content |
 |---|---|
 | `text` | the whole input file, as written |
-| `atomic_definition` | `keyword` (`"TFVC"`, `"TFVCALL"`, `"MULLIKEN"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"TFVCall"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
+| `atomic_definition` | `keyword` (`"TFVC"`, `"TFVCALL"`, `"MULLIKEN"`, `"IAO-REVISED"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"TFVCall"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
 
 ### `molecule`
 
@@ -261,8 +261,8 @@ Written with `EFFAO` or `UEFFAO` without `EOS`, and with `EFFAO-U`.
 | `total`, `alpha` and `beta`, or `paired` and `unpaired` | one object per density the EFOs come from (`total` for `EFFAO`, `paired`/`unpaired` for `EFFAO-U`), each with an `efos` table (below) |
 
 The `efos` table has one row per EFO above the occupation cutoff,
-fragment by fragment: `fragments`, `shares`, `net` (net occupation) and, in real
-space, `gross` (gross occupation) and, except for `EFFAO-U`,
+fragment by fragment: `fragments`, `shares`, `net` (net occupation), `gross`
+(gross occupation, in real space and with Mulliken atoms) and, in real space but not for `EFFAO-U`,
 `fit_percent` (how closely the EFO's least-squares projection onto the
 basis set, the orbital EOS and GEOS write to their `.fchk` file,
 reproduces the fragment-weighted orbital).
@@ -276,17 +276,18 @@ Written with `EOS`.
 | Key | Content |
 |---|---|
 | `scheme` | as in `populations` |
-| `alpha` | `reliability_percent` (R of the channel), `assignment` (`"integer"`, or `"fractional"` when electrons are shared among EFOs of equal occupation at the frontier), `frontier` (table per fragment: `last_occupied`, `first_unoccupied`, the gross occupations of its last occupied and first unoccupied EFOs, `null` when it has none), `frontier_efos` (the EFOs that set R, below), `efos` (below) |
+| `alpha` | `reliability_percent` (R of the channel, 50 when several fragments share electrons), `reliability_after_split_percent` (only in that case: R against the next EFO after the shared ones), `assignment` (`"integer"`, or `"fractional"` when electrons are shared among EFOs of equal occupation at the frontier), `frontier` (table per fragment: `last_occupied`, `first_unoccupied`, the gross occupations of its last occupied and first unoccupied EFOs, `null` when it has none), `frontier_efos` (the EFOs that set R, below), `efos` (below) |
 | `beta` | as `alpha`, or `{"same_as_alpha": true}` when the beta density equals the alpha one (closed shell), or `{"no_electrons": true}` |
 | `fragments` | `oxidation_states`, `electrons_alpha`, `electrons_beta` |
 | `reliability_percent` | the overall R, the smaller of the two channels |
+| `reliability_after_split_percent` | only when several fragments share electrons in one of the channels: the smaller of the two channels after the split (for a channel without shared electrons, its R) |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the EFOs (in the same folder) and its id (see [Tables](#tables)) |
 | `orbital_file_unweighted` | with `BECKE`, `BECKE-RHO`, `TFVC` and `TFVCALL` atoms only: the `.fchk` file with the same EFOs before the multiplication by the fragment's weight (see [`atomic_weights`](#atomic_weights)). Same orbital columns and run id as `orbital_file`, so `fchk_column` labels both |
 
 The `efos` table of a channel lists every EFO of the assignment, sorted
 by gross occupation as they are assigned, which is also the order of the
-orbitals of that channel in `orbital_file`: `fragments`, `shares`, `net`, and in
-real space `gross` and `fit_percent` as in `effao`, `electrons` (given
+orbitals of that channel in `orbital_file`: `fragments`, `shares`, `net`,
+`gross` and `fit_percent` when they exist, as in `effao`, `electrons` (given
 to that EFO: 1, 0 or a fraction) and `fchk_column` (its orbital in the
 file, `null` past the last one when the basis has linear dependencies).
 For a closed shell, the file has only alpha orbitals.
@@ -306,7 +307,9 @@ unoccupied EFOs of the other fragments within `EOS_THRESH` of λ_FU, so
 that degenerate EFOs (equivalent fragments) all appear. With λ_LO the
 smallest occupation of `last_occupied` and λ_FU the largest of
 `first_unoccupied`, R = 100 min(1, λ_LO − λ_FU + 0.5) gives
-`reliability_percent`. An empty list means R took its default: λ_LO = 1
+`reliability_percent`, or `reliability_after_split_percent` when several
+fragments share electrons (`last_occupied` has then the shared EFOs, one per
+fragment). An empty list means R took its default: λ_LO = 1
 (no fragment has an occupied EFO), λ_FU = 0 (no other fragment has an
 unoccupied EFO, e.g. H2 with one EFO per atom, each holding half an
 electron).
@@ -319,8 +322,8 @@ place of the alpha and beta electrons:
 | Key | Content |
 |---|---|
 | `scheme` | as in `populations` |
-| `paired`, `unpaired` | `reliability_percent`, `frontier`, `frontier_efos` and `efos` as in `eos` (for `paired`, occupations run from 0 to 2: λ_LO = 2 when `last_occupied` is empty, and R = 100 min(1, (λ_LO − λ_FU)/2 + 0.5)). The `efos` rows follow the orbitals of the channel in `orbital_file`: paired EFOs are its alpha orbitals, unpaired ones its beta orbitals. `electrons` is 2 or 0 for a paired EFO and 1 or 0 for an unpaired one |
-| `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
+| `paired`, `unpaired` | `reliability_percent`, `frontier`, `frontier_efos` and `efos` as in `eos` (for `paired`, occupations run from 0 to 2: λ_LO = 2 when `last_occupied` is empty, and R = 100 min(1, (λ_LO − λ_FU)/2 + 0.5)). The `efos` rows follow the orbitals of the channel in `orbital_file`: paired EFOs are its alpha orbitals, unpaired ones its beta orbitals. With Hilbert-space atoms there is no `fit_percent`, and `gross` only with Mulliken atoms. `electrons` is 2 or 0 for a paired EFO and 1 or 0 for an unpaired one |
+| `negative_efos` | table of the paired EFOs with a clearly negative net occupation, left out of the assignment: `fragments`, `shares`, `net`, `gross`, `fit_percent` (as in the EFO tables: how closely its projected orbital in `orbital_file` reproduces it, real space only) and `fchk_column`, their alpha orbital in `orbital_file` (the last ones of the block). No rows when there are none |
 | `fragments` | `oxidation_states`, `electrons_paired`, `electrons_unpaired` |
 | `reliability_percent` | the overall R |
 | `d_occ` | the occupation distance d_occ, the root of the summed squared deviations between the pooled occupations and the electrons assigned to them (an assigned electron with no EFO counts as occupation 0), see [GEOS](../methods/geos.md#checking-the-result) |
@@ -341,8 +344,8 @@ Written with `OSLO`.
 
 | Key | Content |
 |---|---|
-| `scheme` | the atomic definition of the spreads, as in `populations` |
-| `fragment_populations` | the atoms of the fragment populations (`# OSLO` `MULLIKEN`, `LOWDIN`, ..., else as `scheme`) |
+| `scheme` | the atomic definition of `# METHOD`, as in `populations` |
+| `fragment_populations` | the atoms of the fragment populations (`MULLIKEN`, `LOWDIN`, `IAO`, ... in `# OSLO`, else as `scheme`) |
 | `total`, or `alpha` and `beta` | one object per channel (`total` for a restricted wavefunction, each orbital doubly occupied): `sum_foli` and the `oslos` table (below) |
 | `fragments` | `oxidation_states`, and `electrons` (restricted) or `electrons_alpha`, `electrons_beta` |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the final OSLOs and its id |
@@ -394,6 +397,23 @@ object with `atoms` (atom matrix), `fragments` (fragment matrix, with
 the reference energies, `integration_error_kcal`. All values are the
 final ones, after the zero-error correction when it was applied. The
 matrices of `VERBOSE 1` are not written.
+
+### `iao`
+
+Written with `IAO` or `IAO-REVISED`, in `# METHOD` or in `# OSLO`: the free atoms behind the
+[IAO atoms](../guide/aim.md#iao-atoms) and the two checks of the output. It is
+the same for both keywords, which are in `input.atomic_definition` and
+`oslo.fragment_populations`.
+
+| Key | Content |
+|---|---|
+| `elements` | the elements of the molecule, one entry per element and core size |
+| `free_atom_sets` | the free-atom orbitals of each: `"MINAO"`, or `"MINAO-PP"` with an ECP |
+| `ecp_core_electrons` | the core electrons of the ECP of each, 0 without one |
+| `n_iaos` | the number of IAOs (of each spin) |
+| `separate_spins` | `true` for an open shell: alpha and beta have their own IAOs |
+| `smallest_overlap` | how well the free atoms describe the occupied orbitals (1: completely) |
+| `electrons_outside` | the electrons that the IAOs do not hold, zero in a finished run |
 
 ### `qtaim`
 
@@ -452,7 +472,7 @@ under the old names.
 
 | Version | Changes |
 |---|---|
-| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `TFVCALL`, `QTAIM` and `AIMALL-INT` |
+| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the [`iao`](#iao) block, the atomic definitions `TFVCALL`, `QTAIM`, `AIMALL-INT` and `IAO` |
 
 ## Checking a change
 

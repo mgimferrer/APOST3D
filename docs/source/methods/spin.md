@@ -56,6 +56,9 @@ in ordinary closed-shell molecules described with correlated wavefunctions.
   + \tfrac14\,\mathrm{Tr}(\mathbf P^s\mathbf S^A)\,\mathrm{Tr}(\mathbf P^s\mathbf S^B)
   $$
 
+  With `IAO` atoms each spin has its own $\mathbf S^A$, and
+  $\mathbf P^\alpha\mathbf S^{A,\alpha} - \mathbf P^\beta\mathbf S^{A,\beta}$ takes the place of $\mathbf P^s\mathbf S^A$.
+
   For a restricted closed-shell determinant all terms are zero, and the
   analysis is skipped.
 - **Correlated wavefunctions** (CASSCF, CISD, ...): the local spin contains
@@ -67,7 +70,8 @@ in ordinary closed-shell molecules described with correlated wavefunctions.
 ## Requirements and input
 
 - Any atomic definition. The tests use `TFVC`, and Hilbert-space schemes
-  (`MULLIKEN`, `LOWDIN`, ...) are accepted too.
+  (`MULLIKEN`, `LOWDIN`, ...) are accepted too. `IAO` works for single
+  determinants.
 - An open-shell single determinant, or a correlated wavefunction with its
   1- and 2-RDMs (`DM 2` and a `# DM` block). With `DM 1` only, the run
   stops with `Local Spin needs dm1 and dm2 for correlated WFs`.

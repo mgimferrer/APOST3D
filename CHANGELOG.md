@@ -20,6 +20,12 @@ the documentation page with the details. The full history is in
   calculation with an ECP, and it is needed with large cores, where `TFVC`
   fails. Without ECPs both give the same numbers. See [Atoms with an
   ECP](docs/source/guide/aim.md#atoms-with-an-ecp).
+- **IAO atoms**: `IAO` in `# METHOD` takes the intrinsic atomic orbitals of
+  Knizia as atoms. They need no grid and no extra file, and their results
+  depend little on the basis set. They work for HF and KS-DFT, closed and open
+  shells, with every analysis but ENPART and POLAR (`DOINT` for closed shells only). See
+  [IAO atoms](docs/source/guide/aim.md#iao-atoms). `IAO-REVISED` takes the
+  revised construction that Knizia recommends, with nearly identical results.
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
   `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
   [# GRID](docs/source/input/grid.md#presets).
@@ -27,6 +33,10 @@ the documentation page with the details. The full history is in
   points placed from the basis functions of each atom, and `PRUNING` leaves
   out the angular points that some shells don't need. See
   [# GRID](docs/source/input/grid.md#advanced-radial-quadrature-and-pruning).
+- **GEOS and EFFAO-U with Hilbert-space atoms**: they work now with
+  `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` atoms, for single
+  determinants and correlated wavefunctions. See
+  [GEOS](docs/source/methods/geos.md#hilbert-space-atoms).
 - **Results file 1.3**: a `qtaim` block with the critical points and the
   integration quality of each basin, and an `integration_grid` block. See
   [Results file](docs/source/developer/json-output.md#qtaim).
@@ -61,6 +71,55 @@ the documentation page with the details. The full history is in
   appears when the nuclear charges of the `.fchk` file do not match its number
   of electrons. See
   [Troubleshooting](docs/source/troubleshooting.md#atomic-definitions).
+- **Damaged orbitals stop the run**: the orbitals of the `.fchk` file are
+  checked with every atomic definition, and the run stops when they are not
+  orthonormal. Q-Chem can write such files after an OSLO calculation, and the
+  results were wrong without any sign. See
+  [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
+- **Q-Chem files are recognized automatically**: EOS and GEOS write their
+  `.fchk` file of orbitals from a Q-Chem file without the keyword `QCHEM`.
+  Until now the run ended with a Fortran error when it was missing. See
+  [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
+- **Gross occupations with Mulliken atoms**: `EOS`, `EFFAO` and `UEFFAO` with
+  `MULLIKEN` atoms used the net occupations of the EFOs, which leave out the
+  overlap between fragments and do not add up to the number of electrons. The
+  gross ones are now computed, printed and used by EOS, as in real space. R
+  usually changes by a few percent, and the oxidation states can change when R
+  is close to 50. See [EFFAO](docs/source/methods/effao.md).
+- **`DOINT` with `NAO-BASIS`** names its files `nao_` and says NAO inside
+  (before: `low_` and Lowdin). With `IAO` they are named `iao_`. See
+  [Output files](docs/source/guide/output.md).
+- **OSLO with every atomic definition**: `MULLIKEN`, `LOWDIN`,
+  `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now in `# METHOD`
+  with `OSLO`, and `IAO` and `IAO-REVISED` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms
+  the OSLOs agree with those of Q-Chem. See
+  [OSLO](docs/source/methods/oslo.md#comparing-with-q-chem).
+- **Analytic spreads in OSLO**: the orbital spreads are now exact integrals,
+  and no longer a sum over the grid. They are the same for every atomic
+  definition, and OSLO is several times faster. FOLI values change in the last
+  digits with the default grid, and up to about 0.001 with `QTAIM` atoms. See
+  [OSLO](docs/source/methods/oslo.md#how-it-works).
+- **`ROTATE_EQUAL_SPREADS` in `# OSLO`** (off by default, not in the OSLO
+  paper): candidates of a fragment with equal spreads are rotated to the most
+  localized choice (Pipek-Mezey, inside the group). In symmetric molecules
+  their FOLI values, and the last Delta-FOLI, depend on the rounding and on the
+  orientation of the molecule without it. The oxidation states were the same
+  with and without it in every molecule tested. See
+  [Orbitals with equal spreads](docs/source/methods/oslo.md#orbitals-with-equal-spreads).
+- **R of EOS when fragments share electrons**: when the last electrons are
+  shared by EFOs of several fragments, R is now 50, because the electrons
+  could be on any of them. R compared the shared EFOs with the next one, and
+  was 100 for H₂. That value is still printed, as `R (%) after the split,
+  next EFO`. The oxidation states do not change. See
+  [EOS](docs/source/methods/eos.md#how-it-works).
+- **`EOS` and `UEFFAO` stop without the 1-RDM of an open-shell CASSCF, FCI or
+  CI wavefunction**: they used half of the total density for each spin (4 and
+  4 electrons in the triplet of CH₂, not 5 and 3), without any warning.
+  Give the 1-RDM with `DM 1`. See [# DM](docs/source/input/dm.md).
+- **More input checks**: two schemes in `# OSLO` stop the run (only one was
+  used before), and so do `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` with a
+  Hilbert-space scheme (before, a crash, no result or an unrelated message).
+  `MULLI` works in `# OSLO` too.
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See
@@ -74,6 +133,9 @@ the documentation page with the details. The full history is in
 
 ### Fixed
 
+- **EOS of an open-shell CASSCF or CI with `DM 1`**: when the `.fchk` file
+  has no value of S², the real-space schemes took the beta density equal to
+  the alpha one.
 - **`TFVC` with short bonds between a 5d metal with an ECP and H**: the
   border could be placed at the outer shell of the metal and not at the
   density minimum of the bond, which gave wrong charges (Ir in IrH₃ with

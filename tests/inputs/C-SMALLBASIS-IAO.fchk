@@ -1,0 +1,44 @@
+atom
+SP        RHF                           Gen                           
+Number of atoms                            I                1
+Charge                                     I                4
+Multiplicity                               I                1
+Number of electrons                        I                2
+Number of alpha electrons                  I                1
+Number of beta electrons                   I                1
+Number of basis functions                  I                3
+Number of independent functions            I                3
+Atomic numbers                             I   N=           1
+           6
+Nuclear charges                            R   N=           1
+  6.00000000E+00
+Current cartesian coordinates              R   N=           3
+  0.00000000E+00  0.00000000E+00  0.00000000E+00
+Number of contracted shells                I                3
+Number of primitive shells                 I                3
+Highest angular momentum                   I                0
+Largest degree of contraction              I                1
+Shell types                                I   N=           3
+           0           0           0
+Number of primitives per shell             I   N=           3
+           1           1           1
+Shell to atom map                          I   N=           3
+           1           1           1
+Primitive exponents                        R   N=           3
+  3.00000000E+01  5.00000000E+00  5.00000000E-01
+Contraction coefficients                   R   N=           3
+  1.00000000E+00  1.00000000E+00  1.00000000E+00
+Coordinates of each shell                  R   N=           9
+  0.00000000E+00  0.00000000E+00  0.00000000E+00  0.00000000E+00  0.00000000E+00
+  0.00000000E+00  0.00000000E+00  0.00000000E+00  0.00000000E+00
+SCF Energy                                 R     -2.800000000000000E+00
+Total Energy                               R     -2.800000000000000E+00
+S**2                                       R      0.000000000000000E+00
+Alpha Orbital Energies                     R   N=           3
+  0.00000000E+00  1.00000000E+00  2.00000000E+00
+Alpha MO coefficients                      R   N=           9
+  5.39435187E-01  5.39435187E-01  1.07887037E-01  1.07379511E+00 -9.47685526E-01
+ -1.89537105E-01 -3.53973831E-01  8.46619948E-01 -1.10718383E+00
+Total SCF Density                          R   N=           6
+  5.81980642E-01  5.81980642E-01  5.81980642E-01  1.16396128E-01  1.16396128E-01
+  2.32792257E-02

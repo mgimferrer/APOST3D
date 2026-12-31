@@ -54,9 +54,9 @@ See [How to cite](../citations.md).
 
 ## Requirements and input
 
-- A **real-space** atomic definition (`TFVC` recommended,
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)). GEOS stops with
-  an error for Hilbert-space schemes (`MULLIKEN`, `LOWDIN`, ...).
+- Any atomic definition but `LOWDIN-W` (`TFVC` recommended,
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)). For the
+  Hilbert-space ones, see [below](#hilbert-space-atoms).
 - Any wavefunction whose `.fchk` provides the total density: restricted,
   unrestricted (including broken-symmetry), or correlated (e.g. a pySCF
   CASSCF/FCI `.fchk`, with no `.dm1`/`.dm2` needed).
@@ -81,6 +81,43 @@ DOFRAGS
 
 `EFFAO-U` computes the same paired/unpaired EFOs **without** the electron
 assignment, the oxidation states and the `.fchk` export described below.
+
+## Hilbert-space atoms
+
+With `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS` and `IAO` atoms the
+EFOs of each density are those of [EFFAO](effao.md) in Hilbert space, from
+the fragment's block of the density matrix. The electron assignment is the
+same as in real space.
+
+- **`LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS` and `IAO`**: the basis is
+  orthogonal, so net and gross occupations are equal and only `Net` is
+  printed.
+- **`MULLIKEN`**: the net occupations leave out the overlap between fragments,
+  and the gross ones include half of it. The gross occupation of an EFO is
+  its Mulliken gross population, and the assignment uses it, as in real
+  space. It can be slightly above 2 or below 0.
+- **`IAO`** works with single determinants only (HF, KS-DFT).
+
+Before the assignment, the output compares the sums over the fragments with
+the exact values of the density:
+
+% source: tests/reference/CH2-T-IAO-GEOS.apost
+```text
+  Electrons, density                      :        8.00000
+  Electrons, sum of the fragments         :        8.00000
+  Unpaired electrons, density             :        2.03288
+  Unpaired electrons, sum of fragments    :        2.02733
+  The sum of the unpaired electrons is not exact: alpha and beta have different IAOs
+```
+
+They are equal, except for the unpaired electrons of a UHF or UKS wavefunction
+with `IAO` atoms, as here (CH₂ triplet, UHF): alpha and beta have different IAOs,
+and the unpaired density needs both together. In the ROHF cases tested they are equal.
+
+The orbitals of the `.fchk` file are exact with these atoms (with `IAO` in
+UHF and UKS they are drawn with the alpha IAOs, see
+[IAO atoms](../guide/aim.md#what-it-can-do)), so there is no
+`Fit (%)` and no unweighted file.
 
 ## Reading the output
 

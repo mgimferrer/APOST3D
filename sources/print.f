@@ -163,7 +163,7 @@
       write(*,'(a)') '        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990'
       write(*,'(a)') ''
       write(*,'(a)') '      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic'
-      write(*,'(a)') '        orbitals (NAO)'
+      write(*,'(a)') '        orbitals (NAO), intrinsic atomic orbitals (IAO)'
       write(*,'(a)') ''
       write(*,'(a)') '      Analyses and their references:'
       write(*,'(a)') '      ------------------------------'
@@ -292,6 +292,8 @@
         if(imulli.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
         if(imulli.eq.4) cval='NAO-BASIS (Hilbert space)'
         if(imulli.eq.5) cval='LOWDIN-W (Hilbert space)'
+        if(imulli.eq.6) cval='IAO (Hilbert space)'
+        if(iiaorev.eq.1) cval='IAO-REVISED (Hilbert space)'
         call print_value('Atomic definition',trim(cval))
       end if
       if(ndens0.gt.1) call print_value('Density (DENS)',ndens0)
@@ -334,7 +336,8 @@
         write(cval,'(i0,a)') icuat,' (see # ATOMS)'
         call print_value('Selected atoms',trim(cval))
       end if
-      if(iqchem.eq.1) call print_value('Wavefunction source','QCHEM')
+      if(iqchem.eq.1) call print_value('Wavefunction source',
+     +  'Q-Chem (recognized in the .fchk)')
       if(icube.eq.1) then
         call print_value('Cube files','CUBE (see # CUBE)')
         if(ieffao.eq.0) then
@@ -455,8 +458,12 @@
         if(ilow2.eq.1) cval='MULLIKEN (Hilbert space)'
         if(ilow2.eq.2) cval='LOWDIN (Hilbert space)'
         if(ilow2.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
-        if(ilow2.eq.6) cval='NAO-BASIS (Hilbert space)'
+        if(ilow2.eq.4) cval='NAO-BASIS (Hilbert space)'
+        if(ilow2.eq.6) cval='IAO (Hilbert space)'
+        if(ilow2.eq.6.and.iiaorev2.eq.1)
+     +    cval='IAO-REVISED (Hilbert space)'
         if(ilow2.eq.0) cval='real space (as in # METHOD)'
+        if(ilow2.eq.0.and.imulli.ge.1) cval='Hilbert space (as in # METHOD)'
         call print_value('Overlap matrix',trim(cval))
 !! as oslo_header prints it: 5 decimals, more for a smaller tolerance !!
         write(cnum,'(i0)') ifolitol
@@ -485,6 +492,8 @@
           cval='no'
         end if
         call print_value('Non-orthogonalized OSLOs (.fchk)',trim(cval))
+        if(ioslorot.eq.1) call print_value('Orbitals with equal spreads',
+     +    'rotated (ROTATE_EQUAL_SPREADS)')
       end if
 
 !! ----------------------------------------------------------------- !!
@@ -550,7 +559,7 @@
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
       use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
-     +  iqtaim,iaimint,itfvcall
+     +  iqtaim,iaimint,itfvcall,iiaorev
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -582,6 +591,15 @@
           ckey='LOWDIN-W'
           cname='Weighted Lowdin'
           cshort='Lowdin-W'
+        else if(imulli.eq.6) then
+          ckey='IAO'
+          cname='Intrinsic atomic orbitals'
+          cshort='IAO'
+          if(iiaorev.eq.1) then
+            ckey='IAO-REVISED'
+            cname='Intrinsic atomic orbitals, revised'
+            cshort='IAO-rev.'
+          end if
         end if
       else if(ihirsh.eq.1) then
         ckey='HIRSH'
@@ -1385,7 +1403,7 @@
       use basis_set
       use ao_matrices
       use integration_grid, only: core_moved
-      use input_options_mod, only: iaimint,itfvcall
+      use input_options_mod, only: iaimint,itfvcall,iiaorev
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1440,6 +1458,12 @@
       if(imulli.eq.1) then
         nameaim=name(1:l)//"mul.files"
         ext="mul_"
+      else if(imulli.eq.4) then
+        nameaim=name(1:l)//"nao.files"
+        ext="nao_"
+      else if(imulli.eq.6) then
+        nameaim=name(1:l)//"iao.files"
+        ext="iao_"
       else if(imulli.ge.2) then
         nameaim=name(1:l)//"low.files"
         ext="low_"
@@ -1480,6 +1504,12 @@
         write(naim,'(a20)') 'Created by APOST3D '
         if(iopt(5).eq.1) then
           write(naim,*) 'Using Mulliken atomic definition '
+        else if(iopt(5).eq.4) then
+          write(naim,*) 'Using NAO atomic definition '
+        else if(iopt(5).eq.6) then
+          if(iiaorev.eq.0) write(naim,*) 'Using IAO atomic definition '
+          if(iiaorev.eq.1) write(naim,*) 'Using IAO-REVISED atomic '//
+     +      'definition '
         else if(iopt(5).ge.2) then
           write(naim,*) 'Using Lowdin atomic definition '
         else if(iopt(6).eq.1) then
@@ -1713,7 +1743,8 @@
       use ao_matrices
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
-      use input_options_mod, only: cubespacing,cubepadding,itfvcall
+      use input_options_mod, only: cubespacing,cubepadding,itfvcall,
+     +  iiaorev
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -1791,6 +1822,9 @@
 
       if (imulli.eq.1) then
         name2="mulliken"
+      else if (imulli.eq.6) then
+        name2="iao"
+        if(iiaorev.eq.1) name2="iaorevised"
       else if (imulli.gt.1) then
         name2="lowdin"
       else
@@ -1984,68 +2018,6 @@
 
 !! ***** !!
 
-!! ********************************************************************* !!
-!! subroutine: skip_fchk_orbblock                                        !!
-!! purpose: skips exactly the original data of an Alpha/Beta Orbital     !!
-!!   Energies or MO coefficients block just overwritten by the caller,   !!
-!!   landing on whatever line follows -- used by rwf_effao_orbprint/     !!
-!!   uwf_effao_orbprint in place of searching for the next section's     !!
-!!   header. The .fchk format always writes an R-type block as exactly   !!
-!!   ceil(nval/5) lines of 5 values each immediately after its header,   !!
-!!   regardless of which program wrote the file, so this is robust even  !!
-!!   when the source .fchk omits optional sections a marker search would !!
-!!   otherwise hang or run off the end of the file looking for (pySCF-   !!
-!!   written files routinely omit "Orthonormal basis", for one).         !!
-!! arguments:                                                            !!
-!!   iunit (in)    -- unit number of the source .fchk, already           !!
-!!                    positioned right after the block's header line     !!
-!!   nval  (in)    -- number of values in the block (e.g. indepigr or    !!
-!!                    igr*indepigr)                                      !!
-!!   line  (inout) -- on return, holds the line immediately following    !!
-!!                    the skipped block                                  !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine skip_fchk_orbblock(iunit,nval,line)
-
-      implicit double precision(a-h,o-z)
-      character*80 line
-
-      nskip=(nval+4)/5
-      do ii=1,nskip
-        read(iunit,'(a80)') line
-      end do
-      read(iunit,'(a80)') line
-
-      end
-
-!! ***** !!
-
-!! ********************************************************************* !!
-!! subroutine: skip_fchk_block                                           !!
-!! purpose: skips the data of the R-type .fchk block whose header was    !!
-!!   just read into line, taking its size from the header's own "N="     !!
-!!   field (independent of the program that wrote the file), and lands  !!
-!!   on the line that follows the block.                                 !!
-!! arguments:                                                            !!
-!!   iunit (in)    -- unit number of the source .fchk, positioned right  !!
-!!                    after the header line                              !!
-!!   line  (inout) -- in: the block's header line; out: the line right   !!
-!!                    after the block                                    !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine skip_fchk_block(iunit,line)
-
-      implicit double precision(a-h,o-z)
-      character*80 line
-
-      ipos=index(line,"N=")
-      read(line(ipos+2:),*) nval
-      call skip_fchk_orbblock(iunit,nval,line)
-
-      end
-
-!! ***** !!
-
 !! ----------------------------------------------------------------------
 !! subroutine: write_fchk_title
 !! Title line of an orbital .fchk file written by APOST-3D: what the
@@ -2221,419 +2193,135 @@
 !! ***** !!
 
 !! ----------------------------------------------------------------------
+!! function: fchk_is_qchem
+!! Whether Q-Chem wrote the source .fchk (unit 15): it is the only program
+!! that puts the MO coefficients before the orbital energies.
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      logical function fchk_is_qchem()
+      implicit none
+      character(len=80) :: line
+      logical :: lmos
+
+      fchk_is_qchem=.false.
+      lmos=.false.
+      rewind(15)
+      do while(.true.)
+        read(15,'(a80)',end=1) line
+        if(index(line,'Alpha MO coefficients').eq.1) lmos=.true.
+        if(index(line,'Alpha Orbital Energies').eq.1) then
+          fchk_is_qchem=lmos
+          exit
+        end if
+      end do
+1     rewind(15)
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
 !! subroutine: efo_fchk_write
 !! Writes the pooled EOS/GEOS EFOs as the orbitals of <jobname><ctype>
-!! .fchk with the writer that fits the source .fchk: its Beta blocks
-!! replaced when it has them (uwf_effao_orbprint); else Beta blocks
-!! inserted next to the Alpha ones when the second channel is populated
-!! (rwfu_effao_orbprint: ROHF/ROKS, or a restricted correlated
-!! wavefunction); else the first channel only (rwf_effao_orbprint).
+!! .fchk: a copy of the source .fchk with the EFO coefficients as MOs and
+!! their gross occupations in place of the orbital energies (0 after the
+!! last EFO). Everything else is copied, the SCF densities included: the
+!! file is for visualization, not a wavefunction. As in oslo_fchk_write,
+!! the blocks are replaced wherever they come (Q-Chem writes the energies
+!! after the coefficients) and skipped by their own N= size, so any .fchk
+!! layout works. A source without Beta blocks gets them after the Alpha
+!! ones when the second channel is populated (ROHF/ROKS, or a restricted
+!! correlated wavefunction).
 !! arguments:
-!!   coef_a, coef_b (in)  (igr,igr) pooled EFOs of each channel
+!!   coef_a, coef_b (in)  (igr,igr) pooled EFOs of each channel, sorted
+!!                        (alpha and beta, or paired and unpaired)
 !!   ltwo           (in)  logical: the second channel is populated
 !!   ctype          (in)  file name suffix, e.g. "-EOS-EFOs"
+!! (gross occupations of the EFOs from /loba2/)
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine efo_fchk_write(coef_a,coef_b,ltwo,ctype)
 
       implicit double precision(a-h,o-z)
+      include 'parameter.h'
 
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+      common /filename/name0
+      common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
 
-      logical ltwo,fchk_beta_mos
+      logical ltwo,lbeta,lins,fchk_beta_mos
+      character*80 line
+      character*60 name0
+      character*100 name1
       character(len=*) ctype
       dimension coef_a(igr,igr),coef_b(igr,igr)
+      allocatable :: ea(:),eb(:)
 
-      if(fchk_beta_mos()) then
-        call uwf_effao_orbprint(coef_a,coef_b,ctype)
-      else if(ltwo) then
-        call rwfu_effao_orbprint(coef_a,coef_b,ctype)
-      else
-        call rwf_effao_orbprint(coef_a,ctype)
-      end if
-      end
-
-!! ***** !!
-
-!! ********************************************************************* !!
-!! subroutine: rwf_effao_orbprint                                        !!
-!! purpose: writes a restricted-wavefunction pooled-EFO .fchk -- splices !!
-!!   the original .fchk's structure, replacing "Alpha Orbital Energies"  !!
-!!   and "Alpha MO coefficients" with pooled EFO coefficients (from      !!
-!!   ueos.f's ueos_analysis for GEOS, or effao.f's eos_analysis for      !!
-!!   plain EOS), sorted by decreasing gross occupation and used in place !!
-!!   of a real orbital energy, copying everything else through           !!
-!!   unchanged (including Total SCF Density -- these are visualization   !!
-!!   orbitals, not a real wavefunction). Reuses the same splice pattern  !!
-!!   as OSLO's oslo_fchk_write (oslo.f), extended to also cover the     !!
-!!   Energies block. Called whenever GEOS or EOS runs (DOFRAGS, real-    !!
-!!   space path) on a restricted wavefunction -- see uwf_effao_orbprint  !!
-!!   for the unrestricted twin.                                          !!
-!! arguments:                                                            !!
-!!   pcoef (in) -- (igr,igr) pooled+sorted EFO coefficients, zero-padded !!
-!!                 beyond the actual count                               !!
-!!   ctype (in) -- filename suffix, e.g. "-GEOS-EFOs" or "-EOS-EFOs"     !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine rwf_effao_orbprint(pcoef,ctype)
-
-      implicit double precision(a-h,o-z)
-      include 'parameter.h'
-
-      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
-      common /iops/iopt(200)
-      common /filename/name0
-      common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
-
-      character*80 line
-      character*60 name0
-      character*100 name1
-      character(len=*) ctype
-
-      dimension pcoef(igr,igr)
-      allocatable :: energ(:)
-
-      iqchem   = iopt(95)
       indepigr = nindep_fchk(igr)
       norb     = igr*indepigr
 
-!! fake orbital energies: gross occupation of each pooled EFO, already   !!
-!! sorted decreasing by the caller, zero beyond the actual count.        !!
-      ALLOCATE(energ(indepigr))
-      energ=ZERO
-      do ii=1,MIN(lorb(1),indepigr)
-        energ(ii)=occup(ii,1)
+      ALLOCATE(ea(indepigr),eb(indepigr))
+      ea=ZERO
+      eb=ZERO
+      do ii=1,min(lorb(1),indepigr)
+        ea(ii)=occup(ii,1)
       end do
 
-!! Name of the .fchk file !!
+!! Beta blocks of the source replaced, or inserted when it has none !!
+      lbeta=fchk_beta_mos()
+      lins=ltwo.and..not.lbeta
+      if(lbeta.or.lins) then
+        do ii=1,min(lorb(2),indepigr)
+          eb(ii)=occup(ii,2)
+        end do
+      end if
+
       name1=trim(name0)//trim(ctype)//".fchk"
       open(unit=69,file=name1)
       rewind(69)
       rewind(15)
 
-      read(15,'(a80)') line
+      read(15,'(a80)',end=99) line
       call write_fchk_title(69,ctype)
-      read(15,'(a80)') line
-
-!! standard .fchk layout: Alpha Orbital Energies precedes Alpha          !!
-!! MO coefficients. Q-Chem's is the other way around -- see uwf_effao_   !!
-!! orbprint's header for the same iqchem branch used by OSLO's own       !!
-!! printers.                                                             !!
-      if(iqchem.eq.0) then
-        do while(index(line,"Alpha Orbital").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef)
-
-        call skip_fchk_orbblock(15,norb,line)
-      else
-        do while(index(line,"Alpha MO co").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef)
-
-        call skip_fchk_orbblock(15,norb,line)
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-      end if
-
-!! copy everything else through unchanged, Total SCF Density included    !!
+      read(15,'(a80)',end=99) line
       do while(.true.)
-        write(69,'(a80)') line
+        if(index(line,"Alpha Orbital Energies").eq.1) then
+          write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
+          call write_fchk_reals(69,indepigr,ea)
+          if(lins) then
+            write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
+            call write_fchk_reals(69,indepigr,eb)
+          end if
+        else if(lbeta.and.index(line,"Beta Orbital Energies").eq.1) then
+          write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
+          call write_fchk_reals(69,indepigr,eb)
+        else if(index(line,"Alpha MO coefficients").eq.1) then
+          write(69,12) "Alpha MO coefficients","R","N= ",norb
+          call write_fchk_reals(69,norb,coef_a)
+          if(lins) then
+            write(69,12) "Beta MO coefficients ","R","N= ",norb
+            call write_fchk_reals(69,norb,coef_b)
+          end if
+        else if(lbeta.and.index(line,"Beta MO coefficients").eq.1) then
+          write(69,12) "Beta MO coefficients ","R","N= ",norb
+          call write_fchk_reals(69,norb,coef_b)
+        else
+          write(69,'(a80)') line
+          read(15,'(a80)',end=99) line
+          cycle
+        end if
+
+!! a replaced block: skip its data (N= values, 5 per line) !!
+        ipos=index(line,"N=")
+        read(line(ipos+2:),*) nval
+        do ii=1,(nval+4)/5
+          read(15,'(a80)',end=99) line
+        end do
         read(15,'(a80)',end=99) line
       end do
 99    continue
       close(69)
-      DEALLOCATE(energ)
+      DEALLOCATE(ea,eb)
 
-!! Printing formats !!
-11    FORMAT(a22,21x,a1,3x,a3,i11)
-12    FORMAT(a21,22x,a1,3x,a3,i11)
-
-      end
-
-!! ***** !!
-
-!! ********************************************************************* !!
-!! subroutine: uwf_effao_orbprint                                        !!
-!! purpose: writes an unrestricted-wavefunction pooled-EFO .fchk --      !!
-!!   splices the original .fchk's structure, replacing "Alpha/Beta       !!
-!!   Orbital Energies" and "Alpha/Beta MO coefficients" with pooled EFO  !!
-!!   coefficients (paired/alpha -> Alpha, unpaired/beta -> Beta channel, !!
-!!   from ueos.f's ueos_analysis for GEOS or effao.f's eos_analysis for  !!
-!!   plain EOS), sorted by decreasing gross occupation and used in place !!
-!!   of a real orbital energy, copying everything else through unchanged !!
-!!   (including Total SCF/Spin SCF Density -- these are visualization    !!
-!!   orbitals, not a real wavefunction). Reuses the same splice pattern  !!
-!!   as OSLO's oslo_fchk_write (oslo.f), extended to also cover the     !!
-!!   Energies blocks and to skip past every original block by its known  !!
-!!   size (skip_fchk_orbblock) rather than searching for the next        !!
-!!   section's header -- robust to pySCF-written .fchk files that        !!
-!!   omit optional sections like "Orthonormal basis" a search would      !!
-!!   otherwise run off the end of the file looking for. Q-Chem-format    !!
-!!   branch is still unverified by an active test (no unrestricted       !!
-!!   Q-Chem source in the suite), though structurally symmetric with the !!
-!!   standard branch now.                                                !!
-!! arguments:                                                            !!
-!!   pcoef_a (in) -- (igr,igr) pooled+sorted first-channel (-> Alpha)    !!
-!!                   EFO coefficients, zero-padded beyond the actual     !!
-!!                   count                                               !!
-!!   pcoef_b (in) -- (igr,igr) pooled+sorted second-channel (-> Beta)    !!
-!!                   EFO coefficients, zero-padded beyond the actual     !!
-!!                   count                                               !!
-!!   ctype   (in) -- filename suffix, e.g. "-GEOS-EFOs" or "-EOS-EFOs"   !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine uwf_effao_orbprint(pcoef_a,pcoef_b,ctype)
-
-      implicit double precision(a-h,o-z)
-      include 'parameter.h'
-
-      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
-      common /iops/iopt(200)
-      common /filename/name0
-      common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
-
-      character*80 line
-      character*60 name0
-      character*100 name1
-      character(len=*) ctype
-
-      dimension pcoef_a(igr,igr),pcoef_b(igr,igr)
-      allocatable :: energ_a(:),energ_b(:)
-
-      iqchem   = iopt(95)
-      indepigr = nindep_fchk(igr)
-      norb     = igr*indepigr
-
-!! fake orbital energies: gross occupation of each pooled EFO, already   !!
-!! sorted decreasing by the caller, zero beyond the actual count.        !!
-      ALLOCATE(energ_a(indepigr),energ_b(indepigr))
-      energ_a=ZERO
-      energ_b=ZERO
-      do ii=1,MIN(lorb(1),indepigr)
-        energ_a(ii)=occup(ii,1)
-      end do
-      do ii=1,MIN(lorb(2),indepigr)
-        energ_b(ii)=occup(ii,2)
-      end do
-
-!! Name of the .fchk file !!
-      name1=trim(name0)//trim(ctype)//".fchk"
-      open(unit=69,file=name1)
-      rewind(69)
-      rewind(15)
-
-      read(15,'(a80)') line
-      call write_fchk_title(69,ctype)
-      read(15,'(a80)') line
-
-      if(iqchem.eq.0) then
-
-!! standard layout: both Orbital Energies blocks precede both MO         !!
-!! coefficient blocks.                                                   !!
-        do while(index(line,"Alpha Orbital").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_a)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-        write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_b)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_a)
-
-        call skip_fchk_orbblock(15,norb,line)
-        write(69,12) "Beta MO coefficients ","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_b)
-
-        call skip_fchk_orbblock(15,norb,line)
-      else
-
-!! Q-Chem layout: both MO coefficient blocks precede both Orbital        !!
-!! Energies blocks -- unverified, see header.                            !!
-        do while(index(line,"Alpha MO co").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_a)
-
-        call skip_fchk_orbblock(15,norb,line)
-        write(69,12) "Beta MO coefficients ","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_b)
-
-        call skip_fchk_orbblock(15,norb,line)
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_a)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-        write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_b)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-      end if
-
-!! copy everything else through unchanged, Total/Spin SCF Density        !!
-!! included                                                              !!
-      do while(.true.)
-        write(69,'(a80)') line
-        read(15,'(a80)',end=99) line
-      end do
-99    continue
-      close(69)
-      DEALLOCATE(energ_a,energ_b)
-
-!! Printing formats !!
-11    FORMAT(a22,21x,a1,3x,a3,i11)
-12    FORMAT(a21,22x,a1,3x,a3,i11)
-
-      end
-
-!! ***** !!
-
-!! ********************************************************************* !!
-!! subroutine: rwfu_effao_orbprint                                       !!
-!! purpose: writes a pooled-EFO .fchk for a source with one set of      !!
-!!   orbitals whose second channel is genuinely populated -- a ROHF/ROKS !!
-!!   wavefunction (kop=1, no Beta blocks) or a restricted-orbital post-HF !!
-!!   wavefunction (CASSCF/FCI/CISD, kop=0) with real fractional natural- !!
-!!   orbital occupations, not the trivial ~0 unpaired channel of an      !!
-!!   ordinary restricted single determinant (rwf_effao_orbprint; the     !!
-!!   choice is efo_fchk_write's). The source                             !!
-!!   .fchk has no Beta MO set to splice into, so this *inserts* a        !!
-!!   synthetic Beta Orbital Energies/MO coefficients block (second       !!
-!!   channel) immediately next to the real Alpha one (first channel),    !!
-!!   rather than searching for and overwriting an existing Beta block    !!
-!!   the way uwf_effao_orbprint does for a genuinely unrestricted        !!
-!!   source -- nothing needs skipping for the inserted blocks since      !!
-!!   nothing existed there before; the original Alpha-block data is      !!
-!!   still skipped by its known size (skip_fchk_orbblock), same as       !!
-!!   rwf_effao_orbprint. Total SCF Density and everything else is        !!
-!!   copied through unchanged, exactly as the other two writers.         !!
-!! arguments:                                                            !!
-!!   pcoef_a (in) -- (igr,igr) pooled+sorted first-channel (-> Alpha)    !!
-!!                   EFO coefficients, zero-padded beyond the actual     !!
-!!                   count                                               !!
-!!   pcoef_b (in) -- (igr,igr) pooled+sorted second-channel (-> Beta,    !!
-!!                   synthetic) EFO coefficients, zero-padded beyond     !!
-!!                   the actual count                                    !!
-!!   ctype   (in) -- filename suffix, e.g. "-GEOS-EFOs" or "-EOS-EFOs"   !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine rwfu_effao_orbprint(pcoef_a,pcoef_b,ctype)
-
-      implicit double precision(a-h,o-z)
-      include 'parameter.h'
-
-      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
-      common /iops/iopt(200)
-      common /filename/name0
-      common /loba2/occup(nmax,2),iorbat(nmax,2),lorb(2),confi0
-
-      character*80 line
-      character*60 name0
-      character*100 name1
-      character(len=*) ctype
-
-      dimension pcoef_a(igr,igr),pcoef_b(igr,igr)
-      allocatable :: energ_a(:),energ_b(:)
-
-      iqchem   = iopt(95)
-      indepigr = nindep_fchk(igr)
-      norb     = igr*indepigr
-
-!! fake orbital energies: gross occupation of each pooled EFO, already   !!
-!! sorted decreasing by the caller, zero beyond the actual count.        !!
-      ALLOCATE(energ_a(indepigr),energ_b(indepigr))
-      energ_a=ZERO
-      energ_b=ZERO
-      do ii=1,MIN(lorb(1),indepigr)
-        energ_a(ii)=occup(ii,1)
-      end do
-      do ii=1,MIN(lorb(2),indepigr)
-        energ_b(ii)=occup(ii,2)
-      end do
-
-!! Name of the .fchk file !!
-      name1=trim(name0)//trim(ctype)//".fchk"
-      open(unit=69,file=name1)
-      rewind(69)
-      rewind(15)
-
-      read(15,'(a80)') line
-      call write_fchk_title(69,ctype)
-      read(15,'(a80)') line
-
-      if(iqchem.eq.0) then
-
-!! standard layout: Alpha Orbital Energies precedes Alpha MO            !!
-!! coefficients in the source -- insert the synthetic Beta block right  !!
-!! after each real Alpha one.                                           !!
-        do while(index(line,"Alpha Orbital").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_a)
-        write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_b)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_a)
-        write(69,12) "Beta MO coefficients ","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_b)
-
-        call skip_fchk_orbblock(15,norb,line)
-      else
-
-!! Q-Chem layout: Alpha MO coefficients precedes Alpha Orbital Energies !!
-!! in the source -- unverified, no restricted+Q-Chem+post-HF source     !!
-!! available to test against, but structurally symmetric with the       !!
-!! standard branch above.                                               !!
-        do while(index(line,"Alpha MO co").eq.0)
-          write(69,'(a80)') line
-          read(15,'(a80)') line
-        end do
-        write(69,12) "Alpha MO coefficients","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_a)
-        write(69,12) "Beta MO coefficients ","R","N= ",norb
-        call write_fchk_reals(69,norb,pcoef_b)
-
-        call skip_fchk_orbblock(15,norb,line)
-        write(69,11) "Alpha Orbital Energies","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_a)
-        write(69,11) "Beta Orbital Energies ","R","N= ",indepigr
-        call write_fchk_reals(69,indepigr,energ_b)
-
-        call skip_fchk_orbblock(15,indepigr,line)
-      end if
-
-!! copy everything else through unchanged, Total SCF Density included    !!
-      do while(.true.)
-        write(69,'(a80)') line
-        read(15,'(a80)',end=99) line
-      end do
-99    continue
-      close(69)
-      DEALLOCATE(energ_a,energ_b)
-
-!! Printing formats !!
 11    FORMAT(a22,21x,a1,3x,a3,i11)
 12    FORMAT(a21,22x,a1,3x,a3,i11)
 

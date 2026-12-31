@@ -4,7 +4,9 @@
 !!   efo_section_header -- opens the section (definition, densities,
 !!                         occupation cutoff)
 !!   ueffao3d_frag      -- real-space EFOs of each fragment
-!!   ueffaolow_frag     -- Lowdin, Davidson-Lowdin or NAO EFOs
+!!   hilbert_fragments, hilbert_basis -- fragment of each function, and
+!!                         the orthogonal basis of the Hilbert-space atoms
+!!   ueffaolow_frag     -- Lowdin, Davidson-Lowdin, NAO or IAO EFOs
 !!   ueffaomull_frag    -- Mulliken EFOs
 !!   ueffao3d           -- real-space EFOs of single atoms (DOATOMS)
 !!   eos_analysis       -- electron assignment and oxidation states
@@ -557,7 +559,11 @@
       integer, allocatable :: ifr(:),icol(:)
       real*8, allocatable :: xn(:),xf(:)
       logical, allocatable :: lcol(:),lok(:)
-      logical lreal,lfit,lunw,efo_unweighted
+      logical lgross,lfit,lunw,efo_unweighted
+!! lsplit: EFOs of several fragments share the last electrons, R is 50 !!
+!! and rnext is R against the next EFO; the alpha ones are kept        !!
+      logical lsplit,lsplit0
+      save lsplit0,rnext0
 
 
       if(idobeta.eq.0.and.icase.eq.2) then
@@ -570,6 +576,8 @@
           iorbat(i,2)= iorbat(i,1)
         end do
         confi=confi0
+        lsplit=lsplit0
+        rnext=rnext0
         call json_begin_object('beta')
         call json_value('same_as_alpha',.true.)
         call json_end()
@@ -588,6 +596,8 @@
         call json_end()
 !! no beta occupied/unoccupied boundary: the overall R is the alpha one !!
         confi=confi0
+        lsplit=lsplit0
+        rnext=rnext0
         go to 99
       end if
 
@@ -691,6 +701,7 @@
         if(dabs(occup(nnn,icase)-occup(nnn+k,icase)).lt.thres) go to 333
       end if
       k=k-1
+      lsplit=.false.
       if(k.eq.0) then
         call print_value('Electron assignment','integer')
         ifrac=0
@@ -729,6 +740,7 @@
             occup2(i)=ZERO
           else
             occup2(i)=frac
+            if(iorbat(i,icase).ne.iorbat(nnn,icase)) lsplit=.true.
           end if
         end do
       end if
@@ -738,7 +750,9 @@
       end do
 
 
-!! frontier EFOs of each fragment: with nn its electrons rounded up, the  !!
+!! frontier EFOs of each fragment: with nn its electrons rounded up (its  !!
+!! EFOs with electrons when several fragments share some, so that the     !!
+!! first unoccupied one comes after all the shared ones), the             !!
 !! nn-th (last occupied, xlo) and (nn+1)-th (first unoccupied, xfu) of   !!
 !! its EFOs in gross order, i.e. as met in the pooled list, which is      !!
 !! sorted by gross occupation; ilo/ifu: 1 if that EFO exists, jlo/jfu:    !!
@@ -746,6 +760,12 @@
       do i=1,icufr
         nn=int(elec(i))
         if(elec(i)-nn.gt.thresh) nn=nn+1
+        if(lsplit) then
+          nn=0
+          do ii=1,iorb
+            if(iorbat(ii,icase).eq.i.and.occup2(ii).gt.ZERO) nn=nn+1
+          end do
+        end if
         nlo(i)=nn
         ncount(i)=0
         ilo(i)=0
@@ -801,8 +821,14 @@
 !! reliability index: 100% if the occupied/unoccupied gap is >=0.5,      !!
 !! scaled down as xlast and xfirst get closer together.                  !!
       confi=100.0*min(1.0d0,xlast-xfirst+0.5d0)
+!! electrons shared by several fragments: they could be on any of them,  !!
+!! so R is 50. rnext says how far the next EFO is after sharing them.    !!
+      rnext=confi
+      if(lsplit) confi=50.0d0
       write(*,'(a)') ''
       call print_eos_frontier(icufr,elec,xlo,ilo,xfu,ifu,confi)
+      if(lsplit) call print_value('R (%) after the split, next EFO',
+     +  rnext,3)
       if(icase.eq.1) then
         do i=1,icufr
           elec1(i)=elec(i)
@@ -814,14 +840,22 @@
       call atomic_definition_names(ckey,cname,cshort,cspace)
       cspin='alpha'
       if(icase.eq.2) cspin='beta'
-      lreal=imulli.eq.0
-!! AIMALL-INT EFOs have no fit !!
-      lfit=lreal.and.iaimint.eq.0
+!! gross occupations in real space and with Mulliken atoms; the fit only !!
+!! in real space, and not with AIMALL-INT                                !!
+      lgross=imulli.le.1
+      lfit=imulli.eq.0.and.iaimint.eq.0
       call json_begin_object(trim(cspin))
       call json_value('reliability_percent',confi)
       call json_index('reliability_percent','scalar','Reliability '//
      +  'index R, '//trim(cspin)//' ('//trim(cshort)//')','%',3,
      +  trim(cspin),.false.,' ')
+      if(lsplit) then
+        call json_value('reliability_after_split_percent',rnext)
+        call json_index('reliability_after_split_percent','scalar',
+     +    'Reliability index R after the split, next EFO, '//
+     +    trim(cspin)//' ('//trim(cshort)//')','%',3,trim(cspin),
+     +    .false.,' ')
+      end if
       if(ifrac.eq.0) then
         call json_value('assignment','integer')
       else
@@ -869,12 +903,16 @@
 !! AIMALL-INT writes no EFO file: no .fchk block, no columns !!
       cblk=trim(cspin)
       if(iaimint.eq.1) cblk=' '
-      call json_efo_table(iorb,ifr,xn,lreal,occup(1:iorb,icase),lfit,
+      call json_efo_table(iorb,ifr,xn,lgross,occup(1:iorb,icase),lfit,
      +  xf,.true.,occup2,icol,lcol,trim(cspin),trim(cblk))
       deallocate(ifr,icol,xn,xf,lcol)
       call json_end()
       DEALLOCATE(occup2)
-      if(icase.eq.1) confi0=confi
+      if(icase.eq.1) then
+        confi0=confi
+        lsplit0=lsplit
+        rnext0=rnext
+      end if
 
 99    continue
 
@@ -895,6 +933,11 @@
       if(icase.eq.2) then
         confi2=dmin1(confi,confi0)
         call print_oxidation_states(icufr,oxi,zztot,.true.,confi2)
+!! rnext of a spin without shared electrons is its R !!
+        lsplit=lsplit.or.lsplit0
+        rnext2=dmin1(rnext,rnext0)
+        if(lsplit) call print_value('Overall R (%) after the split',
+     +    rnext2,3)
         call print_efo_files('-EOS-EFOs')
 
 !! results file: per-fragment results, overall R, the EFO file !!
@@ -916,6 +959,12 @@
         call json_value('reliability_percent',confi2)
         call json_index('reliability_percent','scalar','Reliability '//
      +    'index R ('//trim(cshort)//')','%',3,'total',.false.,' ')
+        if(lsplit) then
+          call json_value('reliability_after_split_percent',rnext2)
+          call json_index('reliability_after_split_percent','scalar',
+     +      'Reliability index R after the split, next EFO ('//
+     +      trim(cshort)//')','%',3,'total',.false.,' ')
+        end if
 !! AIMALL-INT: the EFOs are not functions in space (no grid), no file !!
         if(iaimint.eq.0) then
           cfile=trim(name0)//"-EOS-EFOs.fchk"
@@ -954,11 +1003,100 @@
 !! ****** !!
 
 !! ----------------------------------------------------------------------
+!! subroutine: hilbert_fragments
+!! Fragment of each function of the Hilbert-space basis: one function per
+!! AO, or the IAOs, which are fewer (0 after the last one, and for the
+!! atoms outside the fragments).
+!! arguments:
+!!   iao_frag (out)  (nmax) fragment of each function
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine hilbert_fragments(iao_frag)
+
+      use basis_set, only: llim,iulim
+      use iao_mod, only: niao,iaoat
+      use input_options_mod, only: imulli
+
+      implicit real*8(a-h,o-z)
+      include 'parameter.h'
+
+      common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
+
+      dimension iao_frag(nmax)
+
+      iao_frag=0
+      do ifrag=1,icufr
+        do icenter=1,nfrlist(ifrag)
+          jcenter=ifrlist(icenter,ifrag)
+          if(imulli.eq.6) then
+            do mu=1,niao
+              if(iaoat(mu).eq.jcenter) iao_frag(mu)=ifrag
+            end do
+          else
+            do mu=llim(jcenter),iulim(jcenter)
+              iao_frag(mu)=ifrag
+            end do
+          end if
+        end do
+      end do
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: hilbert_basis
+!! Orthogonal basis of the Lowdin, Davidson-Lowdin, NAO and IAO atoms:
+!! splus^T P splus is the density P in that basis, and the columns of sm
+!! are its functions in the AO basis.
+!! arguments:
+!!   ispin (in)   1 alpha, 2 beta: IAO atoms have one basis per spin
+!!   splus (out)  (nbasis,nbasis)
+!!   sm    (out)  (nbasis,nbasis)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine hilbert_basis(ispin,splus,sm)
+
+      use basis_set, only: nbasis,s12p,s12m
+      use nao_mod, only: unao,ssnao
+      use input_options_mod, only: imulli
+
+      implicit real*8(a-h,o-z)
+
+      integer,intent(in) :: ispin
+      dimension splus(nbasis,nbasis),sm(nbasis,nbasis)
+
+      if(imulli.eq.4) then
+!! NAO-to-AO matrix -- note the transpose, ssnao is nonsymmetric. !!
+        do i=1,nbasis
+          do j=1,nbasis
+            splus(i,j)=ssnao(j,i)
+            sm(i,j)=unao(i,j)
+          end do
+        end do
+      else if(imulli.eq.3) then
+!! Davidson-Lowdin orthogonal basis, same as its populations (tolow) !!
+        call davidson_lowdin(nbasis,splus,sm)
+      else if(imulli.eq.6) then
+        call iao_transform(ispin,splus,sm)
+      else
+        splus=s12p
+        sm=s12m
+      end if
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
 !! subroutine: ueffaolow_frag
-!! Hilbert-space EFOs with Lowdin, Davidson-Lowdin or NAO atoms: for
-!! each fragment, the block of the density on its orthogonal basis
-!! functions, diagonalized; prints the occupations and stores them in
+!! Hilbert-space EFOs with Lowdin, Davidson-Lowdin, NAO or IAO atoms: for
+!! each fragment, the block of the density on its orthogonal functions,
+!! diagonalized; prints the occupations and stores them in
 !! effao_mod (EFOs already in the AO basis, net = gross).
+!! IAO atoms of an open shell, icase=0: the EFOs of the total density are
+!! written with the alpha IAOs, an approximation of the drawn orbitals
+!! only (the occupations use the IAOs of both spins).
 !! arguments:
 !!   icase (in)  0 total density, 1 alpha, 2 beta
 !! author: PSalse, ERaco, MGimf
@@ -968,7 +1106,6 @@
       use basis_set
       use ao_matrices
       use effao_mod, only: p0,p0net,p0gro,ip0,p0coef
-      use nao_mod, only: unao,ssnao
       use input_options_mod, only: ieos
 
       implicit real*8(A-H,O-Z)
@@ -982,6 +1119,7 @@
       dimension iao_frag(nmax)
 
       allocatable :: s0(:,:), sm(:,:), c0(:,:), splus(:,:), pp0(:,:)
+      allocatable :: s0b(:,:)
       allocatable :: occn(:)
 
       icube   = Iopt(13)
@@ -993,16 +1131,7 @@
       ALLOCATE(s0(igr,igr),sm(igr,igr),splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),occn(igr))
 
-!! AO-to-fragment map. !!
-      iao_frag=0
-      do ifrag=1,icufr
-        do icenter=1,nfrlist(ifrag)
-          jcenter=ifrlist(icenter,ifrag)
-          do mu=llim(jcenter),iulim(jcenter)
-            iao_frag(mu)=ifrag
-          end do
-        end do
-      end do
+      call hilbert_fragments(iao_frag)
 
       if(icase.eq.0) then
         s0=p
@@ -1012,21 +1141,8 @@
         s0=pb
       end if
 
-      if(imulli.eq.4) then
-!! NAO-to-AO matrix -- note the transpose, ssnao is nonsymmetric. !!
-        do i=1,igr
-          do j=1,igr
-            splus(i,j)=ssnao(j,i)
-            sm(i,j)=unao(i,j)
-          end do
-        end do
-      else if(imulli.eq.3) then
-!! Davidson-Lowdin orthogonal basis, same as its populations (tolow) !!
-        call davidson_lowdin(igr,splus,sm)
-      else
-        splus=s12p
-        sm=s12m
-      end if
+!! IAO atoms: IAOs of the spin of the density (alpha for the total one) !!
+      call hilbert_basis(max(icase,1),splus,sm)
       if(icase.eq.1) then
         call print_box('ALPHA DENSITY')
       else if(icase.eq.2) then
@@ -1035,7 +1151,20 @@
 
 !! transform P with Splus into the orthogonalized basis -- EFOs are      !!
 !! back-transformed to the AO basis after diagonalization, below.        !!
-      call to_lowdin_basis(igr,splus,s0)
+!! The total density of an open shell with IAO atoms: each spin in its  !!
+!! own IAOs, added function by function                                  !!
+      if(imulli.eq.6.and.icase.eq.0.and.kop.ne.0) then
+        ALLOCATE(s0b(igr,igr))
+        s0=pa
+        s0b=pb
+        call to_lowdin_basis(igr,splus,s0)
+        call iao_transform(2,splus,c0)
+        call to_lowdin_basis(igr,splus,s0b)
+        s0=s0+s0b
+        DEALLOCATE(s0b)
+      else
+        call to_lowdin_basis(igr,splus,s0)
+      end if
 
 !! loop over fragments -- one diagonalization per fragment avoids having !!
 !! to reorder eigenvalues afterward.                                     !!
@@ -1056,7 +1185,7 @@
 !! back-transform: EFOs expanded over the full basis set. !!
         call to_AO_basis(igr,igr,sm,C0)
 
-!! number of basis functions of the fragment: at most that many EFOs !!
+!! number of orthogonal functions of the fragment: at most that many EFOs !!
         imaxeff=0
         do i=1,igr
           if(iao_frag(i).eq.ifrag) imaxeff=imaxeff+1
@@ -1117,7 +1246,10 @@
 !! Hilbert-space EFOs with Mulliken atoms: for each fragment, the block
 !! of the density on its basis functions, orthogonalized within the
 !! fragment and diagonalized; prints the occupations and stores them in
-!! effao_mod (net = gross).
+!! effao_mod. The eigenvalues are the net occupations, without the overlap
+!! between fragments. The gross occupation of an EFO, coefficients c, is
+!! c^T S_FF (PS)_FF c, its Mulliken gross population: they add up to the
+!! Mulliken population of the fragment, and EOS assigns with them.
 !! arguments:
 !!   icase (in)  0 total density, 1 alpha, 2 beta
 !! author: PSalse, ERaco, MGimf
@@ -1140,7 +1272,7 @@
       dimension iao_frag(nmax)
 
       allocatable :: s0(:,:),sm(:,:),c0(:,:),splus(:,:),pp0(:,:)
-      allocatable :: pk(:,:),occn(:)
+      allocatable :: pk(:,:),occn(:),pks(:,:),occg(:)
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
@@ -1149,6 +1281,7 @@
 
       ALLOCATE(s0(igr,igr),sm(igr,igr),splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),pk(igr,igr),occn(igr))
+      ALLOCATE(pks(igr,igr),occg(igr))
 
       if(icase.eq.0) then
         pk=p
@@ -1159,6 +1292,7 @@
         call print_box('BETA DENSITY')
         pk=pb
       end if
+      call dgemm('N','N',igr,igr,igr,1.0d0,pk,igr,s,igr,0.0d0,pks,igr)
 
 !! AO-to-fragment map. !!
       iao_frag=0
@@ -1219,12 +1353,39 @@
           xnetall=xnetall+pp0(i,i)
         end do
 
-        do mu=1,imaxo
-          occn(mu)=pp0(mu,mu)
+!! gross occupations: of each kept EFO, their sum (xgro) and the whole  !!
+!! Mulliken population of the fragment (xgroall)                        !!
+!$OMP PARALLEL DO PRIVATE(k,mu,nu,xs,xp)
+        do k=1,imaxo
+          occn(k)=pp0(k,k)
+          occg(k)=ZERO
+          do mu=1,igr
+            if(iao_frag(mu).eq.ifrag) then
+              xs=ZERO
+              xp=ZERO
+              do nu=1,igr
+                if(iao_frag(nu).eq.ifrag) then
+                  xs=xs+s(mu,nu)*c0(nu,k)
+                  xp=xp+pks(mu,nu)*c0(nu,k)
+                end if
+              end do
+              occg(k)=occg(k)+xs*xp
+            end if
+          end do
         end do
+!$OMP END PARALLEL DO
+        xgro=ZERO
+        do k=1,imaxo
+          xgro=xgro+occg(k)
+        end do
+        xgroall=ZERO
+        do mu=1,igr
+          if(iao_frag(mu).eq.ifrag) xgroall=xgroall+pks(mu,mu)
+        end do
+
         if(ifrag.gt.1) write(*,'(a)') ''
-        call print_efo_block('Fragment',ifrag,imaxo,xmaxo,occn,.false.,
-     +    ZERO,occn,.false.,occn,xnetall-xmaxo,ZERO)
+        call print_efo_block('Fragment',ifrag,imaxo,xmaxo,occn,.true.,
+     +    xgro,occg,.false.,occn,xnetall-xmaxo,xgroall-xgro)
 
 !! save this fragment's EFOs (coefficients and occupations) into the    !!
 !! shared effao_mod arrays; the coefficients are already in the AO      !!
@@ -1235,7 +1396,7 @@
             p0coef(mu,k,ifrag)=c0(mu,k)
           end do
           p0net(k,ifrag)=pp0(k,k)
-          p0gro(k,ifrag)=pp0(k,k)
+          p0gro(k,ifrag)=occg(k)
         end do
         ip0(ifrag)=imaxo
 
@@ -1244,9 +1405,9 @@
 
       end do
 
-      if(ieos.eq.0) call json_efo_channel(icase,.false.,.false.)
+      if(ieos.eq.0) call json_efo_channel(icase,.true.,.false.)
 
-      DEALLOCATE(s0,sm,c0,splus,pp0,pk,occn)
+      DEALLOCATE(s0,sm,c0,splus,pp0,pk,occn,pks,occg)
 
       end
 

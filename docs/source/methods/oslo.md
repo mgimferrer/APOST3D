@@ -24,7 +24,10 @@ Theory Comput.*, **2022**, 18, 309-322. See [How to cite](../citations.md).
    single diagonalization of the spread matrix
    $L^F_{ij} = \int \psi_i(\mathbf r)\,|\mathbf r-\mathbf R_F|^2\,\psi_j(\mathbf r)\,d\mathbf r$
    in the occupied space: no iterations, no multiple minima. For an atom,
-   the orbitals of smallest spread are its core orbitals.
+   the orbitals of smallest spread are its core orbitals. The integrals are
+   analytic, so the spreads do not depend on the atomic definition or on
+   the grid. Equal spreads leave the choice of the orbitals open, see
+   [Orbitals with equal spreads](#orbitals-with-equal-spreads).
 2. **FOLI.** For each of these orbitals, the populations $N^i_G$ on all
    fragments G give Pipek's delocalization measure
    $D_i = 1/\sum_G (N^i_G)^2$, and the FOLI on its own fragment F,
@@ -74,15 +77,16 @@ A last FOLI close to 1 means the last orbital is well localized.
   unrestricted). The run stops for CASSCF, CISD or FCI wavefunctions.
 - **Fragments** (`DOFRAGS` and a [`# FRAGMENTS` block](../input/fragments.md)),
   with every atom in a fragment. The run stops otherwise.
-- A **real-space atomic definition** in `# METHOD` (use `TFVC`, or
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)): the
-  spread matrix is integrated on its grid. The run stops with a
-  Hilbert-space scheme there, and with `AIMALL-INT`, which has no grid
-  (`QTAIM` works).
-- A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
-  which fragment each OSLO belongs to (the fragment populations in the
-  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`). Without one,
-  the real-space scheme of `# METHOD` is used for the populations too.
+- An **atomic definition** in `# METHOD`: a real-space one (use `TFVC`, or
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) or a
+  **Hilbert-space** one (`IAO`, `LOWDIN`, ...), for the fragment
+  populations. Only `LOWDIN-W` stops the run.
+- A [`# OSLO` block](../input/oslo.md), always needed, but it may be empty. A
+  scheme in it (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` or
+  `IAO-REVISED`) sets the atoms that decide which fragment each OSLO belongs
+  to (the fragment populations in the FOLI). Without a scheme there, they are
+  the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO` in `# METHOD`
+  uses these atoms for the whole run, `IAO` in `# OSLO` only for OSLO.
 
 ```text
 # METHOD
@@ -108,7 +112,7 @@ the CH₃ group (all the other atoms).
 
 The excerpts come from the input above (CH₃F, RKS, test `CH3F`).
 
-The section starts with the atomic definition of the spreads, the atoms
+The section starts with how the spreads are computed (analytic integrals), the atoms
 used for the fragment populations, the FOLI tolerance and the charge
 centre of each fragment.
 
@@ -215,6 +219,82 @@ Each CH₃ gets one electron of the C–C pair, and both oxidation states are
 the iterations)` follows whenever an orbital is shared, even when the
 oxidation states come out whole.
 
+## Orbitals with equal spreads
+
+```{admonition} Not in the OSLO paper, off by default
+:class: important
+
+`ROTATE_EQUAL_SPREADS` in [`# OSLO`](../input/oslo.md) is an addition to
+the method published in *J. Chem. Theory Comput.* **2022**, 18, 309-322.
+Without the keyword, OSLO works as published. If you use it, mention it
+when you describe the method.
+```
+
+**The problem.** Two or more candidates of a fragment can have the same
+spread, like the three equivalent orbitals that C finds in CH₄. The
+spread matrix then doesn't define them: any rotation among them has the
+same spread. Their populations on the other fragments do change with the
+rotation, and so does their FOLI. Without a rule, the rounding of the
+integrals decides, and the same molecule can give other values on another
+computer or in another orientation. In TiCl₄ (PBE0/def2-SVP, Löwdin
+populations), four orientations gave a last Δ-FOLI between 1.72 and 2.56.
+When the FOLI values of equivalent orbitals come out different, they are
+also selected one by one, although the tolerance is there to select them
+together.
+
+**When to use it.** For molecules where the central fragment has a
+symmetric environment (tetrahedral, octahedral), above all when the value
+of the last Δ-FOLI matters. In most molecules it changes nothing. With
+every atom a fragment and Löwdin populations, it changed a result in 4 of
+42 molecules of the test suite: the last Δ-FOLI of FeO₄²⁻, FeCl₄⁻ and
+MnCl₄²⁻, and the order of the selection in 1-fluoropropane. The oxidation
+states were the same with and without it in every molecule tested.
+
+**What it does.** Candidates of a fragment whose spreads differ by less
+than 10⁻⁴ bohr² form a group. Inside each group, the orbitals are rotated
+to the largest value of
+
+$$
+\sum_{i\in\mathrm{group}} \frac{1}{D_i}
+= \sum_{i\in\mathrm{group}} \sum_G \left(N^i_G\right)^2 ,
+$$
+
+that is, to the most localized orbitals according to Pipek's measure
+$D_i$, the one already used in the FOLI. It is the localization of Pipek
+and Mezey (*J. Chem. Phys.* **1989**, 90, 4916-4926), with fragments
+instead of atoms and only among orbitals of equal spread. The populations
+$N^i_G$ are those of the FOLI (from `# OSLO` or `# METHOD`). The space of
+the orbitals does not change. A group is left as it is when the rotation
+gains less than 10⁻⁵ in that sum, because then the choice doesn't matter.
+
+Nearly equal spreads count too, not only the ones that are equal by the
+symmetry of the molecule. A CH₃ group in a molecule without that symmetry
+can have two C–H orbitals with spreads closer than 10⁻⁴ bohr². The
+published method is well defined there, and the keyword gives other
+orbitals: that is the case of 1-fluoropropane above.
+
+**In the output**, a line under the candidates of the fragment names each
+group that was rotated. In methane with every atom a fragment and Löwdin
+populations (test `CH4-OSLO-EQUAL`), iteration 2 finds three equivalent
+orbitals on C:
+
+% source: tests/reference/CH4-OSLO-EQUAL.apost
+```text
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    4.64750     0.54764   2.12398
+     2    4.64750     0.54764   2.12398
+     3    4.64750     0.54764   2.12398
+     4    3.59295     0.42446   2.99311
+  -------------------------------------
+  Orbitals 1 to 3: equal spreads, rotated to the most localized choice
+```
+
+The three have the same FOLI and are selected together. Without the
+keyword, in this orientation of the molecule, their FOLI values are 2.190,
+2.219 and 2.221, and they are selected one at a time.
+
 ## Close alternatives and branching
 
 The order in which the OSLOs are selected can decide the result in
@@ -238,13 +318,13 @@ FOLI value only 0.073 higher, and the other C–C bond is still left:
      2      1   2.03044
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.07294
+  Delta-FOLI                              :        0.07293
   Orbitals left to assign                 : 1
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     1      2   2.10338    0.99962
+     1      2   2.10337    0.99962
   --------------------------------
   Largest overlap with the selected OSLOs :        0.99962
   WARNING: close alternative selection. The next OSLO is nearly one of the
@@ -301,5 +381,23 @@ See [Visualizing orbitals](../guide/visualization.md).
 - **A close-alternative warning**: rerun with the branching line it
   prints and compare, see
   [Close alternatives and branching](#close-alternatives-and-branching).
-- **Compare population schemes** in borderline cases, e.g. the default
-  real-space one against `NAO-BASIS` in `# OSLO`.
+- **Compare population schemes** in borderline cases, e.g. `TFVC` in
+  `# METHOD` against `IAO` in `# OSLO`.
+
+## Comparing with Q-Chem
+
+Q-Chem has OSLO too. With the same orbitals, atoms (`MULLIKEN`, `LOWDIN`,
+or `IAO` with `min_basis minao`) and tolerance (0.01 in Q-Chem,
+`FOLI_TOLERANCE 2` here), the spreads, populations and FOLI values agree
+to all the decimals that Q-Chem prints. Two things differ:
+
+- **The last Δ-FOLI.** Q-Chem takes 3 as the largest value of the next
+  FOLI, so its Δ-FOLI is smaller when the next candidate is above 3.
+- **Shared orbitals.** When the selected OSLOs are linearly dependent,
+  Q-Chem gives the same share to each one, and APOST-3D the weight of each
+  one in the orbitals that they span. The oxidation states are then
+  different fractional numbers.
+
+The `.fchk` file that Q-Chem writes after an OSLO calculation can hold
+orbitals that are not orthonormal. Use the file of a run without `oslo`,
+see [Q-Chem](../guide/wavefunctions.md#q-chem).

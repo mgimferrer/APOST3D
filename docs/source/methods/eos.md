@@ -21,7 +21,7 @@ E. Ramos-Cordoba, V. Postils and P. Salvador, *J. Chem. Theory Comput.*,
 1. **Spin-resolved EFOs.** For each fragment, the EFOs of the alpha and of
    the beta density are obtained ([EFFAO](effao.md)), with occupations
    between 0 and 1. The gross occupations are used, so that all fragments
-   are compared on the same footing.
+   are compared on the same footing (with Mulliken atoms too, since version 5.1).
 2. **Electron assignment.** For each spin, the EFOs of all fragments are
    pooled and sorted by decreasing occupation, and the $N_\alpha$ (or
    $N_\beta$) electrons are assigned one by one to the most occupied ones.
@@ -41,7 +41,8 @@ E. Ramos-Cordoba, V. Postils and P. Salvador, *J. Chem. Theory Comput.*,
 
    and the overall index is $R = \min(R_\alpha, R_\beta)$. A gap of half an
    electron or more gives 100. Two frontier EFOs with the same occupation
-   on different fragments give 50, i.e. two equally plausible assignments.
+   on different fragments give 50, i.e. two equally plausible assignments
+   (see point 5).
 
    As a rule of thumb, $R > 80$ is a clear-cut ionic assignment. 60 to 80
    means significant covalency, but the assignment still holds. Below 60
@@ -53,7 +54,12 @@ E. Ramos-Cordoba, V. Postils and P. Salvador, *J. Chem. Theory Comput.*,
    program prints `Electron assignment : fractional` and a `WARNING` line
    saying how many electrons are shared by how many EFOs. When these EFOs
    belong to different fragments, the oxidation states become fractional
-   (e.g. two equivalent ligands sharing one electron get −1.5 each).
+   (e.g. two equivalent ligands sharing one electron get −1.5 each), and
+   R of that spin is 50, because the electrons could be on any of them.
+   A second value, `R (%) after the split, next EFO`, takes the sharing as
+   the assignment and compares the shared EFOs with the next EFO after
+   them. It says how clear-cut the shared assignment is. In H₂ each atom
+   gets half an electron of each spin: R is 50, and 100 after the split.
 
 For a closed-shell wavefunction the beta assignment is the same as the
 alpha one, so only the alpha EFOs are computed.
@@ -62,13 +68,14 @@ alpha one, so only the alpha EFOs are computed.
 
 - Any atomic definition. Real-space schemes (`TFVC` recommended,
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) give the
-  most robust results. Mulliken, Löwdin, Löwdin-Davidson and NAO are
-  available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
+  most robust results. Mulliken, Löwdin, Löwdin-Davidson, NAO and IAO (HF and
+  KS-DFT only) are available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
   writes the EFOs to a `.fchk` file.
 - Any wavefunction: restricted or unrestricted single determinants, and
   correlated wavefunctions. For a closed-shell correlated wavefunction the
   `.fchk` file is enough. For an open-shell one the alpha and beta
-  densities come from the 1-RDM in a [`# DM` block](../input/dm.md).
+  densities come from the 1-RDM: give its file with `DM 1` and a
+  [`# DM` block](../input/dm.md). Without it the run stops.
 - Fragments are required (`DOFRAGS` and a
   [`# FRAGMENTS` block](../input/fragments.md)), with every atom in exactly
   one of them. The run stops otherwise. For one oxidation state per atom,
@@ -132,6 +139,11 @@ each fragment ([EFFAO](effao.md)), then the assignment:
 - R(%) is computed from the smallest `Last occ.` (0.787, a CO EFO) and the
   largest `First unocc.` of the other fragments (0.321, on Fe):
   100 × (0.787 − 0.321 + 0.5) = 96.6.
+- When several fragments share electrons (point 5 of [How it works](#how-it-works)),
+  R(%) is 50, the line `R (%) after the split, next EFO` follows it, and
+  `Overall R (%) after the split` follows the overall R(%) at the end.
+  `Last occ.` is then the last shared EFO of the fragment, and
+  `First unocc.` its next one.
 
 Since the wavefunction is closed-shell, the beta electrons are assigned as
 the alpha ones (`The beta density equals the alpha one`) and the final
@@ -180,7 +192,7 @@ and a neutral NO still holds, but with significant covalency.
   themselves: their shape shows which bond is being split, and how
   polarized it is.
 - **Compare atomic definitions** in borderline cases (e.g. `TFVC` against
-  `NAO-BASIS`): a robust assignment doesn't change.
+  `IAO` or `NAO-BASIS`): a robust assignment doesn't change.
 - **Fractional oxidation states** mean near-degenerate frontier EFOs on
   different fragments (symmetry-equivalent ligands, mixed valence), not an
   error.

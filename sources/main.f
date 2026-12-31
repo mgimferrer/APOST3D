@@ -27,6 +27,7 @@
       use integration_grid
       use timing_mod
       use input_options_mod
+      use iao_mod, only: satb,ciao,iaoat
       use json_mod, only: json_open, json_close, json_end,
      +  json_begin_object, json_begin_array, json_value, json_null
       use output_mod, only: print_value
@@ -143,7 +144,7 @@
       idono=0
       if(icas.eq.1.or.icisd.eq.1) iposthf=1
       iopt(65)=iposthf
-!! GEOS and EFFAO-U (ieffao=3, effao3d_u) need occ_no/c_no even for a  !!
+!! GEOS and EFFAO-U (ieffao=3) need occ_no/c_no even for a  !!
 !! restricted SD wavefunction -- there they're just the canonical MOs   !!
 !! (integer occupied), giving a trivially ~0 unpaired channel, same as  !!
 !! a plain restricted-wavefunction EFFAO run -- so force natural        !!
@@ -174,6 +175,20 @@
      +      'OSLO cannot be performed for multireference (CASSCF/CISD/FCI) wavefunctions'
           call apost_stop(' OSLO cannot be performed for multireference wavefunctions')
         end if
+      end if
+!! UEFFAO and EOS need the alpha and beta densities. The restricted       !!
+!! orbitals of an open-shell correlated .fchk do not give them (half of   !!
+!! the total density would be used for each spin): only the 1-RDM does    !!
+      if(ieffao.eq.2.and.iposthf.eq.1.and.icorr.eq.0.and.
+     +  nalf.ne.nb.and.(icas.eq.1.or.kop.eq.0)) then
+        write(*,'(2x,a)') 'EOS and UEFFAO need the alpha and beta '//
+     +    'densities. For an open-shell correlated'
+        write(*,'(2x,a)') 'wavefunction (CASSCF, FCI, CI) they come '//
+     +    'from its 1-RDM, not from the .fchk file:'
+        write(*,'(2x,a)') 'give the file of the 1-RDM, with DM 1 in '//
+     +    '# METHOD and a # DM block'
+        call apost_stop(' EOS and UEFFAO need the 1-RDM (DM 1) for '//
+     +    'open-shell correlated wavefunctions')
       end if
 !! the RDMs are sized by the CASSCF/CI data of the .fchk: with a single  !!
 !! determinant they would be read as empty                              !!
@@ -226,6 +241,13 @@
 !! POLAR integrates the atomic dipoles with the real-space weights !!
       if(imulli.ne.0.and.ipolar.ne.0)
      +  call apost_stop('POLAR needs a real-space AIM (e.g. TFVC)')
+!! these use the grid or the real-space weights too !!
+      if(imulli.ne.0.and.iscattfact.ne.0)
+     +  call apost_stop('SCATT-FACT needs a real-space AIM (e.g. TFVC)')
+      if(imulli.ne.0.and.ieoscent.ne.0)
+     +  call apost_stop('OS-CENTROID needs a real-space AIM (e.g. TFVC)')
+      if(imulli.ne.0.and.ielcount.ne.0)
+     +  call apost_stop('ELCOUNT needs a real-space AIM (e.g. TFVC)')
       if(iqtaim.ne.0.and.ienpart.ne.0) then
         write(*,'(2x,a)') 'ENPART integrates the energy terms on '//
      +    'atom-centered grids with the atomic weights'
@@ -244,22 +266,19 @@
       end if
 !! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
 !! of a single determinant and no grid: no other density, no position  !!
-!! integrals over the basins                                            !!
+!! integrals over the basins (the spreads of OSLO are analytic)       !!
       if(iaimint.eq.1) then
         if(iposthf.eq.1.or.icorr.ne.0) call apost_stop('AIMALL-INT '//
      +    'reads single-determinant wavefunctions only')
         if(ndens0.gt.1) call apost_stop('AIMALL-INT needs DENS 1: '//
      +    'the .int files hold the SCF orbitals')
         if(ipolar.ne.0) call apost_stop('Cant do POLAR with AIMALL-INT')
-        if(ioslo.ne.0) call apost_stop('Cant do OSLO with AIMALL-INT')
         if(ieoscent.ne.0)
      +    call apost_stop('Cant do OS-CENTROID with AIMALL-INT')
       end if
+      if(imulli.eq.6) call iao_input_checks(iposthf)
       if(ieos.eq.1.and.idoat.eq.1) call apost_stop('Cant do EOS with DOATOMS')
-!! GEOS/EFFAO-U (ieffao=3) exist only on the real-space fragment path   !!
-!! (effao3d_u), not with Hilbert-space atoms or DOATOMS                  !!
-      if(ieffao.eq.3.and.imulli.ne.0)
-     +  call apost_stop('GEOS/EFFAO-U need a real-space AIM (e.g. TFVC)')
+!! GEOS/EFFAO-U (ieffao=3) work with fragments, not with DOATOMS !!
       if(ieffao.eq.3.and.idoat.eq.1) call apost_stop('Cant do GEOS/EFFAO-U with DOATOMS')
 !! weighted Lowdin (LOWDIN-W) has no EFO construction of its own        !!
       if(ieffao.ne.0.and.imulli.eq.5) then
@@ -267,14 +286,10 @@
      +    'LOWDIN-W'
         call apost_stop(' EFFAO/EOS not available with LOWDIN-W')
       end if
-!! OSLO integrates its spread matrix on the # METHOD grid; the atoms that !!
-!! assign OSLOs to fragments can still be Hilbert-space, set in # OSLO    !!
-      if(ioslo.eq.1.and.imulli.ne.0) then
-        write(*,'(2x,a)') 'OSLO needs a real-space AIM in # METHOD '//
-     +    '(e.g. TFVC), used for the numerical integration'
-        write(*,'(2x,a)') 'MULLIKEN, LOWDIN, LOWDIN-DAVIDSON or '//
-     +    'NAO-BASIS go in # OSLO, for the fragment populations'
-        call apost_stop(' OSLO needs a real-space AIM (e.g. TFVC)')
+      if(ioslo.ne.0.and.imulli.eq.5) then
+        write(*,'(2x,a)') 'OSLO is not available with LOWDIN-W. Use '//
+     +    'another atomic definition, e.g. IAO or LOWDIN'
+        call apost_stop(' OSLO not available with LOWDIN-W')
       end if
 !! a restricted wavefunction has a single OSLO channel !!
       if(ioslo.eq.1.and.kop.eq.0.and.nbranch(2)+nbranch(3).gt.0) then
@@ -395,7 +410,7 @@
 !      iopt(92) =
 !      iopt(93) =
 !      iopt(94) =
-      iopt(95) = iqchem
+!      iopt(95) =
       iopt(96) = ifolitol
 !      iopt(97) =
       iopt(98) = ioslofchk
@@ -559,6 +574,12 @@
         else if(imulli.eq.5) then
           call print_value('Hilbert-space atoms','weighted Lowdin basis')
           call tolow2(sat)
+        else if(imulli.eq.6) then
+          if(iiaorev.eq.0) call print_value('Hilbert-space atoms',
+     +      'intrinsic atomic orbitals')
+          if(iiaorev.eq.1) call print_value('Hilbert-space atoms',
+     +      'intrinsic atomic orbitals, revised')
+          call toiao(iiaorev,sat)
         end if
 
 !! QTAIM atoms from the .int files of AIMAll: no grid. The grid arrays  !!
@@ -748,11 +769,11 @@
 !! ieffao: 0 nothing, 1 eff-AOs, 2 spin-resolved eff-AOs (a must for   !!
 !!   EOS), 3 paired/unpaired eff-AOs                                   !!
 !! imulli: 1 Mulliken, 2 Lowdin, 3 Lowdin-Davidson, 4 NAO, 5 weighted   !!
-!!   Lowdin (no EFOs, stopped at the input checks)                       !!
+!!   Lowdin (no EFOs, stopped at the input checks), 6 IAO                !!
       if (ieffao.ne.0) then
 
 !! accumulate eos_analysis time separately (see print_timer calls below). !!
-!! not wired up for ieffao.eq.3 (GEOS) -- effao3d_u times as EFFAO only. !!
+!! not wired up for ieffao.eq.3 (GEOS), timed as EFFAO only.              !!
         xeos_cpu=ZERO
         xeos_wall=ZERO
 
@@ -765,20 +786,20 @@
         end if
 
 !! beta EFOs computed separately (open shell, or a correlated          !!
-!! wavefunction with a spin density; the test differs between the      !!
-!! Hilbert-space and real-space paths)                                 !!
+!! wavefunction with a spin density)                                   !!
         idobeta=0
-        if(imulli.ge.1) then
-          if(kop.ne.0.or.(icas.eq.1.and.nalf.ne.nb)) idobeta=1
-        else
-          if(kop.ne.0.or.(icas.eq.1.and.icass.ne.0)) idobeta=1
-        end if
+        if(kop.ne.0.or.(iposthf.eq.1.and.
+     +    (nalf.ne.nb.or.icass.ne.0))) idobeta=1
         if(ieffao.ne.3) call efo_section_header(idobeta,
      +    dble(ieffthr)/1000.0d0)
         if(ieffao.ne.3.and.idoat.eq.0) call efo_json_open()
 
+!! GEOS and EFFAO-U with Hilbert-space atoms !!
+        if(imulli.ge.1.and.ieffao.eq.3) then
+          call effaohilb_u(iueos)
+
 !! Mulliken !!
-        if(imulli.eq.1) then
+        else if(imulli.eq.1) then
           if(ieffao.eq.1) then
             call ueffaomull_frag(0)
           else if (ieffao.eq.2) then
@@ -1170,9 +1191,8 @@
       end if
 
 !! ENPART and DFT-DM1 replace the primary grid with their own and free  !!
-!! it: rebuild it, with its original settings, for OSLO and SCATT-FACT  !!
-      if((ioslo.eq.1.or.iscattfact.eq.1).and.imulli.eq.0.and.
-     +   .not.allocated(wp)) then
+!! it: rebuild it, with its original settings, for SCATT-FACT           !!
+      if(iscattfact.eq.1.and.imulli.eq.0.and..not.allocated(wp)) then
         nrad=nradp
         nang=nangp
         rr00=rr00p
@@ -1200,19 +1220,30 @@
         call cpu_time(time)
         call get_wall_time(wtime)
 
-!! Computing sat for Hilbert-space cases !!
-        if(ilow2.ne.0) then
-          iopt(5)=ilow2 !! MG: trick, not elegant but works !!
+!! atoms of the fragment populations set in # OSLO: sat is replaced   !!
+!! (tolow reads its variant from iopt(5)), and so are the IAOs of     !!
+!! # METHOD with their beta matrices                                  !!
+        if(ilow2.ne.0.and.(ilow2.ne.imulli.or.
+     +    (ilow2.eq.6.and.iiaorev2.ne.iiaorev))) then
+          if(allocated(satb)) DEALLOCATE(satb)
+          if(allocated(ciao)) DEALLOCATE(ciao)
+          if(allocated(iaoat)) DEALLOCATE(iaoat)
+          iopt(5)=ilow2
           if(ilow2.eq.1) call tomull(sat)
           if(ilow2.eq.2.or.ilow2.eq.3) call tolow(sat)
-          if(ilow2.eq.6) call tonao(sat)
+          if(ilow2.eq.4) call tonao(sat)
+          if(ilow2.eq.6) call toiao(iiaorev2,sat)
+          iopt(5)=imulli
         end if
 
-!! General, independently of the AIM scheme !!
+!! General, independently of the AIM scheme. Only the IAOs of an open  !!
+!! shell have other matrices for beta                                  !!
         if(kop.eq.0) then
-          call rwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+          call rwf_iterative_oslo(sat)
+        else if(allocated(satb)) then
+          call uwf_iterative_oslo(sat,satb)
         else
-          call uwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+          call uwf_iterative_oslo(sat,sat)
         end if
 
         write(*,'(a)') ''

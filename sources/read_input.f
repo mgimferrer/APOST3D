@@ -34,6 +34,7 @@
       common /iops/iopt(200)
 
       dimension navect(maxat),missat(maxat)
+      logical fchk_is_qchem
       character*80 namedm,linedm
 
 !! every input needs # METHOD !!
@@ -109,6 +110,10 @@
       if(ilow.eq.1) imulli=4
       call readchar("# METHOD","LOWDIN-W",ilow)
       if(ilow.eq.1) imulli=5
+      call readchar("# METHOD","IAO",ilow)
+      if(ilow.eq.1) imulli=6
+      call readchar("# METHOD","IAO-REVISED",iiaorev)
+      if(iiaorev.eq.1) imulli=6
       call readchar("# METHOD","HIRSH",ihirsh)
       call readchar("# METHOD","HIRSH-IT",ihirsh0)
       if(ihirsh0.eq.1) ihirsh=2
@@ -536,10 +541,13 @@
           call apost_stop(' # OSLO block not found')
         end if
 
-!! the spreads always use the real-space atoms of # METHOD; the        !!
-!! fragment populations can come from a Hilbert-space scheme instead   !!
+!! atoms of the fragment populations, when not those of # METHOD (0).   !!
+!! Same codes as imulli                                                !!
 
+        call check_one_oslo_scheme()
         ilow2=0
+        call readchar("# OSLO","MULLI",ii)
+        if(ii.eq.1) ilow2=1
         call readchar("# OSLO","MULLIKEN",ii)
         if(ii.eq.1) ilow2=1
         call readchar("# OSLO","LOWDIN",ii)
@@ -547,7 +555,11 @@
         call readchar("# OSLO","LOWDIN-DAVIDSON",ii)
         if(ii.eq.1) ilow2=3
         call readchar("# OSLO","NAO-BASIS",ii)
+        if(ii.eq.1) ilow2=4
+        call readchar("# OSLO","IAO",ii)
         if(ii.eq.1) ilow2=6
+        call readchar("# OSLO","IAO-REVISED",iiaorev2)
+        if(iiaorev2.eq.1) ilow2=6
 
 !! extra options !!
 
@@ -580,13 +592,15 @@
         ioslofchk=1
         call readchar("# OSLO","PRINT_NONORTHO",ii) !! prints non-ortho OSLOs to an extra .fchk file !!
         if(ii.eq.1) ioslofchk=2
+!! candidates with equal spreads rotated (not in the OSLO paper)        !!
+        call readchar("# OSLO","ROTATE_EQUAL_SPREADS",ioslorot)
 
       end if
 
-!! .fchk files from Q-Chem: their layout differs from Gaussian's,      !!
-!! which matters for the .fchk files the program writes                 !!
+!! .fchk files from Q-Chem are recognized by their layout, for the      !!
+!! summary only. The keyword QCHEM of older inputs does nothing.        !!
       iqchem=0
-      call readchar("# METHOD","QCHEM",iqchem)
+      if(fchk_is_qchem()) iqchem=1
 
 !! end of OSLO options !!
 
@@ -950,13 +964,14 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=14
+      integer, parameter :: nkeys=16
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL'/
+     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL','IAO',
+     +  'IAO-REVISED'/
 
       n=0
       given=' '
@@ -976,6 +991,39 @@
      +    '# METHOD:',trim(given)
         write(*,'(2x,a)') 'Give exactly one (TFVC is recommended)'
         call apost_stop(' More than one atomic definition')
+      end if
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_one_oslo_scheme
+!! Stops when # OSLO names more than one scheme for the fragment
+!! populations.
+!! arguments: none (the input file on unit 16)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_one_oslo_scheme()
+      implicit none
+      integer, parameter :: nkeys=7
+      character(len=16) :: keys(nkeys)
+      character(len=200) :: given
+      integer :: k,n,ival
+      data keys /'MULLIKEN','MULLI','LOWDIN','LOWDIN-DAVIDSON',
+     +  'NAO-BASIS','IAO','IAO-REVISED'/
+
+      n=0
+      given=' '
+      do k=1,nkeys
+        call readchar("# OSLO",trim(keys(k)),ival)
+        if(ival.eq.1) then
+          n=n+1
+          given=trim(given)//' '//trim(keys(k))
+        end if
+      end do
+      if(n.gt.1) then
+        write(*,'(2x,a,a)') 'More than one scheme for the fragment '//
+     +    'populations in # OSLO:',trim(given)
+        write(*,'(2x,a)') 'Give at most one'
+        call apost_stop(' More than one scheme in # OSLO')
       end if
       end
 

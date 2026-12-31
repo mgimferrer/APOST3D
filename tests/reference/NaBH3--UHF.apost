@@ -33,7 +33,7 @@
         QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
 
       Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
-        orbitals (NAO)
+        orbitals (NAO), intrinsic atomic orbitals (IAO)
 
       Analyses and their references:
       ------------------------------
@@ -133,8 +133,8 @@
      1.99722   1.36193   0.63807   0.00278   0.00040   0.00040   0.00000   0.00000
      0.00000
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
+  TIMING CPU  :: Initialization                                    0.28 s
+  TIMING WALL :: Initialization                                    0.12 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
@@ -352,8 +352,8 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      20.000000
 
-  TIMING CPU  :: Population analysis                               0.01 s
-  TIMING WALL :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.12 s
+  TIMING WALL :: Population analysis                               0.02 s
 
   --------------------------------------
     EFFECTIVE FRAGMENT ORBITALS (EFOs)
@@ -370,12 +370,18 @@
   Fragment 1
   Net occupation                          :        5.16096
   Net       1.0081   1.0000   1.0000   1.0000   0.9999   0.1529
+  Gross occupation                        :        5.27970
+  Gross     1.0014   1.0000   1.0000   1.0000   1.0000   0.2784
   Left out by the cutoff (net)            :        0.00239
+  Left out by the cutoff (gross)          :        0.03268
 
   Fragment 2
   Net occupation                          :        4.53857
   Net       1.0245   1.0000   0.9817   0.9817   0.5505
+  Gross occupation                        :        4.68767
+  Gross     1.0034   1.0000   0.9905   0.9905   0.7034
   Left out by the cutoff (net)            :        0.00001
+  Left out by the cutoff (gross)          :       -0.00006
 
   ------------------------
     EOS, ALPHA ELECTRONS
@@ -386,10 +392,10 @@
 
   Frag.  Electrons  Last occ.  First unocc.
   -----------------------------------------
-      1       5.00      1.000         0.153
-      2       5.00      0.551             -
+      1       5.00      1.000         0.278
+      2       5.00      0.703             -
   -----------------------------------------
-  Reliability index R (%)                 :         89.768
+  Reliability index R (%)                 :         92.496
 
   ----------------
     BETA DENSITY
@@ -398,12 +404,18 @@
   Fragment 1
   Net occupation                          :        6.00909
   Net       1.0107   1.0000   1.0000   1.0000   0.9999   0.9985
+  Gross occupation                        :        6.00245
+  Gross     1.0034   1.0000   1.0000   1.0000   0.9999   0.9992
   Left out by the cutoff (net)            :        0.00161
+  Left out by the cutoff (gross)          :        0.02953
 
   Fragment 2
   Net occupation                          :        3.94623
   Net       1.0000   0.9860   0.9860   0.9742
+  Gross occupation                        :        3.97040
+  Gross     1.0000   0.9927   0.9927   0.9850
   Left out by the cutoff (net)            :        0.00052
+  Left out by the cutoff (gross)          :       -0.00238
 
   -----------------------
     EOS, BETA ELECTRONS
@@ -415,7 +427,7 @@
   Frag.  Electrons  Last occ.  First unocc.
   -----------------------------------------
       1       6.00      0.999             -
-      2       4.00      0.974             -
+      2       4.00      0.985             -
   -----------------------------------------
   Reliability index R (%)                 :        100.000
 
@@ -429,13 +441,13 @@
       2            -1.00
   ----------------------
   Total            -1.00
-  Overall reliability index R (%)         :         89.768
+  Overall reliability index R (%)         :         92.496
 
   EFO file (.fchk)                        : NaBH3--UHF-EOS-EFOs.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.02 s
-  TIMING WALL :: EFFAO computation                                 0.00 s
+  TIMING CPU  :: EFFAO computation                                 0.82 s
+  TIMING WALL :: EFFAO computation                                 0.12 s
   TIMING CPU  :: EOS analysis                                      0.04 s
-  TIMING WALL :: EOS analysis                                      0.00 s
+  TIMING WALL :: EOS analysis                                      0.01 s
 
   ...Normal Termination of APOST-3D...
