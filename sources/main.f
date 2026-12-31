@@ -175,6 +175,20 @@
           call apost_stop(' OSLO cannot be performed for multireference wavefunctions')
         end if
       end if
+!! UEFFAO and EOS need the alpha and beta densities. The restricted       !!
+!! orbitals of an open-shell correlated .fchk do not give them (half of   !!
+!! the total density would be used for each spin): only the 1-RDM does    !!
+      if(ieffao.eq.2.and.iposthf.eq.1.and.icorr.eq.0.and.
+     +  nalf.ne.nb.and.(icas.eq.1.or.kop.eq.0)) then
+        write(*,'(2x,a)') 'EOS and UEFFAO need the alpha and beta '//
+     +    'densities. For an open-shell correlated'
+        write(*,'(2x,a)') 'wavefunction (CASSCF, FCI, CI) they come '//
+     +    'from its 1-RDM, not from the .fchk file:'
+        write(*,'(2x,a)') 'give the file of the 1-RDM, with DM 1 in '//
+     +    '# METHOD and a # DM block'
+        call apost_stop(' EOS and UEFFAO need the 1-RDM (DM 1) for '//
+     +    'open-shell correlated wavefunctions')
+      end if
 !! the RDMs are sized by the CASSCF/CI data of the .fchk: with a single  !!
 !! determinant they would be read as empty                              !!
       if(icorr.ne.0.and.iposthf.eq.0) then

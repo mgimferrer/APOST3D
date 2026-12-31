@@ -289,7 +289,8 @@
         }
       },
       "beta": {
-        "reliability_percent": 5.3032984810215147E+001,
+        "reliability_percent": 5.0000000000000000E+001,
+        "reliability_after_split_percent": 5.3032984810215147E+001,
         "assignment": "fractional",
         "frontier": {
           "rows": "fragment",
@@ -423,9 +424,10 @@
         "electrons_alpha": [5.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
         "electrons_beta": [2.0000000000000000E+000, 5.0000000000000000E-001, 5.0000000000000000E-001]
       },
-      "reliability_percent": 5.3032984810215147E+001,
+      "reliability_percent": 5.0000000000000000E+001,
+      "reliability_after_split_percent": 5.3032984810215147E+001,
       "orbital_file": "CH2-T-QCHEM-EOS-EOS-EFOs.fchk",
-      "orbital_file_id": "2026-12-30T22:42:47+01:00/eb0d",
+      "orbital_file_id": "2026-12-31T13:59:05+01:00/e408",
       "orbital_file_unweighted": "CH2-T-QCHEM-EOS-EOS-EFOs-unweighted.fchk"
     }
   },
@@ -741,6 +743,17 @@
       "signed": false
     },
     {
+      "id": "eos.beta.reliability_after_split_percent",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/beta/reliability_after_split_percent",
+      "kind": "scalar",
+      "title": "Reliability index R after the split, next EFO, beta (TFVC)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
       "id": "eos.beta.frontier",
       "analysis": "eos",
       "spin": "beta",
@@ -805,14 +818,25 @@
       "unit": "%",
       "decimals": 3,
       "signed": false
+    },
+    {
+      "id": "eos.reliability_after_split_percent",
+      "analysis": "eos",
+      "spin": "total",
+      "path": "/analyses/eos/reliability_after_split_percent",
+      "kind": "scalar",
+      "title": "Reliability index R after the split, next EFO (TFVC)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
     }
   ],
   "run": {
     "job_name": "CH2-T-QCHEM-EOS",
     "input_file": "CH2-T-QCHEM-EOS.inp",
     "wavefunction_file": "CH2-T-QCHEM-EOS.fchk",
-    "date": "2026-12-30T22:42:47+01:00",
-    "id": "2026-12-30T22:42:47+01:00/eb0d",
+    "date": "2026-12-31T13:59:05+01:00",
+    "id": "2026-12-31T13:59:05+01:00/e408",
     "threads": 8,
     "status": "normal",
     "stop_message": null

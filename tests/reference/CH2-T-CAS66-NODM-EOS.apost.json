@@ -1,0 +1,70 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "CASSCF",
+    "n_basis_functions": 13,
+    "n_electrons": 8,
+    "n_alpha": 5,
+    "n_beta": 3,
+    "energy_au": -3.8947460534308632E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nTFVC\nEOS\nDOFRAGS\n#\n# FRAGMENTS\n3\n1\n1\n1\n2\n1\n3\n#\n",
+    "atomic_definition": {
+      "keyword": "TFVC",
+      "name": "Topological fuzzy Voronoi cells",
+      "short_name": "TFVC",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 3,
+    "atomic_numbers": [6, 1, 1],
+    "symbols": ["C", "H", "H"],
+    "nuclear_charges": [6.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 1.9464179100000001E-001],
+      [0.0000000000000000E+000, 1.8802774900000001E+000, -5.8392537200000005E-001],
+      [0.0000000000000000E+000, -1.8802774900000001E+000, -5.8392537200000005E-001]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    },
+    {
+      "id": 3,
+      "atoms": [3]
+    }
+  ],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "CH2-T-CAS66-NODM-EOS",
+    "input_file": "CH2-T-CAS66-NODM-EOS.inp",
+    "wavefunction_file": "CH2-T-CAS66-NODM-EOS.fchk",
+    "date": "2026-12-31T13:59:05+01:00",
+    "id": "2026-12-31T13:59:05+01:00/2b30",
+    "threads": 8,
+    "status": "stopped",
+    "stop_message": "EOS and UEFFAO need the 1-RDM (DM 1) for open-shell correlated wavefunctions"
+  }
+}

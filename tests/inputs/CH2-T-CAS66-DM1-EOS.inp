@@ -1,0 +1,19 @@
+# METHOD
+TFVC
+EOS
+DOFRAGS
+DM 1
+#
+# DM
+CH2-T-CAS66-DM1-EOS.dm1
+pySCF
+#
+# FRAGMENTS
+3
+1
+1
+1
+2
+1
+3
+#

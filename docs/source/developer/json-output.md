@@ -276,10 +276,11 @@ Written with `EOS`.
 | Key | Content |
 |---|---|
 | `scheme` | as in `populations` |
-| `alpha` | `reliability_percent` (R of the channel), `assignment` (`"integer"`, or `"fractional"` when electrons are shared among EFOs of equal occupation at the frontier), `frontier` (table per fragment: `last_occupied`, `first_unoccupied`, the gross occupations of its last occupied and first unoccupied EFOs, `null` when it has none), `frontier_efos` (the EFOs that set R, below), `efos` (below) |
+| `alpha` | `reliability_percent` (R of the channel, 50 when several fragments share electrons), `reliability_after_split_percent` (only in that case: R against the next EFO after the shared ones), `assignment` (`"integer"`, or `"fractional"` when electrons are shared among EFOs of equal occupation at the frontier), `frontier` (table per fragment: `last_occupied`, `first_unoccupied`, the gross occupations of its last occupied and first unoccupied EFOs, `null` when it has none), `frontier_efos` (the EFOs that set R, below), `efos` (below) |
 | `beta` | as `alpha`, or `{"same_as_alpha": true}` when the beta density equals the alpha one (closed shell), or `{"no_electrons": true}` |
 | `fragments` | `oxidation_states`, `electrons_alpha`, `electrons_beta` |
 | `reliability_percent` | the overall R, the smaller of the two channels |
+| `reliability_after_split_percent` | only when several fragments share electrons in one of the channels: the smaller of the two channels after the split (for a channel without shared electrons, its R) |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the EFOs (in the same folder) and its id (see [Tables](#tables)) |
 | `orbital_file_unweighted` | with `BECKE`, `BECKE-RHO`, `TFVC` and `TFVCALL` atoms only: the `.fchk` file with the same EFOs before the multiplication by the fragment's weight (see [`atomic_weights`](#atomic_weights)). Same orbital columns and run id as `orbital_file`, so `fchk_column` labels both |
 
@@ -306,7 +307,9 @@ unoccupied EFOs of the other fragments within `EOS_THRESH` of λ_FU, so
 that degenerate EFOs (equivalent fragments) all appear. With λ_LO the
 smallest occupation of `last_occupied` and λ_FU the largest of
 `first_unoccupied`, R = 100 min(1, λ_LO − λ_FU + 0.5) gives
-`reliability_percent`. An empty list means R took its default: λ_LO = 1
+`reliability_percent`, or `reliability_after_split_percent` when several
+fragments share electrons (`last_occupied` has then the shared EFOs, one per
+fragment). An empty list means R took its default: λ_LO = 1
 (no fragment has an occupied EFO), λ_FU = 0 (no other fragment has an
 unoccupied EFO, e.g. H2 with one EFO per atom, each holding half an
 electron).

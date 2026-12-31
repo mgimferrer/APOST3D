@@ -3930,7 +3930,7 @@
     {
       "name": "H2-S-EOS",
       "orbital_reference": true,
-      "description": "H2 singlet (pySCF UKS, symmetric), TFVC, one H per fragment: pseudo-degenerate EOS, one electron per channel split 0.50/0.50.",
+      "description": "H2 singlet (pySCF UKS, symmetric), TFVC, one H per fragment: pseudo-degenerate EOS, one electron per channel split 0.50/0.50, R 50 and 100 after the split.",
       "tags": [
         "dft",
         "eos",
@@ -3983,6 +3983,12 @@
         {
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 100.0,
           "tol_abs": 0.02
         }
@@ -9995,6 +10001,25 @@
           "label": "Normal Termination",
           "type": "present",
           "pattern": "Normal Termination"
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 53.033,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Alpha electrons not shared",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 55.8,
+          "tol_abs": 0.02
         }
       ]
     },
@@ -10344,6 +10369,163 @@
           "label": "Cube file of a negative paired EFO",
           "type": "present",
           "pattern": "lowdin_paired_neg_FR\\d_1\\.cube"
+        }
+      ]
+    },
+    {
+      "name": "N2-EOS",
+      "description": "N2, RHF/6-31G* (pySCF), TFVC, one N per fragment: three electrons per spin shared by three EFOs of each atom, R 50 and the value after the split from the next EFO after all of them.",
+      "tags": [
+        "hf",
+        "rhf",
+        "eos",
+        "effao",
+        "tfvc",
+        "pyscf",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "EOS alpha electrons, fragment 1",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 3.5,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS alpha R(%) after the split",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 99.195,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 99.195,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS66-DM1-EOS",
+      "description": "CH2 triplet CASSCF(6,6), TFVC, EOS with the 1-RDM (DM 1), one atom per fragment: 5 alpha and 3 beta electrons, the two H share one of each spin.",
+      "tags": [
+        "casscf",
+        "dm",
+        "pyscf",
+        "tfvc",
+        "eos",
+        "effao",
+        "openshell",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH2-T-CAS66-DM1-EOS.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "EOS alpha electrons, fragment 1",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 4.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS beta electrons, fragment 1",
+          "section": "EOS, BETA ELECTRONS",
+          "pattern": "\\n\\s*1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "EOS alpha R(%) after the split",
+          "section": "EOS, ALPHA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 51.626,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "EOS beta R(%) after the split",
+          "section": "EOS, BETA ELECTRONS",
+          "pattern": "R \\(%\\) after the split, next EFO\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 59.226,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
+          "tol_abs": 0.02
+        },
+        {
+          "label": "Overall R(%) after the split",
+          "pattern": "Overall R \\(%\\) after the split\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 51.626,
+          "tol_abs": 0.02
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS66-NODM-EOS",
+      "description": "The same without the # DM block: the .fchk has no alpha and beta densities for EOS, the run must stop and ask for the 1-RDM.",
+      "expected_rc": 1,
+      "tags": [
+        "casscf",
+        "pyscf",
+        "tfvc",
+        "eos",
+        "openshell",
+        "fragments",
+        "expected-stop"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Stop, 1-RDM needed",
+          "type": "present",
+          "pattern": "STOP EOS and UEFFAO need the 1-RDM"
+        },
+        {
+          "label": "No assignment",
+          "type": "absent",
+          "pattern": "ELECTRON ASSIGNMENT|EOS, ALPHA ELECTRONS"
         }
       ]
     }

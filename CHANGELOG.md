@@ -80,6 +80,16 @@ the documentation page with the details. The full history is in
   gross ones are now computed, printed and used by EOS, as in real space. R
   usually changes by a few percent, and the oxidation states can change when R
   is close to 50. See [EFFAO](docs/source/methods/effao.md).
+- **R of EOS when fragments share electrons**: when the last electrons are
+  shared by EFOs of several fragments, R is now 50, because the electrons
+  could be on any of them. R compared the shared EFOs with the next one, and
+  was 100 for H₂. That value is still printed, as `R (%) after the split,
+  next EFO`. The oxidation states do not change. See
+  [EOS](docs/source/methods/eos.md#how-it-works).
+- **`EOS` and `UEFFAO` stop without the 1-RDM of an open-shell CASSCF, FCI or
+  CI wavefunction**: they used half of the total density for each spin (4 and
+  4 electrons in the triplet of CH₂, not 5 and 3), without any warning.
+  Give the 1-RDM with `DM 1`. See [# DM](docs/source/input/dm.md).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

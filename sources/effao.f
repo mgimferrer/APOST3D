@@ -560,6 +560,10 @@
       real*8, allocatable :: xn(:),xf(:)
       logical, allocatable :: lcol(:),lok(:)
       logical lgross,lfit,lunw,efo_unweighted
+!! lsplit: EFOs of several fragments share the last electrons, R is 50 !!
+!! and rnext is R against the next EFO; the alpha ones are kept        !!
+      logical lsplit,lsplit0
+      save lsplit0,rnext0
 
 
       if(idobeta.eq.0.and.icase.eq.2) then
@@ -572,6 +576,8 @@
           iorbat(i,2)= iorbat(i,1)
         end do
         confi=confi0
+        lsplit=lsplit0
+        rnext=rnext0
         call json_begin_object('beta')
         call json_value('same_as_alpha',.true.)
         call json_end()
@@ -590,6 +596,8 @@
         call json_end()
 !! no beta occupied/unoccupied boundary: the overall R is the alpha one !!
         confi=confi0
+        lsplit=lsplit0
+        rnext=rnext0
         go to 99
       end if
 
@@ -693,6 +701,7 @@
         if(dabs(occup(nnn,icase)-occup(nnn+k,icase)).lt.thres) go to 333
       end if
       k=k-1
+      lsplit=.false.
       if(k.eq.0) then
         call print_value('Electron assignment','integer')
         ifrac=0
@@ -731,6 +740,7 @@
             occup2(i)=ZERO
           else
             occup2(i)=frac
+            if(iorbat(i,icase).ne.iorbat(nnn,icase)) lsplit=.true.
           end if
         end do
       end if
@@ -740,7 +750,9 @@
       end do
 
 
-!! frontier EFOs of each fragment: with nn its electrons rounded up, the  !!
+!! frontier EFOs of each fragment: with nn its electrons rounded up (its  !!
+!! EFOs with electrons when several fragments share some, so that the     !!
+!! first unoccupied one comes after all the shared ones), the             !!
 !! nn-th (last occupied, xlo) and (nn+1)-th (first unoccupied, xfu) of   !!
 !! its EFOs in gross order, i.e. as met in the pooled list, which is      !!
 !! sorted by gross occupation; ilo/ifu: 1 if that EFO exists, jlo/jfu:    !!
@@ -748,6 +760,12 @@
       do i=1,icufr
         nn=int(elec(i))
         if(elec(i)-nn.gt.thresh) nn=nn+1
+        if(lsplit) then
+          nn=0
+          do ii=1,iorb
+            if(iorbat(ii,icase).eq.i.and.occup2(ii).gt.ZERO) nn=nn+1
+          end do
+        end if
         nlo(i)=nn
         ncount(i)=0
         ilo(i)=0
@@ -803,8 +821,14 @@
 !! reliability index: 100% if the occupied/unoccupied gap is >=0.5,      !!
 !! scaled down as xlast and xfirst get closer together.                  !!
       confi=100.0*min(1.0d0,xlast-xfirst+0.5d0)
+!! electrons shared by several fragments: they could be on any of them,  !!
+!! so R is 50. rnext says how far the next EFO is after sharing them.    !!
+      rnext=confi
+      if(lsplit) confi=50.0d0
       write(*,'(a)') ''
       call print_eos_frontier(icufr,elec,xlo,ilo,xfu,ifu,confi)
+      if(lsplit) call print_value('R (%) after the split, next EFO',
+     +  rnext,3)
       if(icase.eq.1) then
         do i=1,icufr
           elec1(i)=elec(i)
@@ -825,6 +849,13 @@
       call json_index('reliability_percent','scalar','Reliability '//
      +  'index R, '//trim(cspin)//' ('//trim(cshort)//')','%',3,
      +  trim(cspin),.false.,' ')
+      if(lsplit) then
+        call json_value('reliability_after_split_percent',rnext)
+        call json_index('reliability_after_split_percent','scalar',
+     +    'Reliability index R after the split, next EFO, '//
+     +    trim(cspin)//' ('//trim(cshort)//')','%',3,trim(cspin),
+     +    .false.,' ')
+      end if
       if(ifrac.eq.0) then
         call json_value('assignment','integer')
       else
@@ -877,7 +908,11 @@
       deallocate(ifr,icol,xn,xf,lcol)
       call json_end()
       DEALLOCATE(occup2)
-      if(icase.eq.1) confi0=confi
+      if(icase.eq.1) then
+        confi0=confi
+        lsplit0=lsplit
+        rnext0=rnext
+      end if
 
 99    continue
 
@@ -898,6 +933,11 @@
       if(icase.eq.2) then
         confi2=dmin1(confi,confi0)
         call print_oxidation_states(icufr,oxi,zztot,.true.,confi2)
+!! rnext of a spin without shared electrons is its R !!
+        lsplit=lsplit.or.lsplit0
+        rnext2=dmin1(rnext,rnext0)
+        if(lsplit) call print_value('Overall R (%) after the split',
+     +    rnext2,3)
         call print_efo_files('-EOS-EFOs')
 
 !! results file: per-fragment results, overall R, the EFO file !!
@@ -919,6 +959,12 @@
         call json_value('reliability_percent',confi2)
         call json_index('reliability_percent','scalar','Reliability '//
      +    'index R ('//trim(cshort)//')','%',3,'total',.false.,' ')
+        if(lsplit) then
+          call json_value('reliability_after_split_percent',rnext2)
+          call json_index('reliability_after_split_percent','scalar',
+     +      'Reliability index R after the split, next EFO ('//
+     +      trim(cshort)//')','%',3,'total',.false.,' ')
+        end if
 !! AIMALL-INT: the EFOs are not functions in space (no grid), no file !!
         if(iaimint.eq.0) then
           cfile=trim(name0)//"-EOS-EFOs.fchk"

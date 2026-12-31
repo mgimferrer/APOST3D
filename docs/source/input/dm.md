@@ -32,4 +32,7 @@ pySCF
 - A correlated wavefunction that is not a singlet needs at least `DM 1`
   for its spin populations, bond orders and valences: without it they are
   not printed.
+- `EOS` and `UEFFAO` need at least `DM 1` when the numbers of alpha and beta
+  electrons are different: without it the run stops. `EFFAO`, `GEOS` and
+  `EFFAO-U` use the total density and work with the `.fchk` file alone.
 - `DM 2` also switches on the [local spin analysis](../methods/spin.md).

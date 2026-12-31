@@ -344,7 +344,7 @@
   ---------------------------------
   Total (diagonal and one triangle)       :       2.000000
 
-  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING CPU  :: Population analysis                               0.02 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------------
@@ -390,7 +390,8 @@
       1       0.50      0.500             -
       2       0.50      0.500             -
   -----------------------------------------
-  Reliability index R (%)                 :        100.000
+  Reliability index R (%)                 :         50.000
+  R (%) after the split, next EFO         :        100.000
 
   ----------------
     BETA DENSITY
@@ -427,7 +428,8 @@
       1       0.50      0.500             -
       2       0.50      0.500             -
   -----------------------------------------
-  Reliability index R (%)                 :        100.000
+  Reliability index R (%)                 :         50.000
+  R (%) after the split, next EFO         :        100.000
 
   -----------------------------
     FRAGMENT OXIDATION STATES
@@ -439,14 +441,15 @@
       2             0.00
   ----------------------
   Total             0.00
-  Overall reliability index R (%)         :        100.000
+  Overall reliability index R (%)         :         50.000
+  Overall R (%) after the split           :        100.000
 
   EFO file (.fchk)                        : H2-S-EOS-EOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : H2-S-EOS-EOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.12 s
-  TIMING WALL :: EFFAO computation                                 0.01 s
-  TIMING CPU  :: EOS analysis                                      0.03 s
+  TIMING CPU  :: EFFAO computation                                 0.13 s
+  TIMING WALL :: EFFAO computation                                 0.02 s
+  TIMING CPU  :: EOS analysis                                      0.01 s
   TIMING WALL :: EOS analysis                                      0.00 s
 
   ...Normal Termination of APOST-3D...

@@ -138,7 +138,8 @@
     "eos": {
       "scheme": "TFVC",
       "alpha": {
-        "reliability_percent": 1.0000000000000000E+002,
+        "reliability_percent": 5.0000000000000000E+001,
+        "reliability_after_split_percent": 1.0000000000000000E+002,
         "assignment": "fractional",
         "frontier": {
           "rows": "fragment",
@@ -252,7 +253,8 @@
         }
       },
       "beta": {
-        "reliability_percent": 9.9999999993239101E+001,
+        "reliability_percent": 5.0000000000000000E+001,
+        "reliability_after_split_percent": 9.9999999993239101E+001,
         "assignment": "fractional",
         "frontier": {
           "rows": "fragment",
@@ -370,9 +372,10 @@
         "electrons_alpha": [5.0000000000000000E-001, 5.0000000000000000E-001],
         "electrons_beta": [5.0000000000000000E-001, 5.0000000000000000E-001]
       },
-      "reliability_percent": 9.9999999993239101E+001,
+      "reliability_percent": 5.0000000000000000E+001,
+      "reliability_after_split_percent": 9.9999999993239101E+001,
       "orbital_file": "H2-S-EOS-EOS-EFOs.fchk",
-      "orbital_file_id": "2026-12-26T12:39:25+01:00/0bf7",
+      "orbital_file_id": "2026-12-31T13:59:05+01:00/b3e6",
       "orbital_file_unweighted": "H2-S-EOS-EOS-EFOs-unweighted.fchk"
     }
   },
@@ -654,6 +657,17 @@
       "signed": false
     },
     {
+      "id": "eos.alpha.reliability_after_split_percent",
+      "analysis": "eos",
+      "spin": "alpha",
+      "path": "/analyses/eos/alpha/reliability_after_split_percent",
+      "kind": "scalar",
+      "title": "Reliability index R after the split, next EFO, alpha (TFVC)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
       "id": "eos.alpha.frontier",
       "analysis": "eos",
       "spin": "alpha",
@@ -682,6 +696,17 @@
       "path": "/analyses/eos/beta/reliability_percent",
       "kind": "scalar",
       "title": "Reliability index R, beta (TFVC)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
+    },
+    {
+      "id": "eos.beta.reliability_after_split_percent",
+      "analysis": "eos",
+      "spin": "beta",
+      "path": "/analyses/eos/beta/reliability_after_split_percent",
+      "kind": "scalar",
+      "title": "Reliability index R after the split, next EFO, beta (TFVC)",
       "unit": "%",
       "decimals": 3,
       "signed": false
@@ -751,14 +776,25 @@
       "unit": "%",
       "decimals": 3,
       "signed": false
+    },
+    {
+      "id": "eos.reliability_after_split_percent",
+      "analysis": "eos",
+      "spin": "total",
+      "path": "/analyses/eos/reliability_after_split_percent",
+      "kind": "scalar",
+      "title": "Reliability index R after the split, next EFO (TFVC)",
+      "unit": "%",
+      "decimals": 3,
+      "signed": false
     }
   ],
   "run": {
     "job_name": "H2-S-EOS",
     "input_file": "H2-S-EOS.inp",
     "wavefunction_file": "H2-S-EOS.fchk",
-    "date": "2026-12-26T12:39:25+01:00",
-    "id": "2026-12-26T12:39:25+01:00/0bf7",
+    "date": "2026-12-31T13:59:05+01:00",
+    "id": "2026-12-31T13:59:05+01:00/b3e6",
     "threads": 8,
     "status": "normal",
     "stop_message": null

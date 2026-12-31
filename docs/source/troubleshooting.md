@@ -348,6 +348,12 @@ write it (or the scheme you want) in the input (see
 `DM 1`/`DM 2` are set with an HF or KS-DFT `.fchk`. The RDM files go with
 the `.fchk` of the correlated calculation (CASSCF, FCI, CI) they come from.
 
+**`STOP EOS and UEFFAO need the 1-RDM (DM 1) for open-shell correlated wavefunctions`**
+The alpha and beta densities of an open-shell CASSCF, FCI or CI wavefunction
+come from its 1-RDM. Add `DM 1` to `# METHOD` and a
+[`# DM` block](input/dm.md) with the file. `EFFAO` and [GEOS](methods/geos.md)
+use the total density and work without it.
+
 **`STOP OSLO cannot be performed for multireference wavefunctions`**
 OSLO needs a single determinant (HF or KS-DFT). For correlated
 wavefunctions, use [EOS](methods/eos.md) or [GEOS](methods/geos.md).
@@ -364,7 +370,8 @@ all zero, so `SPIN` is skipped.
 (with `Electron assignment : fractional`)
 Not an error: frontier orbitals of different fragments have almost the
 same occupation, and the electrons are shared among them (fractional
-oxidation states). See [EOS](methods/eos.md).
+oxidation states). R(%) of that spin is 50, and `R (%) after the split, next EFO`
+says how clear-cut the shared assignment is. See [EOS](methods/eos.md#how-it-works).
 
 ### ENPART
 

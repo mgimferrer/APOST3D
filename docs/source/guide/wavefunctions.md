@@ -185,8 +185,8 @@ The last argument of `write_fchk`, the overlap matrix, can be left out.
 
 The `.fchk` file of a closed-shell CASSCF or FCI wavefunction is enough for
 the population analysis, EFFAO, EOS and GEOS. For SPIN and ENPART, and for
-an open-shell wavefunction in any analysis (its alpha and beta densities
-come from the RDMs), give the RDM files in the APOST-3D input:
+an open-shell wavefunction (its alpha and beta densities come from the RDMs,
+and EOS and UEFFAO stop without them), give the RDM files in the APOST-3D input:
 
 ```text
 # METHOD

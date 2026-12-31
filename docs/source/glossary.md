@@ -71,7 +71,9 @@ Reliability index
 R(%)
   How clear-cut an EOS or GEOS assignment is, from the occupation gap
   between the last occupied and the first unoccupied EFO: 100 for a gap of
-  half an electron or more, 50 for two equally plausible assignments.
+  half an electron or more, 50 for two equally plausible assignments. When
+  EOS shares electrons among fragments, R is 50 and a second value says how
+  far the next EFO is.
 
 Paired density
 Unpaired density

@@ -196,7 +196,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2-TWO-AIM` | H2 with two atomic definitions in `# METHOD`: the run must stop while reading the input | `input expected-stop` |
 | `CH3F-EOS-LOWDIN` | Fluoromethane, RKS, Lowdin atoms: closed-shell Hilbert-space EOS, beta assigned as alpha | `dft eos effao lowdin rks fragments` |
 | `H2-T-EOS` | H2 triplet, UKS from pySCF: EOS with no beta electrons | `dft eos effao tfvc uks fragments` |
-| `H2-S-EOS` | H2 singlet, UKS from pySCF: EOS with one electron per channel shared between the two atoms (fractional assignment) | `dft eos effao tfvc uks fragments` |
+| `H2-S-EOS` | H2 singlet, UKS from pySCF: EOS with one electron per channel shared between the two atoms (fractional assignment), R 50 and 100 after the split | `dft eos effao tfvc uks fragments` |
+| `N2-EOS` | N₂, RHF from pySCF: three electrons per spin shared by three EFOs of each atom. R 50, and the value after the split uses the next EFO after all of them | `hf rhf eos effao tfvc pyscf fragments` |
 | `CH3F-GEOS` | Fluoromethane, RKS: GEOS on a closed shell, same oxidation states as EOS | `dft geos effao tfvc rks fragments` |
 | `LiH-32-FCI-LINDEP` | LiH at 3.2 Å, pySCF FCI/aug-cc-pVDZ with one near-linear dependency removed: GEOS with a negative paired EFO in a basis with fewer independent functions than basis functions | `fci geos effao tfvc pyscf fragments negative-efo lindep` |
 | `H2O-DOINT` | Water, RKS (the H2O-SVWN wavefunction), TFVC: DOINT writes one `.int` file per atom (lower triangle) and the `.files` list, whose matrices add up to the identity. `CUBE` without an EFO analysis (warning, no cube file) | `dft rks tfvc doint cube` |
@@ -216,6 +217,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH2-T-CAS66` | CH₂ triplet, ROHF-based CASSCF(6,6)/6-31G from pySCF, `DM 2`: exchange-only bond orders of the 1-RDM (with its spin density), Mayer's improved bond orders, exchange-correlation bond orders (DI) and correlated local spin | `casscf dm pyscf spin tfvc openshell` |
 | `CH2-T-CAS66-DM1` | The same with `DM 1`: both bond-order matrices in the population analysis, no local spin | `casscf dm pyscf tfvc openshell` |
 | `CH2-T-CAS66-NODM` | The same without `# DM`: no bond orders or valences for a non-singlet, with a note | `casscf pyscf tfvc openshell` |
+| `CH2-T-CAS66-DM1-EOS` | EOS with `DM 1`: 5 alpha and 3 beta electrons, the two H share one of each spin | `casscf dm pyscf tfvc eos effao openshell fragments` |
+| `CH2-T-CAS66-NODM-EOS` | EOS without `# DM`: must stop and ask for the 1-RDM | `casscf pyscf tfvc eos openshell fragments expected-stop` |
 | `HF-G-ORCA` | Hydrogen fluoride, RHF from ORCA 6 (`utils/orca2fchk.py`) with cc-pVQZ (g shells) on F, the geometry of `HF-G-pySCF`: TFVC. The Mulliken charges equal ORCA's, which checks the order and signs of every shell type | `hf tfvc rhf orca g-functions` |
 | `HI-ECP-ORCA` | Hydrogen iodide, RHF/def2-SVP from ORCA with the def2 pseudopotential on I: ENPART (HF), with the ECP matrix written by `orca2fchk.py` | `hf enpart tfvc rhf orca ecp` |
 | `H2O-B3LYP-CPCM-ORCA` | Water, RKS B3LYP-D3BJ with CPCM from ORCA (`NoRI`): ENPART with ORCA's B3LYP (libxc 475). The reference energies leave out the solvent and dispersion terms | `dft enpart tfvc rks orca hybrid libxc-ids solvent` |

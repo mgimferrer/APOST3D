@@ -162,7 +162,7 @@
 
   Sum of atomic overlaps, largest error   : 3.23E-08 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.16 s
+  TIMING CPU  :: Atomic definition                                 0.17 s
   TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
@@ -466,7 +466,8 @@
       2       0.50      0.472         0.002
       3       0.50      0.472         0.002
   -----------------------------------------
-  Reliability index R (%)                 :         53.033
+  Reliability index R (%)                 :         50.000
+  R (%) after the split, next EFO         :         53.033
 
   -----------------------------
     FRAGMENT OXIDATION STATES
@@ -479,12 +480,13 @@
       3             0.50
   ----------------------
   Total             0.00
-  Overall reliability index R (%)         :         53.033
+  Overall reliability index R (%)         :         50.000
+  Overall R (%) after the split           :         53.033
 
   EFO file (.fchk)                        : CH2-T-QCHEM-EOS-EOS-EFOs.fchk
   Unweighted EFO file (.fchk)             : CH2-T-QCHEM-EOS-EOS-EFOs-unweighted.fchk
 
-  TIMING CPU  :: EFFAO computation                                 0.85 s
+  TIMING CPU  :: EFFAO computation                                 0.88 s
   TIMING WALL :: EFFAO computation                                 0.11 s
   TIMING CPU  :: EOS analysis                                      0.07 s
   TIMING WALL :: EOS analysis                                      0.02 s
