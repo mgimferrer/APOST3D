@@ -163,7 +163,7 @@
       write(*,'(a)') '        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990'
       write(*,'(a)') ''
       write(*,'(a)') '      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic'
-      write(*,'(a)') '        orbitals (NAO)'
+      write(*,'(a)') '        orbitals (NAO), intrinsic atomic orbitals (IAO)'
       write(*,'(a)') ''
       write(*,'(a)') '      Analyses and their references:'
       write(*,'(a)') '      ------------------------------'
@@ -1450,6 +1450,12 @@
       if(imulli.eq.1) then
         nameaim=name(1:l)//"mul.files"
         ext="mul_"
+      else if(imulli.eq.4) then
+        nameaim=name(1:l)//"nao.files"
+        ext="nao_"
+      else if(imulli.eq.6) then
+        nameaim=name(1:l)//"iao.files"
+        ext="iao_"
       else if(imulli.ge.2) then
         nameaim=name(1:l)//"low.files"
         ext="low_"
@@ -1490,6 +1496,10 @@
         write(naim,'(a20)') 'Created by APOST3D '
         if(iopt(5).eq.1) then
           write(naim,*) 'Using Mulliken atomic definition '
+        else if(iopt(5).eq.4) then
+          write(naim,*) 'Using NAO atomic definition '
+        else if(iopt(5).eq.6) then
+          write(naim,*) 'Using IAO atomic definition '
         else if(iopt(5).ge.2) then
           write(naim,*) 'Using Lowdin atomic definition '
         else if(iopt(6).eq.1) then

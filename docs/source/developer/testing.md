@@ -203,6 +203,8 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-DOINT` | Water, RKS (the H2O-SVWN wavefunction), TFVC: DOINT writes one `.int` file per atom (lower triangle) and the `.files` list, whose matrices add up to the identity. `CUBE` without an EFO analysis (warning, no cube file) | `dft rks tfvc doint cube` |
 | `NaBH3--UHF-DOINT` | NaBH₃⁻, UHF, Mulliken atoms: DOINT for an unrestricted wavefunction (alpha and beta blocks, whole matrices) | `hf uhf mulliken doint` |
 | `LiH-35-CAS22-DOINT` | LiH at 3.5 Å, CASSCF(2,2) with `# DM PYSCF`, TFVC: DOINT in the natural-orbital basis | `casscf pyscf tfvc doint` |
+| `H2O-IAO-DOINT` | Water, RHF, IAO atoms: DOINT for a closed shell, files named `iao_` | `hf rhf iao doint qchem` |
+| `CH3F-NAO-DOINT` | Fluoromethane (the CH3F-NAO files), NAO atoms: DOINT, files named `nao_` | `dft rks nao doint` |
 | `CH3F-EOS-CUBE` | Fluoromethane, RKS, TFVC: EOS with fragments F and CH₃, a cube file for every EFO with net occupation below 1 | `dft rks tfvc eos effao fragments cube` |
 | `H2-CUBE-PADDING` | H2 singlet, UKS from pySCF, TFVC: EFFAO with cube files in a large box (`PADDING 30`, `SPACING 2.0`). The values below 10⁻⁹⁹ in its corners are written as 0, and the coarse grid gives the norm-above-1.1 warning | `dft effao tfvc uks cube` |
 | `CH3F-BECKE-RHO-EOS` | Fluoromethane, RKS, Becke atoms with radii from the density (`BECKE-RHO`): populations and EOS with fragments F and CH₃, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks becke-rho eos effao fragments` |

@@ -85,6 +85,9 @@ the documentation page with the details. The full history is in
   gross ones are now computed, printed and used by EOS, as in real space. R
   usually changes by a few percent, and the oxidation states can change when R
   is close to 50. See [EFFAO](docs/source/methods/effao.md).
+- **`DOINT` with `NAO-BASIS`** names its files `nao_` and says NAO inside
+  (before: `low_` and Lowdin). With `IAO` they are named `iao_`. See
+  [Output files](docs/source/guide/output.md).
 - **OSLO with every atomic definition**: `MULLIKEN`, `LOWDIN`,
   `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now in `# METHOD`
   with `OSLO`, and `IAO` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms

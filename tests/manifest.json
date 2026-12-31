@@ -4802,6 +4802,103 @@
       ]
     },
     {
+      "name": "H2O-IAO-DOINT",
+      "description": "Water, RHF (the H2O-IAO file), IAO atoms: DOINT writes one iao_ .int file per atom for a closed shell, and the atomic overlaps of the occupied orbitals add up to the identity.",
+      "tags": [
+        "hf",
+        "rhf",
+        "iao",
+        "doint",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "O charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727359,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "One iao_ .int file per atom",
+          "type": "files",
+          "glob": "*iao_*.int",
+          "count": 3
+        },
+        {
+          "label": "List of the .int files",
+          "type": "files",
+          "glob": "*iao.files",
+          "count": 1
+        },
+        {
+          "label": "Atomic overlaps add up to the identity",
+          "type": "absent",
+          "pattern": "WARNING: the atomic overlap matrices"
+        }
+      ]
+    },
+    {
+      "name": "CH3F-NAO-DOINT",
+      "description": "Fluoromethane (the CH3F-NAO files), NAO atoms: DOINT writes one nao_ .int file per atom.",
+      "tags": [
+        "dft",
+        "rks",
+        "nao",
+        "doint"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH3F-NAO-DOINT.nao"
+      ],
+      "keywords": [
+        "NAO-BASIS",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "C charge",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.190406,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "One nao_ .int file per atom",
+          "type": "files",
+          "glob": "*nao_*.int",
+          "count": 5
+        },
+        {
+          "label": "List of the .int files",
+          "type": "files",
+          "glob": "*nao.files",
+          "count": 1
+        },
+        {
+          "label": "Atomic overlaps add up to the identity",
+          "type": "absent",
+          "pattern": "WARNING: the atomic overlap matrices"
+        }
+      ]
+    },
+    {
       "name": "CH3F-EOS-CUBE",
       "description": "Fluoromethane, RKS, TFVC: EOS with fragments F | CH3 and a cube file for every EFO with net occupation below 1 (default box and spacing).",
       "tags": [
