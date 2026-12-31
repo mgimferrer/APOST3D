@@ -2013,7 +2013,7 @@
 
 !! OSLO; branching iterations per channel: 1 = every channel, 2 = alpha, !!
 !! 3 = beta (BRANCH_ITERATION, BRANCH_ALPHA, BRANCH_BETA)                 !!
-   integer :: ioslo,ilow2,ifolitol,ioslofchk
+   integer :: ioslo,ilow2,ifolitol,ioslofchk,ioslorot
    integer, parameter :: maxbranch=20
    integer :: nbranch(3),ibranchit(maxbranch,3)
 

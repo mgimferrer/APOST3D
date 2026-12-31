@@ -128,7 +128,10 @@
 !! scores the candidates by their FOLI, selects the lowest one with
 !! every candidate within the tolerance (or the next group, when
 !! branching), orthogonalizes the selection and removes it from the
-!! remaining density, until nel orbitals are assigned. A selection that
+!! remaining density, until nel orbitals are assigned. With
+!! ROTATE_EQUAL_SPREADS, candidates of a fragment with equal spreads are
+!! rotated to the most localized choice before their FOLI
+!! (oslo_equal_spreads). A selection that
 !! spans fewer orbitals than it holds (the same orbital found from
 !! several fragments) gives them to its fragments in shares.
 !! arguments:
@@ -153,6 +156,7 @@
 
       use basis_set
       use ao_matrices
+      use input_options_mod, only: ioslorot
       use output_mod, only: print_value
       implicit double precision(a-h,o-z)
       include 'parameter.h'
@@ -187,6 +191,7 @@
       allocatable :: infopop(:,:),sfoli(:),share(:),st(:)
       allocatable :: ccore(:,:),ccoreorth(:,:),pcore(:,:)
       allocatable :: frgpop(:,:),frgspr(:,:),ibrused(:)
+      allocatable :: spr(:),igrp(:,:)
 
       frgel=ZERO
       coslo=ZERO
@@ -214,6 +219,7 @@
       ALLOCATE(cmat(igr,igr),cfrgoslo(icufr,igr,igr))
       ALLOCATE(frgpop(icufr,nel),frgspr(icufr,nel))
       ALLOCATE(ibrused(max(1,nbr)))
+      ALLOCATE(spr(nel),igrp(2,nel))
       ibrused=0
 
       nnelect=0
@@ -242,10 +248,21 @@
           call diagonalize(igr,igr,pp0,c0,0)
           call to_AO_basis(igr,igr,Sm,c0)
 
-!! Recovering the coeffs, saved in cfrgoslo !!
+!! Recovering the coeffs, saved in cfrgoslo. Candidates of equal spread !!
+!! (the orbitals left are the first ones) are rotated first, only when  !!
+!! asked for with ROTATE_EQUAL_SPREADS                                   !!
           do kk=1,nel
+            spr(kk)=pp0(kk,kk)
             do mu=1,igr
               cmat(mu,kk)=c0(mu,kk)*dsqrt(pp0(kk,kk))
+            end do
+          end do
+          ngrp=0
+          if(ioslorot.eq.1) call oslo_equal_spreads(igr,nat,icufr,maxat,
+     +      ifrlist,nfrlist,nel-nnelect,sat,spr,cmat,ngrp,igrp)
+          do kk=1,nel
+            frgspr(ifrg,kk)=spr(kk) !! Spreads (only for printing) !!
+            do mu=1,igr
               cfrgoslo(ifrg,mu,kk)=cmat(mu,kk)
             end do
           end do
@@ -262,7 +279,6 @@
 
 !! Important here saving only for the own fragment !!
               if(jfrg.eq.ifrg) then
-                frgspr(ifrg,ii)=pp0(ii,ii) !! Spreads (only for printing) !!
                 frgpop(ifrg,ii)=orbpop(ii) !! Fragment populations !!
               end if
             end do
@@ -296,6 +312,11 @@
             if(xx.gt.1.0d-5) write(*,111) ii,frgspr(ifrg,ii),xx,foli(ifrg,ii)
           end do
           write(*,'(2x,a)') repeat('-',37)
+          do kk=1,ngrp
+            write(*,'(2x,a,i0,a,i0,a)') 'Orbitals ',igrp(1,kk),' to ',
+     +        igrp(2,kk),': equal spreads, rotated to the most '//
+     +        'localized choice'
+          end do
         end do
         DEALLOCATE(S0)
 
@@ -670,6 +691,228 @@
         ingroup=ABS(xcutoff-f).le.folitol
       end if
       end function ingroup
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: oslo_equal_spreads
+!! Only with ROTATE_EQUAL_SPREADS in # OSLO (off by default, the paper's
+!! method). Candidates of one fragment with equal spreads: any rotation
+!! among them is as good for the spread, but gives other populations
+!! and so another FOLI. Fixes the choice: inside each group,
+!! the rotation with the largest sum over its orbitals of 1/D_i, the sum
+!! of the squared fragment populations, D_i being Pipek's delocalization
+!! measure of the FOLI. It is the localization of J. Pipek and P. G.
+!! Mezey, J. Chem. Phys. 90, 4916 (1989), with fragments for atoms and
+!! only inside the group. Not in the OSLO paper (J. Chem. Theory Comput.
+!! 18, 309 (2022)). A group where the choice does not matter (gain below
+!! xgain, e.g. the lone pairs of a linear molecule) is left as it is.
+!! arguments:
+!!   igr,nat (in)    basis functions, atoms
+!!   nfr    (in)     number of fragments
+!!   ldf    (in)     leading dimension of ifrlist
+!!   ifrlist (in)    (ldf,nfr) atoms of each fragment
+!!   nfrlist (in)    (nfr) number of atoms of each fragment
+!!   ncand  (in)     candidates (the orbitals left), by decreasing spread
+!!   sat    (in)     (igr,igr,nat) atomic overlap matrices
+!!   spr    (inout)  (ncand) their spreads
+!!   cmat   (inout)  (igr,ncand) their coefficients
+!!   ngrp   (out)    number of groups rotated
+!!   igrp   (out)    (2,ngrp) first and last orbital of each
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine oslo_equal_spreads(igr,nat,nfr,ldf,ifrlist,nfrlist,
+     +  ncand,sat,spr,cmat,ngrp,igrp)
+
+      implicit none
+      integer, intent(in) :: igr,nat,nfr,ldf,ifrlist(ldf,*),nfrlist(*)
+      integer, intent(in) :: ncand
+      double precision, intent(in) :: sat(igr,igr,nat)
+      double precision, intent(inout) :: spr(*),cmat(igr,*)
+      integer, intent(out) :: ngrp,igrp(2,*)
+!! equal spreads (bohr^2), and smallest gain in the sum of 1/D_i !!
+      double precision, parameter :: xequal=1.0d-4,xgain=1.0d-5
+      double precision, allocatable :: sc(:,:),qa(:,:),q(:,:,:),u(:,:)
+      double precision, allocatable :: crot(:,:),spnew(:)
+      double precision :: fold,fnew
+      integer :: ifirst,ilast,nd,ifrg,iat,ii,jj,mu
+
+      ngrp=0
+      ifirst=1
+      do while(ifirst.lt.ncand)
+        ilast=ifirst
+        do while(ilast.lt.ncand)
+          if(ABS(spr(ilast)-spr(ilast+1)).ge.xequal) exit
+          ilast=ilast+1
+        end do
+        nd=ilast-ifirst+1
+        if(nd.gt.1) then
+          ALLOCATE(sc(igr,nd),qa(nd,nd),q(nd,nd,nfr),u(nd,nd))
+
+!! population matrices of the group, one per fragment !!
+          q=0.0d0
+          do ifrg=1,nfr
+            do iat=1,nfrlist(ifrg)
+              call dgemm('N','N',igr,nd,igr,1.0d0,sat(1,1,ifrlist(iat,ifrg)),
+     +          igr,cmat(1,ifirst),igr,0.0d0,sc,igr)
+              call dgemm('T','N',nd,nd,igr,1.0d0,cmat(1,ifirst),igr,sc,igr,
+     +          0.0d0,qa,nd)
+              do jj=1,nd
+                do ii=1,nd
+                  q(ii,jj,ifrg)=q(ii,jj,ifrg)+0.5d0*(qa(ii,jj)+qa(jj,ii))
+                end do
+              end do
+            end do
+          end do
+
+          fold=0.0d0
+          do ifrg=1,nfr
+            do ii=1,nd
+              fold=fold+q(ii,ii,ifrg)**2
+            end do
+          end do
+
+          u=0.0d0
+          do ii=1,nd
+            u(ii,ii)=1.0d0
+          end do
+          call oslo_localize_group(nd,nfr,q,u,fnew)
+
+          if(fnew-fold.gt.xgain) then
+            ngrp=ngrp+1
+            igrp(1,ngrp)=ifirst
+            igrp(2,ngrp)=ilast
+            ALLOCATE(crot(igr,nd),spnew(nd))
+            call dgemm('N','N',igr,nd,nd,1.0d0,cmat(1,ifirst),igr,u,nd,
+     +        0.0d0,crot,igr)
+            do ii=1,nd
+              spnew(ii)=0.0d0
+              do jj=1,nd
+                spnew(ii)=spnew(ii)+u(jj,ii)**2*spr(ifirst+jj-1)
+              end do
+            end do
+            do ii=1,nd
+              spr(ifirst+ii-1)=spnew(ii)
+              do mu=1,igr
+                cmat(mu,ifirst+ii-1)=crot(mu,ii)
+              end do
+            end do
+            DEALLOCATE(crot,spnew)
+          end if
+          DEALLOCATE(sc,qa,q,u)
+        end if
+        ifirst=ilast+1
+      end do
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: oslo_localize_group
+!! Pairwise (Jacobi) rotations of a group of orbitals to the largest sum
+!! of their squared fragment populations. The best angle of a pair is
+!! analytic (Pipek and Mezey, J. Chem. Phys. 90, 4916 (1989)): with
+!! a = sum_G (q_ij^2 - (q_ii-q_jj)^2/4) and b = sum_G q_ij (q_ii-q_jj),
+!! tan(4 angle) = -b/a, and the gain is a + sqrt(a^2+b^2).
+!! arguments:
+!!   nd     (in)     orbitals of the group
+!!   nfr    (in)     number of fragments
+!!   q      (inout)  (nd,nd,nfr) their population matrices, rotated
+!!   u      (inout)  (nd,nd) the rotation, columns are the new orbitals
+!!   fsum   (out)    sum of the squared fragment populations
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine oslo_localize_group(nd,nfr,q,u,fsum)
+
+      implicit none
+      integer, intent(in) :: nd,nfr
+      double precision, intent(inout) :: q(nd,nd,nfr),u(nd,nd)
+      double precision, intent(out) :: fsum
+      integer, parameter :: nsweep=500
+      double precision :: gmax,gain,a,b,xd,xo
+      integer :: isweep,ii,jj,ifrg
+
+      do isweep=1,nsweep
+        gmax=0.0d0
+        do ii=1,nd-1
+          do jj=ii+1,nd
+            a=0.0d0
+            b=0.0d0
+            do ifrg=1,nfr
+              xd=q(ii,ii,ifrg)-q(jj,jj,ifrg)
+              xo=q(ii,jj,ifrg)
+              a=a+xo*xo-0.25d0*xd*xd
+              b=b+xo*xd
+            end do
+            gain=a+dsqrt(a*a+b*b)
+            if(gain.gt.1.0d-14) then
+              gmax=max(gmax,gain)
+              call oslo_rotate_pair(nd,nfr,ii,jj,0.25d0*datan2(b,-a),q,u)
+            end if
+          end do
+        end do
+        if(gmax.lt.1.0d-13) exit
+      end do
+
+      fsum=0.0d0
+      do ifrg=1,nfr
+        do ii=1,nd
+          fsum=fsum+q(ii,ii,ifrg)**2
+        end do
+      end do
+
+      end
+
+!! ****** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: oslo_rotate_pair
+!! Rotates orbitals i and j of a group by an angle, in their population
+!! matrices and in the rotation matrix:
+!! i' = cos i + sin j, j' = cos j - sin i.
+!! arguments:
+!!   nd     (in)     orbitals of the group
+!!   nfr    (in)     number of fragments
+!!   i,j    (in)     the two orbitals
+!!   ang    (in)     angle (radians)
+!!   q      (inout)  (nd,nd,nfr) population matrices
+!!   u      (inout)  (nd,nd) rotation matrix
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine oslo_rotate_pair(nd,nfr,i,j,ang,q,u)
+
+      implicit none
+      integer, intent(in) :: nd,nfr,i,j
+      double precision, intent(in) :: ang
+      double precision, intent(inout) :: q(nd,nd,nfr),u(nd,nd)
+      double precision :: c,s,x,y
+      integer :: k,ifrg
+
+      c=dcos(ang)
+      s=dsin(ang)
+      do k=1,nd
+        x=u(k,i)
+        y=u(k,j)
+        u(k,i)=c*x+s*y
+        u(k,j)=c*y-s*x
+      end do
+      do ifrg=1,nfr
+        do k=1,nd
+          x=q(k,i,ifrg)
+          y=q(k,j,ifrg)
+          q(k,i,ifrg)=c*x+s*y
+          q(k,j,ifrg)=c*y-s*x
+        end do
+        do k=1,nd
+          x=q(i,k,ifrg)
+          y=q(j,k,ifrg)
+          q(i,k,ifrg)=c*x+s*y
+          q(j,k,ifrg)=c*y-s*x
+        end do
+      end do
 
       end
 

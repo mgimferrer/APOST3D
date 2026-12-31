@@ -583,6 +583,8 @@
         ioslofchk=1
         call readchar("# OSLO","PRINT_NONORTHO",ii) !! prints non-ortho OSLOs to an extra .fchk file !!
         if(ii.eq.1) ioslofchk=2
+!! candidates with equal spreads rotated (not in the OSLO paper)        !!
+        call readchar("# OSLO","ROTATE_EQUAL_SPREADS",ioslorot)
 
       end if
 

@@ -487,6 +487,8 @@
           cval='no'
         end if
         call print_value('Non-orthogonalized OSLOs (.fchk)',trim(cval))
+        if(ioslorot.eq.1) call print_value('Orbitals with equal spreads',
+     +    'rotated (ROTATE_EQUAL_SPREADS)')
       end if
 
 !! ----------------------------------------------------------------- !!

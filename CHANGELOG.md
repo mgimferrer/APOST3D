@@ -85,6 +85,13 @@ the documentation page with the details. The full history is in
   definition, and OSLO is several times faster. FOLI values change in the last
   digits with the default grid, and up to about 0.001 with `QTAIM` atoms. See
   [OSLO](docs/source/methods/oslo.md#how-it-works).
+- **`ROTATE_EQUAL_SPREADS` in `# OSLO`** (off by default, not in the OSLO
+  paper): candidates of a fragment with equal spreads are rotated to the most
+  localized choice (Pipek-Mezey, inside the group). In symmetric molecules
+  their FOLI values, and the last Delta-FOLI, depend on the rounding and on the
+  orientation of the molecule without it. The oxidation states were the same
+  with and without it in every molecule tested. See
+  [Orbitals with equal spreads](docs/source/methods/oslo.md#orbitals-with-equal-spreads).
 - **R of EOS when fragments share electrons**: when the last electrons are
   shared by EFOs of several fragments, R is now 50, because the electrons
   could be on any of them. R compared the shared EFOs with the next one, and

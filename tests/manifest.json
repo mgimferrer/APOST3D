@@ -5158,6 +5158,71 @@
       ]
     },
     {
+      "name": "CH4-OSLO-EQUAL",
+      "description": "Methane, RKS PBE0/def2-SVP from pySCF, in a random orientation, every atom a fragment: OSLO with Lowdin populations and ROTATE_EQUAL_SPREADS. The three equivalent C orbitals of iteration 2 have equal spreads and are rotated to the most localized choice, so their FOLI values are equal and they are selected together.",
+      "tags": [
+        "dft",
+        "rks",
+        "oslo",
+        "lowdin",
+        "fragments",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/LOWDIN",
+        "OSLO/ROTATE_EQUAL_SPREADS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Equal spreads rotated",
+          "type": "present",
+          "pattern": "Orbitals 1 to 3: equal spreads, rotated"
+        },
+        {
+          "label": "Three OSLOs selected together",
+          "type": "present",
+          "pattern": "OSLOs selected\\s*:\\s*3"
+        },
+        {
+          "label": "Lowest FOLI value of C, iteration 2",
+          "section": "ITERATION 2",
+          "pattern": "Lowest FOLI value \\(fragment 1\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.12398,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.3712,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -4.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
       "name": "CH3F-HIRSH",
       "description": "Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d, Hirshfeld atoms from the free-atom densities in densoutput (gen_hirsh, same level): populations and EOS with fragments F | CH3.",
       "tags": [

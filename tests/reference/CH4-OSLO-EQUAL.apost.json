@@ -1,0 +1,460 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 34,
+    "n_electrons": 10,
+    "n_alpha": 5,
+    "n_beta": 5,
+    "energy_au": -4.0428240175891823E+001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\nLOWDIN\nROTATE_EQUAL_SPREADS\n#\n# FRAGMENTS\n5\n1\n1\n1\n2\n1\n3\n1\n4\n-1\n#\n",
+    "atomic_definition": {
+      "keyword": "TFVC",
+      "name": "Topological fuzzy Voronoi cells",
+      "short_name": "TFVC",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 5,
+    "atomic_numbers": [6, 1, 1, 1, 1],
+    "symbols": ["C", "H", "H", "H", "H"],
+    "nuclear_charges": [6.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [-6.7642815199999995E-001, -1.5044830899999999E+000, 1.2241058300000001E+000],
+      [-8.9282234299999996E-001, 1.7710875300000000E+000, 5.3439379899999995E-001],
+      [-4.6836829899999999E-001, -4.4167426799999998E-001, -1.9506446300000000E+000],
+      [2.0376187899999998E+000, 1.7506982900000001E-001, 1.9214500000000001E-001]
+    ]
+  },
+  "fragments": [
+    {
+      "id": 1,
+      "atoms": [1]
+    },
+    {
+      "id": 2,
+      "atoms": [2]
+    },
+    {
+      "id": 3,
+      "atoms": [3]
+    },
+    {
+      "id": 4,
+      "atoms": [4]
+    },
+    {
+      "id": 5,
+      "atoms": [5]
+    }
+  ],
+  "analyses": {
+    "populations": {
+      "scheme": "TFVC",
+      "atoms": {
+        "electrons": [5.6897637693162846E+000, 1.0775589525342035E+000, 1.0775589450291267E+000, 1.0775589763765716E+000, 1.0775589007350093E+000],
+        "charges": [3.1023623068371542E-001, -7.7558952534203529E-002, -7.7558945029126747E-002, -7.7558976376571609E-002, -7.7558900735009262E-002]
+      },
+      "fragments": {
+        "electrons": [5.6897637693162846E+000, 1.0775589525342035E+000, 1.0775589450291267E+000, 1.0775589763765716E+000, 1.0775589007350093E+000],
+        "charges": [3.1023623068371542E-001, -7.7558952534203529E-002, -7.7558945029126747E-002, -7.7558976376571609E-002, -7.7558900735009262E-002]
+      },
+      "mulliken": {
+        "atoms": {
+          "electrons": [6.2084521910546391E+000, 9.4788694755826219E-001, 9.4788694934607953E-001, 9.4788697534369759E-001, 9.4788693156013004E-001],
+          "charges": [-2.0845219105463908E-001, 5.2113052441737806E-002, 5.2113050653920467E-002, 5.2113024656302409E-002, 5.2113068439869958E-002]
+        },
+        "fragments": {
+          "electrons": [6.2084521910546391E+000, 9.4788694755826219E-001, 9.4788694934607953E-001, 9.4788697534369759E-001, 9.4788693156013004E-001],
+          "charges": [-2.0845219105463908E-001, 5.2113052441737806E-002, 5.2113050653920467E-002, 5.2113024656302409E-002, 5.2113068439869958E-002]
+        }
+      }
+    },
+    "bond_orders": {
+      "scheme": "TFVC",
+      "atoms": {
+        "matrix": {
+          "values": [
+            [3.7260443315515790E+000, 9.8185980939270889E-001, 9.8186005268166898E-001, 9.8185899332385773E-001, 9.8185960371941305E-001],
+            [9.8185980939270889E-001, 4.9934591464314032E-001, 5.8188777760308993E-002, 5.8188783403688688E-002, 5.8188775567204309E-002],
+            [9.8186005268166898E-001, 5.8188777760308993E-002, 4.9934590654974487E-001, 5.8188781587475896E-002, 5.8188774210802215E-002],
+            [9.8185899332385773E-001, 5.8188783403688688E-002, 5.8188781587475896E-002, 4.9934593516070636E-001, 5.8188777790290712E-002],
+            [9.8185960371941305E-001, 5.8188775567204309E-002, 5.8188774210802215E-002, 5.8188777790290712E-002, 4.9934586950710380E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order"
+        },
+        "valence_total": [3.9274388755294112E+000, 1.1564260757821265E+000, 1.1564260769587638E+000, 1.1564260824317305E+000, 1.1564260624558109E+000],
+        "valence_bonded": [3.9274384591176488E+000, 1.1564261461239109E+000, 1.1564263862402562E+000, 1.1564253361053132E+000, 1.1564259312877103E+000],
+        "valence_free": [4.1641176240503341E-007, -7.0341784397243146E-008, -3.0928149241660208E-007, 7.4632641733352045E-007, 1.3116810060331829E-007]
+      },
+      "fragments": {
+        "matrix": {
+          "values": [
+            [3.7260443315515790E+000, 9.8185980939270889E-001, 9.8186005268166898E-001, 9.8185899332385773E-001, 9.8185960371941305E-001],
+            [9.8185980939270889E-001, 4.9934591464314032E-001, 5.8188777760308993E-002, 5.8188783403688688E-002, 5.8188775567204309E-002],
+            [9.8186005268166898E-001, 5.8188777760308993E-002, 4.9934590654974487E-001, 5.8188781587475896E-002, 5.8188774210802215E-002],
+            [9.8185899332385773E-001, 5.8188783403688688E-002, 5.8188781587475896E-002, 4.9934593516070636E-001, 5.8188777790290712E-002],
+            [9.8185960371941305E-001, 5.8188775567204309E-002, 5.8188774210802215E-002, 5.8188777790290712E-002, 4.9934586950710380E-001]
+          ],
+          "symmetric": true,
+          "diagonal": "localization index",
+          "off_diagonal": "bond order",
+          "total": 9.9999990868496926E+000,
+          "total_rule": "diagonal and one triangle"
+        },
+        "valence_total": [3.9274388755294112E+000, 1.1564260757821265E+000, 1.1564260769587638E+000, 1.1564260824317305E+000, 1.1564260624558109E+000],
+        "valence_bonded": [3.9274384591176488E+000, 1.1564261461239109E+000, 1.1564263862402562E+000, 1.1564253361053132E+000, 1.1564259312877103E+000],
+        "valence_free": [4.1641176240503341E-007, -7.0341784397243146E-008, -3.0928149241660208E-007, 7.4632641733352045E-007, 1.3116810060331829E-007]
+      }
+    },
+    "oslo": {
+      "scheme": "TFVC",
+      "fragment_populations": "LOWDIN",
+      "total": {
+        "sum_foli": 1.0371160532567401E+001,
+        "oslos": {
+          "rows": "orbital",
+          "n_rows": 5,
+          "fchk_orbitals": "alpha",
+          "columns": [
+            {
+              "key": "iteration",
+              "title": "Iteration",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "foli",
+              "title": "FOLI",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "fragments",
+              "title": "Fragments",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            },
+            {
+              "key": "shares",
+              "title": "Fragment shares",
+              "unit": null,
+              "decimals": 5,
+              "signed": false
+            },
+            {
+              "key": "fchk_column",
+              "title": "Column in the .fchk file",
+              "unit": null,
+              "decimals": 0,
+              "signed": false
+            }
+          ],
+          "data": {
+            "iteration": [1, 2, 2, 2, 3],
+            "foli": [1.0061008505844182E+000, 2.1239832705185075E+000, 2.1239832938514533E+000, 2.1239833091173677E+000, 2.9931098084956540E+000],
+            "fragments": [
+              [1],
+              [1],
+              [1],
+              [1],
+              [1]
+            ],
+            "shares": [
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000],
+              [1.0000000000000000E+000]
+            ],
+            "fchk_column": [1, 2, 3, 4, 5]
+          }
+        }
+      },
+      "fragments": {
+        "oxidation_states": [-4.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+        "electrons": [1.0000000000000000E+001, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000]
+      },
+      "orbital_file": "CH4-OSLO-EQUAL-OSLOs.fchk",
+      "orbital_file_id": "2026-12-31T15:38:45+01:00/ac39"
+    }
+  },
+  "integration_grid": {
+    "kind": "atom shells",
+    "preset": "DEFAULT",
+    "radial_points": 75,
+    "angular_points": 590,
+    "radial_quadrature": "M4",
+    "pruned": true,
+    "n_points": 120570
+  },
+  "atomic_weights": {
+    "profile": "tfvc",
+    "stiffness": 4,
+    "radius_ratios": [
+      [1.0000000000000000E+000, 1.6794793801816796E+000, 1.6794793882512604E+000, 1.6794793331195410E+000, 1.6794794937692465E+000],
+      [5.9542261238826510E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+      [5.9542260952737214E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+      [5.9542262907311561E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+      [5.9542257211828509E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000]
+    ]
+  },
+  "index": [
+    {
+      "id": "populations.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "path": "/analyses/populations/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.atoms.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/electrons",
+      "kind": "atom_vector",
+      "title": "Electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.atoms.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/atoms/charges",
+      "kind": "atom_vector",
+      "title": "Atomic charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "populations.mulliken.fragments.electrons",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "Fragment electron populations (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "populations.mulliken.fragments.charges",
+      "analysis": "populations",
+      "spin": null,
+      "role": "comparison",
+      "path": "/analyses/populations/mulliken/fragments/charges",
+      "kind": "fragment_vector",
+      "title": "Fragment charges (Mulliken)",
+      "unit": null,
+      "decimals": 6,
+      "signed": true
+    },
+    {
+      "id": "bond_orders.atoms.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/matrix",
+      "kind": "atom_matrix",
+      "title": "Bond orders (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_total",
+      "kind": "atom_vector",
+      "title": "Total valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_bonded",
+      "kind": "atom_vector",
+      "title": "Valences used in bonds (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.atoms.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/atoms/valence_free",
+      "kind": "atom_vector",
+      "title": "Free valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.matrix",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/matrix",
+      "kind": "fragment_matrix",
+      "title": "Fragment bond orders (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_total",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_total",
+      "kind": "fragment_vector",
+      "title": "Fragment total valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_bonded",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_bonded",
+      "kind": "fragment_vector",
+      "title": "Fragment valences used in bonds (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "bond_orders.fragments.valence_free",
+      "analysis": "bond_orders",
+      "spin": null,
+      "path": "/analyses/bond_orders/fragments/valence_free",
+      "kind": "fragment_vector",
+      "title": "Fragment free valences (TFVC)",
+      "unit": null,
+      "decimals": 6,
+      "signed": false
+    },
+    {
+      "id": "oslo.total.sum_foli",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/total/sum_foli",
+      "kind": "scalar",
+      "title": "Sum of the FOLI values, total",
+      "unit": null,
+      "decimals": 5,
+      "signed": false
+    },
+    {
+      "id": "oslo.total.oslos",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/total/oslos",
+      "kind": "table",
+      "title": "OSLOs, total",
+      "unit": null,
+      "decimals": null,
+      "signed": false
+    },
+    {
+      "id": "oslo.fragments.oxidation_states",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/fragments/oxidation_states",
+      "kind": "fragment_vector",
+      "title": "OSLO oxidation states",
+      "unit": null,
+      "decimals": 2,
+      "signed": true
+    },
+    {
+      "id": "oslo.fragments.electrons",
+      "analysis": "oslo",
+      "spin": "total",
+      "path": "/analyses/oslo/fragments/electrons",
+      "kind": "fragment_vector",
+      "title": "OSLO electrons",
+      "unit": null,
+      "decimals": 2,
+      "signed": false
+    }
+  ],
+  "run": {
+    "job_name": "CH4-OSLO-EQUAL",
+    "input_file": "CH4-OSLO-EQUAL.inp",
+    "wavefunction_file": "CH4-OSLO-EQUAL.fchk",
+    "date": "2026-12-31T15:38:45+01:00",
+    "id": "2026-12-31T15:38:45+01:00/ac39",
+    "threads": 2,
+    "status": "normal",
+    "stop_message": null
+  }
+}

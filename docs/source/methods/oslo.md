@@ -26,7 +26,8 @@ Theory Comput.*, **2022**, 18, 309-322. See [How to cite](../citations.md).
    in the occupied space: no iterations, no multiple minima. For an atom,
    the orbitals of smallest spread are its core orbitals. The integrals are
    analytic, so the spreads do not depend on the atomic definition or on
-   the grid.
+   the grid. Equal spreads leave the choice of the orbitals open, see
+   [Orbitals with equal spreads](#orbitals-with-equal-spreads).
 2. **FOLI.** For each of these orbitals, the populations $N^i_G$ on all
    fragments G give Pipek's delocalization measure
    $D_i = 1/\sum_G (N^i_G)^2$, and the FOLI on its own fragment F,
@@ -215,6 +216,82 @@ Each CH₃ gets one electron of the C–C pair, and both oxidation states are
 0.00. The line `Fractional values: orbitals shared between fragments (see
 the iterations)` follows whenever an orbital is shared, even when the
 oxidation states come out whole.
+
+## Orbitals with equal spreads
+
+```{admonition} Not in the OSLO paper, off by default
+:class: important
+
+`ROTATE_EQUAL_SPREADS` in [`# OSLO`](../input/oslo.md) is an addition to
+the method published in *J. Chem. Theory Comput.* **2022**, 18, 309-322.
+Without the keyword, OSLO works as published. If you use it, mention it
+when you describe the method.
+```
+
+**The problem.** Two or more candidates of a fragment can have the same
+spread, like the three equivalent orbitals that C finds in CH₄. The
+spread matrix then doesn't define them: any rotation among them has the
+same spread. Their populations on the other fragments do change with the
+rotation, and so does their FOLI. Without a rule, the rounding of the
+integrals decides, and the same molecule can give other values on another
+computer or in another orientation. In TiCl₄ (PBE0/def2-SVP, Löwdin
+populations), four orientations gave a last Δ-FOLI between 1.72 and 2.56.
+When the FOLI values of equivalent orbitals come out different, they are
+also selected one by one, although the tolerance is there to select them
+together.
+
+**When to use it.** For molecules where the central fragment has a
+symmetric environment (tetrahedral, octahedral), above all when the value
+of the last Δ-FOLI matters. In most molecules it changes nothing. With
+every atom a fragment and Löwdin populations, it changed a result in 4 of
+42 molecules of the test suite: the last Δ-FOLI of FeO₄²⁻, FeCl₄⁻ and
+MnCl₄²⁻, and the order of the selection in 1-fluoropropane. The oxidation
+states were the same with and without it in every molecule tested.
+
+**What it does.** Candidates of a fragment whose spreads differ by less
+than 10⁻⁴ bohr² form a group. Inside each group, the orbitals are rotated
+to the largest value of
+
+$$
+\sum_{i\in\mathrm{group}} \frac{1}{D_i}
+= \sum_{i\in\mathrm{group}} \sum_G \left(N^i_G\right)^2 ,
+$$
+
+that is, to the most localized orbitals according to Pipek's measure
+$D_i$, the one already used in the FOLI. It is the localization of Pipek
+and Mezey (*J. Chem. Phys.* **1989**, 90, 4916-4926), with fragments
+instead of atoms and only among orbitals of equal spread. The populations
+$N^i_G$ are those of the FOLI (from `# OSLO` or `# METHOD`). The space of
+the orbitals does not change. A group is left as it is when the rotation
+gains less than 10⁻⁵ in that sum, because then the choice doesn't matter.
+
+Nearly equal spreads count too, not only the ones that are equal by the
+symmetry of the molecule. A CH₃ group in a molecule without that symmetry
+can have two C–H orbitals with spreads closer than 10⁻⁴ bohr². The
+published method is well defined there, and the keyword gives other
+orbitals: that is the case of 1-fluoropropane above.
+
+**In the output**, a line under the candidates of the fragment names each
+group that was rotated. In methane with every atom a fragment and Löwdin
+populations (test `CH4-OSLO-EQUAL`), iteration 2 finds three equivalent
+orbitals on C:
+
+% source: tests/reference/CH4-OSLO-EQUAL.apost
+```text
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    4.64750     0.54764   2.12398
+     2    4.64750     0.54764   2.12398
+     3    4.64750     0.54764   2.12398
+     4    3.59295     0.42446   2.99311
+  -------------------------------------
+  Orbitals 1 to 3: equal spreads, rotated to the most localized choice
+```
+
+The three have the same FOLI and are selected together. Without the
+keyword, in this orientation of the molecule, their FOLI values are 2.190,
+2.219 and 2.221, and they are selected one at a time.
 
 ## Close alternatives and branching
 
