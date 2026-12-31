@@ -63,9 +63,12 @@ With a Hilbert-space definition (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`,
 `NAO-BASIS`), the same construction uses the fragment's block of the
 density matrix in the basis of that scheme (Mayer's original formulation):
 the original basis functions for `MULLIKEN`, the orthogonalized ones for
-the others, the same basis as their populations. There is a single set of
-occupations, except for `EFFAO-U` with `MULLIKEN`, which also gives the gross
-ones (see [GEOS](geos.md#hilbert-space-atoms)).
+the others, the same basis as their populations. In an orthogonal basis net
+and gross occupations are equal, so there is a single set. With `MULLIKEN` the
+net occupations leave out the overlap between fragments. The gross occupation
+of an EFO is its Mulliken gross population, which includes half of that
+overlap, and the gross occupations add up to the Mulliken population of the
+fragment.
 
 Three variants differ in the density that is analyzed:
 
@@ -138,7 +141,8 @@ density:
 - `Left out by the cutoff` is what the listed EFOs miss of the fragment's
   net and gross population in that density (alpha here): the occupations of the EFOs below
   0.001. Small values mean the listed EFOs describe the fragment's density
-  well. With a Hilbert-space scheme only the net value is printed.
+  well. With `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` only the net value is
+  printed.
 - `Fit (%)` (real-space schemes, not `EFFAO-U`) measures how well the
   projected orbital, the EFO written in terms of the basis functions as
   `EOS` and `GEOS` write it to `<jobname>-EOS-EFOs.fchk`
@@ -162,10 +166,10 @@ occupations after it (0.84 and 0.32 as gross occupations). Where that gap falls,
 ligands, is what the [EOS](eos.md) analysis turns into an oxidation
 state.
 
-With a Hilbert-space scheme (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`,
-`NAO-BASIS`) only one set of occupations is
-printed (there is no separate gross occupation and no `Fit (%)`), except for
-`EFFAO-U` with `MULLIKEN`. Mulliken occupations can slightly exceed 1.
+With `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` only one set of occupations is
+printed, because net and gross are equal. `MULLIKEN` gives both, and they can be
+slightly above 1 (2 for the total density), or the gross ones slightly below 0.
+Hilbert-space schemes have no `Fit (%)`.
 
 ## Files written
 
@@ -180,5 +184,5 @@ printed (there is no separate gross occupation and no `Fit (%)`), except for
   minimal basis of the fragment (e.g. 5 per C, N or O atom, 1 per H). Many
   more points to a very diffuse basis set with a Hilbert-space scheme: use
   a real-space one.
-- With a real-space scheme, the gross occupations of all fragments add up
+- The gross occupations of all fragments, with what the cutoff leaves out, add up
   to the number of electrons (of each spin, for `UEFFAO`).

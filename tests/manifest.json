@@ -1485,7 +1485,7 @@
     {
       "name": "NaBH3--UHF",
       "orbital_reference": true,
-      "description": "NaBH3 anion, UHF — MULLI (Mulliken atoms) and EOS in one run, 2 fragments.",
+      "description": "NaBH3 anion, UHF — MULLI (Mulliken atoms) and EOS in one run, 2 fragments. The gross occupations add up to the Mulliken population of the fragment, and EOS assigns with them.",
       "tags": [
         "hf",
         "uhf",
@@ -1538,7 +1538,7 @@
           "label": "EOS alpha reliability index R(%)",
           "pattern": "Reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "match_index": 1,
-          "ref": 89.768,
+          "ref": 92.496,
           "tol_abs": 0.02
         },
         {
@@ -1561,6 +1561,20 @@
           "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
           "ref": -1.0,
           "tol_abs": 0.05
+        },
+        {
+          "label": "EOS alpha gross occupation fragment 1",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n[\\s\\S]*?Gross occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 5.2797,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "EOS alpha gross occupation left out, fragment 1",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 1\\s*\\n[\\s\\S]*?cutoff \\(gross\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.03268,
+          "tol_abs": 0.0002
         }
       ]
     },

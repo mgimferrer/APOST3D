@@ -74,6 +74,12 @@ the documentation page with the details. The full history is in
   `.fchk` file of orbitals from a Q-Chem file without the keyword `QCHEM`.
   Until now the run ended with a Fortran error when it was missing. See
   [Q-Chem](docs/source/guide/wavefunctions.md#q-chem).
+- **Gross occupations with Mulliken atoms**: `EOS`, `EFFAO` and `UEFFAO` with
+  `MULLIKEN` atoms used the net occupations of the EFOs, which leave out the
+  overlap between fragments and do not add up to the number of electrons. The
+  gross ones are now computed, printed and used by EOS, as in real space. R
+  usually changes by a few percent, and the oxidation states can change when R
+  is close to 50. See [EFFAO](docs/source/methods/effao.md).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

@@ -21,7 +21,7 @@ E. Ramos-Cordoba, V. Postils and P. Salvador, *J. Chem. Theory Comput.*,
 1. **Spin-resolved EFOs.** For each fragment, the EFOs of the alpha and of
    the beta density are obtained ([EFFAO](effao.md)), with occupations
    between 0 and 1. The gross occupations are used, so that all fragments
-   are compared on the same footing.
+   are compared on the same footing (with Mulliken atoms too, since version 5.1).
 2. **Electron assignment.** For each spin, the EFOs of all fragments are
    pooled and sorted by decreasing occupation, and the $N_\alpha$ (or
    $N_\beta$) electrons are assigned one by one to the most occupied ones.

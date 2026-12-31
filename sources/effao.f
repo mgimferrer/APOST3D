@@ -559,7 +559,7 @@
       integer, allocatable :: ifr(:),icol(:)
       real*8, allocatable :: xn(:),xf(:)
       logical, allocatable :: lcol(:),lok(:)
-      logical lreal,lfit,lunw,efo_unweighted
+      logical lgross,lfit,lunw,efo_unweighted
 
 
       if(idobeta.eq.0.and.icase.eq.2) then
@@ -816,9 +816,10 @@
       call atomic_definition_names(ckey,cname,cshort,cspace)
       cspin='alpha'
       if(icase.eq.2) cspin='beta'
-      lreal=imulli.eq.0
-!! AIMALL-INT EFOs have no fit !!
-      lfit=lreal.and.iaimint.eq.0
+!! gross occupations in real space and with Mulliken atoms; the fit only !!
+!! in real space, and not with AIMALL-INT                                !!
+      lgross=imulli.le.1
+      lfit=imulli.eq.0.and.iaimint.eq.0
       call json_begin_object(trim(cspin))
       call json_value('reliability_percent',confi)
       call json_index('reliability_percent','scalar','Reliability '//
@@ -871,7 +872,7 @@
 !! AIMALL-INT writes no EFO file: no .fchk block, no columns !!
       cblk=trim(cspin)
       if(iaimint.eq.1) cblk=' '
-      call json_efo_table(iorb,ifr,xn,lreal,occup(1:iorb,icase),lfit,
+      call json_efo_table(iorb,ifr,xn,lgross,occup(1:iorb,icase),lfit,
      +  xf,.true.,occup2,icol,lcol,trim(cspin),trim(cblk))
       deallocate(ifr,icol,xn,xf,lcol)
       call json_end()
@@ -1196,7 +1197,10 @@
 !! Hilbert-space EFOs with Mulliken atoms: for each fragment, the block
 !! of the density on its basis functions, orthogonalized within the
 !! fragment and diagonalized; prints the occupations and stores them in
-!! effao_mod (net = gross).
+!! effao_mod. The eigenvalues are the net occupations, without the overlap
+!! between fragments. The gross occupation of an EFO, coefficients c, is
+!! c^T S_FF (PS)_FF c, its Mulliken gross population: they add up to the
+!! Mulliken population of the fragment, and EOS assigns with them.
 !! arguments:
 !!   icase (in)  0 total density, 1 alpha, 2 beta
 !! author: PSalse, ERaco, MGimf
@@ -1219,7 +1223,7 @@
       dimension iao_frag(nmax)
 
       allocatable :: s0(:,:),sm(:,:),c0(:,:),splus(:,:),pp0(:,:)
-      allocatable :: pk(:,:),occn(:)
+      allocatable :: pk(:,:),occn(:),pks(:,:),occg(:)
 
       icube   = Iopt(13)
       ieffthr = Iopt(24)
@@ -1228,6 +1232,7 @@
 
       ALLOCATE(s0(igr,igr),sm(igr,igr),splus(igr,igr))
       ALLOCATE(c0(igr,igr),pp0(igr,igr),pk(igr,igr),occn(igr))
+      ALLOCATE(pks(igr,igr),occg(igr))
 
       if(icase.eq.0) then
         pk=p
@@ -1238,6 +1243,7 @@
         call print_box('BETA DENSITY')
         pk=pb
       end if
+      call dgemm('N','N',igr,igr,igr,1.0d0,pk,igr,s,igr,0.0d0,pks,igr)
 
 !! AO-to-fragment map. !!
       iao_frag=0
@@ -1298,12 +1304,39 @@
           xnetall=xnetall+pp0(i,i)
         end do
 
-        do mu=1,imaxo
-          occn(mu)=pp0(mu,mu)
+!! gross occupations: of each kept EFO, their sum (xgro) and the whole  !!
+!! Mulliken population of the fragment (xgroall)                        !!
+!$OMP PARALLEL DO PRIVATE(k,mu,nu,xs,xp)
+        do k=1,imaxo
+          occn(k)=pp0(k,k)
+          occg(k)=ZERO
+          do mu=1,igr
+            if(iao_frag(mu).eq.ifrag) then
+              xs=ZERO
+              xp=ZERO
+              do nu=1,igr
+                if(iao_frag(nu).eq.ifrag) then
+                  xs=xs+s(mu,nu)*c0(nu,k)
+                  xp=xp+pks(mu,nu)*c0(nu,k)
+                end if
+              end do
+              occg(k)=occg(k)+xs*xp
+            end if
+          end do
         end do
+!$OMP END PARALLEL DO
+        xgro=ZERO
+        do k=1,imaxo
+          xgro=xgro+occg(k)
+        end do
+        xgroall=ZERO
+        do mu=1,igr
+          if(iao_frag(mu).eq.ifrag) xgroall=xgroall+pks(mu,mu)
+        end do
+
         if(ifrag.gt.1) write(*,'(a)') ''
-        call print_efo_block('Fragment',ifrag,imaxo,xmaxo,occn,.false.,
-     +    ZERO,occn,.false.,occn,xnetall-xmaxo,ZERO)
+        call print_efo_block('Fragment',ifrag,imaxo,xmaxo,occn,.true.,
+     +    xgro,occg,.false.,occn,xnetall-xmaxo,xgroall-xgro)
 
 !! save this fragment's EFOs (coefficients and occupations) into the    !!
 !! shared effao_mod arrays; the coefficients are already in the AO      !!
@@ -1314,7 +1347,7 @@
             p0coef(mu,k,ifrag)=c0(mu,k)
           end do
           p0net(k,ifrag)=pp0(k,k)
-          p0gro(k,ifrag)=pp0(k,k)
+          p0gro(k,ifrag)=occg(k)
         end do
         ip0(ifrag)=imaxo
 
@@ -1323,9 +1356,9 @@
 
       end do
 
-      if(ieos.eq.0) call json_efo_channel(icase,.false.,.false.)
+      if(ieos.eq.0) call json_efo_channel(icase,.true.,.false.)
 
-      DEALLOCATE(s0,sm,c0,splus,pp0,pk,occn)
+      DEALLOCATE(s0,sm,c0,splus,pp0,pk,occn,pks,occg)
 
       end
 

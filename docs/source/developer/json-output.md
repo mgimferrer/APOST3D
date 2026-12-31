@@ -261,8 +261,8 @@ Written with `EFFAO` or `UEFFAO` without `EOS`, and with `EFFAO-U`.
 | `total`, `alpha` and `beta`, or `paired` and `unpaired` | one object per density the EFOs come from (`total` for `EFFAO`, `paired`/`unpaired` for `EFFAO-U`), each with an `efos` table (below) |
 
 The `efos` table has one row per EFO above the occupation cutoff,
-fragment by fragment: `fragments`, `shares`, `net` (net occupation) and, in real
-space, `gross` (gross occupation, also with `EFFAO-U` and Mulliken atoms) and, except for `EFFAO-U`,
+fragment by fragment: `fragments`, `shares`, `net` (net occupation), `gross`
+(gross occupation, in real space and with Mulliken atoms) and, in real space but not for `EFFAO-U`,
 `fit_percent` (how closely the EFO's least-squares projection onto the
 basis set, the orbital EOS and GEOS write to their `.fchk` file,
 reproduces the fragment-weighted orbital).
@@ -285,8 +285,8 @@ Written with `EOS`.
 
 The `efos` table of a channel lists every EFO of the assignment, sorted
 by gross occupation as they are assigned, which is also the order of the
-orbitals of that channel in `orbital_file`: `fragments`, `shares`, `net`, and in
-real space `gross` and `fit_percent` as in `effao`, `electrons` (given
+orbitals of that channel in `orbital_file`: `fragments`, `shares`, `net`,
+`gross` and `fit_percent` when they exist, as in `effao`, `electrons` (given
 to that EFO: 1, 0 or a fraction) and `fchk_column` (its orbital in the
 file, `null` past the last one when the basis has linear dependencies).
 For a closed shell, the file has only alpha orbitals.
