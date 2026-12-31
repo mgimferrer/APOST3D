@@ -22,7 +22,7 @@ program holds several of them at once.
 | Analysis | Extra requirement |
 |---|---|
 | All, single determinant (HF, KS-DFT) | none |
-| All except OSLO, correlated wavefunction (CASSCF, CISD, ...) | the density of the correlated wavefunction in the `.fchk` file (natural orbitals are computed from it) |
+| All except OSLO and POLAR, correlated wavefunction (CASSCF, CISD, ...), not with `IAO`, `IAO-REVISED` or `AIMALL-INT` atoms | the density of the correlated wavefunction in the `.fchk` file (natural orbitals are computed from it) |
 | `SPIN`, `ENPART` with a correlated wavefunction | the 1- and 2-RDM files, in a [`# DM` block](../input/dm.md) |
 | `ENPART` | a calculation without density fitting ([below](#density-fitting-and-enpart)), and the reference energies appended to the `.fchk` file (recommended, see below) |
 | `NAO-BASIS` | the NAO transformation file `jobname.nao` |
@@ -365,7 +365,8 @@ conversion stops if they differ. As with any CASSCF, check that ORCA's active
 orbitals are the intended ones: `%scf rotate {i, j, 90} end end` swaps
 two orbitals of the guess. As for pySCF, the `.fchk` file alone is
 enough for a closed-shell CASSCF in the population analysis, EFFAO, EOS
-and GEOS. SPIN, ENPART and open shells need the `# DM` block.
+and GEOS. SPIN, ENPART, and EOS and UEFFAO of open shells need the `# DM`
+block.
 
 **What `orca2fchk.py` takes:**
 

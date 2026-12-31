@@ -241,6 +241,13 @@
 !! POLAR integrates the atomic dipoles with the real-space weights !!
       if(imulli.ne.0.and.ipolar.ne.0)
      +  call apost_stop('POLAR needs a real-space AIM (e.g. TFVC)')
+!! these use the grid or the real-space weights too !!
+      if(imulli.ne.0.and.iscattfact.ne.0)
+     +  call apost_stop('SCATT-FACT needs a real-space AIM (e.g. TFVC)')
+      if(imulli.ne.0.and.ieoscent.ne.0)
+     +  call apost_stop('OS-CENTROID needs a real-space AIM (e.g. TFVC)')
+      if(imulli.ne.0.and.ielcount.ne.0)
+     +  call apost_stop('ELCOUNT needs a real-space AIM (e.g. TFVC)')
       if(iqtaim.ne.0.and.ienpart.ne.0) then
         write(*,'(2x,a)') 'ENPART integrates the energy terms on '//
      +    'atom-centered grids with the atomic weights'
@@ -762,7 +769,7 @@
 !! ieffao: 0 nothing, 1 eff-AOs, 2 spin-resolved eff-AOs (a must for   !!
 !!   EOS), 3 paired/unpaired eff-AOs                                   !!
 !! imulli: 1 Mulliken, 2 Lowdin, 3 Lowdin-Davidson, 4 NAO, 5 weighted   !!
-!!   Lowdin (no EFOs, stopped at the input checks)                       !!
+!!   Lowdin (no EFOs, stopped at the input checks), 6 IAO                !!
       if (ieffao.ne.0) then
 
 !! accumulate eos_analysis time separately (see print_timer calls below). !!
@@ -779,14 +786,10 @@
         end if
 
 !! beta EFOs computed separately (open shell, or a correlated          !!
-!! wavefunction with a spin density; the test differs between the      !!
-!! Hilbert-space and real-space paths)                                 !!
+!! wavefunction with a spin density)                                   !!
         idobeta=0
-        if(imulli.ge.1) then
-          if(kop.ne.0.or.(icas.eq.1.and.nalf.ne.nb)) idobeta=1
-        else
-          if(kop.ne.0.or.(icas.eq.1.and.icass.ne.0)) idobeta=1
-        end if
+        if(kop.ne.0.or.(iposthf.eq.1.and.
+     +    (nalf.ne.nb.or.icass.ne.0))) idobeta=1
         if(ieffao.ne.3) call efo_section_header(idobeta,
      +    dble(ieffthr)/1000.0d0)
         if(ieffao.ne.3.and.idoat.eq.0) call efo_json_open()

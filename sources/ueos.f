@@ -442,7 +442,8 @@
 !! Davidson-Lowdin, NAO, IAO), unpaired U = 2P - PP (Takatsuka) and
 !! paired P - U. There net = gross. IAO atoms of an open shell: P is the
 !! sum of both spins, each in its own IAOs, so U is not exact (the output
-!! gives the exact number of unpaired electrons too).
+!! gives the exact number of unpaired electrons too), and the EFOs are
+!! drawn with the alpha IAOs.
 !! Mulliken: the block on the basis functions, orthogonalized within the
 !! fragment, U = 2P - PSP. The gross occupation of EFO i, coefficients c,
 !! is c^T S_FF (DS)_FF c, its Mulliken gross population: net plus half
@@ -592,8 +593,9 @@
             end do
           end do
 
+!! a fragment of ghost atoms can have no function (m=0): no EFOs !!
           coef=ZERO
-          if(lmull) then
+          if(lmull.and.m.gt.0) then
             ALLOCATE(sfrag(m,m),sfm(m,m),sfp(m,m),wgro(m,m))
             do j=1,m
               do i=1,m
@@ -619,7 +621,7 @@
               end do
             end do
             DEALLOCATE(sfrag,sfm,sfp,wgro)
-          else
+          else if(m.gt.0) then
             call diagonalize(m,m,dfrag,vec,0)
             do k=1,m
               occg(k)=dfrag(k,k)

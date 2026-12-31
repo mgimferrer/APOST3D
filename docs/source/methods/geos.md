@@ -110,11 +110,13 @@ the exact values of the density:
   The sum of the unpaired electrons is not exact: alpha and beta have different IAOs
 ```
 
-They are equal, except for the unpaired electrons of an open shell with `IAO`
-atoms, as here (CH₂ triplet, UHF): alpha and beta have different IAOs, and
-the unpaired density needs both together.
+They are equal, except for the unpaired electrons of a UHF or UKS wavefunction
+with `IAO` atoms, as here (CH₂ triplet, UHF): alpha and beta have different IAOs,
+and the unpaired density needs both together. In the ROHF cases tested they are equal.
 
-The orbitals of the `.fchk` file are exact with these atoms, so there is no
+The orbitals of the `.fchk` file are exact with these atoms (with `IAO` in
+UHF and UKS they are drawn with the alpha IAOs, see
+[IAO atoms](../guide/aim.md#what-it-can-do)), so there is no
 `Fit (%)` and no unweighted file.
 
 ## Reading the output

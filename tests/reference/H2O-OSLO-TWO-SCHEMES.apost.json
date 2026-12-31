@@ -1,0 +1,34 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 43,
+    "n_electrons": 10,
+    "n_alpha": 5,
+    "n_beta": 5,
+    "energy_au": null,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "index": [],
+  "run": {
+    "job_name": "H2O-OSLO-TWO-SCHEMES",
+    "input_file": "H2O-OSLO-TWO-SCHEMES.inp",
+    "wavefunction_file": "H2O-OSLO-TWO-SCHEMES.fchk",
+    "date": "2026-12-31T18:39:52+01:00",
+    "id": "2026-12-31T18:39:52+01:00/a9db",
+    "threads": 2,
+    "status": "stopped",
+    "stop_message": "More than one scheme in # OSLO"
+  }
+}

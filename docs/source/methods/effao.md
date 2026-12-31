@@ -86,7 +86,8 @@ only, since the beta ones are the same.
 - Any atomic definition (`TFVC` recommended,
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), see
   [Atoms in molecules](../guide/aim.md)). `LOWDIN-W` has no EFOs.
-- Any wavefunction.
+- Any wavefunction. `IAO`, `IAO-REVISED` and `AIMALL-INT` atoms need a single
+  determinant (HF, KS-DFT).
 - Fragments are optional. Without `DOFRAGS` every atom is a fragment, and
   the result is the set of effective atomic orbitals.
 

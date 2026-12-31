@@ -318,6 +318,10 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `HI-LANL2DZ-IAO` | HI/LANL2DZ, ECP of 46 electrons: no free-atom functions for it, the run must stop | `iao ecp expected-stop` |
 | `LiH-35-CAS22-IAO` | LiH at 3.5 Å, CASSCF(2,2): IAO does not work for multireference wavefunctions, the run must stop | `casscf iao expected-stop` |
 | `CH2-T-IAO-GEOS` | CH₂ triplet, UHF, IAO atoms: GEOS, with the note on the unpaired electrons | `hf uhf openshell iao geos effao fragments qchem` |
+| `HF-GHOST-IAO-GEOS` | HF with a ghost O atom, IAO atoms: GEOS with a fragment that has no functions | `iao geos effao fragments gaussian` |
+| `C-SMALLBASIS-IAO` | C atom without p functions: the basis set cannot hold the IAOs, the run must stop | `iao expected-stop input` |
+| `H2O-OSLO-TWO-SCHEMES` | Two schemes in `# OSLO`: the run must stop and name both | `input oslo expected-stop` |
+| `H2O-LOWDIN-SCATT-FACT` | SCATT-FACT with Hilbert-space atoms: the run must stop | `input lowdin expected-stop` |
 | `CH3F-NAO-GEOS` | Fluoromethane, RKS, NAO basis: GEOS of a closed shell, oxidation states and R as EOS in `CH3F-NAO` | `dft rks nao geos effao fragments` |
 | `LiH-32-FCI-DAVIDSON` | LiH at 3.2 Å, FCI, Löwdin-Davidson atoms: EFFAO-U and the cube files of negative paired EFOs | `fci lowdin effao fragments cube` |
 | `CH2-T-NAN` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3 with a `NaN` written into the first beta orbital. The run must stop | `hf openshell tfvc expected-stop input` |

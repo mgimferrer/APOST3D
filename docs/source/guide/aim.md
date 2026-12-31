@@ -243,7 +243,7 @@ of `TFVC` here, because the two schemes define the atom in different ways: compa
 **Open shells.** The alpha and the beta orbitals have their own IAOs, as in
 Q-Chem. The electrons, the unpaired electrons and ⟨S²⟩ of the atoms add up to
 the exact values in the population analysis and in `SPIN`. In GEOS and
-`EFFAO-U` the number of unpaired electrons is slightly low, see
+`EFFAO-U` the number of unpaired electrons is slightly low with UHF and UKS, see
 [GEOS](../methods/geos.md#hilbert-space-atoms).
 
 ### Revised IAOs
@@ -252,8 +252,8 @@ the exact values in the population analysis and in `SPIN`. In GEOS and
 the occupied orbitals written with the free-atom orbitals only. `IAO`, the
 construction of the first paper, writes the result again with the
 basis set of the calculation. `IAO-REVISED` leaves that out, which
-makes the equations simpler. Knizia recommends it since 2014, and it is
-published in the Supporting Information of the paper of 2021 (section S1).
+makes the equations simpler. Knizia recommends it in the Supporting Information
+of the paper of 2021 (section S1).
 
 The two are identical when the basis set can describe the free-atom orbitals
 exactly, and nearly identical otherwise. In 83 HF and KS-DFT
@@ -268,8 +268,10 @@ them. The largest changes:
 | PdCl₄²⁻ | Pd | 0.6603 | 0.6613 |
 | PtCl₂(NH₃)₂ | Pt | 0.7672 | 0.7663 |
 
-Use `IAO` to compare with Q-Chem and with published values, and `IAO-REVISED`
-to compare with IboView. Do not mix them in one study. Everything else on this
+Use `IAO` to compare with Q-Chem and with published values. IboView has the
+equations of `IAO-REVISED`, but we have not compared the numbers, and two cases
+must differ: Zn, whose free-atom set has no 2p shell there, and ROHF
+wavefunctions, where IboView has one set of IAOs and not two. Do not mix `IAO` and `IAO-REVISED` in one study. Everything else on this
 page holds for both.
 
 ### Reading the output
@@ -286,12 +288,14 @@ page holds for both.
 - `Free atoms` names the set used for each element (`MINAO`, or `MINAO-PP`
   for an atom with an ECP).
 - `Smallest overlap with the free atoms` says how well the free atoms
-  describe the occupied orbitals: 1 when they hold all of them. It was 0.90
-  or more in our tests. Below 0.5 the output has a warning, because one occupied
+  describe the occupied orbitals: 1 when they hold all of them. In our tests
+  it was above 0.9 in most molecules, and 0.77 to 0.87 in a diffuse anion
+  (NaBH₃⁻), in triplets of H₂ and H₂O and in PtF₄²⁻. The lower it is, the less the
+  minimal set suits the molecule: below 0.9 compare the charges with those of another scheme. Below 0.5 the output has a warning, because one occupied
   orbital is mostly outside the free atoms (a very diffuse one, for example)
   and the charges can be meaningless. Below 0.01 the run stops.
 - `Electrons outside the IAOs` must be zero.
-- With `IAO-REVISED` the first line ends with `revised`.
+- With `IAO-REVISED` in `# METHOD` the first line ends with `revised`.
 
 ### Elements and ECPs
 
@@ -305,6 +309,10 @@ as the calculation, so they depend on the ECP:
 | Rb to Xe | 28 electrons | def2, cc-pV*n*Z-PP |
 | Cs, Ba | 46 electrons | def2 |
 | Hf to Rn | 60 electrons | def2, cc-pV*n*Z-PP |
+
+Other ECPs work too when the core has the same size. LANL2DZ and SDD have it for
+most 4d and 5d metals (Y to Ag, Hf to Au): in complexes of Mo, Pd, Pt and Au they gave
+the same oxidation states as def2.
 
 - **Rb, Sr, Cs and Ba** have approximate free-atom orbitals, and the output
   warns.
@@ -322,7 +330,11 @@ as the calculation, so they depend on the ECP:
   `UEFFAO`, `EFFAO-U`, `EOS`, `GEOS`), `CUBE` and `OSLO`. `ENPART` and `POLAR`
   need a real-space scheme.
 - The orbitals in the EFO `.fchk` files are exact, as with every
-  Hilbert-space scheme.
+  Hilbert-space scheme. One exception: with UHF and UKS wavefunctions
+  `EFFAO`, `EFFAO-U` and `GEOS` need alpha and beta together. Their
+  occupations use the IAOs of both spins, but the orbitals are drawn with the
+  alpha IAOs. This changes the picture very little: the overlap of an alpha
+  IAO with its beta one was 0.974 or more in our tests.
 - For `OSLO` alone, `IAO` or `IAO-REVISED` can also go in the
   [`# OSLO` block](../input/oslo.md), with another scheme in `# METHOD`.
 - **Single determinants only** (HF and KS-DFT, restricted, unrestricted or
@@ -353,7 +365,7 @@ shell in its set for Zn, so its charges of Zn compounds are wrong.
 ## Which one to use
 
 Use `TFVC` unless you have a reason not to: it works with every analysis,
-does not depend on the basis set, needs no extra files, and is the scheme
+hardly depends on the basis set, needs no extra files, and is the scheme
 the methods were developed and tested with. When an atom has an ECP, use
 `TFVCALL`, the same scheme [with the core densities](#atoms-with-an-ecp).
 When a result is a close call
@@ -361,7 +373,8 @@ When a result is a close call
 analysis with a second, different scheme (e.g. `IAO`, `NAO-BASIS` or `HIRSH-IT`)
 tells whether the conclusion depends on the definition of the atom.
 `IAO` is the easiest one: it needs no grid and no extra file, and takes
-seconds.
+seconds. It is for HF and KS-DFT only, and lanthanides, actinides and some ECPs
+are not covered ([Elements and ECPs](#elements-and-ecps)).
 `QTAIM` is that second scheme when the question is about Bader's atoms
 themselves (charges, bond critical points, comparisons with AIMAll
 results), at a much higher cost.

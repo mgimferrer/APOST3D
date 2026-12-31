@@ -6,6 +6,7 @@
 !! of B. Senjean et al., J. Chem. Theory Comput. 2021, 17, 1337 (SI, S1).  !!
 !!   iao_input_checks -- stops for what the IAO atoms cannot do            !!
 !!   toiao           -- atomic overlap matrices of the IAO atoms           !!
+!!   iao_small_basis -- stop for a basis set that cannot hold the IAOs     !!
 !!   iao_occupied    -- occupied orbitals of each spin                     !!
 !!   iao_free_atoms  -- the free-atom functions of every atom              !!
 !!   iao_half_overlap -- overlaps of functions with free-atom primitives   !!
@@ -76,8 +77,13 @@
       double precision, intent(out) :: sat(nbasis,nbasis,natoms)
 !! an orbital outside the space of the free atoms makes the IAOs noise !!
       double precision, parameter :: ovstop=1.0d-2,ovwarn=0.5d0
-      double precision, parameter :: xlost=1.0d-6
-      double precision :: ov(2),xel,x,ovmin
+!! smallest eigenvalue of the overlap of the IAOs before they are made    !!
+!! orthonormal: close to zero, the basis set cannot hold them             !!
+      double precision, parameter :: gstop=1.0d-8
+!! electrons outside the IAOs, per electron and at least 1d-6: rounding of !!
+!! the .fchk file grows with the molecule                                 !!
+      double precision, parameter :: xlost=1.0d-7
+      double precision :: ov(2),gm(2),xel,x,ovmin
       integer :: nocc(2),nspin,ispin,i,j,k
       logical :: lopen
       character(len=40) :: ctext
@@ -98,13 +104,16 @@
         call apost_stop(' More occupied orbitals than IAOs')
       end if
 
+      if(niao.gt.nbasis) call iao_small_basis()
+
       allocate(ciao(nbasis,niao,nspin))
       ov=1.0d0
+      gm=1.0d0
       do ispin=1,nspin
         if(ispin.eq.1) call iao_build(irev,nocc(1),c,s12,smin,
-     +    ciao(1,1,1),ov(1))
+     +    ciao(1,1,1),ov(1),gm(1))
         if(ispin.eq.2) call iao_build(irev,nocc(2),cb,s12,smin,
-     +    ciao(1,1,2),ov(2))
+     +    ciao(1,1,2),ov(2),gm(2))
       end do
       ovmin=minval(ov)
       call print_value('Smallest overlap with the free atoms',ovmin,6)
@@ -119,6 +128,7 @@
      +    'outside the free-atom functions, the charges'
         write(*,'(2x,a)') 'of the IAO atoms can be meaningless'
       end if
+      if(minval(gm).lt.gstop) call iao_small_basis()
 
       call iao_sat(ciao(1,1,1),sat)
       if(lopen) then
@@ -146,7 +156,7 @@
       x=xel-x
       if(abs(x).lt.5.0d-9) x=0.0d0
       call print_value('Electrons outside the IAOs',x,6)
-      if(abs(x).gt.xlost) then
+      if(abs(x).gt.max(1.0d-6,xlost*xel)) then
         write(*,'(2x,a)') 'The density of the .fchk file is not that '//
      +    'of its occupied orbitals'
         call apost_stop(' The IAOs do not hold all the electrons')
@@ -162,6 +172,23 @@
       end if
 
       deallocate(s12,smin)
+
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: iao_small_basis
+!! Stops: the basis set of the calculation cannot hold the IAOs.
+!! arguments: none
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine iao_small_basis()
+      implicit none
+
+      write(*,'(2x,a)') 'The basis set of the calculation cannot '//
+     +  'describe the orbitals of the free atoms: it has'
+      write(*,'(2x,a)') 'too few functions, or a shell is missing. Use '//
+     +  'a larger basis set or another atomic definition'
+      call apost_stop(' Basis set too small for the IAOs')
 
       end
 
@@ -429,16 +456,18 @@
 !!   ov   (out)  smallest eigenvalue of the overlap of the occupied
 !!               orbitals inside the space of the free atoms: 1 when it
 !!               holds them all, 0 when one is outside
+!!   gm   (out)  smallest eigenvalue of the overlap of the IAOs before the
+!!               last orthogonalization
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine iao_build(irev,m,co,s12,smin,a,ov)
+      subroutine iao_build(irev,m,co,s12,smin,a,ov,gm)
       use basis_set, only: nbasis,s,s12m
       use iao_mod, only: niao
       implicit none
       integer, intent(in) :: irev,m
       double precision, intent(in) :: co(nbasis,m),s12(nbasis,niao)
       double precision, intent(in) :: smin(niao,niao)
-      double precision, intent(out) :: a(nbasis,niao),ov
+      double precision, intent(out) :: a(nbasis,niao),ov,gm
       double precision, allocatable :: p12(:,:),scr(:,:),sc(:,:)
       double precision, allocatable :: d(:,:),x(:,:),ct(:,:),b(:,:)
       double precision, allocatable :: g(:,:),v(:,:),ck(:,:)
@@ -496,7 +525,7 @@
 !! depolarized orbitals: ct = P12 X, orthonormalized !!
         call dgemm('N','N',nbasis,m,niao,1.0d0,p12,nbasis,x,niao,0.0d0,
      +    ct,nbasis)
-        call iao_orthonormalize(m,ct)
+        call iao_orthonormalize(m,ct,gm)
 
 !! B = C~^T S12, K = C^T S C~, then P12 + C (2 K B - D) - C~ B !!
         call dgemm('T','N',m,niao,nbasis,1.0d0,ct,nbasis,s12,nbasis,
@@ -512,7 +541,7 @@
      +    nbasis)
       end if
 
-      call iao_orthonormalize(niao,a)
+      call iao_orthonormalize(niao,a,gm)
       deallocate(p12,scr)
       if(m.gt.0) deallocate(d,x,ct,b,sc,g,v,ck)
 
@@ -524,13 +553,15 @@
 !! arguments:
 !!   n (in)     number of orbitals
 !!   a (inout)  (nbasis,n) their coefficients
+!!   gm (out)   smallest eigenvalue of their overlap
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine iao_orthonormalize(n,a)
+      subroutine iao_orthonormalize(n,a,gm)
       use basis_set, only: nbasis,s
       implicit none
       integer, intent(in) :: n
       double precision, intent(inout) :: a(nbasis,n)
+      double precision, intent(out) :: gm
       double precision, allocatable :: sa(:,:),g(:,:),v(:,:),y(:,:)
       integer :: k
 
@@ -541,8 +572,9 @@
       call symmetrize(n,g)
       call diagonalize(n,n,g,v,0)
 
-!! G^-1/2 without a cut: the smallest eigenvalue belongs to an occupied !!
-!! orbital far from the free atoms, which toiao reports                 !!
+!! G^-1/2 without a cut: toiao stops when the smallest eigenvalue is     !!
+!! close to zero                                                         !!
+      gm=g(n,n)
       do k=1,n
         y(:,k)=v(:,k)/sqrt(max(g(k,k),1.0d-30))
       end do
@@ -647,7 +679,8 @@
       do i=1,nat0
         if(ncore(i).lt.0) cycle
         do j=1,n
-          if(sym(j).eq.element_symbol(iz(i))) exit
+          if(sym(j).eq.element_symbol(iz(i)).and.
+     +      nc(j).eq.ncore(i)) exit
         end do
         if(j.le.n) cycle
         n=n+1

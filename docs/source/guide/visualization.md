@@ -180,7 +180,7 @@ default every orbital of each fragment is written, core ones included
 **File names**: `<jobname>_<scheme><density>_<X><n>_<i>[beta].cube`
 
 - `<scheme>`: `tfvc`, `tfvcall`, `becke`, `beckerho`, `hirsh`, `hirsh-it`,
-  `mulliken`, `iao` or `lowdin` (also for `LOWDIN-DAVIDSON` and `NAO-BASIS`)
+  `mulliken`, `iao`, `iaorevised` or `lowdin` (also for `LOWDIN-DAVIDSON` and `NAO-BASIS`)
 - `<density>`: empty for EFFAO/EOS, and `_paired`, `_unpaired` or
   `_paired_neg` for GEOS and EFFAO-U
 - `<X><n>`: `FR<n>` for fragment *n* with `DOFRAGS`, otherwise the element
@@ -194,7 +194,7 @@ file gives the orbital's gross and net occupation.
 
 **Values**: with a real-space scheme, the orbital multiplied by the
 fragment's weight function, i.e. the part of the orbital that belongs to
-the fragment. With Mulliken or Löwdin, the plain orbital. Cube files and
+the fragment. With a Hilbert-space scheme, the plain orbital. Cube files and
 `.fchk` orbitals are on the same scale (neither is renormalized), so the
 same isovalue can be used for both. Values below 10⁻⁹⁹ are written as
 0: the format has room for a two-digit exponent only. They occur in the

@@ -205,7 +205,7 @@ chosen by the program (or `ROTATION_2E`), `rr00` is `R0_2E`, and
 **`STOP Keyword not available in this version`**
 The line above names the keyword: `EDAIQA`, `TOPOLOGY`, `DAFH`,
 `SHANNON`, `WFN` or `READINT` in `# METHOD`, or `DMRG` in `# DM`. These
-analyses are not part of version 5.0.
+analyses are not part of version 5.
 
 **`STOP Wrong VERBOSE value in # METHOD`**
 `VERBOSE` needs its value, 0 or 1 (e.g. `VERBOSE 1`).
@@ -216,6 +216,19 @@ analyses are not part of version 5.0.
 **`STOP Wrong FOLI_TOLERANCE value in # OSLO`**
 `FOLI_TOLERANCE n` sets the tolerance 10⁻ⁿ, with *n* from 1 to 10 (e.g.
 `FOLI_TOLERANCE 3`, the default).
+
+**`STOP More than one scheme in # OSLO`**
+The line above names the schemes. Keep at most one, or none to use the atoms of
+`# METHOD`.
+
+**`STOP Wrong branching iteration in # OSLO`**
+The iterations of `BRANCH_ITERATION`, `BRANCH_ALPHA` and `BRANCH_BETA` are
+numbered from 1, as in the output.
+
+**`STOP Too many atoms`**, **`STOP Too many basis functions`**
+The program is compiled with a largest size, 500 atoms and 8000 basis
+functions. The line above says which one to raise, see
+[Preparing the wavefunction](guide/wavefunctions.md).
 
 **`WARNING: no calibrated rotation angles for ANGULAR_2E ...`**
 ENPART's two-electron grid uses an angular grid without calibrated
@@ -270,6 +283,11 @@ one of the [sizes available](guide/aim.md#elements-and-ecps), or `TFVCALL`.
 An occupied orbital has little to do with the orbitals of the free atoms (a
 Rydberg orbital or an electron bound outside the molecule, for
 example), so it belongs to no atom in this scheme. Use a real-space scheme.
+
+**`STOP Basis set too small for the IAOs`**
+The basis set of the calculation has too few functions, or no functions of one
+of the shells of a free atom. Use a larger basis set for the calculation, or
+another atomic definition.
 
 **`STOP More occupied orbitals than IAOs`**
 The minimal set has no room for all the occupied orbitals. Use a real-space
@@ -348,12 +366,18 @@ The atomic dipoles of POLAR on QTAIM basins have not been checked
 against those of AIMAll yet. Use `TFVC` for POLAR.
 
 **`STOP ENPART needs a real-space AIM (e.g. TFVC)`**,
-**`STOP POLAR needs a real-space AIM (e.g. TFVC)`**
+**`STOP POLAR needs a real-space AIM (e.g. TFVC)`**,
+**`STOP SCATT-FACT needs a real-space AIM (e.g. TFVC)`**
 These analyses don't work with Hilbert-space atoms (Mulliken, Löwdin, NAO,
 IAO) in `# METHOD`.
 
-**`STOP OSLO not available with LOWDIN-W`**
-Use another atomic definition for OSLO, e.g. `LOWDIN` or `IAO`.
+**`STOP POLAR is not available for correlated wavefunctions`**
+POLAR works with HF and KS-DFT only.
+
+**`STOP OSLO not available with LOWDIN-W`**,
+**`STOP EFFAO/EOS not available with LOWDIN-W`**
+`LOWDIN-W` is for the population analysis and `SPIN` only. Use another atomic
+definition, e.g. `LOWDIN` or `IAO`.
 
 **`STOP Local Spin needs dm1 and dm2 for correlated WFs`**,
 **`STOP Enpart needs dm1 and dm2 for correlated WFs`**

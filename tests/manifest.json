@@ -10876,6 +10876,124 @@
       ]
     },
     {
+      "name": "HF-GHOST-IAO-GEOS",
+      "description": "HF with the basis functions of a ghost O atom (the HF-GHOST-TFVC file), IAO atoms, HF and the ghost as fragments: GEOS with a fragment that has no functions, 0 and 0.",
+      "tags": [
+        "iao",
+        "geos",
+        "effao",
+        "fragments",
+        "gaussian"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Ghost fragment without EFOs",
+          "type": "present",
+          "pattern": "Fragment 2\\s*\\n(?:.*\\n)?\\s*No EFO above the cutoff"
+        },
+        {
+          "label": "Electrons, sum of the fragments",
+          "pattern": "Electrons, sum of the fragments\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 10.0,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "HF oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Ghost oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "C-SMALLBASIS-IAO",
+      "description": "C atom with three s functions and no p: the basis set cannot hold the IAOs, the run must stop and say so.",
+      "tags": [
+        "iao",
+        "expected-stop",
+        "input"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "Basis set too small for the IAOs"
+        }
+      ]
+    },
+    {
+      "name": "H2O-OSLO-TWO-SCHEMES",
+      "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN and IAO in # OSLO: the run must stop and name both.",
+      "tags": [
+        "input",
+        "oslo",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "More than one scheme in # OSLO"
+        }
+      ]
+    },
+    {
+      "name": "H2O-LOWDIN-SCATT-FACT",
+      "description": "Water, RHF (the H2O-IAO file), SCATT-FACT with LOWDIN atoms: it needs a real-space scheme, the run must stop.",
+      "tags": [
+        "input",
+        "lowdin",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Stops with a message",
+          "type": "present",
+          "pattern": "SCATT-FACT needs a real-space AIM"
+        }
+      ]
+    },
+    {
       "name": "CH3F-NAO-GEOS",
       "description": "Fluoromethane, RKS, NAO basis: GEOS of a closed shell in Hilbert space, the same oxidation states and R as EOS (CH3F-NAO).",
       "tags": [

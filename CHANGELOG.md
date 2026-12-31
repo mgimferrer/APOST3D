@@ -23,7 +23,7 @@ the documentation page with the details. The full history is in
 - **IAO atoms**: `IAO` in `# METHOD` takes the intrinsic atomic orbitals of
   Knizia as atoms. They need no grid and no extra file, and their results
   depend little on the basis set. They work for HF and KS-DFT, closed and open
-  shells, with every analysis but ENPART and POLAR. See
+  shells, with every analysis but ENPART and POLAR (`DOINT` for closed shells only). See
   [IAO atoms](docs/source/guide/aim.md#iao-atoms). `IAO-REVISED` takes the
   revised construction that Knizia recommends, with nearly identical results.
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
@@ -91,7 +91,7 @@ the documentation page with the details. The full history is in
   [Output files](docs/source/guide/output.md).
 - **OSLO with every atomic definition**: `MULLIKEN`, `LOWDIN`,
   `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now in `# METHOD`
-  with `OSLO`, and `IAO` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms
+  with `OSLO`, and `IAO` and `IAO-REVISED` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms
   the OSLOs agree with those of Q-Chem. See
   [OSLO](docs/source/methods/oslo.md#comparing-with-q-chem).
 - **Analytic spreads in OSLO**: the orbital spreads are now exact integrals,
@@ -116,6 +116,10 @@ the documentation page with the details. The full history is in
   CI wavefunction**: they used half of the total density for each spin (4 and
   4 electrons in the triplet of CH₂, not 5 and 3), without any warning.
   Give the 1-RDM with `DM 1`. See [# DM](docs/source/input/dm.md).
+- **More input checks**: two schemes in `# OSLO` stop the run (only one was
+  used before), and so do `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` with a
+  Hilbert-space scheme (before, a crash, no result or an unrelated message).
+  `MULLI` works in `# OSLO` too.
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See
@@ -129,6 +133,9 @@ the documentation page with the details. The full history is in
 
 ### Fixed
 
+- **EOS of an open-shell CASSCF or CI with `DM 1`**: when the `.fchk` file
+  has no value of S², the real-space schemes took the beta density equal to
+  the alpha one.
 - **`TFVC` with short bonds between a 5d metal with an ECP and H**: the
   border could be placed at the outer shell of the metal and not at the
   density minimum of the bond, which gave wrong charges (Ir in IrH₃ with

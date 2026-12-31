@@ -25,6 +25,7 @@ explained in [Atoms in molecules](../guide/aim.md).
 | `NAO-BASIS` | Natural atomic orbitals (needs a `jobname.nao` file) | Hilbert space |
 | `IAO` | Intrinsic atomic orbitals, for HF and KS-DFT ([IAO atoms](../guide/aim.md#iao-atoms)) | Hilbert space |
 | `IAO-REVISED` | The same, with the [revised construction](../guide/aim.md#revised-iaos) | Hilbert space |
+| `LOWDIN-W` | Weighted Löwdin, only for the population analysis and `SPIN` | Hilbert space |
 
 `MULLI` is accepted as `MULLIKEN`.
 
@@ -65,5 +66,5 @@ kinds).
 | `DM` | 1 or 2 | 0 | Read the 1-RDM (`DM 1`) or the 1- and 2-RDMs (`DM 2`) of a correlated wavefunction from the files of a [`# DM`](dm.md) block. `DM 2` also switches on `SPIN`. |
 | `DENS` | integer *n* | 1 | Use the *n*-th density of the `.fchk` file (1 is the SCF density, e.g. 2 for an MP2 or CI density that Gaussian writes after it with `density=current`). With *n* above 1 the output lists the densities found, and the wavefunction must be restricted: with an unrestricted or ROHF one the run stops. The orbitals stay the SCF ones, so ENPART and OSLO, which use them, stop with *n* above 1. Q-Chem files work differently, see [Q-Chem](../guide/wavefunctions.md#q-chem). |
 | `QCHEM` | | off | Does nothing since version 5.1: the `.fchk` files of Q-Chem are recognized automatically. Accepted for older inputs. |
-| `DOINT` | | off | Write the atomic overlap matrices in the MO basis, one `.int` file per atom (AIMPAC format), for external programs such as ESI-3D. See [Output files](../guide/output.md). |
+| `DOINT` | | off | Write the atomic overlap matrices in the MO basis, one `.int` file per atom (AIMPAC format), for external programs such as ESI-3D. Not with `IAO` in open shells. See [Output files](../guide/output.md). |
 | `VERBOSE` | 0 or 1 | 0 | Output detail (a bare `VERBOSE` stops: give 0 or 1). `VERBOSE 1` also prints the intermediate matrices of the analyses (for now only [ENPART](../methods/enpart.md#more-detail-verbose-1)), for checks and development. The results are the same. |

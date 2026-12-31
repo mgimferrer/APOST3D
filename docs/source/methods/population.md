@@ -31,6 +31,9 @@ equivalent):
 | Valence used in bonds | $V^B_A = \sum_{B\neq A} B_{AB}$ |
 | Free valence | $F_A = V_A - V^B_A$ |
 
+With `IAO` and `IAO-REVISED` atoms in an open shell, alpha and beta electrons
+have their own $\mathbf S^A$, and each spin density goes with its own.
+
 $Z_A$ is the nuclear charge (the effective one if a pseudopotential is
 used). The free valence is zero for a closed-shell single determinant.
 A non-zero value points to unpaired electrons, or to radical character in

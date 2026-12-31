@@ -132,7 +132,7 @@ they print with stored reference outputs. It takes a few minutes and
 should end with one line, the number of tests and `PASSED`, for example
 
 ```text
-  86 PASSED   (127s total)
+  181 PASSED   (320s total)
 ```
 
 with no `FAILED` line before it.

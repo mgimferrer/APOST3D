@@ -81,12 +81,12 @@ A last FOLI close to 1 means the last orbital is well localized.
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) or a
   **Hilbert-space** one (`IAO`, `LOWDIN`, ...), for the fragment
   populations. Only `LOWDIN-W` stops the run.
-- A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
-  which fragment each OSLO belongs to (the fragment populations in the
-  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`,
-  `IAO-REVISED`). Without one, they are the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO`
-  in `# METHOD` uses these atoms for the whole run, `IAO` in `# OSLO` only
-  for OSLO.
+- A [`# OSLO` block](../input/oslo.md), always needed, but it may be empty. A
+  scheme in it (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` or
+  `IAO-REVISED`) sets the atoms that decide which fragment each OSLO belongs
+  to (the fragment populations in the FOLI). Without a scheme there, they are
+  the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO` in `# METHOD`
+  uses these atoms for the whole run, `IAO` in `# OSLO` only for OSLO.
 
 ```text
 # METHOD
@@ -112,7 +112,7 @@ the CH₃ group (all the other atoms).
 
 The excerpts come from the input above (CH₃F, RKS, test `CH3F`).
 
-The section starts with the atomic definition of the spreads, the atoms
+The section starts with how the spreads are computed (analytic integrals), the atoms
 used for the fragment populations, the FOLI tolerance and the charge
 centre of each fragment.
 

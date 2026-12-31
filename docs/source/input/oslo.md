@@ -7,7 +7,7 @@ empty. `OSLO` also needs `DOFRAGS` in `# METHOD`.
 ## Fragment populations
 
 Scheme used for the fragment populations that enter the FOLI. Give at
-most one. Without any, the atoms of `# METHOD` are used. An
+most one, the run stops with more. Without any, the atoms of `# METHOD` are used. An
 orbital whose population on a fragment is 10⁻⁵ or less (Mulliken
 populations can be slightly negative) is not a candidate of that
 fragment.

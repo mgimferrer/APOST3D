@@ -56,6 +56,9 @@ in ordinary closed-shell molecules described with correlated wavefunctions.
   + \tfrac14\,\mathrm{Tr}(\mathbf P^s\mathbf S^A)\,\mathrm{Tr}(\mathbf P^s\mathbf S^B)
   $$
 
+  With `IAO` atoms each spin has its own $\mathbf S^A$, and
+  $\mathbf P^\alpha\mathbf S^{A,\alpha} - \mathbf P^\beta\mathbf S^{A,\beta}$ takes the place of $\mathbf P^s\mathbf S^A$.
+
   For a restricted closed-shell determinant all terms are zero, and the
   analysis is skipped.
 - **Correlated wavefunctions** (CASSCF, CISD, ...): the local spin contains

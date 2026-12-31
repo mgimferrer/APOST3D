@@ -127,9 +127,9 @@ PRINT_NONORTHO
 ```
 
 Oxidation states from localized orbitals, with three fragments: atom 1,
-atoms 2 and 3, and the remaining atoms. The orbitals are localized on the
-`TFVC` grid, while the fragment populations that enter the FOLI use
-Löwdin atoms (`LOWDIN` in `# OSLO`). `PRINT_NONORTHO` also writes the
+atoms 2 and 3, and the remaining atoms. The fragment populations that enter
+the FOLI use Löwdin atoms (`LOWDIN` in `# OSLO`), and the population analysis
+uses `TFVC`. `PRINT_NONORTHO` also writes the
 OSLOs before orthogonalization to a second `.fchk` file. See
 [OSLO](../methods/oslo.md).
 
@@ -230,3 +230,30 @@ without `# GRID`: the numbers should not change in the digits you need. With
 `QTAIM` instead of `TFVC` the same preset gives the larger grid of the
 QTAIM basins. Try it on `CH3F.fchk`, with C and FH₃ as fragments. See
 [Presets](grid.md#presets).
+
+## Example 8 - EOS with IAO atoms
+
+```text
+# METHOD
+IAO
+EOS
+DOFRAGS
+#
+# FRAGMENTS
+3
+1
+1
+2
+2 4
+-1
+#
+```
+
+Effective oxidation states with intrinsic atomic orbitals as atoms, for an HF or
+KS-DFT wavefunction. No grid and no extra file are needed, so the run takes
+seconds. It is a quick way to see whether an oxidation state depends on the
+definition of the atom.
+
+Try it on `FeCO2-PBEPBE.fchk`, the molecule of the [tutorial](../tutorial.md):
+Fe +2 and two neutral CO, as with `TFVC`, with a reliability index of 94.4%
+(96.6% with `TFVC`). See [IAO atoms](../guide/aim.md#iao-atoms).

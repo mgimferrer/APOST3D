@@ -544,7 +544,10 @@
 !! atoms of the fragment populations, when not those of # METHOD (0).   !!
 !! Same codes as imulli                                                !!
 
+        call check_one_oslo_scheme()
         ilow2=0
+        call readchar("# OSLO","MULLI",ii)
+        if(ii.eq.1) ilow2=1
         call readchar("# OSLO","MULLIKEN",ii)
         if(ii.eq.1) ilow2=1
         call readchar("# OSLO","LOWDIN",ii)
@@ -988,6 +991,39 @@
      +    '# METHOD:',trim(given)
         write(*,'(2x,a)') 'Give exactly one (TFVC is recommended)'
         call apost_stop(' More than one atomic definition')
+      end if
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_one_oslo_scheme
+!! Stops when # OSLO names more than one scheme for the fragment
+!! populations.
+!! arguments: none (the input file on unit 16)
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_one_oslo_scheme()
+      implicit none
+      integer, parameter :: nkeys=7
+      character(len=16) :: keys(nkeys)
+      character(len=200) :: given
+      integer :: k,n,ival
+      data keys /'MULLIKEN','MULLI','LOWDIN','LOWDIN-DAVIDSON',
+     +  'NAO-BASIS','IAO','IAO-REVISED'/
+
+      n=0
+      given=' '
+      do k=1,nkeys
+        call readchar("# OSLO",trim(keys(k)),ival)
+        if(ival.eq.1) then
+          n=n+1
+          given=trim(given)//' '//trim(keys(k))
+        end if
+      end do
+      if(n.gt.1) then
+        write(*,'(2x,a,a)') 'More than one scheme for the fragment '//
+     +    'populations in # OSLO:',trim(given)
+        write(*,'(2x,a)') 'Give at most one'
+        call apost_stop(' More than one scheme in # OSLO')
       end if
       end
 

@@ -143,7 +143,8 @@ accuracy and cost, very different from those of the other atoms.
 **No preset** is available with the Hilbert-space atoms (`MULLIKEN`,
 `LOWDIN`, ...) and `AIMALL-INT`, which need no grid, nor with ENPART and
 POLAR, which use [a grid of their own](#enpart-and-the-legacy-grid): the
-run stops and says why.
+run stops and says why. With Hilbert-space atoms `RADIAL`, `ANGULAR` and
+`QUADRATURE` have no effect.
 
 The other keywords change parts of a preset, and parts of `DEFAULT` when
 `PRESET` is not given. This is the `LARGE` grid with fewer angular points

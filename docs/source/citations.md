@@ -1,8 +1,8 @@
 # How to cite
 
 If you use APOST-3D in published work, please cite the program paper and
-the papers of the analyses you used. The main output also prints the
-relevant references at the top.
+the papers of the analyses you used. The main output prints most of them at the
+top. Those of the Hilbert-space atoms are only here.
 
 ## The program
 
@@ -15,7 +15,7 @@ relevant references at the top.
 **Topological fuzzy Voronoi cells (TFVC)**
 
 - P. Salvador and E. Ramos-Cordoba, *J. Chem. Phys.*, **2013**, 139,
-  071103. DOI: [10.1063/1.4817543](https://doi.org/10.1063/1.4817543)
+  071103. DOI: [10.1063/1.4818751](https://doi.org/10.1063/1.4818751)
 
 For `TFVCALL` cite the same paper and say that the atoms are TFVC "with ECP
 core densities, APOST-3D 5.1"
@@ -28,6 +28,24 @@ core densities, APOST-3D 5.1"
 - With `IAO-REVISED` also: B. Senjean, S. Sen, M. Repisky, G. Knizia and
   L. Visscher, *J. Chem. Theory Comput.*, **2021**, 17, 1337-1354.
   DOI: [10.1021/acs.jctc.0c00964](https://doi.org/10.1021/acs.jctc.0c00964)
+
+**Other schemes** ([Atoms in molecules](guide/aim.md))
+
+- Hirshfeld: F. L. Hirshfeld, *Theor. Chim. Acta*, **1977**, 44, 129-138.
+  DOI: [10.1007/BF00549096](https://doi.org/10.1007/BF00549096)
+- Iterative Hirshfeld: P. Bultinck, C. Van Alsenoy, P. W. Ayers and
+  R. Carbó-Dorca, *J. Chem. Phys.*, **2007**, 126, 144111.
+  DOI: [10.1063/1.2715563](https://doi.org/10.1063/1.2715563)
+- Becke: A. D. Becke, *J. Chem. Phys.*, **1988**, 88, 2547-2553.
+  DOI: [10.1063/1.454033](https://doi.org/10.1063/1.454033)
+- Mulliken: R. S. Mulliken, *J. Chem. Phys.*, **1955**, 23, 1833-1840.
+  DOI: [10.1063/1.1740588](https://doi.org/10.1063/1.1740588)
+- Löwdin: P.-O. Löwdin, *J. Chem. Phys.*, **1950**, 18, 365-375.
+  DOI: [10.1063/1.1747632](https://doi.org/10.1063/1.1747632)
+- Löwdin-Davidson: E. R. Davidson, *J. Chem. Phys.*, **1967**, 46, 3320-3324.
+  DOI: [10.1063/1.1841219](https://doi.org/10.1063/1.1841219)
+- NAO: A. E. Reed, R. B. Weinstock and F. Weinhold, *J. Chem. Phys.*, **1985**,
+  83, 735-746. DOI: [10.1063/1.449486](https://doi.org/10.1063/1.449486)
 
 **QTAIM** ([QTAIM atoms](guide/qtaim.md))
 

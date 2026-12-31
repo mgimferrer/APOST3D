@@ -54,7 +54,7 @@ Please cite the program paper,
 
 and the papers of the analyses you used, listed on the
 [citations page](https://apost3d.readthedocs.io/en/latest/citations.html)
-(and printed at the top of every output).
+(most of them are also printed at the top of every output).
 
 ## Bug reports and questions
 

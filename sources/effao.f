@@ -1094,6 +1094,9 @@
 !! each fragment, the block of the density on its orthogonal functions,
 !! diagonalized; prints the occupations and stores them in
 !! effao_mod (EFOs already in the AO basis, net = gross).
+!! IAO atoms of an open shell, icase=0: the EFOs of the total density are
+!! written with the alpha IAOs, an approximation of the drawn orbitals
+!! only (the occupations use the IAOs of both spins).
 !! arguments:
 !!   icase (in)  0 total density, 1 alpha, 2 beta
 !! author: PSalse, ERaco, MGimf
