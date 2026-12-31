@@ -200,7 +200,7 @@ set or is not an NAO file (another NBO matrix).
 | [EFFAO-U](../methods/effao.md) | yes | yes | yes | yes |
 | [EOS](../methods/eos.md) | yes | yes | yes | yes |
 | [GEOS](../methods/geos.md) | yes | yes | yes | yes |
-| [OSLO](../methods/oslo.md) | yes | only for the fragment populations, in `# OSLO` | yes | no |
+| [OSLO](../methods/oslo.md) | yes | yes | yes | yes |
 | [SPIN](../methods/spin.md) | yes | yes | yes | yes |
 | [ENPART](../methods/enpart.md) | yes | no | no | no |
 | [POLAR](../methods/polar.md) | yes | no | not yet | no |

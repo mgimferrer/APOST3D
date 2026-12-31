@@ -210,6 +210,10 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `NaBH3--UHF-UEFFAO` | NaBH₃⁻, UHF, TFVC: UEFFAO per atom, without EOS | `hf uhf tfvc effao` |
 | `CH3F-OSLO-MULLIKEN` | Fluoromethane, RKS: OSLO with Mulliken fragment populations (`# OSLO MULLIKEN`). Orbitals with a negative Mulliken population are no candidates | `dft rks oslo mulliken fragments` |
 | `CH4-OSLO-EQUAL` | Methane, RKS PBE0/def2-SVP from pySCF in a random orientation, every atom a fragment: OSLO with Löwdin populations and `ROTATE_EQUAL_SPREADS`. The three equivalent C orbitals have equal spreads and are [rotated to the most localized choice](../methods/oslo.md#orbitals-with-equal-spreads), so they are selected together | `dft rks oslo lowdin fragments pyscf` |
+| `H2O-IAO-OSLO` | Water, RHF/def2-TZVP from Q-Chem 6.3: OSLO with IAO atoms in `# METHOD`, the same values as the OSLO of Q-Chem | `hf rhf oslo iao fragments qchem` |
+| `CH2-T-IAO-OSLO` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3: OSLO with one set of IAOs per spin, the same FOLI values as Q-Chem. Three beta OSLOs span two orbitals, shared by their weights | `hf uhf openshell oslo iao fragments shared qchem` |
+| `HBr-PP-IAO-OSLO` | HBr, RHF/cc-pVTZ-PP from pySCF: TFVC atoms, and IAO atoms (MINAO-PP) for OSLO only (`# OSLO IAO`) | `hf rhf ecp oslo iao tfvc fragments pyscf` |
+| `H2O-LOWDINW-OSLO` | Water, RHF: OSLO with `LOWDIN-W` atoms must stop | `input oslo lowdin expected-stop` |
 | `CH3F-HIRSH` | Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d: Hirshfeld atoms from `densoutput` (`gen_hirsh`, same level), populations and EOS with fragments F and CH₃ | `dft rks hirsh eos effao fragments` |
 | `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks hirsh-it eos effao fragments` |
 | `CH3F-NAO` | The same wavefunction, NAO atoms from the NBO `AONAO=W` file: the charges are NBO's natural charges. EOS with fragments F and CH₃ | `dft rks nao eos effao fragments` |

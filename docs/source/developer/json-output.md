@@ -344,8 +344,8 @@ Written with `OSLO`.
 
 | Key | Content |
 |---|---|
-| `scheme` | the atomic definition of the spreads, as in `populations` |
-| `fragment_populations` | the atoms of the fragment populations (`# OSLO` `MULLIKEN`, `LOWDIN`, ..., else as `scheme`) |
+| `scheme` | the atomic definition of `# METHOD`, as in `populations` |
+| `fragment_populations` | the atoms of the fragment populations (`MULLIKEN`, `LOWDIN`, `IAO`, ... in `# OSLO`, else as `scheme`) |
 | `total`, or `alpha` and `beta` | one object per channel (`total` for a restricted wavefunction, each orbital doubly occupied): `sum_foli` and the `oslos` table (below) |
 | `fragments` | `oxidation_states`, and `electrons` (restricted) or `electrons_alpha`, `electrons_beta` |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the final OSLOs and its id |

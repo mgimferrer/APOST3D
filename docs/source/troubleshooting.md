@@ -311,8 +311,7 @@ one basin per nucleus. Use `QTAIM` for a correlated wavefunction.
 ## Analyses
 
 **`STOP Cant do ENPART with QTAIM`**, **`STOP Cant do CUBE with QTAIM`**,
-**`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**,
-**`STOP Cant do OSLO with AIMALL-INT`**
+**`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**
 These analyses need the weight of each atom at the points of their own
 grids, or integrals over the basins that the `.int` files of AIMAll
 don't hold. See [QTAIM atoms](guide/qtaim.md#requirements-and-input).
@@ -322,11 +321,12 @@ The atomic dipoles of POLAR on QTAIM basins have not been checked
 against those of AIMAll yet. Use `TFVC` for POLAR.
 
 **`STOP ENPART needs a real-space AIM (e.g. TFVC)`**,
-**`STOP OSLO needs a real-space AIM (e.g. TFVC)`**,
 **`STOP POLAR needs a real-space AIM (e.g. TFVC)`**
-These analyses don't work with Mulliken, Löwdin or NAO atoms in
-`# METHOD`. For OSLO, those schemes can go in the
-[`# OSLO` block](input/oslo.md) instead, for the fragment populations.
+These analyses don't work with Hilbert-space atoms (Mulliken, Löwdin, NAO,
+IAO) in `# METHOD`.
+
+**`STOP OSLO not available with LOWDIN-W`**
+Use another atomic definition for OSLO, e.g. `LOWDIN` or `IAO`.
 
 **`STOP Local Spin needs dm1 and dm2 for correlated WFs`**,
 **`STOP Enpart needs dm1 and dm2 for correlated WFs`**

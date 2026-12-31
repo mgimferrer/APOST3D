@@ -5223,6 +5223,223 @@
       ]
     },
     {
+      "name": "H2O-IAO-OSLO",
+      "description": "Water, RHF/def2-TZVP from Q-Chem 6.3, OSLO with IAO atoms in # METHOD, the atoms as fragments: spreads, populations, FOLI values and oxidation states as the OSLO of Q-Chem (IAO, tolerance 0.01).",
+      "tags": [
+        "hf",
+        "rhf",
+        "oslo",
+        "iao",
+        "fragments",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "Delta-FOLI, iteration 1",
+          "section": "ITERATION 1\\n",
+          "pattern": "Delta-FOLI\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.19592,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.26188,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-OSLO",
+      "description": "CH2 triplet, UHF/def2-TZVP from Q-Chem 6.3, OSLO with IAO atoms, one set of IAOs per spin: iterations, spreads, populations and FOLI values as Q-Chem. In the beta channel three OSLOs span two orbitals, which are shared by their weights (Q-Chem gives equal shares: C -0.667).",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "oslo",
+        "iao",
+        "fragments",
+        "shared",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "Sum of the FOLI values (alpha)",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 6.61707,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Sum of the FOLI values (beta)",
+          "section": "Shared orbitals",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 5.18436,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Share of C (beta)",
+          "section": "Shared orbitals",
+          "pattern": "\\n\\s*1\\s+(\\d+\\.\\d+)",
+          "ref": 0.52501,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.53,
+          "tol_abs": 0.011
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.26,
+          "tol_abs": 0.011
+        }
+      ]
+    },
+    {
+      "name": "HBr-PP-IAO-OSLO",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF (ECP of 10 electrons), TFVC atoms in # METHOD and IAO atoms (MINAO-PP) for OSLO only (# OSLO IAO): Br -1.",
+      "tags": [
+        "hf",
+        "rhf",
+        "ecp",
+        "oslo",
+        "iao",
+        "tfvc",
+        "fragments",
+        "pyscf"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/IAO"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "IAO fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO \\(Hilbert space\\)"
+        },
+        {
+          "label": "MINAO-PP for Br",
+          "type": "present",
+          "pattern": "Free atoms with an ECP, MINAO-PP\\s*: Br"
+        },
+        {
+          "label": "Sum of the FOLI values",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 13.83613,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Br oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
+      "name": "H2O-LOWDINW-OSLO",
+      "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN-W atoms: not available, the run must stop and say so.",
+      "tags": [
+        "input",
+        "oslo",
+        "lowdin",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN-W",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/FOLI-TOLERANCE"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP OSLO not available with LOWDIN-W"
+        },
+        {
+          "label": "No OSLO run",
+          "type": "absent",
+          "pattern": "Sum of the FOLI values"
+        }
+      ]
+    },
+    {
       "name": "CH3F-HIRSH",
       "description": "Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d, Hirshfeld atoms from the free-atom densities in densoutput (gen_hirsh, same level): populations and EOS with fragments F | CH3.",
       "tags": [

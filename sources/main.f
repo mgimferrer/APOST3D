@@ -27,6 +27,7 @@
       use integration_grid
       use timing_mod
       use input_options_mod
+      use iao_mod, only: satb,ciao
       use json_mod, only: json_open, json_close, json_end,
      +  json_begin_object, json_begin_array, json_value, json_null
       use output_mod, only: print_value
@@ -258,14 +259,13 @@
       end if
 !! AIMALL-INT has the atomic overlap matrices of the occupied orbitals  !!
 !! of a single determinant and no grid: no other density, no position  !!
-!! integrals over the basins                                            !!
+!! integrals over the basins (the spreads of OSLO are analytic)       !!
       if(iaimint.eq.1) then
         if(iposthf.eq.1.or.icorr.ne.0) call apost_stop('AIMALL-INT '//
      +    'reads single-determinant wavefunctions only')
         if(ndens0.gt.1) call apost_stop('AIMALL-INT needs DENS 1: '//
      +    'the .int files hold the SCF orbitals')
         if(ipolar.ne.0) call apost_stop('Cant do POLAR with AIMALL-INT')
-        if(ioslo.ne.0) call apost_stop('Cant do OSLO with AIMALL-INT')
         if(ieoscent.ne.0)
      +    call apost_stop('Cant do OS-CENTROID with AIMALL-INT')
       end if
@@ -279,14 +279,10 @@
      +    'LOWDIN-W'
         call apost_stop(' EFFAO/EOS not available with LOWDIN-W')
       end if
-!! OSLO integrates its spread matrix on the # METHOD grid; the atoms that !!
-!! assign OSLOs to fragments can still be Hilbert-space, set in # OSLO    !!
-      if(ioslo.eq.1.and.imulli.ne.0) then
-        write(*,'(2x,a)') 'OSLO needs a real-space AIM in # METHOD '//
-     +    '(e.g. TFVC), used for the numerical integration'
-        write(*,'(2x,a)') 'MULLIKEN, LOWDIN, LOWDIN-DAVIDSON or '//
-     +    'NAO-BASIS go in # OSLO, for the fragment populations'
-        call apost_stop(' OSLO needs a real-space AIM (e.g. TFVC)')
+      if(ioslo.ne.0.and.imulli.eq.5) then
+        write(*,'(2x,a)') 'OSLO is not available with LOWDIN-W. Use '//
+     +    'another atomic definition, e.g. IAO or LOWDIN'
+        call apost_stop(' OSLO not available with LOWDIN-W')
       end if
 !! a restricted wavefunction has a single OSLO channel !!
       if(ioslo.eq.1.and.kop.eq.0.and.nbranch(2)+nbranch(3).gt.0) then
@@ -1219,19 +1215,28 @@
         call cpu_time(time)
         call get_wall_time(wtime)
 
-!! Computing sat for Hilbert-space cases !!
-        if(ilow2.ne.0) then
-          iopt(5)=ilow2 !! MG: trick, not elegant but works !!
+!! atoms of the fragment populations set in # OSLO: sat is replaced   !!
+!! (tolow reads its variant from iopt(5)), and so are the IAOs of     !!
+!! # METHOD with their beta matrices                                  !!
+        if(ilow2.ne.0.and.ilow2.ne.imulli) then
+          if(allocated(satb)) DEALLOCATE(satb)
+          if(allocated(ciao)) DEALLOCATE(ciao)
+          iopt(5)=ilow2
           if(ilow2.eq.1) call tomull(sat)
           if(ilow2.eq.2.or.ilow2.eq.3) call tolow(sat)
-          if(ilow2.eq.6) call tonao(sat)
+          if(ilow2.eq.4) call tonao(sat)
+          if(ilow2.eq.6) call toiao(sat)
+          iopt(5)=imulli
         end if
 
-!! General, independently of the AIM scheme !!
+!! General, independently of the AIM scheme. Only the IAOs of an open  !!
+!! shell have other matrices for beta                                  !!
         if(kop.eq.0) then
           call rwf_iterative_oslo(sat)
+        else if(allocated(satb)) then
+          call uwf_iterative_oslo(sat,satb)
         else
-          call uwf_iterative_oslo(sat)
+          call uwf_iterative_oslo(sat,sat)
         end if
 
         write(*,'(a)') ''

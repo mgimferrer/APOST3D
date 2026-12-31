@@ -80,6 +80,11 @@ the documentation page with the details. The full history is in
   gross ones are now computed, printed and used by EOS, as in real space. R
   usually changes by a few percent, and the oxidation states can change when R
   is close to 50. See [EFFAO](docs/source/methods/effao.md).
+- **OSLO with every atomic definition**: `MULLIKEN`, `LOWDIN`,
+  `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now in `# METHOD`
+  with `OSLO`, and `IAO` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms
+  the OSLOs agree with those of Q-Chem. See
+  [OSLO](docs/source/methods/oslo.md#comparing-with-q-chem).
 - **Analytic spreads in OSLO**: the orbital spreads are now exact integrals,
   and no longer a sum over the grid. They are the same for every atomic
   definition, and OSLO is several times faster. FOLI values change in the last

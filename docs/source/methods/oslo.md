@@ -77,14 +77,16 @@ A last FOLI close to 1 means the last orbital is well localized.
   unrestricted). The run stops for CASSCF, CISD or FCI wavefunctions.
 - **Fragments** (`DOFRAGS` and a [`# FRAGMENTS` block](../input/fragments.md)),
   with every atom in a fragment. The run stops otherwise.
-- A **real-space atomic definition** in `# METHOD` (use `TFVC`, or
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)), for the
-  fragment populations. The run stops with a Hilbert-space scheme there,
-  and with `AIMALL-INT` (`QTAIM` works).
+- An **atomic definition** in `# METHOD`: a real-space one (use `TFVC`, or
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) or a
+  **Hilbert-space** one (`IAO`, `LOWDIN`, ...), for the fragment
+  populations. Only `LOWDIN-W` stops the run.
 - A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
   which fragment each OSLO belongs to (the fragment populations in the
-  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`). Without one,
-  the real-space scheme of `# METHOD` is used for the populations too.
+  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`). Without
+  one, they are the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO`
+  in `# METHOD` uses these atoms for the whole run, `IAO` in `# OSLO` only
+  for OSLO.
 
 ```text
 # METHOD
@@ -379,5 +381,23 @@ See [Visualizing orbitals](../guide/visualization.md).
 - **A close-alternative warning**: rerun with the branching line it
   prints and compare, see
   [Close alternatives and branching](#close-alternatives-and-branching).
-- **Compare population schemes** in borderline cases, e.g. the default
-  real-space one against `NAO-BASIS` in `# OSLO`.
+- **Compare population schemes** in borderline cases, e.g. `TFVC` in
+  `# METHOD` against `IAO` in `# OSLO`.
+
+## Comparing with Q-Chem
+
+Q-Chem has OSLO too. With the same orbitals, atoms (`MULLIKEN`, `LOWDIN`,
+or `IAO` with `min_basis minao`) and tolerance (0.01 in Q-Chem,
+`FOLI_TOLERANCE 2` here), the spreads, populations and FOLI values agree
+to all the decimals that Q-Chem prints. Two things differ:
+
+- **The last Δ-FOLI.** Q-Chem takes 3 as the largest value of the next
+  FOLI, so its Δ-FOLI is smaller when the next candidate is above 3.
+- **Shared orbitals.** When the selected OSLOs are linearly dependent,
+  Q-Chem gives the same share to each one, and APOST-3D the weight of each
+  one in the orbitals that they span. The oxidation states are then
+  different fractional numbers.
+
+The `.fchk` file that Q-Chem writes after an OSLO calculation can hold
+orbitals that are not orthonormal. Use the file of a run without `oslo`,
+see [Q-Chem](../guide/wavefunctions.md#q-chem).

@@ -1015,10 +1015,12 @@
 !! iterations of each (BRANCH_ITERATION plus BRANCH_ALPHA/BRANCH_BETA),
 !! one OSLO .fchk file with both, the summaries, the oxidation states and
 !! the oslo block of the results file.
-!! arguments: as rwf_iterative_oslo
+!! arguments:
+!!   sat    (in)  (igr,igr,nat) atomic overlap matrices of alpha
+!!   satbe  (in)  (igr,igr,nat) those of beta (sat again, but for IAOs)
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine uwf_iterative_oslo(sat)
+      subroutine uwf_iterative_oslo(sat,satbe)
 
       use basis_set
       use ao_matrices
@@ -1034,7 +1036,7 @@
 
       character*20 ctype
 
-      dimension sat(igr,igr,nat)
+      dimension sat(igr,igr,nat),satbe(igr,igr,nat)
 
       allocatable :: Smat(:,:,:),pnocore(:,:)
       allocatable :: coslo_a(:,:),cosloorth_a(:,:),delocoslo_a(:)
@@ -1084,7 +1086,7 @@
       pnocore=pb
       ALLOCATE(coslo_b(igr,igr),cosloorth_b(igr,igr),delocoslo_b(nb))
       ALLOCATE(iterosl_b(nb),shrosl_b(icufr,nb))
-      call oslo_channel_iterate(nb,sat,Smat,pnocore,folitol,nbrb,
+      call oslo_channel_iterate(nb,satbe,Smat,pnocore,folitol,nbrb,
      &  ibrb,'BRANCH_BETA',coslo_b,cosloorth_b,delocoslo_b,frgel_b,
      &  iterosl_b,shrosl_b)
       DEALLOCATE(pnocore,Smat)
@@ -1109,7 +1111,7 @@
       call oslo_summary(sat,nalf,coslo_a,cosloorth_a,delocoslo_a,
      +  iterosl_a)
       call print_box('SELECTED BETA OSLOs')
-      call oslo_summary(sat,nb,coslo_b,cosloorth_b,delocoslo_b,
+      call oslo_summary(satbe,nb,coslo_b,cosloorth_b,delocoslo_b,
      +  iterosl_b)
 
 !! each assigned spin-orbital holds one electron !!
@@ -1153,7 +1155,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine oslo_header(lunres,folitol)
-      use input_options_mod, only: ilow2
+      use input_options_mod, only: ilow2,imulli
       use output_mod, only: print_value
       implicit double precision(a-h,o-z)
       logical lunres
@@ -1163,16 +1165,21 @@
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
       call print_value('Spreads','analytic integrals')
-      if(ilow2.eq.1) then
+!! atoms of # OSLO, else those of # METHOD !!
+      iatoms=ilow2
+      if(ilow2.eq.0) iatoms=imulli
+      if(iatoms.eq.1) then
         call print_value('Fragment populations','MULLIKEN (Hilbert space)')
-      else if(ilow2.eq.2) then
+      else if(iatoms.eq.2) then
         call print_value('Fragment populations','LOWDIN (Hilbert space)')
-      else if(ilow2.eq.3) then
+      else if(iatoms.eq.3) then
         call print_value('Fragment populations',
      +    'LOWDIN-DAVIDSON (Hilbert space)')
-      else if(ilow2.eq.6) then
+      else if(iatoms.eq.4) then
         call print_value('Fragment populations',
      +    'NAO-BASIS (Hilbert space)')
+      else if(iatoms.eq.6) then
+        call print_value('Fragment populations','IAO (Hilbert space)')
       else
         call print_value('Fragment populations',trim(ckey))
       end if
@@ -1437,8 +1444,8 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: oslo_json_scheme
-!! Results file: the atomic definition of the spreads and the atoms of
-!! the fragment populations, in the current (oslo) object.
+!! Results file: the atomic definition of # METHOD and the atoms of the
+!! fragment populations, in the current (oslo) object.
 !! arguments: none
 !! author: MGimf
 !! ----------------------------------------------------------------------
@@ -1458,8 +1465,10 @@
         call json_value('fragment_populations','LOWDIN')
       else if(ilow2.eq.3) then
         call json_value('fragment_populations','LOWDIN-DAVIDSON')
-      else if(ilow2.eq.6) then
+      else if(ilow2.eq.4) then
         call json_value('fragment_populations','NAO-BASIS')
+      else if(ilow2.eq.6) then
+        call json_value('fragment_populations','IAO')
       else
         call json_value('fragment_populations',trim(ckey))
       end if

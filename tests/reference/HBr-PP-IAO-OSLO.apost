@@ -1,0 +1,554 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   15 December 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
+        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 2
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Restricted
+  Calculation type                        : Hartree-Fock
+  Number of atoms                         : 2
+  Number of basis functions               : 53
+  Primitive gaussians                     : 158
+  Spin density                            : built from the MOs
+  Doubly occupied MOs                     : 13
+  SCF energy (au)                         :    -416.0933577
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
+  Oxidation states                        : OSLO (oxidation states from localized orbitals)
+  Fragments                               : 2 (see # FRAGMENTS)
+
+  # OSLO
+  Overlap matrix                          : IAO (Hilbert space)
+  FOLI tolerance                          : 0.00100 (FOLI_TOLERANCE 3)
+  Branching                               : none
+  Non-orthogonalized OSLOs (.fchk)        : no
+
+  # FRAGMENTS (2 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2
+
+  TIMING CPU  :: Initialization                                    0.02 s
+  TIMING WALL :: Initialization                                    0.04 s
+
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 48228
+
+  -----------------------------
+    SETTING ATOMIC DEFINITION
+  -----------------------------
+
+  Cell stiffness k                        : 4
+  Using density along atom pairs to set atomic radii
+
+  Atom pair   1 -   2 : 2 max / 2 min extrema; pseudopotential present; inconsistent extrema, selecting minimum closest to midpoint
+  Atom pair   1 -   2 : subdivision 17, ratio  0.50588
+
+  Sum of atomic overlaps, largest error   : 3.70E-07 (from the analytic overlap S)
+
+  TIMING CPU  :: Atomic definition                                 0.07 s
+  TIMING WALL :: Atomic definition                                 0.03 s
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : TFVC (real space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom           TFVC    Mulliken
+  -------------------------------
+    1  H     1.056951    0.860958
+    2 Br    24.943049   25.139042
+  -------------------------------
+  Total     26.000000   26.000000
+
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.            TFVC    Mulliken
+  ---------------------------------
+    1          1.056951    0.860958
+    2         24.943049   25.139042
+  ---------------------------------
+  Total       26.000000   26.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom           TFVC    Mulliken
+  -------------------------------
+    1  H    -0.056951    0.139042
+    2 Br     0.056951   -0.139042
+  -------------------------------
+  Total      0.000000    0.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.            TFVC    Mulliken
+  ---------------------------------
+    1         -0.056951    0.139042
+    2          0.056951   -0.139042
+  ---------------------------------
+  Total        0.000000    0.000000
+
+  ---------------------
+    BOND ORDER MATRIX
+  ---------------------
+
+  -------------------------------
+                 1  H        2 Br
+  -------------------------------
+    1  H     0.422178    1.269548
+    2 Br     1.269548   24.308275
+  -------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom           TFVC
+  -------------------
+    1  H     1.269548
+    2 Br     1.269548
+  -------------------
+
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          1.269548
+    2          1.269548
+  ---------------------
+  Total        2.539096
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom           TFVC
+  -------------------
+    1  H     1.269548
+    2 Br     1.269548
+  -------------------
+
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          1.269548
+    2          1.269548
+  ---------------------
+  Total        2.539096
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom           TFVC
+  -------------------
+    1  H     0.000000
+    2 Br     0.000000
+  -------------------
+
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          0.000000
+    2          0.000000
+  ---------------------
+  Total        0.000000
+
+  ------------------------
+    FRAGMENT BOND ORDERS
+  ------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          0.422178    1.269548
+    2          1.269548   24.308275
+  ---------------------------------
+  Total (diagonal and one triangle)       :      26.000000
+
+  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING WALL :: Population analysis                               0.00 s
+
+  ---------------------------------------------------
+    OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
+  ---------------------------------------------------
+
+  Free atoms, MINAO                       : H
+  Free atoms with an ECP, MINAO-PP        : Br
+  IAOs                                    : 14
+  Smallest overlap with the free atoms    :       0.973563
+  Electrons outside the IAOs              :       0.000000
+  Spreads                                 : analytic integrals
+  Fragment populations                    : IAO (Hilbert space)
+  FOLI tolerance                          :        0.00100
+  Densities                               : total (closed shell)
+
+  Charge centre R_F of each fragment (Angstrom)
+  Frag.         x         y         z
+  -----------------------------------
+      1   0.00000   0.00000   0.00000
+      2   0.00000   0.00000   1.41400
+  -----------------------------------
+
+  ---------------
+    ITERATION 1
+  ---------------
+
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1   14.85092     0.01879   7.43262
+     4    9.76498     0.00048  45.72180
+     9    7.54555     0.00418  15.53136
+    12    5.24602     0.00558  13.46547
+    13    3.57371     0.40316   2.18666
+  -------------------------------------
+
+  Fragment 2: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    6.30396     0.60636   1.77639
+     2    5.33040     1.00000   1.00000
+     3    5.33040     1.00000   1.00000
+     4    3.42689     0.96294   1.05750
+     5    0.41501     0.99991   1.00013
+     6    0.41479     1.00000   1.00000
+     7    0.41479     1.00000   1.00000
+     8    0.41427     1.00000   1.00000
+     9    0.41427     1.00000   1.00000
+    10    0.36738     0.99984   1.00024
+    11    0.36410     1.00000   1.00000
+    12    0.36410     1.00000   1.00000
+    13    0.33729     0.99876   1.00186
+  -------------------------------------
+
+  Lowest FOLI value (fragment 2)          :        1.00000
+  Next FOLI value (fragment 2)            :        1.00186
+
+  Selected orbitals
+  Orb.  Frag.      FOLI
+  ---------------------
+     2      2   1.00000
+     3      2   1.00000
+     5      2   1.00013
+     6      2   1.00000
+     7      2   1.00000
+     8      2   1.00000
+     9      2   1.00000
+    10      2   1.00024
+    11      2   1.00000
+    12      2   1.00000
+  ---------------------
+  OSLOs selected                          : 10
+  Delta-FOLI                              :        0.00186
+  Orbitals left to assign                 : 3
+
+  Next OSLOs against the selected ones
+  Orb.  Frag.      FOLI    Overlap
+  --------------------------------
+    13      2   1.00186    0.00000
+  --------------------------------
+  Largest overlap with the selected OSLOs :        0.00000
+
+  ---------------
+    ITERATION 2
+  ---------------
+
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1   14.79016     0.01885   7.42262
+     2    7.65398     0.00183  23.41328
+     3    3.64669     0.41126   2.17131
+  -------------------------------------
+
+  Fragment 2: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    6.30396     0.60636   1.77639
+     2    3.42689     0.96294   1.05750
+     3    0.33729     0.99876   1.00186
+  -------------------------------------
+
+  Lowest FOLI value (fragment 2)          :        1.00186
+  Next FOLI value (fragment 2)            :        1.05750
+
+  Selected orbitals
+  Orb.  Frag.      FOLI
+  ---------------------
+     3      2   1.00186
+  ---------------------
+  OSLOs selected                          : 1
+  Delta-FOLI                              :        0.05564
+  Orbitals left to assign                 : 2
+
+  Next OSLOs against the selected ones
+  Orb.  Frag.      FOLI    Overlap
+  --------------------------------
+     2      2   1.05750    0.00000
+  --------------------------------
+  Largest overlap with the selected OSLOs :        0.00000
+
+  ---------------
+    ITERATION 3
+  ---------------
+
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1   14.78988     0.01878   7.43499
+     2    3.64738     0.41192   2.17007
+  -------------------------------------
+
+  Fragment 2: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    6.30396     0.60636   1.77639
+     2    3.42689     0.96294   1.05750
+  -------------------------------------
+
+  Lowest FOLI value (fragment 2)          :        1.05750
+  Next FOLI value (fragment 2)            :        1.77639
+
+  Selected orbitals
+  Orb.  Frag.      FOLI
+  ---------------------
+     2      2   1.05750
+  ---------------------
+  OSLOs selected                          : 1
+  Delta-FOLI                              :        0.71889
+  Orbitals left to assign                 : 1
+
+  Next OSLOs against the selected ones
+  Orb.  Frag.      FOLI    Overlap
+  --------------------------------
+     1      2   1.77639    0.00000
+  --------------------------------
+  Largest overlap with the selected OSLOs :        0.00000
+
+  ---------------
+    ITERATION 4
+  ---------------
+
+  Fragment 1: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    6.28476     0.39364   2.20473
+  -------------------------------------
+
+  Fragment 2: candidate orbitals
+  Orb.     Spread  Frag. pop.      FOLI
+  -------------------------------------
+     1    6.30396     0.60636   1.77639
+  -------------------------------------
+
+  Lowest FOLI value (fragment 2)          :        1.77639
+  Next FOLI value (fragment 1)            :        2.20473
+
+  Selected orbitals
+  Orb.  Frag.      FOLI
+  ---------------------
+     1      2   1.77639
+  ---------------------
+  OSLOs selected                          : 1
+  Delta-FOLI                              :        0.42834
+  Orbitals left to assign                 : 0
+
+  Close alternatives: not checked, no orbital left after this selection
+
+  Sum of the FOLI values                  :       13.83613
+
+  ------------------
+    SELECTED OSLOs
+  ------------------
+
+  Before orthogonalization
+  OSLO              1         2         3         4         5
+  Iteration         1         1         1         1         1
+  FOLI        1.00000   1.00000   1.00013   1.00000   1.00000
+  -----------------------------------------------------------
+  Frag.   1   0.00000   0.00000   0.00009   0.00000   0.00000
+  Frag.   2   1.00000   1.00000   0.99991   1.00000   1.00000
+  -----------------------------------------------------------
+
+  OSLO              6         7         8         9        10
+  Iteration         1         1         1         1         1
+  FOLI        1.00000   1.00000   1.00024   1.00000   1.00000
+  -----------------------------------------------------------
+  Frag.   1   0.00000   0.00000   0.00016   0.00000   0.00000
+  Frag.   2   1.00000   1.00000   0.99984   1.00000   1.00000
+  -----------------------------------------------------------
+
+  OSLO             11        12        13
+  Iteration         2         3         4
+  FOLI        1.00186   1.05750   1.77639
+  ---------------------------------------
+  Frag.   1   0.00124   0.03706   0.39364
+  Frag.   2   0.99876   0.96294   0.60636
+  ---------------------------------------
+
+  After orthogonalization (the orbitals of the .fchk file)
+  OSLO              1         2         3         4         5
+  -----------------------------------------------------------
+  Frag.   1   0.00000   0.00000   0.00009   0.00000   0.00000
+  Frag.   2   1.00000   1.00000   0.99991   1.00000   1.00000
+  -----------------------------------------------------------
+
+  OSLO              6         7         8         9        10
+  -----------------------------------------------------------
+  Frag.   1   0.00000   0.00000   0.00016   0.00000   0.00000
+  Frag.   2   1.00000   1.00000   0.99984   1.00000   1.00000
+  -----------------------------------------------------------
+
+  OSLO             11        12        13
+  ---------------------------------------
+  Frag.   1   0.00124   0.03706   0.39364
+  Frag.   2   0.99876   0.96294   0.60636
+  ---------------------------------------
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1             1.00
+      2            -1.00
+  ----------------------
+  Total             0.00
+
+  TIMING CPU  :: OSLO analysis                                     0.02 s
+  TIMING WALL :: OSLO analysis                                     0.01 s
+
+  ...Normal Termination of APOST-3D...

@@ -330,7 +330,7 @@ included.
 
 `AIMALL-INT` reads single determinants only (restricted closed-shell or
 unrestricted), with `DENS 1`: the `.int` files hold the
-occupied orbitals of the SCF. POLAR, OSLO and CUBE need integrals over
+occupied orbitals of the SCF. POLAR and CUBE need integrals over
 the basins that the `.int` files don't hold, so they stop the run. No
 EFO file is written either: its orbitals would need the basins, which a
 viewer can't rebuild, and the output says so.

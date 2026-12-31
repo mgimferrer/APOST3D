@@ -539,8 +539,8 @@
           call apost_stop(' # OSLO block not found')
         end if
 
-!! the spreads always use the real-space atoms of # METHOD; the        !!
-!! fragment populations can come from a Hilbert-space scheme instead   !!
+!! atoms of the fragment populations, when not those of # METHOD (0).   !!
+!! Same codes as imulli                                                !!
 
         ilow2=0
         call readchar("# OSLO","MULLIKEN",ii)
@@ -550,6 +550,8 @@
         call readchar("# OSLO","LOWDIN-DAVIDSON",ii)
         if(ii.eq.1) ilow2=3
         call readchar("# OSLO","NAO-BASIS",ii)
+        if(ii.eq.1) ilow2=4
+        call readchar("# OSLO","IAO",ii)
         if(ii.eq.1) ilow2=6
 
 !! extra options !!

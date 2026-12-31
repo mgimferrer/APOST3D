@@ -457,8 +457,10 @@
         if(ilow2.eq.1) cval='MULLIKEN (Hilbert space)'
         if(ilow2.eq.2) cval='LOWDIN (Hilbert space)'
         if(ilow2.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
-        if(ilow2.eq.6) cval='NAO-BASIS (Hilbert space)'
+        if(ilow2.eq.4) cval='NAO-BASIS (Hilbert space)'
+        if(ilow2.eq.6) cval='IAO (Hilbert space)'
         if(ilow2.eq.0) cval='real space (as in # METHOD)'
+        if(ilow2.eq.0.and.imulli.ge.1) cval='Hilbert space (as in # METHOD)'
         call print_value('Overlap matrix',trim(cval))
 !! as oslo_header prints it: 5 decimals, more for a smaller tolerance !!
         write(cnum,'(i0)') ifolitol
