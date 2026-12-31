@@ -24,7 +24,9 @@ Theory Comput.*, **2022**, 18, 309-322. See [How to cite](../citations.md).
    single diagonalization of the spread matrix
    $L^F_{ij} = \int \psi_i(\mathbf r)\,|\mathbf r-\mathbf R_F|^2\,\psi_j(\mathbf r)\,d\mathbf r$
    in the occupied space: no iterations, no multiple minima. For an atom,
-   the orbitals of smallest spread are its core orbitals.
+   the orbitals of smallest spread are its core orbitals. The integrals are
+   analytic, so the spreads do not depend on the atomic definition or on
+   the grid.
 2. **FOLI.** For each of these orbitals, the populations $N^i_G$ on all
    fragments G give Pipek's delocalization measure
    $D_i = 1/\sum_G (N^i_G)^2$, and the FOLI on its own fragment F,
@@ -75,10 +77,9 @@ A last FOLI close to 1 means the last orbital is well localized.
 - **Fragments** (`DOFRAGS` and a [`# FRAGMENTS` block](../input/fragments.md)),
   with every atom in a fragment. The run stops otherwise.
 - A **real-space atomic definition** in `# METHOD` (use `TFVC`, or
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)): the
-  spread matrix is integrated on its grid. The run stops with a
-  Hilbert-space scheme there, and with `AIMALL-INT`, which has no grid
-  (`QTAIM` works).
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)), for the
+  fragment populations. The run stops with a Hilbert-space scheme there,
+  and with `AIMALL-INT` (`QTAIM` works).
 - A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
   which fragment each OSLO belongs to (the fragment populations in the
   FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`). Without one,
@@ -238,13 +239,13 @@ FOLI value only 0.073 higher, and the other C–C bond is still left:
      2      1   2.03044
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        0.07294
+  Delta-FOLI                              :        0.07293
   Orbitals left to assign                 : 1
 
   Next OSLOs against the selected ones
   Orb.  Frag.      FOLI    Overlap
   --------------------------------
-     1      2   2.10338    0.99962
+     1      2   2.10337    0.99962
   --------------------------------
   Largest overlap with the selected OSLOs :        0.99962
   WARNING: close alternative selection. The next OSLO is nearly one of the

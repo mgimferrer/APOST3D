@@ -3,8 +3,7 @@
 Options of the [OSLO](../methods/oslo.md) analysis (`OSLO` in
 `# METHOD`). The block is read only when `OSLO` is requested, and it may be
 empty. `OSLO` also needs `DOFRAGS` and a real-space atomic definition
-(e.g. `TFVC`) in `# METHOD`, because the localization is integrated on its
-grid.
+(e.g. `TFVC`) in `# METHOD`.
 
 ## Fragment populations
 

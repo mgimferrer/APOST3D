@@ -137,8 +137,8 @@
   Occupation numbers (>1.0e-6):
      2.00000   2.00000   2.00000   1.00000   1.00000
 
-  TIMING CPU  :: Initialization                                    0.08 s
-  TIMING WALL :: Initialization                                    0.03 s
+  TIMING CPU  :: Initialization                                    0.04 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -166,8 +166,8 @@
 
   Sum of atomic overlaps, largest error   : 3.41E-08 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.21 s
-  TIMING WALL :: Atomic definition                                 0.03 s
+  TIMING CPU  :: Atomic definition                                 0.15 s
+  TIMING WALL :: Atomic definition                                 0.02 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -350,7 +350,7 @@
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  Atomic definition (spreads)             : TFVC (real space)
+  Spreads                                 : analytic integrals
   Fragment populations                    : TFVC
   FOLI tolerance                          :        0.00100
   Densities                               : alpha and beta separately
@@ -794,7 +794,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     0.39 s
-  TIMING WALL :: OSLO analysis                                     0.06 s
+  TIMING CPU  :: OSLO analysis                                     0.10 s
+  TIMING WALL :: OSLO analysis                                     0.02 s
 
   ...Normal Termination of APOST-3D...

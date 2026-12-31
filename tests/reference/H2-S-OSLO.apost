@@ -334,7 +334,7 @@
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  Atomic definition (spreads)             : TFVC (real space)
+  Spreads                                 : analytic integrals
   Fragment populations                    : TFVC
   FOLI tolerance                          :        0.00100
   Densities                               : alpha and beta separately
@@ -492,7 +492,7 @@
   Total             0.00
   Fractional values: orbitals shared between fragments (see the iterations)
 
-  TIMING CPU  :: OSLO analysis                                     0.04 s
-  TIMING WALL :: OSLO analysis                                     0.01 s
+  TIMING CPU  :: OSLO analysis                                     0.01 s
+  TIMING WALL :: OSLO analysis                                     0.00 s
 
   ...Normal Termination of APOST-3D...

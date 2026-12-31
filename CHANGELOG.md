@@ -80,6 +80,11 @@ the documentation page with the details. The full history is in
   gross ones are now computed, printed and used by EOS, as in real space. R
   usually changes by a few percent, and the oxidation states can change when R
   is close to 50. See [EFFAO](docs/source/methods/effao.md).
+- **Analytic spreads in OSLO**: the orbital spreads are now exact integrals,
+  and no longer a sum over the grid. They are the same for every atomic
+  definition, and OSLO is several times faster. FOLI values change in the last
+  digits with the default grid, and up to about 0.001 with `QTAIM` atoms. See
+  [OSLO](docs/source/methods/oslo.md#how-it-works).
 - **R of EOS when fragments share electrons**: when the last electrons are
   shared by EFOs of several fragments, R is now 50, because the electrons
   could be on any of them. R compared the shared EFOs with the next one, and

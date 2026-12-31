@@ -53,13 +53,12 @@ Every routine has a header directly above its first line, e.g. in
 !! ----------------------------------------------------------------------
 !! subroutine: oslo_build_Smat
 !! Charge centre R_F of each fragment (its atoms' positions weighted by
-!! atomic number), printed in Angstrom, and its spread matrix, the grid
-!! integral of chi_mu chi_nu |r-R_F|^2 weighted by the atomic weights,
-!! used by every iteration of every channel.
+!! atomic number), printed in Angstrom, and its spread matrix, the
+!! analytic integrals of chi_mu chi_nu |r-R_F|^2, used by every iteration
+!! of every channel. They come from the integrals of x, y, z and r^2,
+!! done once: |r-R_F|^2 = r^2 - 2 R_F.r + R_F^2. No atoms and no grid.
 !! arguments:
-!!   itotps (in)   number of grid points
-!!   wp     (in)   (itotps) integration weights
-!!   ...
+!!   Smat   (out)  (icufr,igr,igr) spread matrix of each fragment
 !! author: MGimf
 !! ----------------------------------------------------------------------
 ```

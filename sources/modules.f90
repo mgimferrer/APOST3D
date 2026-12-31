@@ -572,6 +572,92 @@
    end do
    end function primitive_overlap
 
+!! ----------------------------------------------------------------------
+!! subroutine: position_integrals
+!! Analytic integrals of x, y, z and r^2, from an origin, between every
+!! pair of basis functions. With b on centre B and x = (x-B) + B, x*b is
+!! b with one power more of x, plus B*b, and the same twice for x^2: they
+!! are sums of overlaps of primitives with powers l, l+1 and l+2.
+!! arguments:
+!!   orig (in)  (3) origin (bohr)
+!!   dip  (out) (nbasis,nbasis,3) integrals of x, y and z
+!!   r2   (out) (nbasis,nbasis) integrals of x^2+y^2+z^2
+!! author: MGimf
+!! ----------------------------------------------------------------------
+   subroutine position_integrals(orig,dip,r2)
+   implicit none
+   real*8, intent(in) :: orig(3)
+   real*8, intent(out) :: dip(nbasis,nbasis,3),r2(nbasis,nbasis)
+!! pairs of primitives whose product is below exp(-xfar) are left out !!
+   real*8, parameter :: xfar=60.0d0
+   real*8, allocatable :: col(:,:)
+   real*8 :: ra(3),rb(3),b(3),ea,eb,cf,s0,s1,s2
+   integer :: ipmax(nbasis),la(3),lb(3),l1(3),mu,nu,ia,ib,k,l,ix
+
+!! last primitive of the functions 1 to nu !!
+   k=0
+   do nu=1,nbasis
+     do l=1,mmax
+       k=max(k,nprimbas(l,nu))
+     end do
+     ipmax(nu)=k
+   end do
+
+!! col: integrals of every primitive with the function nu !!
+!$OMP PARALLEL PRIVATE(col,ra,rb,b,ea,eb,cf,s0,s1,s2,la,lb,l1,mu,ia,ib,k,l,ix)
+   allocate(col(numprim,4))
+!$OMP DO SCHEDULE(DYNAMIC)
+   do nu=1,nbasis
+     col=0.0d0
+     l=1
+     do while(nprimbas(l,nu).ne.0)
+       ib=nprimbas(l,nu)
+       cf=coefpb(ib,nu)
+       eb=expp(ib)
+       lb=nlm(ib,:)
+       rb=coord(:,iptoat(ib))
+       b=rb-orig
+       do ia=1,ipmax(nu)
+         ea=expp(ia)
+         ra=coord(:,iptoat(ia))
+         if(ea*eb/(ea+eb)*sum((ra-rb)**2).gt.xfar) cycle
+         la=nlm(ia,:)
+         s0=primitive_overlap(ea,la,ra,eb,lb,rb)
+         do ix=1,3
+           l1=lb
+           l1(ix)=lb(ix)+1
+           s1=primitive_overlap(ea,la,ra,eb,l1,rb)
+           l1(ix)=lb(ix)+2
+           s2=primitive_overlap(ea,la,ra,eb,l1,rb)
+           col(ia,ix)=col(ia,ix)+cf*(s1+b(ix)*s0)
+           col(ia,4)=col(ia,4)+cf*(s2+2.0d0*b(ix)*s1+b(ix)*b(ix)*s0)
+         end do
+       end do
+       l=l+1
+     end do
+     do mu=1,nu
+       dip(mu,nu,:)=0.0d0
+       r2(mu,nu)=0.0d0
+       k=1
+       do while(nprimbas(k,mu).ne.0)
+         ia=nprimbas(k,mu)
+         dip(mu,nu,:)=dip(mu,nu,:)+coefpb(ia,mu)*col(ia,1:3)
+         r2(mu,nu)=r2(mu,nu)+coefpb(ia,mu)*col(ia,4)
+         k=k+1
+       end do
+     end do
+   end do
+!$OMP END DO
+   deallocate(col)
+!$OMP END PARALLEL
+   do nu=1,nbasis
+     do mu=1,nu-1
+       dip(nu,mu,:)=dip(mu,nu,:)
+       r2(nu,mu)=r2(mu,nu)
+     end do
+   end do
+   end subroutine position_integrals
+
    END MODULE basis_set 
 
 !! ***** !!

@@ -20,78 +20,67 @@
 !! ----------------------------------------------------------------------
 !! subroutine: oslo_build_Smat
 !! Charge centre R_F of each fragment (its atoms' positions weighted by
-!! atomic number), printed in Angstrom, and its spread matrix, the grid
-!! integral of chi_mu chi_nu |r-R_F|^2 weighted by the atomic weights,
-!! used by every iteration of every channel.
+!! atomic number), printed in Angstrom, and its spread matrix, the
+!! analytic integrals of chi_mu chi_nu |r-R_F|^2, used by every iteration
+!! of every channel. They come from the integrals of x, y, z and r^2,
+!! done once: |r-R_F|^2 = r^2 - 2 R_F.r + R_F^2. No atoms and no grid.
 !! arguments:
-!!   itotps (in)   number of grid points
-!!   wp     (in)   (itotps) integration weights
-!!   omp2   (in)   (itotps,nat) atomic weights of each point
-!!   pcoord (in)   (itotps,3) coordinates of the points
 !!   Smat   (out)  (icufr,igr,igr) spread matrix of each fragment
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
+      subroutine oslo_build_Smat(Smat)
 
       use basis_set
-      use ao_matrices
-      use integration_grid
       implicit double precision(a-h,o-z)
       include 'parameter.h'
-
-      integer,intent(in) :: itotps
 
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /coord/ coord2(3,maxat),zn(maxat),iznuc(maxat)
       common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
 
-      dimension pcoord(itotps,3)
-      dimension wp(itotps),omp2(itotps,nat)
-      dimension Smat(icufr,igr,igr)
-      allocatable :: wr2(:),s2(:,:)
+      dimension Smat(icufr,igr,igr),orig(3),rf(3)
+      allocatable :: dip(:,:,:),r2(:,:)
 
-      ALLOCATE(wr2(itotps),s2(igr,igr))
+!! origin in the middle of the atoms, so that far molecules lose no digits !!
+      do ixyz=1,3
+        orig(ixyz)=SUM(coord(ixyz,1:nat))/DBLE(nat)
+      end do
+      ALLOCATE(dip(igr,igr,3),r2(igr,igr))
+      call position_integrals(orig,dip,r2)
+
       write(*,'(a)') ''
       write(*,'(2x,a)') 'Charge centre R_F of each fragment (Angstrom)'
       write(*,'(2x,a)') 'Frag.         x         y         z'
       write(*,'(2x,a)') repeat('-',35)
       do ifrg=1,icufr
-        xcenter=ZERO
-        ycenter=ZERO
-        zcenter=ZERO
+        rf=ZERO
         xchg=ZERO
         do icenter=1,nfrlist(ifrg)
           iiat=ifrlist(icenter,ifrg)
           xatchg=REAL(iznuc(iiat))
-          xcenter=xcenter+xatchg*coord(1,iiat)
-          ycenter=ycenter+xatchg*coord(2,iiat)
-          zcenter=zcenter+xatchg*coord(3,iiat)
+          do ixyz=1,3
+            rf(ixyz)=rf(ixyz)+xatchg*coord(ixyz,iiat)
+          end do
           xchg=xchg+xatchg
         end do
-        xcenter=xcenter/xchg
-        ycenter=ycenter/xchg
-        zcenter=zcenter/xchg
-        write(*,110) ifrg,xcenter*angtoau,ycenter*angtoau,zcenter*angtoau
-
-!! position-operator matrix for this fragment, computed once: every    !!
-!! point with its own atom's weight times |r-R_F|^2                     !!
-        do jcenter=1,nat
-          do ifut=ipt0(jcenter)+1,ipt0(jcenter+1)
-            distx=pcoord(ifut,1)-xcenter
-            disty=pcoord(ifut,2)-ycenter
-            distz=pcoord(ifut,3)-zcenter
-            wr2(ifut)=wp(ifut)*omp2(ifut,jcenter)*(distx*distx+
-     +        disty*disty+distz*distz)
-          end do
+        do ixyz=1,3
+          rf(ixyz)=rf(ixyz)/xchg
         end do
-        call weighted_overlap(itotps,itotps,pcoord,wr2,igr,s2)
+        write(*,110) ifrg,(rf(ixyz)*angtoau,ixyz=1,3)
+
+!! R_F from the origin of the integrals !!
+        do ixyz=1,3
+          rf(ixyz)=rf(ixyz)-orig(ixyz)
+        end do
+        rf2=rf(1)**2+rf(2)**2+rf(3)**2
         do nu=1,igr
           do mu=1,igr
-            Smat(ifrg,mu,nu)=s2(mu,nu)
+            Smat(ifrg,mu,nu)=r2(mu,nu)-TWO*(rf(1)*dip(mu,nu,1)+
+     +        rf(2)*dip(mu,nu,2)+rf(3)*dip(mu,nu,3))+rf2*s(mu,nu)
           end do
         end do
       end do
-      DEALLOCATE(wr2,s2)
+      DEALLOCATE(dip,r2)
       write(*,'(2x,a)') repeat('-',35)
 
 110   FORMAT(2x,i5,3f10.5)
@@ -694,23 +683,16 @@
 !! and the oslo block of the results file.
 !! arguments:
 !!   sat    (in)  (igr,igr,nat) atomic overlap matrices
-!!   itotps (in)  number of grid points
-!!   wp     (in)  (itotps) integration weights
-!!   omp2   (in)  (itotps,nat) atomic weights of each point
-!!   pcoord (in)  (itotps,3) coordinates of the points
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine rwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+      subroutine rwf_iterative_oslo(sat)
 
       use basis_set
       use ao_matrices
-      use integration_grid
       use input_options_mod, only: nbranch,ibranchit
       use json_mod
       implicit double precision(a-h,o-z)
       include 'parameter.h'
-
-      integer,intent(in) :: itotps
 
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /iops/iopt(200)
@@ -719,8 +701,6 @@
       character*20 ctype
 
       dimension sat(igr,igr,nat)
-      dimension pcoord(itotps,3)
-      dimension wp(itotps),omp2(itotps,nat)
 
       allocatable :: Smat(:,:,:),pnocore(:,:),poslo(:,:)
       allocatable :: coslo(:,:),cosloorth(:,:),delocoslo(:)
@@ -733,7 +713,7 @@
 
       call oslo_header(.false.,folitol)
       ALLOCATE(Smat(icufr,igr,igr))
-      call oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
+      call oslo_build_Smat(Smat)
 
       ALLOCATE(pnocore(igr,igr),frgel(icufr),oxi(icufr))
       pnocore=pa
@@ -795,18 +775,15 @@
 !! arguments: as rwf_iterative_oslo
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine uwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+      subroutine uwf_iterative_oslo(sat)
 
       use basis_set
       use ao_matrices
-      use integration_grid
       use input_options_mod, only: maxbranch,nbranch,ibranchit
       use output_mod, only: print_value
       use json_mod
       implicit double precision(a-h,o-z)
       include 'parameter.h'
-
-      integer,intent(in) :: itotps
 
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
       common /iops/iopt(200)
@@ -815,8 +792,6 @@
       character*20 ctype
 
       dimension sat(igr,igr,nat)
-      dimension pcoord(itotps,3)
-      dimension wp(itotps),omp2(itotps,nat)
 
       allocatable :: Smat(:,:,:),pnocore(:,:)
       allocatable :: coslo_a(:,:),cosloorth_a(:,:),delocoslo_a(:)
@@ -848,7 +823,7 @@
 
       call oslo_header(.true.,folitol)
       ALLOCATE(Smat(icufr,igr,igr))
-      call oslo_build_Smat(itotps,wp,omp2,pcoord,Smat)
+      call oslo_build_Smat(Smat)
       ALLOCATE(frgel_a(icufr),frgel_b(icufr),oxi(icufr))
 
       call print_box('ALPHA ELECTRONS')
@@ -926,8 +901,8 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: oslo_header
-!! Opens the OSLO section: the atomic definition of the spreads, the
-!! atoms of the fragment populations, the FOLI tolerance and the
+!! Opens the OSLO section: the integrals of the spreads, the atoms of the
+!! fragment populations, the FOLI tolerance and the
 !! densities.
 !! arguments:
 !!   lunres  (in)  logical: unrestricted (alpha and beta separately)
@@ -944,8 +919,7 @@
       character*12 cshort
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
-      call print_value('Atomic definition (spreads)',
-     +  trim(ckey)//' (real space)')
+      call print_value('Spreads','analytic integrals')
       if(ilow2.eq.1) then
         call print_value('Fragment populations','MULLIKEN (Hilbert space)')
       else if(ilow2.eq.2) then

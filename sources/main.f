@@ -1190,9 +1190,8 @@
       end if
 
 !! ENPART and DFT-DM1 replace the primary grid with their own and free  !!
-!! it: rebuild it, with its original settings, for OSLO and SCATT-FACT  !!
-      if((ioslo.eq.1.or.iscattfact.eq.1).and.imulli.eq.0.and.
-     +   .not.allocated(wp)) then
+!! it: rebuild it, with its original settings, for SCATT-FACT           !!
+      if(iscattfact.eq.1.and.imulli.eq.0.and..not.allocated(wp)) then
         nrad=nradp
         nang=nangp
         rr00=rr00p
@@ -1230,9 +1229,9 @@
 
 !! General, independently of the AIM scheme !!
         if(kop.eq.0) then
-          call rwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+          call rwf_iterative_oslo(sat)
         else
-          call uwf_iterative_oslo(sat,itotps,wp,omp2,pcoord)
+          call uwf_iterative_oslo(sat)
         end if
 
         write(*,'(a)') ''

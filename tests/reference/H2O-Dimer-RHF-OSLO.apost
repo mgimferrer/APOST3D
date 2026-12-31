@@ -137,8 +137,8 @@
   Fragment  1 :   1   2   3
   Fragment  2 :   4   5   6
 
-  TIMING CPU  :: Initialization                                    0.08 s
-  TIMING WALL :: Initialization                                    0.19 s
+  TIMING CPU  :: Initialization                                    0.05 s
+  TIMING WALL :: Initialization                                    0.02 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -168,8 +168,8 @@
 
   Sum of atomic overlaps, largest error   : 7.62E-06 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 1.97 s
-  TIMING WALL :: Atomic definition                                 0.27 s
+  TIMING CPU  :: Atomic definition                                 1.82 s
+  TIMING WALL :: Atomic definition                                 0.24 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
@@ -333,7 +333,7 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      20.000001
 
-  TIMING CPU  :: Population analysis                               0.02 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   --------------------------------
@@ -433,8 +433,8 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      36.664228
 
-  TIMING CPU  :: ENPART one-electron terms                         2.85 s
-  TIMING WALL :: ENPART one-electron terms                         0.37 s
+  TIMING CPU  :: ENPART one-electron terms                         2.54 s
+  TIMING WALL :: ENPART one-electron terms                         0.32 s
 
   ---------------------
     TWO-ELECTRON GRID
@@ -446,10 +446,10 @@
   Pairs integrated (exact exchange)       : 9
   Pairs from the multipolar expansion     : 6
 
-  TIMING CPU  :: ENPART Coulomb                                    6.36 s
-  TIMING WALL :: ENPART Coulomb                                    0.80 s
-  TIMING CPU  :: ENPART exact exchange                            32.20 s
-  TIMING WALL :: ENPART exact exchange                             4.04 s
+  TIMING CPU  :: ENPART Coulomb                                    2.13 s
+  TIMING WALL :: ENPART Coulomb                                    0.27 s
+  TIMING CPU  :: ENPART exact exchange                            24.84 s
+  TIMING WALL :: ENPART exact exchange                             3.11 s
 
   ----------------------------------
     TWO-ELECTRON INTEGRATION ERROR
@@ -467,8 +467,8 @@
   The one-center Coulomb and exchange terms of the matrices below
   are the corrected ones; the pair terms do not change.
 
-  TIMING CPU  :: ENPART zero-error correction                     16.44 s
-  TIMING WALL :: ENPART zero-error correction                      2.16 s
+  TIMING CPU  :: ENPART zero-error correction                     12.24 s
+  TIMING WALL :: ENPART zero-error correction                      1.56 s
 
   ----------------------------------------------------
     COULOMB ENERGY, BEFORE THE ZERO-ERROR CORRECTION
@@ -675,14 +675,14 @@
   ---------------------------------
   Total (diagonal and one triangle)       :      -1.272426
 
-  TIMING CPU  :: ENPART two-electron terms                        55.25 s
-  TIMING WALL :: ENPART two-electron terms                         7.03 s
+  TIMING CPU  :: ENPART two-electron terms                        39.49 s
+  TIMING WALL :: ENPART two-electron terms                         4.97 s
 
   ---------------------------------------------------
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  Atomic definition (spreads)             : TFVC (real space)
+  Spreads                                 : analytic integrals
   Fragment populations                    : TFVC
   FOLI tolerance                          :        0.00100
   Densities                               : total (closed shell)
@@ -702,7 +702,7 @@
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
      1   40.17873     0.00239  20.51562
-     2   35.35918     0.00058  41.51468
+     2   35.35918     0.00058  41.51466
      3   33.32926     0.00082  35.01007
      5   22.77174     0.00995  10.12651
      6    2.75359     0.99936   1.00096
@@ -716,9 +716,9 @@
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
      1   38.53210     0.00385  16.18488
-     2   34.11049     0.00064  39.51768
+     2   34.11048     0.00064  39.51768
      3   32.23540     0.00119  28.99480
-     4   28.92587     0.00004 154.75821
+     4   28.92587     0.00004 154.75822
      5   23.50631     0.01636   7.94745
      6    2.76629     0.99429   1.00860
      7    2.48509     0.99439   1.00846
@@ -758,7 +758,7 @@
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
      1   40.17387     0.00238  20.52737
-     2   35.35869     0.00058  41.51036
+     2   35.35870     0.00058  41.51034
      3   33.32926     0.00082  35.01007
      4   22.78234     0.00996  10.12259
      5    2.58973     0.98832   1.01771
@@ -769,7 +769,7 @@
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   38.52117     0.00383  16.21222
+     1   38.52116     0.00383  16.21222
      2   32.23455     0.00119  28.98813
      3   23.52093     0.01641   7.93555
      4    2.76629     0.99429   1.00860
@@ -807,7 +807,7 @@
   Fragment 1: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   35.61891     0.00059  41.02599
+     1   35.61891     0.00059  41.02600
      2   30.84451     0.01116   9.57301
      3    2.59017     0.98836   1.01765
      4    2.23192     0.99103   1.01357
@@ -816,8 +816,8 @@
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   32.25566     0.00122  28.69193
-     2   29.61093     0.01895   7.40298
+     1   32.25566     0.00122  28.69191
+     2   29.61092     0.01895   7.40298
      3    2.76643     0.99429   1.00861
      4    2.48528     0.99440   1.00845
   -------------------------------------
@@ -856,8 +856,8 @@
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   32.25566     0.00122  28.69193
-     2   29.61093     0.01895   7.40298
+     1   32.25566     0.00122  28.69191
+     2   29.61092     0.01895   7.40298
   -------------------------------------
 
   Lowest FOLI value (fragment 1)          :        1.01225
@@ -892,11 +892,11 @@
   Fragment 2: candidate orbitals
   Orb.     Spread  Frag. pop.      FOLI
   -------------------------------------
-     1   30.77326     0.01206   9.21464
+     1   30.77326     0.01206   9.21465
   -------------------------------------
 
   Lowest FOLI value (fragment 1)          :        1.01830
-  Next FOLI value (fragment 2)            :        9.21464
+  Next FOLI value (fragment 2)            :        9.21465
 
   Selected orbitals
   Orb.  Frag.      FOLI
@@ -904,7 +904,7 @@
      1      1   1.01830
   ---------------------
   OSLOs selected                          : 1
-  Delta-FOLI                              :        8.19634
+  Delta-FOLI                              :        8.19635
   Orbitals left to assign                 : 0
 
   Close alternatives: not checked, no orbital left after this selection
@@ -956,7 +956,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     1.30 s
-  TIMING WALL :: OSLO analysis                                     0.17 s
+  TIMING CPU  :: OSLO analysis                                     0.07 s
+  TIMING WALL :: OSLO analysis                                     0.01 s
 
   ...Normal Termination of APOST-3D...
