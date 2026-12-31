@@ -21,6 +21,11 @@ For `TFVCALL` cite the same paper and say that the atoms are TFVC "with ECP
 core densities, APOST-3D 5.1"
 ([Atoms with an ECP](guide/aim.md#atoms-with-an-ecp)).
 
+**Intrinsic atomic orbitals (IAO)** ([IAO atoms](guide/aim.md#iao-atoms))
+
+- G. Knizia, *J. Chem. Theory Comput.*, **2013**, 9, 4834-4843.
+  DOI: [10.1021/ct400687b](https://doi.org/10.1021/ct400687b)
+
 **QTAIM** ([QTAIM atoms](guide/qtaim.md))
 
 - R. F. W. Bader, *Atoms in Molecules: A Quantum Theory*, Oxford

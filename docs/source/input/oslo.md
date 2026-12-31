@@ -18,7 +18,7 @@ fragment.
 | `LOWDIN` | Löwdin |
 | `LOWDIN-DAVIDSON` | Löwdin-Davidson |
 | `NAO-BASIS` | Natural atomic orbitals (needs the `.nao` file, see [Preparing the wavefunction](../guide/wavefunctions.md)) |
-| `IAO` | Intrinsic atomic orbitals, separate ones for alpha and beta (HF and KS-DFT) |
+| `IAO` | [Intrinsic atomic orbitals](../guide/aim.md#iao-atoms), separate ones for alpha and beta |
 
 ## Options
 

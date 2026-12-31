@@ -12,7 +12,7 @@ Real-space scheme
 
 Hilbert-space scheme
   An AIM scheme that assigns basis functions to atoms (Mulliken, Löwdin,
-  NAO). No integration grid is needed.
+  NAO, IAO). No integration grid is needed.
 
 Weight function
   In a real-space scheme, the function $w_A(\mathbf r)$ (between 0 and 1,

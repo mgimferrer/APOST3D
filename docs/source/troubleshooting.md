@@ -255,6 +255,33 @@ an incomplete one.
 line above the stop says what is wrong. See also
 [Atoms in molecules](guide/aim.md#hilbert-space-schemes).
 
+**`STOP No free-atom functions for an element`**
+`IAO` starts from the orbitals of the free atoms, and the program has none
+for this element with this ECP (the lines above name both). Use an ECP of
+one of the [sizes available](guide/aim.md#elements-and-ecps), or `TFVCALL`.
+
+**`STOP IAO is not implemented for multireference wavefunctions`**,
+**`STOP DENS above 1 with IAO`**
+`IAO` works with the occupied orbitals of one determinant (HF, KS-DFT). Use
+`TFVC` for a correlated wavefunction or density.
+
+**`STOP Occupied orbital outside the free atoms`**, or the warning
+`one occupied orbital is mostly outside the free-atom functions`
+An occupied orbital has little to do with the orbitals of the free atoms (a
+Rydberg orbital or an electron bound outside the molecule, for
+example), so it belongs to no atom in this scheme. Use a real-space scheme.
+
+**`STOP More occupied orbitals than IAOs`**
+The minimal set has no room for all the occupied orbitals. Use a real-space
+scheme.
+
+**`STOP The IAOs do not hold all the electrons`**
+The density of the `.fchk` file is not that of its occupied orbitals, as in
+a file that holds a correlated density. Use the file of the SCF calculation.
+
+**`STOP Cant do DOINT with IAO in an open shell`**
+An `.int` file holds one set of atomic overlaps, and `IAO` has one per spin.
+
 **`STOP More than one atomic definition`**
 `# METHOD` names two atomic definitions (e.g. `TFVC` and `MULLIKEN`),
 and the line above lists them. Keep one: each run uses a single

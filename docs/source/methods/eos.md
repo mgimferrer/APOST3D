@@ -68,8 +68,8 @@ alpha one, so only the alpha EFOs are computed.
 
 - Any atomic definition. Real-space schemes (`TFVC` recommended,
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) give the
-  most robust results. Mulliken, Löwdin, Löwdin-Davidson and NAO are
-  available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
+  most robust results. Mulliken, Löwdin, Löwdin-Davidson, NAO and IAO (HF and
+  KS-DFT only) are available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
   writes the EFOs to a `.fchk` file.
 - Any wavefunction: restricted or unrestricted single determinants, and
   correlated wavefunctions. For a closed-shell correlated wavefunction the
@@ -192,7 +192,7 @@ and a neutral NO still holds, but with significant covalency.
   themselves: their shape shows which bond is being split, and how
   polarized it is.
 - **Compare atomic definitions** in borderline cases (e.g. `TFVC` against
-  `NAO-BASIS`): a robust assignment doesn't change.
+  `IAO` or `NAO-BASIS`): a robust assignment doesn't change.
 - **Fractional oxidation states** mean near-degenerate frontier EFOs on
   different fragments (symmetry-equivalent ligands, mixed valence), not an
   error.

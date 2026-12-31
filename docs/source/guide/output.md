@@ -77,5 +77,5 @@ Written into the working directory, depending on the keywords:
 
 In the `DOINT` file names, `<ext>` is `fuz` (TFVC, TFVCALL and Becke), `hir`
 (Hirshfeld), `ihi` (iterative Hirshfeld), `aim` (`QTAIM`, `AIMALL-INT`),
-`mul` (Mulliken) or `low` (Löwdin, Löwdin-Davidson, NAO), and `<El><n>` is the element symbol and
+`mul` (Mulliken) or `low` (Löwdin, Löwdin-Davidson, NAO, IAO), and `<El><n>` is the element symbol and
 atom number: e.g. `waterfuz_O1.int`.

@@ -20,6 +20,11 @@ the documentation page with the details. The full history is in
   calculation with an ECP, and it is needed with large cores, where `TFVC`
   fails. Without ECPs both give the same numbers. See [Atoms with an
   ECP](docs/source/guide/aim.md#atoms-with-an-ecp).
+- **IAO atoms**: `IAO` in `# METHOD` takes the intrinsic atomic orbitals of
+  Knizia as atoms. They need no grid and no extra file, and their results
+  depend little on the basis set. They work for HF and KS-DFT, closed and open
+  shells, with every analysis but ENPART and POLAR. See
+  [IAO atoms](docs/source/guide/aim.md#iao-atoms).
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
   `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
   [# GRID](docs/source/input/grid.md#presets).

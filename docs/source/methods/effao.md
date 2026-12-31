@@ -60,7 +60,7 @@ up to the fragment's gross population, and over all fragments to the
 number of electrons.
 
 With a Hilbert-space definition (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`,
-`NAO-BASIS`), the same construction uses the fragment's block of the
+`NAO-BASIS`, `IAO`), the same construction uses the fragment's block of the
 density matrix in the basis of that scheme (Mayer's original formulation):
 the original basis functions for `MULLIKEN`, the orthogonalized ones for
 the others, the same basis as their populations. In an orthogonal basis net
@@ -141,7 +141,7 @@ density:
 - `Left out by the cutoff` is what the listed EFOs miss of the fragment's
   net and gross population in that density (alpha here): the occupations of the EFOs below
   0.001. Small values mean the listed EFOs describe the fragment's density
-  well. With `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` only the net value is
+  well. With `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS` and `IAO` only the net value is
   printed.
 - `Fit (%)` (real-space schemes, not `EFFAO-U`) measures how well the
   projected orbital, the EFO written in terms of the basis functions as
@@ -166,7 +166,7 @@ occupations after it (0.84 and 0.32 as gross occupations). Where that gap falls,
 ligands, is what the [EOS](eos.md) analysis turns into an oxidation
 state.
 
-With `LOWDIN`, `LOWDIN-DAVIDSON` and `NAO-BASIS` only one set of occupations is
+With `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS` and `IAO` only one set of occupations is
 printed, because net and gross are equal. `MULLIKEN` gives both, and they can be
 slightly above 1 (2 for the total density), or the gross ones slightly below 0.
 Hilbert-space schemes have no `Fit (%)`.

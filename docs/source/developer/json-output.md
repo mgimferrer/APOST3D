@@ -398,6 +398,21 @@ the reference energies, `integration_error_kcal`. All values are the
 final ones, after the zero-error correction when it was applied. The
 matrices of `VERBOSE 1` are not written.
 
+### `iao`
+
+Written with `IAO`, in `# METHOD` or in `# OSLO`: the free atoms behind the
+[IAO atoms](../guide/aim.md#iao-atoms) and the two checks of the output.
+
+| Key | Content |
+|---|---|
+| `elements` | the elements of the molecule, one entry per element and core size |
+| `free_atom_sets` | the free-atom orbitals of each: `"MINAO"`, or `"MINAO-PP"` with an ECP |
+| `ecp_core_electrons` | the core electrons of the ECP of each, 0 without one |
+| `n_iaos` | the number of IAOs (of each spin) |
+| `separate_spins` | `true` for an open shell: alpha and beta have their own IAOs |
+| `smallest_overlap` | how well the free atoms describe the occupied orbitals (1: completely) |
+| `electrons_outside` | the electrons that the IAOs do not hold, zero in a finished run |
+
 ### `qtaim`
 
 Written with `QTAIM` (not with `AIMALL-INT`, which reads AIMAll's basins
@@ -455,7 +470,7 @@ under the old names.
 
 | Version | Changes |
 |---|---|
-| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the atomic definitions `TFVCALL`, `QTAIM` and `AIMALL-INT` |
+| 1.3 | the [`qtaim`](#qtaim) and [`integration_grid`](#integration_grid) blocks, `null` elements in matrix objects (`qtaim.atoms.bcp_rho`) and vectors (`qtaim.atoms.electrons_error`), the [`iao`](#iao) block, the atomic definitions `TFVCALL`, `QTAIM`, `AIMALL-INT` and `IAO` |
 
 ## Checking a change
 

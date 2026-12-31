@@ -78,7 +78,7 @@ With a Hilbert-space scheme the EFOs of the first file are exact, and no
 unweighted file is written.
 
 **How faithful the EFOs in the file are.** With a Hilbert-space scheme
-(`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`) the EFOs are
+(`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`) the EFOs are
 combinations of basis functions and are written exactly. With a
 real-space scheme, an effective fragment orbital
 is cut to its fragment by the fragment's weight function, and that shape
@@ -179,7 +179,7 @@ default every orbital of each fragment is written, core ones included
 **File names**: `<jobname>_<scheme><density>_<X><n>_<i>[beta].cube`
 
 - `<scheme>`: `tfvc`, `tfvcall`, `becke`, `beckerho`, `hirsh`, `hirsh-it`,
-  `mulliken` or `lowdin` (also for `LOWDIN-DAVIDSON` and `NAO-BASIS`)
+  `mulliken`, `iao` or `lowdin` (also for `LOWDIN-DAVIDSON` and `NAO-BASIS`)
 - `<density>`: empty for EFFAO/EOS, and `_paired`, `_unpaired` or
   `_paired_neg` for GEOS and EFFAO-U
 - `<X><n>`: `FR<n>` for fragment *n* with `DOFRAGS`, otherwise the element

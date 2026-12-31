@@ -67,7 +67,8 @@ in ordinary closed-shell molecules described with correlated wavefunctions.
 ## Requirements and input
 
 - Any atomic definition. The tests use `TFVC`, and Hilbert-space schemes
-  (`MULLIKEN`, `LOWDIN`, ...) are accepted too.
+  (`MULLIKEN`, `LOWDIN`, ...) are accepted too. `IAO` works for single
+  determinants.
 - An open-shell single determinant, or a correlated wavefunction with its
   1- and 2-RDMs (`DM 2` and a `# DM` block). With `DM 1` only, the run
   stops with `Local Spin needs dm1 and dm2 for correlated WFs`.
