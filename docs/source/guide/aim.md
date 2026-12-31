@@ -257,8 +257,8 @@ the exact values in the population analysis and in `SPIN`. In GEOS and
 - `Free atoms` names the set used for each element (`MINAO`, or `MINAO-PP`
   for an atom with an ECP).
 - `Smallest overlap with the free atoms` says how well the free atoms
-  describe the occupied orbitals: 1 when they hold all of them. It was above
-  0.94 in our tests. Below 0.5 the output has a warning, because one occupied
+  describe the occupied orbitals: 1 when they hold all of them. It was 0.90
+  or more in our tests. Below 0.5 the output has a warning, because one occupied
   orbital is mostly outside the free atoms (a very diffuse one, for example)
   and the charges can be meaningless. Below 0.01 the run stops.
 - `Electrons outside the IAOs` must be zero.
