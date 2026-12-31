@@ -27,7 +27,7 @@
       use integration_grid
       use timing_mod
       use input_options_mod
-      use iao_mod, only: satb,ciao
+      use iao_mod, only: satb,ciao,iaoat
       use json_mod, only: json_open, json_close, json_end,
      +  json_begin_object, json_begin_array, json_value, json_null
       use output_mod, only: print_value
@@ -568,9 +568,11 @@
           call print_value('Hilbert-space atoms','weighted Lowdin basis')
           call tolow2(sat)
         else if(imulli.eq.6) then
-          call print_value('Hilbert-space atoms',
+          if(iiaorev.eq.0) call print_value('Hilbert-space atoms',
      +      'intrinsic atomic orbitals')
-          call toiao(sat)
+          if(iiaorev.eq.1) call print_value('Hilbert-space atoms',
+     +      'intrinsic atomic orbitals, revised')
+          call toiao(iiaorev,sat)
         end if
 
 !! QTAIM atoms from the .int files of AIMAll: no grid. The grid arrays  !!
@@ -1218,14 +1220,16 @@
 !! atoms of the fragment populations set in # OSLO: sat is replaced   !!
 !! (tolow reads its variant from iopt(5)), and so are the IAOs of     !!
 !! # METHOD with their beta matrices                                  !!
-        if(ilow2.ne.0.and.ilow2.ne.imulli) then
+        if(ilow2.ne.0.and.(ilow2.ne.imulli.or.
+     +    (ilow2.eq.6.and.iiaorev2.ne.iiaorev))) then
           if(allocated(satb)) DEALLOCATE(satb)
           if(allocated(ciao)) DEALLOCATE(ciao)
+          if(allocated(iaoat)) DEALLOCATE(iaoat)
           iopt(5)=ilow2
           if(ilow2.eq.1) call tomull(sat)
           if(ilow2.eq.2.or.ilow2.eq.3) call tolow(sat)
           if(ilow2.eq.4) call tonao(sat)
-          if(ilow2.eq.6) call toiao(sat)
+          if(ilow2.eq.6) call toiao(iiaorev2,sat)
           iopt(5)=imulli
         end if
 

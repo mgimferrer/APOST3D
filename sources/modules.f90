@@ -717,6 +717,8 @@
 !!   satb      (nbasis,nbasis,natoms) atomic overlap matrices of beta
 !!   s12,smin  overlaps of the free-atom functions with the basis functions
 !!             (nbasis,niao) and among them (niao,niao), only inside toiao
+!!   lblock    .true. once the iao block of the results file is written: IAO
+!!             in # METHOD and IAO-REVISED in # OSLO have the same one
 !! author: MGimf
 !! ----------------------------------------------------------------------
    MODULE iao_mod
@@ -726,6 +728,7 @@
    integer, allocatable :: iaoat(:)
    double precision, allocatable :: ciao(:,:,:),satb(:,:,:)
    double precision, allocatable :: s12(:,:),smin(:,:)
+   logical :: lblock=.false.
    END MODULE iao_mod
 
 !! ***** !!
@@ -1953,6 +1956,9 @@
 !! imulli -> 0 real space, 1 Mulliken, 2 Lowdin, 3 Lowdin-Davidson, 4 NAO,
 !!           5 weighted Lowdin, 6 IAO
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
+!! IAO-REVISED (imulli=6 too): 1 for the revised construction of the IAOs
+!! (iao.f), in # METHOD and in # OSLO (ilow2=6)
+   integer :: iiaorev=0,iiaorev2=0
    integer :: ibecke,itfvcdef
 !! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
 !! the ECP core densities added (ecp_core.f)

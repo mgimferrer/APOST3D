@@ -293,6 +293,7 @@
         if(imulli.eq.4) cval='NAO-BASIS (Hilbert space)'
         if(imulli.eq.5) cval='LOWDIN-W (Hilbert space)'
         if(imulli.eq.6) cval='IAO (Hilbert space)'
+        if(iiaorev.eq.1) cval='IAO-REVISED (Hilbert space)'
         call print_value('Atomic definition',trim(cval))
       end if
       if(ndens0.gt.1) call print_value('Density (DENS)',ndens0)
@@ -459,6 +460,8 @@
         if(ilow2.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
         if(ilow2.eq.4) cval='NAO-BASIS (Hilbert space)'
         if(ilow2.eq.6) cval='IAO (Hilbert space)'
+        if(ilow2.eq.6.and.iiaorev2.eq.1)
+     +    cval='IAO-REVISED (Hilbert space)'
         if(ilow2.eq.0) cval='real space (as in # METHOD)'
         if(ilow2.eq.0.and.imulli.ge.1) cval='Hilbert space (as in # METHOD)'
         call print_value('Overlap matrix',trim(cval))
@@ -556,7 +559,7 @@
 !! ----------------------------------------------------------------------
       SUBROUTINE atomic_definition_names(ckey,cname,cshort,cspace)
       use input_options_mod, only: imulli,ihirsh,itfvc,inewbec,ibecke,
-     +  iqtaim,iaimint,itfvcall
+     +  iqtaim,iaimint,itfvcall,iiaorev
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /achi/achi(maxat,maxat),ibcp
@@ -592,6 +595,11 @@
           ckey='IAO'
           cname='Intrinsic atomic orbitals'
           cshort='IAO'
+          if(iiaorev.eq.1) then
+            ckey='IAO-REVISED'
+            cname='Intrinsic atomic orbitals, revised'
+            cshort='IAO-rev.'
+          end if
         end if
       else if(ihirsh.eq.1) then
         ckey='HIRSH'
@@ -1395,7 +1403,7 @@
       use basis_set
       use ao_matrices
       use integration_grid, only: core_moved
-      use input_options_mod, only: iaimint,itfvcall
+      use input_options_mod, only: iaimint,itfvcall,iiaorev
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /qat/qat(maxat,2),qsat(maxat,2)
@@ -1499,7 +1507,9 @@
         else if(iopt(5).eq.4) then
           write(naim,*) 'Using NAO atomic definition '
         else if(iopt(5).eq.6) then
-          write(naim,*) 'Using IAO atomic definition '
+          if(iiaorev.eq.0) write(naim,*) 'Using IAO atomic definition '
+          if(iiaorev.eq.1) write(naim,*) 'Using IAO-REVISED atomic '//
+     +      'definition '
         else if(iopt(5).ge.2) then
           write(naim,*) 'Using Lowdin atomic definition '
         else if(iopt(6).eq.1) then
@@ -1733,7 +1743,8 @@
       use ao_matrices
       use integration_grid
       use effao_mod, only: p0,p0net,p0gro,ip0
-      use input_options_mod, only: cubespacing,cubepadding,itfvcall
+      use input_options_mod, only: cubespacing,cubepadding,itfvcall,
+     +  iiaorev
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -1813,6 +1824,7 @@
         name2="mulliken"
       else if (imulli.eq.6) then
         name2="iao"
+        if(iiaorev.eq.1) name2="iaorevised"
       else if (imulli.gt.1) then
         name2="lowdin"
       else

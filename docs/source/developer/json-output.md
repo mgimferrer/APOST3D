@@ -77,7 +77,7 @@ This page is the reference for its content.
 | Key | Content |
 |---|---|
 | `text` | the whole input file, as written |
-| `atomic_definition` | `keyword` (`"TFVC"`, `"TFVCALL"`, `"MULLIKEN"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"TFVCall"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
+| `atomic_definition` | `keyword` (`"TFVC"`, `"TFVCALL"`, `"MULLIKEN"`, `"IAO-REVISED"`, `"QTAIM"`, `"AIMALL-INT"`, ...), `name`, `short_name` (the name in the output's column headings and in the index titles: `"TFVC"`, `"TFVCall"`, `"Lowdin"`, `"Lowdin-Dav."`, ...), `space` (`"real"` or `"hilbert"`), `default` (`true` when no atomic definition was given and TFVC was used) |
 
 ### `molecule`
 
@@ -400,8 +400,10 @@ matrices of `VERBOSE 1` are not written.
 
 ### `iao`
 
-Written with `IAO`, in `# METHOD` or in `# OSLO`: the free atoms behind the
-[IAO atoms](../guide/aim.md#iao-atoms) and the two checks of the output.
+Written with `IAO` or `IAO-REVISED`, in `# METHOD` or in `# OSLO`: the free atoms behind the
+[IAO atoms](../guide/aim.md#iao-atoms) and the two checks of the output. It is
+the same for both keywords, which are in `input.atomic_definition` and
+`oslo.fragment_populations`.
 
 | Key | Content |
 |---|---|

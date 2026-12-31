@@ -83,8 +83,8 @@ A last FOLI close to 1 means the last orbital is well localized.
   populations. Only `LOWDIN-W` stops the run.
 - A [`# OSLO` block](../input/oslo.md). It can choose the atoms that decide
   which fragment each OSLO belongs to (the fragment populations in the
-  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`). Without
-  one, they are the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO`
+  FOLI: `MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`,
+  `IAO-REVISED`). Without one, they are the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO`
   in `# METHOD` uses these atoms for the whole run, `IAO` in `# OSLO` only
   for OSLO.
 

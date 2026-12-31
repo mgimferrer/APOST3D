@@ -215,6 +215,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-IAO-OSLO` | Water, RHF/def2-TZVP from Q-Chem 6.3: OSLO with IAO atoms in `# METHOD`, the same values as the OSLO of Q-Chem | `hf rhf oslo iao fragments qchem` |
 | `CH2-T-IAO-OSLO` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3: OSLO with one set of IAOs per spin, the same FOLI values as Q-Chem. Three beta OSLOs span two orbitals, shared by their weights | `hf uhf openshell oslo iao fragments shared qchem` |
 | `HBr-PP-IAO-OSLO` | HBr, RHF/cc-pVTZ-PP from pySCF: TFVC atoms, and IAO atoms (MINAO-PP) for OSLO only (`# OSLO IAO`) | `hf rhf ecp oslo iao tfvc fragments pyscf` |
+| `PtCl2NH32-IAO-REVISED-OSLO` | cis-PtCl₂(NH₃)₂, RKS from ORCA, ECP on Pt: IAO atoms, and `IAO-REVISED` ones for OSLO only | `dft rks oslo iao fragments orca transition-metal ecp` |
 | `H2O-LOWDINW-OSLO` | Water, RHF: OSLO with `LOWDIN-W` atoms must stop | `input oslo lowdin expected-stop` |
 | `CH3F-HIRSH` | Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d: Hirshfeld atoms from `densoutput` (`gen_hirsh`, same level), populations and EOS with fragments F and CH₃ | `dft rks hirsh eos effao fragments` |
 | `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks hirsh-it eos effao fragments` |
@@ -301,6 +302,21 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH2-T-QCHEM-EOS` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3, TFVC, EOS without the keyword `QCHEM`: the file has the coefficients before the energies, and the EFO `.fchk` must be written | `hf uhf openshell tfvc eos effao fragments qchem` |
 | `CH2-T-CAS66-LOWDIN-GEOS` | CH₂ triplet, CASSCF(6,6), Löwdin atoms: GEOS in Hilbert space, electrons and unpaired electrons add up to those of the density | `casscf openshell lowdin geos effao fragments` |
 | `NaBH3--UHF-MULLIKEN-GEOS` | NaBH₃⁻, broken-symmetry UHF, Mulliken atoms: GEOS with gross occupations and one negative paired EFO | `hf uhf openshell mulliken geos effao fragments` |
+| `H2O-IAO` | Water, RHF from Q-Chem 6.3, IAO atoms: charges as Q-Chem and Molpro, bond order as Molpro, EOS | `hf iao rhf qchem eos effao fragments` |
+| `H2O-IAO-REVISED` | The same with `IAO-REVISED` atoms: charges, bond order and R of EOS as an independent script | `hf iao rhf qchem eos effao fragments` |
+| `CH2-T-IAO` | CH₂ triplet, UHF from Q-Chem 6.3: one set of IAOs per spin, charges as Q-Chem, SPIN adds up to the exact values, EOS | `hf iao uhf openshell qchem spin eos effao fragments` |
+| `CH2-T-IAO-REVISED` | The same with `IAO-REVISED` atoms: charge, bond order and R of EOS as an independent script, SPIN adds up to the exact values | `hf iao uhf openshell qchem spin eos effao fragments` |
+| `CH2-T-ROHF-IAO` | CH₂ triplet, ROHF from Q-Chem 6.3: charges as Q-Chem, SPIN, EFFAO of the total density of an open shell, a cube file | `hf iao rohf openshell qchem spin effao cube fragments` |
+| `FeCl2-IAO` | FeCl₂ quintet, UHF from Q-Chem 6.3: open-shell 3d metal, charges as Q-Chem, SPIN, EOS with Fe(II) | `hf iao uhf openshell qchem transition-metal spin eos effao fragments` |
+| `ZnH2-IAO` | ZnH₂, RHF from Q-Chem 6.3: the charge of Zn as Molpro (Q-Chem has no 2p shell in its free-atom set of Zn) | `hf iao rhf qchem` |
+| `KH-IAO` | KH, RHF from Q-Chem 6.3: the free-atom functions of K, charges as Q-Chem | `hf iao rhf qchem` |
+| `AuH-IAO` | AuH, RHF/def2-TZVP from pySCF, ECP of 60 electrons: charge and bond order as Molpro | `hf iao rhf ecp pyscf transition-metal` |
+| `HI-IAO` | HI, RHF/def2-TZVP from pySCF, ECP of 28 electrons: charge as the IAOs of pySCF | `hf iao rhf ecp pyscf` |
+| `HBr-PP-IAO` | HBr, RHF/cc-pVTZ-PP from pySCF, ECP of 10 electrons: charge and bond order as Molpro, EOS | `hf iao rhf ecp pyscf eos effao fragments` |
+| `CuH-PP-IAO` | CuH, RHF/cc-pVTZ-PP from pySCF, ECP of 10 electrons: one d shell of Cu, where Molpro has two | `hf iao rhf ecp pyscf transition-metal` |
+| `SrH2-IAO` | SrH₂, RHF/def2-TZVP from pySCF: the approximate free-atom functions of Sr, with their warning | `hf iao rhf ecp pyscf` |
+| `HI-LANL2DZ-IAO` | HI/LANL2DZ, ECP of 46 electrons: no free-atom functions for it, the run must stop | `iao ecp expected-stop` |
+| `LiH-35-CAS22-IAO` | LiH at 3.5 Å, CASSCF(2,2): IAO does not work for multireference wavefunctions, the run must stop | `casscf iao expected-stop` |
 | `CH2-T-IAO-GEOS` | CH₂ triplet, UHF, IAO atoms: GEOS, with the note on the unpaired electrons | `hf uhf openshell iao geos effao fragments qchem` |
 | `CH3F-NAO-GEOS` | Fluoromethane, RKS, NAO basis: GEOS of a closed shell, oxidation states and R as EOS in `CH3F-NAO` | `dft rks nao geos effao fragments` |
 | `LiH-32-FCI-DAVIDSON` | LiH at 3.2 Å, FCI, Löwdin-Davidson atoms: EFFAO-U and the cube files of negative paired EFOs | `fci lowdin effao fragments cube` |

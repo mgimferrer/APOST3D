@@ -262,7 +262,7 @@ one of the [sizes available](guide/aim.md#elements-and-ecps), or `TFVCALL`.
 
 **`STOP IAO is not implemented for multireference wavefunctions`**,
 **`STOP DENS above 1 with IAO`**
-`IAO` works with the occupied orbitals of one determinant (HF, KS-DFT). Use
+`IAO` and `IAO-REVISED` work with the occupied orbitals of one determinant (HF, KS-DFT). Use
 `TFVC` for a correlated wavefunction or density.
 
 **`STOP Occupied orbital outside the free atoms`**, or the warning

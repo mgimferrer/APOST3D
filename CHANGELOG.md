@@ -24,7 +24,8 @@ the documentation page with the details. The full history is in
   Knizia as atoms. They need no grid and no extra file, and their results
   depend little on the basis set. They work for HF and KS-DFT, closed and open
   shells, with every analysis but ENPART and POLAR. See
-  [IAO atoms](docs/source/guide/aim.md#iao-atoms).
+  [IAO atoms](docs/source/guide/aim.md#iao-atoms). `IAO-REVISED` takes the
+  revised construction that Knizia recommends, with nearly identical results.
 - **Grid presets**: `PRESET` in `# GRID` names a whole grid, `DEFAULT`,
   `LARGE` or `VERYLARGE`, with the sizes that suit the atomic definition. See
   [# GRID](docs/source/input/grid.md#presets).

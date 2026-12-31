@@ -24,6 +24,7 @@ explained in [Atoms in molecules](../guide/aim.md).
 | `LOWDIN-DAVIDSON` | Löwdin-Davidson | Hilbert space |
 | `NAO-BASIS` | Natural atomic orbitals (needs a `jobname.nao` file) | Hilbert space |
 | `IAO` | Intrinsic atomic orbitals, for HF and KS-DFT ([IAO atoms](../guide/aim.md#iao-atoms)) | Hilbert space |
+| `IAO-REVISED` | The same, with the [revised construction](../guide/aim.md#revised-iaos) | Hilbert space |
 
 `MULLI` is accepted as `MULLIKEN`.
 

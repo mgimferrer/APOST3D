@@ -5506,6 +5506,67 @@
       ]
     },
     {
+      "name": "PtCl2NH32-IAO-REVISED-OSLO",
+      "description": "cis-PtCl2(NH3)2, RKS PBE0/def2-TZVP (the PtCl2NH32-ECP-ORCA file), IAO atoms in # METHOD and IAO-REVISED ones for OSLO only: both constructions in one run, with an ECP. Pt +2, Cl -1.",
+      "tags": [
+        "dft",
+        "rks",
+        "oslo",
+        "iao",
+        "fragments",
+        "orca",
+        "transition-metal",
+        "ecp"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO",
+        "OSLO",
+        "DOFRAGS",
+        "OSLO/IAO-REVISED"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Pt charge, IAO",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+Pt\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.767195,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "IAO-REVISED fragment populations",
+          "type": "present",
+          "pattern": "Fragment populations\\s*:\\s*IAO-REVISED \\(Hilbert space\\)"
+        },
+        {
+          "label": "Sum of the FOLI values (IAO: 37.38145)",
+          "pattern": "Sum of the FOLI values\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 37.38241,
+          "tol_abs": 0.0002
+        },
+        {
+          "label": "Pt oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Cl oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.05
+        }
+      ]
+    },
+    {
       "name": "H2O-LOWDINW-OSLO",
       "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN-W atoms: not available, the run must stop and say so.",
       "tags": [
@@ -9571,6 +9632,99 @@
       ]
     },
     {
+      "name": "H2O-IAO-REVISED",
+      "description": "Water, RHF/def2-TZVP (the H2O-IAO file), IAO-REVISED atoms: charges, bond order and R of EOS as an independent script with the projectors of Senjean et al. 2021.",
+      "tags": [
+        "hf",
+        "iao",
+        "rhf",
+        "qchem",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO-REVISED",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Revised construction",
+          "type": "present",
+          "pattern": "Hilbert-space atoms\\s*: intrinsic atomic orbitals, revised"
+        },
+        {
+          "label": "O charge, as an independent script (IAO: -0.727359)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.727426,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H charge, as an independent script",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+H\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.363713,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O-H bond order, as an independent script (IAO: 0.867599)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+H\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.867574,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "O total valence",
+          "section": "TOTAL VALENCES",
+          "pattern": "2\\s+O\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.735148,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "O net occupation of the alpha EFOs",
+          "section": "ALPHA DENSITY",
+          "pattern": "Fragment 2\\s*\\n\\s*Net occupation\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 4.363713,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "O oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as an independent script",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 85.783,
+          "tol_abs": 0.01
+        },
+        {
+          "label": "Q-Chem recognized without a keyword",
+          "type": "present",
+          "pattern": "Wavefunction source\\s+: Q-Chem"
+        }
+      ]
+    },
+    {
       "name": "ZnH2-IAO",
       "description": "ZnH2, RHF/def2-TZVP from Q-Chem 6.3, IAO atoms: the charge of Zn as Molpro (Q-Chem has no 2p shell in its MINAO of Zn).",
       "tags": [
@@ -9742,6 +9896,89 @@
           "label": "Overall reliability index R(%), as proto20.py",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 57.149,
+          "tol_abs": 0.01
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-IAO-REVISED",
+      "description": "CH2 triplet, UHF/def2-TZVP (the CH2-T-IAO file), IAO-REVISED atoms, one set of IAOs per spin: charge, bond order and R of EOS as an independent script. SPIN: the unpaired electrons and <S^2> add up to the exact values, as with IAO.",
+      "tags": [
+        "hf",
+        "iao",
+        "uhf",
+        "openshell",
+        "qchem",
+        "spin",
+        "eos",
+        "effao",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "IAO-REVISED",
+        "SPIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "One set per spin",
+          "type": "present",
+          "pattern": "IAOs\\s+: 7 \\(alpha and beta separately\\)"
+        },
+        {
+          "label": "C charge, as an independent script (IAO: -0.314086)",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "1\\s+C\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.314152,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C-H bond order, as an independent script (IAO: 0.969916)",
+          "section": "BOND ORDER MATRIX",
+          "pattern": "1\\s+C\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.969905,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Electrons outside the IAOs",
+          "pattern": "Electrons outside the IAOs\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 2e-06
+        },
+        {
+          "label": "Total unpaired electrons (exact: 2.032885)",
+          "pattern": "Total unpaired electrons N_D\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.032885,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Total <S^2> (exact: 2.016442)",
+          "section": "S\\^2 DECOMPOSITION \\(a=3/4\\)",
+          "pattern": "Total <S\\^2>\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.016442,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "C oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -2.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "H oxidation state",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.05
+        },
+        {
+          "label": "Overall reliability index R(%), as an independent script",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 57.152,
           "tol_abs": 0.01
         }
       ]

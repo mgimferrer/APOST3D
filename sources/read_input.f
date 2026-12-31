@@ -112,6 +112,8 @@
       if(ilow.eq.1) imulli=5
       call readchar("# METHOD","IAO",ilow)
       if(ilow.eq.1) imulli=6
+      call readchar("# METHOD","IAO-REVISED",iiaorev)
+      if(iiaorev.eq.1) imulli=6
       call readchar("# METHOD","HIRSH",ihirsh)
       call readchar("# METHOD","HIRSH-IT",ihirsh0)
       if(ihirsh0.eq.1) ihirsh=2
@@ -553,6 +555,8 @@
         if(ii.eq.1) ilow2=4
         call readchar("# OSLO","IAO",ii)
         if(ii.eq.1) ilow2=6
+        call readchar("# OSLO","IAO-REVISED",iiaorev2)
+        if(iiaorev2.eq.1) ilow2=6
 
 !! extra options !!
 
@@ -957,13 +961,14 @@
 !! ----------------------------------------------------------------------
       subroutine check_one_atomic_definition()
       implicit none
-      integer, parameter :: nkeys=15
+      integer, parameter :: nkeys=16
       character(len=16) :: keys(nkeys)
       character(len=200) :: given
       integer :: k,n,ival,ival2
       data keys /'MULLIKEN','LOWDIN','LOWDIN-DAVIDSON','NAO-BASIS',
      +  'LOWDIN-W','HIRSH','HIRSH-IT','BECKE-RHO','NEWBEC','TFVC',
-     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL','IAO'/
+     +  'BECKE','QTAIM','AIMALL-INT','TFVCALL','IAO',
+     +  'IAO-REVISED'/
 
       n=0
       given=' '

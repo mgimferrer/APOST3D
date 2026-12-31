@@ -176,6 +176,7 @@ ENPART and the dipoles of POLAR have no contribution of the core densities.
 | `LOWDIN-DAVIDSON` | **Löwdin-Davidson.** Orthogonalization that first preserves the atomic character within each atom. Strongly basis-dependent (the charge of O in water goes from −0.27 with STO-3G to +0.84 with cc-pVTZ): meaningful only with small basis sets without diffuse functions. Prefer a real-space definition. |
 | `NAO-BASIS` | **Natural atomic orbitals** from the NBO program, much less basis-dependent than the three above. Needs the transformation in a `jobname.nao` file (see [Preparing the wavefunction](wavefunctions.md#gaussian)). |
 | `IAO` | **Intrinsic atomic orbitals.** A minimal set of atomic orbitals adapted to the molecule, which depends little on the basis set and needs no extra file. HF and KS-DFT only. **Recommended among the Hilbert-space schemes**, see [IAO atoms](#iao-atoms). |
+| `IAO-REVISED` | The same with the [revised construction](#revised-iaos) of the IAOs. The results are nearly identical. |
 
 `NAO-BASIS` gives the natural populations of NBO (the `Summary of Natural
 Population Analysis` of the Gaussian output), with Cartesian and
@@ -218,6 +219,8 @@ built in two steps:
 :class: note
 
 G. Knizia, *J. Chem. Theory Comput.*, **2013**, 9, 4834-4843.
+With `IAO-REVISED` also B. Senjean, S. Sen, M. Repisky, G. Knizia and
+L. Visscher, *J. Chem. Theory Comput.*, **2021**, 17, 1337-1354.
 See [How to cite](../citations.md).
 ```
 
@@ -243,6 +246,32 @@ the exact values in the population analysis and in `SPIN`. In GEOS and
 `EFFAO-U` the number of unpaired electrons is slightly low, see
 [GEOS](../methods/geos.md#hilbert-space-atoms).
 
+### Revised IAOs
+
+`IAO-REVISED` is a second way to build the IAOs. The second step above needs
+the occupied orbitals written with the free-atom orbitals only. `IAO`, the
+construction of the first paper, writes the result again with the
+basis set of the calculation. `IAO-REVISED` leaves that out, which
+makes the equations simpler. Knizia recommends it since 2014, and it is
+published in the Supporting Information of the paper of 2021 (section S1).
+
+The two are identical when the basis set can describe the free-atom orbitals
+exactly, and nearly identical otherwise. In 83 HF and KS-DFT
+calculations with both, a charge changed by 0.0014 or less (typically by
+0.0001) and R of EOS by 0.05 or less, with the same oxidation states in all of
+them. The largest changes:
+
+| Molecule | Atom | Charge, `IAO` | Charge, `IAO-REVISED` |
+|---|---|---|---|
+| TiCl₄, def2-SVP | Ti | 1.0817 | 1.0803 |
+| FeCl₄⁻ | Fe | 1.4093 | 1.4105 |
+| PdCl₄²⁻ | Pd | 0.6603 | 0.6613 |
+| PtCl₂(NH₃)₂ | Pt | 0.7672 | 0.7663 |
+
+Use `IAO` to compare with Q-Chem and with published values, and `IAO-REVISED`
+to compare with IboView. Do not mix them in one study. Everything else on this
+page holds for both.
+
 ### Reading the output
 
 % source: tests/reference/CH2-T-IAO.apost
@@ -262,6 +291,7 @@ the exact values in the population analysis and in `SPIN`. In GEOS and
   orbital is mostly outside the free atoms (a very diffuse one, for example)
   and the charges can be meaningless. Below 0.01 the run stops.
 - `Electrons outside the IAOs` must be zero.
+- With `IAO-REVISED` the first line ends with `revised`.
 
 ### Elements and ECPs
 
@@ -293,13 +323,13 @@ as the calculation, so they depend on the ECP:
   need a real-space scheme.
 - The orbitals in the EFO `.fchk` files are exact, as with every
   Hilbert-space scheme.
-- For `OSLO` alone, `IAO` can also go in the
+- For `OSLO` alone, `IAO` or `IAO-REVISED` can also go in the
   [`# OSLO` block](../input/oslo.md), with another scheme in `# METHOD`.
 - **Single determinants only** (HF and KS-DFT, restricted, unrestricted or
   ROHF). The run stops for CASSCF, CISD and FCI wavefunctions, and with
   `DENS` above 1. `DOINT` works for closed shells only.
 
-The charges agree with those of other programs to all the digits these
+The charges of `IAO` agree with those of other programs to all the digits these
 print: Q-Chem 6.3 (`min_basis minao`) in closed and open shells, and Molpro
 in closed shells (but for the d shells above). Q-Chem, up to 6.4, has no 2p
 shell in its set for Zn, so its charges of Zn compounds are wrong.
@@ -318,7 +348,7 @@ shell in its set for Zn, so its charges of Zn compounds are wrong.
 | [ENPART](../methods/enpart.md) | yes | no | no | no |
 | [POLAR](../methods/polar.md) | yes | no | not yet | no |
 
-`AIMALL-INT` and `IAO` work with single determinants only.
+`AIMALL-INT`, `IAO` and `IAO-REVISED` work with single determinants only.
 
 ## Which one to use
 

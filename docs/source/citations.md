@@ -25,6 +25,9 @@ core densities, APOST-3D 5.1"
 
 - G. Knizia, *J. Chem. Theory Comput.*, **2013**, 9, 4834-4843.
   DOI: [10.1021/ct400687b](https://doi.org/10.1021/ct400687b)
+- With `IAO-REVISED` also: B. Senjean, S. Sen, M. Repisky, G. Knizia and
+  L. Visscher, *J. Chem. Theory Comput.*, **2021**, 17, 1337-1354.
+  DOI: [10.1021/acs.jctc.0c00964](https://doi.org/10.1021/acs.jctc.0c00964)
 
 **QTAIM** ([QTAIM atoms](guide/qtaim.md))
 

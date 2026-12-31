@@ -1155,7 +1155,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine oslo_header(lunres,folitol)
-      use input_options_mod, only: ilow2,imulli
+      use input_options_mod, only: ilow2,imulli,iiaorev,iiaorev2
       use output_mod, only: print_value
       implicit double precision(a-h,o-z)
       logical lunres
@@ -1179,7 +1179,12 @@
         call print_value('Fragment populations',
      +    'NAO-BASIS (Hilbert space)')
       else if(iatoms.eq.6) then
-        call print_value('Fragment populations','IAO (Hilbert space)')
+        irev=iiaorev2
+        if(ilow2.eq.0) irev=iiaorev
+        if(irev.eq.0) call print_value('Fragment populations',
+     +    'IAO (Hilbert space)')
+        if(irev.eq.1) call print_value('Fragment populations',
+     +    'IAO-REVISED (Hilbert space)')
       else
         call print_value('Fragment populations',trim(ckey))
       end if
@@ -1450,7 +1455,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine oslo_json_scheme()
-      use input_options_mod, only: ilow2
+      use input_options_mod, only: ilow2,iiaorev2
       use json_mod
       implicit double precision(a-h,o-z)
       character*20 ckey,cspace
@@ -1468,7 +1473,9 @@
       else if(ilow2.eq.4) then
         call json_value('fragment_populations','NAO-BASIS')
       else if(ilow2.eq.6) then
-        call json_value('fragment_populations','IAO')
+        if(iiaorev2.eq.0) call json_value('fragment_populations','IAO')
+        if(iiaorev2.eq.1) call json_value('fragment_populations',
+     +    'IAO-REVISED')
       else
         call json_value('fragment_populations',trim(ckey))
       end if

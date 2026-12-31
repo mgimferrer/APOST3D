@@ -78,7 +78,8 @@ With a Hilbert-space scheme the EFOs of the first file are exact, and no
 unweighted file is written.
 
 **How faithful the EFOs in the file are.** With a Hilbert-space scheme
-(`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`) the EFOs are
+(`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO`,
+`IAO-REVISED`) the EFOs are
 combinations of basis functions and are written exactly. With a
 real-space scheme, an effective fragment orbital
 is cut to its fragment by the fragment's weight function, and that shape

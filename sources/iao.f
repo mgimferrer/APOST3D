@@ -2,7 +2,8 @@
 !! IAO ATOMS -- atoms from the intrinsic atomic orbitals (IAOs) of         !!
 !! G. Knizia, J. Chem. Theory Comput. 2013, 9, 4834: a minimal set of      !!
 !! orthonormal atomic orbitals that holds the occupied orbitals exactly.   !!
-!! Each spin has its own IAOs.                                             !!
+!! Each spin has its own IAOs. IAO-REVISED takes the revised construction  !!
+!! of B. Senjean et al., J. Chem. Theory Comput. 2021, 17, 1337 (SI, S1).  !!
 !!   iao_input_checks -- stops for what the IAO atoms cannot do            !!
 !!   toiao           -- atomic overlap matrices of the IAO atoms           !!
 !!   iao_occupied    -- occupied orbitals of each spin                     !!
@@ -59,17 +60,19 @@
 !! atoms is not S: it is exact for the occupied orbitals only, so the
 !! number of electrons is checked.
 !! arguments:
+!!   irev (in)  1 for the revised construction (IAO-REVISED), else 0
 !!   sat (out)  (nbasis,nbasis,natoms) atomic overlap matrices (alpha)
 !! (orbitals and densities from ao_matrices, IAOs to iao_mod)
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine toiao(sat)
+      subroutine toiao(irev,sat)
       use basis_set, only: nbasis,natoms,s
       use ao_matrices, only: c,cb,p,pa,pb
       use iao_mod
       use output_mod, only: print_value
       use json_mod
       implicit none
+      integer, intent(in) :: irev
       double precision, intent(out) :: sat(nbasis,nbasis,natoms)
 !! an orbital outside the space of the free atoms makes the IAOs noise !!
       double precision, parameter :: ovstop=1.0d-2,ovwarn=0.5d0
@@ -98,10 +101,10 @@
       allocate(ciao(nbasis,niao,nspin))
       ov=1.0d0
       do ispin=1,nspin
-        if(ispin.eq.1) call iao_build(nocc(1),c,s12,smin,ciao(1,1,1),
-     +    ov(1))
-        if(ispin.eq.2) call iao_build(nocc(2),cb,s12,smin,ciao(1,1,2),
-     +    ov(2))
+        if(ispin.eq.1) call iao_build(irev,nocc(1),c,s12,smin,
+     +    ciao(1,1,1),ov(1))
+        if(ispin.eq.2) call iao_build(irev,nocc(2),cb,s12,smin,
+     +    ciao(1,1,2),ov(2))
       end do
       ovmin=minval(ov)
       call print_value('Smallest overlap with the free atoms',ovmin,6)
@@ -149,11 +152,14 @@
         call apost_stop(' The IAOs do not hold all the electrons')
       end if
 
-      call json_value('n_iaos',niao)
-      call json_value('separate_spins',lopen)
-      call json_value('smallest_overlap',ovmin)
-      call json_value('electrons_outside',x)
-      call json_end()
+      if(.not.lblock) then
+        call json_value('n_iaos',niao)
+        call json_value('separate_spins',lopen)
+        call json_value('smallest_overlap',ovmin)
+        call json_value('electrons_outside',x)
+        call json_end()
+        lblock=.true.
+      end if
 
       deallocate(s12,smin)
 
@@ -409,7 +415,12 @@
 !! C~ = orth(P12 s^-1 S12^T C), they are orth([O O~ + (1-O)(1-O~)] P12),
 !! orth being the symmetric orthogonalization in the metric S. The
 !! occupied orbitals are orthonormal (check_orbitals, input2.f).
+!! Revised construction (Senjean et al. 2021, SI, eqs. S40-S44): the
+!! depolarized orbitals stay in the space of the free atoms, without the
+!! projection back to the basis, and the IAOs are orth(P12 + (C - P12 t3)
+!! t1^T) with t1 = S12^T C, t2 = s^-1 t1 and t3 = t2 (t1^T t2)^-1.
 !! arguments:
+!!   irev (in)   1 for the revised construction, else 0
 !!   m    (in)   number of occupied orbitals
 !!   co   (in)   (nbasis,m) their coefficients
 !!   s12  (in)   (nbasis,niao) overlap of basis and free-atom functions
@@ -420,11 +431,11 @@
 !!               holds them all, 0 when one is outside
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine iao_build(m,co,s12,smin,a,ov)
+      subroutine iao_build(irev,m,co,s12,smin,a,ov)
       use basis_set, only: nbasis,s,s12m
       use iao_mod, only: niao
       implicit none
-      integer, intent(in) :: m
+      integer, intent(in) :: irev,m
       double precision, intent(in) :: co(nbasis,m),s12(nbasis,niao)
       double precision, intent(in) :: smin(niao,niao)
       double precision, intent(out) :: a(nbasis,niao),ov
@@ -460,8 +471,27 @@
 !! the occupied orbitals inside the space of the free atoms !!
         call dgemm('N','N',m,m,niao,1.0d0,d,m,x,niao,0.0d0,g,m)
         call symmetrize(m,g)
+        ck=g
         call diagonalize(m,m,g,v,0)
         ov=g(m,m)
+      end if
+
+!! revised: D = t1^T, X = t2, B = (t1^T t2)^-1 t1^T, then              !!
+!! P12 + C D - (P12 X) B. A singular t1^T t2 has ov = 0: toiao stops   !!
+      if(m.gt.0.and.irev.eq.1) then
+        b=d
+        call dposv('U',m,niao,ck,m,b,m,info)
+        if(info.eq.0) then
+          call dgemm('N','N',nbasis,m,niao,1.0d0,p12,nbasis,x,niao,
+     +      0.0d0,ct,nbasis)
+          call dgemm('N','N',nbasis,niao,m,1.0d0,co,nbasis,d,m,1.0d0,a,
+     +      nbasis)
+          call dgemm('N','N',nbasis,niao,m,-1.0d0,ct,nbasis,b,m,1.0d0,
+     +      a,nbasis)
+        end if
+      end if
+
+      if(m.gt.0.and.irev.eq.0) then
 
 !! depolarized orbitals: ct = P12 X, orthonormalized !!
         call dgemm('N','N',nbasis,m,niao,1.0d0,p12,nbasis,x,niao,0.0d0,
@@ -480,11 +510,11 @@
      +    nbasis)
         call dgemm('N','N',nbasis,niao,m,-1.0d0,ct,nbasis,b,m,1.0d0,a,
      +    nbasis)
-        deallocate(d,x,ct,b,sc,g,v,ck)
       end if
 
       call iao_orthonormalize(niao,a)
       deallocate(p12,scr)
+      if(m.gt.0) deallocate(d,x,ct,b,sc,g,v,ck)
 
       end
 
@@ -601,6 +631,7 @@
       subroutine iao_print(nat0,iz,ncore)
       use elements_mod, only: element_symbol
       use output_mod, only: print_value
+      use iao_mod, only: lblock
       use json_mod
       implicit none
       integer, intent(in) :: nat0,iz(nat0),ncore(nat0)
@@ -641,6 +672,7 @@
      +  'free-atom functions of ',trim(capp(3:)),' are approximate '//
      +  '(from dhf-TZVPP)'
 
+      if(lblock) return
       call json_begin_object('iao')
       call json_vector('elements',sym,n)
       call json_vector('free_atom_sets',cset,n)
