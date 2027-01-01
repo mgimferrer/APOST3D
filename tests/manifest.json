@@ -12653,6 +12653,83 @@
           "tol_abs": 0.002
         }
       ]
+    },
+    {
+      "name": "LiH-CAS22-ENPART-HF",
+      "description": "LiH, CASSCF(2,2) (the LiH-35-CAS22 files), HF in # ENPART: a correlated wavefunction has the correlated decomposition only, and the run must stop and ask for CASSCF (the word used to be ignored, and the summary gave it as the functional).",
+      "tags": [
+        "casscf",
+        "enpart",
+        "tfvc",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-CAS22-ENPART-HF.dm1",
+        "LiH-CAS22-ENPART-HF.dm2"
+      ],
+      "keywords": [
+        "TFVC",
+        "ENPART",
+        "DM",
+        "ENPART/HF"
+      ],
+      "checks": [
+        {
+          "label": "Word to use",
+          "type": "present",
+          "pattern": "give CASSCF in # ENPART"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP ENPART of a correlated wavefunction needs CASSCF or CISD"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-CAS22-ENPART-B3LYP",
+      "description": "LiH, CASSCF(2,2) (the LiH-35-CAS22 files), a functional in # ENPART: a correlated wavefunction has the correlated decomposition only, and the run must stop and ask for CASSCF (the word used to be ignored, and the summary gave it as the functional).",
+      "tags": [
+        "casscf",
+        "enpart",
+        "tfvc",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-CAS22-ENPART-B3LYP.dm1",
+        "LiH-CAS22-ENPART-B3LYP.dm2"
+      ],
+      "keywords": [
+        "TFVC",
+        "ENPART",
+        "DM"
+      ],
+      "checks": [
+        {
+          "label": "Word to use",
+          "type": "present",
+          "pattern": "give CASSCF in # ENPART"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP ENPART of a correlated wavefunction needs CASSCF or CISD"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }

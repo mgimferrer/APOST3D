@@ -206,6 +206,18 @@
           call apost_stop(' DM needs one set of orbitals')
         end if
       end if
+!! a correlated wavefunction has one decomposition: HF or a functional   !!
+!! would be ignored                                                       !!
+      if(ienpart.eq.1.and.iposthf.eq.1.and.(ihf.eq.1.or.
+     +  id_xcfunc.ne.0.or.id_xfunc.ne.0.or.id_cfunc.ne.0)) then
+        cbuf='CASSCF'
+        if(icas.ne.1) cbuf='CISD'
+        write(*,'(2x,a,a,a)') 'The .fchk file is of a correlated '//
+     +    'wavefunction: give ',trim(cbuf),' in # ENPART'
+        write(*,'(2x,a)') 'in place of HF or a functional'
+        call apost_stop(' ENPART of a correlated wavefunction needs '//
+     +    'CASSCF or CISD')
+      end if
 !! DENS n replaces the density only: the orbitals stay the SCF ones !!
       if(ndens0.gt.1.and.(ienpart.eq.1.or.ioslo.eq.1)) then
         write(*,'(2x,a)') 'DENS above 1: ENPART and OSLO use the '//
