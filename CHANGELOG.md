@@ -126,6 +126,14 @@ the documentation page with the details. The full history is in
   ignored, also the names of earlier versions that stopped the run in 5.0
   (`MOD-GRIDTWOEL`, `phb1`, `FOLI TOLERANCE`, ...). `QCHEM`, `LAPLACIAN` and
   `EXACT`, `HOMO`, `DEKIN` and `IONIC` of `# ENPART` did nothing and are gone.
+- **Checks of the files of `# DM`**: a file that can't be read, or whose electrons
+  or orbitals are not those of the `.fchk` file, stops the run. Before, the run
+  crashed or gave wrong results, for example atoms without electrons when `pySCF`
+  was missing. The 1-RDM of another geometry or state gives a warning. See
+  [# DM](docs/source/input/dm.md).
+- **CI wavefunctions with files of DMn** work again: they always stopped. The atoms
+  are now defined from the density of the 1-RDM, not from the SCF one. With other
+  orbitals for beta (unrestricted CI) the run stops.
 - **More input checks**: a `# FRAGMENTS` block with more atom numbers than its
   counts say stops the run (the atoms left over went to another fragment, with
   other oxidation states). `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` stop with

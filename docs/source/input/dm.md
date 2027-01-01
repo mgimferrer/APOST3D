@@ -9,7 +9,7 @@ such wavefunctions. The block is read when `DM 1` (1-RDM only) or `DM 2`
 |---|---|
 | 1st line after `# DM` | File name of the 1-RDM (any name, with its extension) |
 | 2nd line (only with `DM 2`) | File name of the 2-RDM |
-| any later line | The program that wrote the files: `pySCF` (written by `utils/apost3d.py`) or `ORCA` (written by `utils/orca2fchk.py`). Without it, the files are read as binary files in the format of the DMn program. |
+| any later line | The program that wrote the files: `pySCF` (written by `utils/apost3d.py`) or `ORCA` (written by `utils/orca2fchk.py`). Write the name exactly so. Without it, the files are read as binary files of the DMn program. |
 
 ```text
 # METHOD
@@ -28,7 +28,19 @@ pySCF
   molecular-orbital basis, and that wavefunction must be a correlated one
   (CASSCF, FCI, CI): with a single-determinant `.fchk` the run stops. With pySCF, `utils/apost3d.py` writes the three
   files together (see [Preparing the wavefunction](../guide/wavefunctions.md)).
-- The 1-RDM replaces the density of the `.fchk` file in every analysis.
+- The run stops when a file can't be read as a file of the program given, or when
+  it doesn't fit the `.fchk` file: an orbital that does not exist, a 1-RDM
+  with another number of alpha or beta electrons, or a 2-RDM whose trace is not
+  N(N−1).
+- RDMs of another geometry or state can have the right numbers of orbitals and
+  electrons. For a CASSCF or FCI, the program compares the density of the 1-RDM
+  with the one of the `.fchk` file and prints a warning when they differ.
+- The 1-RDM replaces the density of the `.fchk` file in every analysis, and also
+  when the atoms are defined from it. The `.fchk` file of a CI or
+  coupled-cluster calculation usually has the SCF density only.
+- The RDMs are read in one set of orbitals. An unrestricted CI or coupled cluster
+  has other orbitals for beta, and the run stops. Use a CASSCF or FCI on RHF or
+  ROHF orbitals.
 - A correlated wavefunction that is not a singlet needs at least `DM 1`
   for its spin populations, bond orders and valences: without it they are
   not printed.

@@ -192,9 +192,6 @@ come from the density: `TFVC`, `TFVCALL` and `BECKE-RHO`
 The grid is no longer given after the job name: set `RADIAL` and
 `ANGULAR` in the [`# GRID` block](input/grid.md).
 
-**`STOP Keyword not available in this version`**
-`DMRG` in `# DM` is not part of version 5.
-
 **`STOP Wrong VERBOSE value in # METHOD`**
 `VERBOSE` needs its value, 0 or 1 (e.g. `VERBOSE 1`).
 
@@ -222,6 +219,20 @@ functions. The line above says which one to raise, see
 ENPART's two-electron grid uses an angular grid without calibrated
 rotation angles (only 146 and 590 have them). Use one of those, or set
 `ROTATION_2E` (see [# GRID](input/grid.md#advanced-rotation-angles-and-radial-scaling)).
+
+**`STOP Wrong file in # DM`**
+The lines above say what is wrong. The usual reason is that `pySCF` or `ORCA` is
+missing after the file names, or not written exactly so: the files are then read as
+binary files of the DMn program. Otherwise, the file belongs to another wavefunction
+(see [# DM](input/dm.md)).
+
+**`WARNING: the 1-RDM does not give the density of the .fchk file`**
+Check that the files of `# DM` and the `.fchk` file come from the same
+calculation: geometry, state and active space.
+
+**`STOP DM needs one set of orbitals`**
+The `.fchk` file is of an unrestricted CI or coupled cluster, with other orbitals
+for beta. Use a CASSCF or FCI on RHF or ROHF orbitals.
 
 **`# DM section not found in input file`**
 `DM 1` or `DM 2` is set but there is no `# DM` block.

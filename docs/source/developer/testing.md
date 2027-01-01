@@ -285,6 +285,15 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `H2O-ATOMS-RANGE` | Water, pySCF RHF/STO-3G, # ATOMS with an atom 4 in a molecule of three: the run must stop | `input effao expected-stop` |
 | `H2O-ATOMS-SHORT` | Water, pySCF RHF/STO-3G, # ATOMS with two numbers in place of three: the run must stop | `input effao expected-stop` |
 | `H2O-ATOMS-LONG` | Water, pySCF RHF/STO-3G, # ATOMS with two numbers in place of one: the run must stop | `input effao expected-stop` |
+| `LiH-FCI-DMN` | LiH, FCI/STO-3G from pySCF, with its RDMs as binary files of the DMn program, which end with a record of zeros: populations and local spin as with the text files | `fci dm spin tfvc` |
+| `LiH-DM-NOWORD` | LiH, FCI/STO-3G from pySCF, the text file of the 1-RDM without the word pySCF (pyscf is not a keyword): the run must stop, or it crashes or uses a density without electrons | `input dm fci expected-stop` |
+| `LiH-DM-BINARY` | LiH, FCI/STO-3G from pySCF, a binary file of the DMn program given as a file of pySCF: the run must stop | `input dm fci expected-stop` |
+| `LiH-DM1-INDEX` | LiH, FCI/STO-3G from pySCF, with the 1-RDM of a larger basis set: the run must stop | `input dm fci expected-stop` |
+| `LiH-DM1-ELECTRONS` | LiH, FCI/STO-3G from pySCF, with the 1-RDM of the cation: the run must stop | `input dm fci expected-stop` |
+| `LiH-DM2-ELECTRONS` | LiH, FCI/STO-3G from pySCF, with the 2-RDM of the cation: the run must stop | `input dm fci expected-stop` |
+| `LiH-DM-GEOMETRY` | LiH, FCI/STO-3G from pySCF, at 3.0 angstrom, with the RDMs of 1.6 angstrom: the numbers of orbitals and electrons are right, and the run must warn that the density is another one | `fci dm spin tfvc` |
+| `H2O-CISD-DMN` | Water with stretched bonds, CISD/6-31G from pySCF as a CI .fchk file, which has the SCF density, with its 1-RDM as a binary file of the DMn program: TFVC atoms and GEOS from the density of the 1-RDM, as with the same wavefunction given as a CASSCF | `cisd dm geos tfvc fragments` |
+| `CH2-T-UCISD-DMN` | CH2 triplet, UCISD/6-31G from pySCF, with its 1-RDM as a binary file of the DMn program: alpha and beta have other orbitals, and the run must stop | `input dm cisd openshell expected-stop` |
 | `LiH-35-CAS22-AIMALL-INT` | LiH, CASSCF(2,2) (the LiH-35-CAS22 file) with AIMALL-INT: the .int files of AIMAll hold the atomic overlap matrices of the occupied orbitals of a single determinant, so a correlated wavefunction must stop before any .int file is read | `casscf expected-stop aimall-int` |
 | `H2O-MP2-DENS2-AIMALL-INT` | Water, RMP2/cc-pVDZ from Gaussian 16 (the H2O-MP2-DENS2 file), AIMALL-INT with DENS 2: the .int files hold the SCF orbitals, so the MP2 density must stop before any .int file is read | `h2o rmp2 dens gaussian expected-stop aimall-int` |
 | `H2O-AIMALL-INT-NOFILES` | Water (the H2O-DOINT file), AIMALL-INT without the H2O-AIMALL-INT-NOFILES_atomicfiles folder that AIMAll writes: the run must stop naming the first missing .int file | `h2o expected-stop aimall-int` |
