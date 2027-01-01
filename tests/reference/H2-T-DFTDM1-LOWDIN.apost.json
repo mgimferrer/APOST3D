@@ -1,0 +1,56 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "unrestricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 10,
+    "n_electrons": 2,
+    "n_alpha": 2,
+    "n_beta": 0,
+    "energy_au": -7.7770354514569418E-001,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nLOWDIN\nDFTDM1\n#\n\n# DFTDM1_FUNCTIONAL\nLIBRARY\nEX_FUNCTIONAL 1\n#\n",
+    "atomic_definition": {
+      "keyword": "LOWDIN",
+      "name": "Lowdin",
+      "short_name": "Lowdin",
+      "space": "hilbert",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 2,
+    "atomic_numbers": [1, 1],
+    "symbols": ["H", "H"],
+    "nuclear_charges": [1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 0.0000000000000000E+000],
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 1.3983973300000001E+000]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "H2-T-DFTDM1-LOWDIN",
+    "input_file": "H2-T-DFTDM1-LOWDIN.inp",
+    "wavefunction_file": "H2-T-DFTDM1-LOWDIN.fchk",
+    "date": "2027-01-01T22:46:43+01:00",
+    "id": "2027-01-01T22:46:43+01:00/21dd",
+    "threads": 4,
+    "status": "stopped",
+    "stop_message": "DFTDM1 needs a real-space AIM"
+  }
+}

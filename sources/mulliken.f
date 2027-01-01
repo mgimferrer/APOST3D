@@ -249,7 +249,8 @@
       implicit real*8(a-h,o-z)
       include 'parameter.h'
       common /filename/ name0
-      character*60 name0,name3
+      character*240 name0
+      character*250 name3
       character*80 line
       character*12 cdev
       dimension sat(nbasis,nbasis,natoms)

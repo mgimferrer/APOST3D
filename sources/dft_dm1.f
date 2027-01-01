@@ -26,7 +26,7 @@
       common /filename/name0
       common /iops/iopt(200)
       common /dm1opt/densthresh_dm1
-      character*60 name0
+      character*240 name0
       integer*8 :: npairtot,npairskip
 
       dimension :: wp(itotps),omp2(itotps,nat),pcoord(itotps,3),chp(itotps,igr)

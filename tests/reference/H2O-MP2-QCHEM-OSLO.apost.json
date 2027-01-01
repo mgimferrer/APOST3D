@@ -57,10 +57,10 @@
     "job_name": "H2O-MP2-QCHEM-OSLO",
     "input_file": "H2O-MP2-QCHEM-OSLO.inp",
     "wavefunction_file": "H2O-MP2-QCHEM-OSLO.fchk",
-    "date": "2027-01-01T21:51:18+01:00",
-    "id": "2027-01-01T21:51:18+01:00/e4b3",
+    "date": "2027-01-01T22:46:43+01:00",
+    "id": "2027-01-01T22:46:43+01:00/5566",
     "threads": 4,
     "status": "stopped",
-    "stop_message": "ENPART, OSLO and IAO need the density of the orbitals"
+    "stop_message": "ENPART, OSLO, IAO and DOINT need the density of the orbitals"
   }
 }

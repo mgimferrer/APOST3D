@@ -112,4 +112,4 @@
   WARNING: the density of the .fchk file is not the one of its occupied orbitals
   Difference:   0.0793 electrons
   The density of the file is used
-STOP ENPART, OSLO and IAO need the density of the orbitals
+STOP ENPART, OSLO, IAO and DOINT need the density of the orbitals

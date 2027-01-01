@@ -542,8 +542,8 @@
       common /filename/name0
 
       character(len=30) :: ctype
-      character*60 name0
-      character*100 cfile
+      character*240 name0
+      character*300 cfile
       character*5 cspin,cblk
       character*20 ckey,cspace
       character*60 cname

@@ -1,0 +1,57 @@
+{
+  "schema": "apost3d-results",
+  "schema_version": "1.3",
+  "program": {
+    "name": "APOST-3D",
+    "version": "5.0.2",
+    "version_date": "2026-12-15"
+  },
+  "wavefunction": {
+    "formalism": "restricted",
+    "method": "KS-DFT",
+    "n_basis_functions": 24,
+    "n_electrons": 10,
+    "n_alpha": 5,
+    "n_beta": 5,
+    "energy_au": null,
+    "density": {
+      "fchk_block": "Total SCF Density",
+      "index": 1,
+      "source": "fchk"
+    }
+  },
+  "input": {
+    "text": "# METHOD\nTFVC\nDOINT\n#\n",
+    "atomic_definition": {
+      "keyword": "TFVC",
+      "name": "Topological fuzzy Voronoi cells",
+      "short_name": "TFVC",
+      "space": "real",
+      "default": false
+    }
+  },
+  "molecule": {
+    "n_atoms": 3,
+    "atomic_numbers": [8, 1, 1],
+    "symbols": ["O", "H", "H"],
+    "nuclear_charges": [8.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
+    "coordinates_bohr": [
+      [0.0000000000000000E+000, 0.0000000000000000E+000, 2.2166487400000001E-001],
+      [-1.4309006200000001E+000, -8.7617393299999999E-017, -8.8665949799999999E-001],
+      [1.4309006200000001E+000, 8.7617393299999999E-017, -8.8665949799999999E-001]
+    ]
+  },
+  "fragments": [],
+  "analyses": {},
+  "index": [],
+  "run": {
+    "job_name": "H2O-MP2-QCHEM-DOINT",
+    "input_file": "H2O-MP2-QCHEM-DOINT.inp",
+    "wavefunction_file": "H2O-MP2-QCHEM-DOINT.fchk",
+    "date": "2027-01-01T22:46:43+01:00",
+    "id": "2027-01-01T22:46:43+01:00/bdd3",
+    "threads": 4,
+    "status": "stopped",
+    "stop_message": "ENPART, OSLO, IAO and DOINT need the density of the orbitals"
+  }
+}

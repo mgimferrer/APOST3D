@@ -50,7 +50,7 @@
       double precision, allocatable :: d(:,:),g(:,:),ev(:),work(:)
       double precision, allocatable :: t(:,:),am(:,:),amsum(:,:)
       double precision, allocatable :: scr(:,:)
-      character(len=256) :: cdir,cfile
+      character(len=300) :: cdir,cfile
       character(len=200) :: cbuf,clist
       character(len=8) :: lab(nat0)
       logical :: lex,lunr,lcore

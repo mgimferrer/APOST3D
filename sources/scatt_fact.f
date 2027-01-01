@@ -35,8 +35,8 @@
       common /coord/coord(3,maxat),zn(maxat),iznuc(maxat)
       common /filename/name0
 
-      character*60 name0
-      character*80 nameout
+      character*240 name0
+      character*250 nameout
 
       integer, intent(in) :: itotps
       integer :: isval

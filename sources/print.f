@@ -1389,9 +1389,9 @@
       common/cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
       common /coord/ coord0(3,maxat),zn(maxat),iznuc(maxat)
       dimension sat(nbas,nbas,nat0)
-      character name*60
+      character(len=*), intent(in) :: name
 
-      character nameaim*256,charnu*2,atnum*12,ext*4,namefiles*256
+      character nameaim*300,charnu*2,atnum*12,ext*4,namefiles*300
       character*40 cval
 
       allocatable c3(:,:),c2(:,:),csave(:,:),scr(:,:)
@@ -1727,13 +1727,13 @@
       common /coord/ coord(3,maxat),zn(maxat),iznuc(maxat)
       common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,jfrlist(maxat)
       common /iops/iopt(200)
-      character*60 name
+      character*240 name
       common /filename/name
 
       character*30 name2
-      character nameaim*256,charnu*2,atnu*12,charnu1*12,cwho*20
+      character nameaim*300,charnu*2,atnu*12,charnu1*12,cwho*20
       character*40 cval
-      character*256, allocatable :: cfile(:)
+      character*300, allocatable :: cfile(:)
 
       dimension pgrid(maxgrid,3),igrid(3),xgrid(3,3)
       allocatable c0(:,:),xyz(:,:,:),xnrm(:)
@@ -2100,11 +2100,11 @@
       use input_options_mod, only: imulli,iaimint
       implicit none
       character(len=*), intent(in) :: ctype
-      character*60 :: name0
+      character*240 :: name0
       integer :: iopt(200)
       common /filename/name0
       common /iops/iopt
-      character*100 :: cfile
+      character*300 :: cfile
       logical :: efo_unweighted
 
       cfile=trim(name0)//trim(ctype)//'.fchk'
@@ -2226,8 +2226,8 @@
 
       logical ltwo,lbeta,lins,fchk_beta_mos
       character*80 line
-      character*60 name0
-      character*100 name1
+      character*240 name0
+      character*300 name1
       character(len=*) ctype
       dimension coef_a(igr,igr),coef_b(igr,igr)
       allocatable :: ea(:),eb(:)

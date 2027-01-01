@@ -61,7 +61,9 @@
       common /iops/iopt(200)
 !! for enpart !!
       dimension eto(maxat,maxat)
-      character*60 name,name2,namepat,name3,name0,cgridarg
+      character*240 name0,namepat
+      character*250 name,name3
+      character*60 cgridarg
       character*40 cbuf
       character*20 cakey,caspace
       character*60 caname
@@ -77,22 +79,18 @@
       call get_wall_time(wtime)
 
 !! Processing arguments !!
-      CALL GETARG(1,name0)
-      if(name0.ne."") then
-        j=len(name0)     
-        do i=1,j
-          if(name0(i:i).eq.' ') then
-            l=i-1
-            go to 10
-          end if
-        end do
-10     name=name0(1:l)//".fchk"
-        name2=name0(1:l)//".scr"
-        name3=name0(1:l)//".inp"
-        namepat=name0(1:l)
-      else
-        call apost_stop('The required input filename is missing')
+      call get_command_argument(1,name0,l)
+      if(l.eq.0) call apost_stop('The required input filename is missing')
+      if(l.gt.len(name0)) then
+        write(*,'(2x,a,i0,a,i0)') 'The job name, with its folder, has ',
+     +    l,' characters. The longest possible is ',len(name0)
+        call apost_stop(' Job name too long')
       end if
+!! a name with blanks ends at the first one !!
+      if(index(trim(name0),' ').gt.0) l=index(name0,' ')-1
+      name=name0(1:l)//".fchk"
+      name3=name0(1:l)//".inp"
+      namepat=name0(1:l)
 
 !! print version info and the thread count of this run !!
       call kiir()
@@ -215,9 +213,20 @@
         write(*,'(2x,a)') 'use DENS 1 for them'
         call apost_stop(' DENS above 1 with ENPART or OSLO')
       end if
-      if(lotherdens.and.(ienpart.eq.1.or.ioslo.eq.1.or.imulli.eq.6))
-     +  call apost_stop(' ENPART, OSLO and IAO need the density of the '//
-     +    'orbitals')
+      if(ndens0.gt.1.and.idoint.eq.1) then
+        write(*,'(2x,a)') 'DENS above 1: the .int files of DOINT hold '//
+     +    'the orbitals of the .fchk file and their occupations,'
+        write(*,'(2x,a)') 'which belong to the SCF density; use DENS 1'
+        call apost_stop(' DENS above 1 with DOINT')
+      end if
+      if(lotherdens.and.(ienpart.eq.1.or.ioslo.eq.1.or.imulli.eq.6.or.
+     +  idoint.eq.1)) call apost_stop(' ENPART, OSLO, IAO and DOINT '//
+     +  'need the density of the orbitals')
+!! DFT-DM1 integrates over atoms in real space !!
+      if(idftdm1.ne.0.and.imulli.ne.0) then
+        write(*,'(2x,a)') 'DFTDM1 needs atoms in real space (e.g. TFVC)'
+        call apost_stop(' DFTDM1 needs a real-space AIM')
+      end if
 !! QTAIM atoms come from basin grids: no cube files (their fragment !!
 !! weights) and no DFT-DM1 (its own grid)                            !!
       if(iaimint.eq.1.and.icube.ne.0)

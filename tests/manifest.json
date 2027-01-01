@@ -12161,7 +12161,7 @@
         {
           "label": "Stop line",
           "type": "present",
-          "pattern": "STOP ENPART, OSLO and IAO need the density of the orbitals"
+          "pattern": "STOP ENPART, OSLO, IAO and DOINT need the density of the orbitals"
         },
         {
           "label": "No population analysis",
@@ -12368,6 +12368,288 @@
           "label": "Overall reliability index R(%)",
           "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
           "ref": 64.766,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-DENS2-DOINT",
+      "description": "Water, RMP2/cc-pVDZ from Gaussian 16 (the H2O-MP2-DENS2 file), DOINT with DENS 2: the .int files hold the SCF orbitals, not the MP2 density, and the run must stop.",
+      "tags": [
+        "dm",
+        "input",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "DOINT",
+        "DENS"
+      ],
+      "checks": [
+        {
+          "label": "Reason",
+          "type": "present",
+          "pattern": "DENS above 1: the .int files of DOINT"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP DENS above 1 with DOINT"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-QCHEM-DOINT",
+      "description": "Water, RMP2/cc-pVDZ from Q-Chem (the H2O-MP2-QCHEM file), DOINT: the .int files would hold the overlaps of the SCF orbitals with the charges of the MP2 density, and the run must stop.",
+      "tags": [
+        "mp2",
+        "doint",
+        "qchem",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "DOINT"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP ENPART, OSLO, IAO and DOINT need the density of the orbitals"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2-T-DFTDM1-LOWDIN",
+      "description": "H2 triplet (the H2-T-EOS file), DFTDM1 with Lowdin atoms, which have no grid: the run must stop.",
+      "tags": [
+        "input",
+        "lowdin",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "DFTDM1"
+      ],
+      "checks": [
+        {
+          "label": "Reason",
+          "type": "present",
+          "pattern": "DFTDM1 needs atoms in real space"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP DFTDM1 needs a real-space AIM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2-MINIMAL-GEOS",
+      "description": "H2, RHF/STO-3G, GEOS with the molecule as one fragment: fewer EFOs than electrons, and the distance of the rejected move counts the two electrons without an EFO (2.44949, the square root of 6).",
+      "tags": [
+        "hf",
+        "geos",
+        "tfvc",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Delta d_occ (runner-up), sqrt(6)",
+          "pattern": "Delta d_occ \\(runner-up\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.44949,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "C-T-MINIMAL-GEOS",
+      "description": "C atom (triplet), ROHF/STO-3G, GEOS of one Lowdin atom: as many unpaired EFOs as unpaired electrons (the run used to break).",
+      "tags": [
+        "hf",
+        "rohf",
+        "openshell",
+        "geos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Delta d_occ (runner-up), sqrt(6)",
+          "pattern": "Delta d_occ \\(runner-up\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 2.44949,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "OH-GEOS-BETA",
+      "description": "OH, UHF/6-31G*, with one beta electron more than alpha (spin=-1 in pySCF), GEOS: the oxidation states of the same wavefunction with alpha and beta exchanged (they were 0 and +1, with R of 50.4).",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "geos",
+        "tfvc",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Unpaired electrons",
+          "type": "present",
+          "pattern": "4 electron pairs, 1 unpaired electrons"
+        },
+        {
+          "label": "Oxidation state of O",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Oxidation state of H",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 100.0,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "H2O-JOB-NAME-OF-MORE-THAN-SIXTY-CHARACTERS-TO-TEST-THE-NAMES-OF-FILES",
+      "description": "Water, pySCF RHF/STO-3G, a job name of 70 characters: the EFO file and the list of the .int files have the whole name (names longer than 60 characters used to be cut).",
+      "tags": [
+        "hf",
+        "eos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOINT",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Whole name of the EFO file",
+          "type": "present",
+          "pattern": "FILES-EOS-EFOs.fchk"
+        },
+        {
+          "label": "Whole name of the list of .int files",
+          "type": "present",
+          "pattern": "FILESlow.files"
+        }
+      ]
+    },
+    {
+      "name": "He2-CATION-GEOS",
+      "description": "He2+, ROHF/STO-3G, GEOS of two Lowdin atoms: the oxidation states add up to the charge. The pair used to be moved to unpaired EFOs that do not exist, one electron was lost and the sum was +2.",
+      "tags": [
+        "hf",
+        "openshell",
+        "geos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Sum of the oxidation states",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "Total\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 1.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 50.0,
           "tol_abs": 0.002
         }
       ]

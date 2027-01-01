@@ -809,8 +809,8 @@
       dimension up0raw(igr,igr,2,icufr),cnegraw(igr,igr,icufr)
       dimension poolraw(igr,igr,2)
       logical efo_unweighted
-      character*60 name0
-      character*100 cfile
+      character*240 name0
+      character*300 cfile
       character*8 cspin,cblk
       character*20 ckey,cspace
       character*60 cname
@@ -1002,15 +1002,19 @@
         end do
       end if
 
-!! ideal-occupation matrix, sized to the larger of the two EFO counts !!
-      ilorb=MAX(lorb(1),lorb(2))
+!! ideal-occupation matrix, sized to the larger of the two EFO counts   !!
+!! and to the electrons: every pair, and every electron when the pairs   !!
+!! move to the unpaired density, two at a time                           !!
+      ilorb=MAX(lorb(1),lorb(2),nalf+nb+2)
       ALLOCATE(elec_id(ilorb,2))
       ALLOCATE(elec2(ilorb,2))
       elec_id=ZERO
 
-!! section, not whole-array -- keeps elec2 at ilorb (a bare "=occup"    !!
-!! would auto-reallocate to occup's own (nmax,2) shape, F2003 semantics) !!
-      elec2=occup(1:ilorb,1:2)
+!! the slots after the last EFO of a channel have no occupation !!
+      elec2=ZERO
+      do icase=1,2
+        elec2(1:lorb(icase),icase)=occup(1:lorb(icase),icase)
+      end do
 
 !! patch the paired channel's tail slots with the negative EFOs' gross    !!
 !! occupation, matching where poolcoef placed their coefficients above -- !!
@@ -1030,7 +1034,7 @@
 !! ideal assignment: nunp electrons forced unpaired (|nalf-nb|), the    !!
 !! rest as electron pairs                                               !!
       nnn=nalf+nb
-      nunp=nalf-nb
+      nunp=abs(nalf-nb)
       if(nunp.ne.0) then
         do ii=1,nunp
           elec_id(ii,2)=ONE
@@ -1124,6 +1128,14 @@
         call print_value('Delta d_occ (runner-up)',repeat(' ',13)//'-')
       end if
       DEALLOCATE(tmp_elec_id)
+      if(npair.gt.lorb(1).or.nunp.gt.lorb(2)) then
+        write(*,'(a)') ''
+        write(*,'(2x,a,i0,a,i0,a)') 'GEOS: ',npair,' pairs and ',nunp,
+     +    ' unpaired electrons to assign,'
+        write(*,'(2x,a,i0,a,i0,a)') 'with only ',lorb(1),' paired and ',
+     +    lorb(2),' unpaired EFOs above the occupation threshold'
+        call apost_stop(' Fewer EFOs than electrons in GEOS')
+      end if
 
 !! electrons assigned to each fragment, split by paired/unpaired for    !!
 !! the per-channel EOS analysis below                                   !!

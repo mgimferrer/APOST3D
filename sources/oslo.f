@@ -1341,7 +1341,8 @@
 
       logical lunres,lins,fchk_beta_mos
       character*80 line
-      character*60 name0,name1
+      character*240 name0
+      character*300 name1
       character*20 ctype
       dimension cmat_a(igr,igr),cmat_b(igr,igr)
       dimension pmat_a(igr,igr),pmat_b(igr,igr)
@@ -1476,8 +1477,8 @@
       implicit double precision(a-h,o-z)
       common /filename/name0
       common /iops/iopt(200)
-      character*60 name0
-      character*80 cfile
+      character*240 name0
+      character*300 cfile
 
       cfile=trim(name0)//'-OSLOs.fchk'
       cfile=cfile(index(cfile,'/',back=.true.)+1:)
