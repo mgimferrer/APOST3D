@@ -145,6 +145,12 @@ the documentation page with the details. The full history is in
   with a Hilbert-space scheme gave them the functions of a neighbour.
 - **ENPART without an energy in the `.fchk` file**, as in the files of Q-Chem, printed
   the whole energy as the integration error. Now it prints `none` and no error.
+- **`apost3d.py` (pySCF)** writes the occupied orbitals first. pySCF orders them by energy, and with
+  an empty one below an occupied one (ROHF of MnO, excited states) the results were those of
+  another state. A CASSCF or FCI with another spin than `mol` now gets its own
+  numbers of electrons: for a triplet from a singlet `mol`, EOS was wrong.
+  Fractional occupations stop. Write such files again. See
+  [pySCF](docs/source/guide/wavefunctions.md#pyscf).
 - **More input checks**: a `# FRAGMENTS` block with more atom numbers than its
   counts say stops the run (the atoms left over went to another fragment, with
   other oxidation states). `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` stop with

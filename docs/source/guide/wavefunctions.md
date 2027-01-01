@@ -204,9 +204,13 @@ pySCF
 **What `apost3d.py` takes:**
 
 - **SCF**: RHF, UHF, ROHF, RKS, UKS and ROKS, also with density fitting
-  (not for ENPART, see [above](#density-fitting-and-enpart)).
+  (not for ENPART, see [above](#density-fitting-and-enpart)). The occupied
+  orbitals are written first. pySCF orders them by energy, and an empty one can
+  be below an occupied one, for example in the ROHF of a metal or in an excited state.
+  Fractional occupations (smearing) stop with a message.
 - **CASSCF/CASCI and FCI** on RHF or ROHF orbitals, with `write_dm12` for
-  the RDMs.
+  the RDMs. The numbers of alpha and beta electrons are those of the CASSCF or FCI
+  (`nelecas`, `nelec`), also when `mol` has another spin.
 - **CISD** for closed shells (`ci.CISD` on RHF, no frozen orbitals), with
   `write_dm12` for the RDMs, read with `CASSCF` in `# ENPART`.
 - **CCSD** for closed shells (`cc.CCSD` on RHF): its unrelaxed 1-RDM.

@@ -96,7 +96,8 @@ error. The usual cause is an OSLO calculation in Q-Chem: see
 APOST-3D takes the first orbitals of the file as the occupied ones, and here
 they don't give the density of the file. The program that wrote the file has an
 empty orbital before an occupied one, for example in a calculation of an excited
-state. Write the occupied orbitals first.
+state. Write the occupied orbitals first. For a file of an older `apost3d.py`
+(pySCF), write it again with the one of this version.
 
 **`WARNING: the density of the .fchk file is not the one of its occupied orbitals`**
 The file has another density in the place of the SCF one. The line below says
