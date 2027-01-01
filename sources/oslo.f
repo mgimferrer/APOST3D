@@ -1155,7 +1155,7 @@
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine oslo_header(lunres,folitol)
-      use input_options_mod, only: ilow2,imulli,iiaorev,iiaorev2
+      use input_options_mod, only: imulli,iiaorev
       use output_mod, only: print_value
       implicit double precision(a-h,o-z)
       logical lunres
@@ -1165,25 +1165,20 @@
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
       call print_value('Spreads','analytic integrals')
-!! atoms of # OSLO, else those of # METHOD !!
-      iatoms=ilow2
-      if(ilow2.eq.0) iatoms=imulli
-      if(iatoms.eq.1) then
+      if(imulli.eq.1) then
         call print_value('Fragment populations','MULLIKEN (Hilbert space)')
-      else if(iatoms.eq.2) then
+      else if(imulli.eq.2) then
         call print_value('Fragment populations','LOWDIN (Hilbert space)')
-      else if(iatoms.eq.3) then
+      else if(imulli.eq.3) then
         call print_value('Fragment populations',
      +    'LOWDIN-DAVIDSON (Hilbert space)')
-      else if(iatoms.eq.4) then
+      else if(imulli.eq.4) then
         call print_value('Fragment populations',
      +    'NAO-BASIS (Hilbert space)')
-      else if(iatoms.eq.6) then
-        irev=iiaorev2
-        if(ilow2.eq.0) irev=iiaorev
-        if(irev.eq.0) call print_value('Fragment populations',
+      else if(imulli.eq.6) then
+        if(iiaorev.eq.0) call print_value('Fragment populations',
      +    'IAO (Hilbert space)')
-        if(irev.eq.1) call print_value('Fragment populations',
+        if(iiaorev.eq.1) call print_value('Fragment populations',
      +    'IAO-REVISED (Hilbert space)')
       else
         call print_value('Fragment populations',trim(ckey))
@@ -1449,13 +1444,12 @@
 
 !! ----------------------------------------------------------------------
 !! subroutine: oslo_json_scheme
-!! Results file: the atomic definition of # METHOD and the atoms of the
-!! fragment populations, in the current (oslo) object.
+!! Results file: the atomic definition, also as the atoms of the fragment
+!! populations, in the current (oslo) object.
 !! arguments: none
 !! author: MGimf
 !! ----------------------------------------------------------------------
       subroutine oslo_json_scheme()
-      use input_options_mod, only: ilow2,iiaorev2
       use json_mod
       implicit double precision(a-h,o-z)
       character*20 ckey,cspace
@@ -1464,21 +1458,7 @@
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
       call json_value('scheme',trim(ckey))
-      if(ilow2.eq.1) then
-        call json_value('fragment_populations','MULLIKEN')
-      else if(ilow2.eq.2) then
-        call json_value('fragment_populations','LOWDIN')
-      else if(ilow2.eq.3) then
-        call json_value('fragment_populations','LOWDIN-DAVIDSON')
-      else if(ilow2.eq.4) then
-        call json_value('fragment_populations','NAO-BASIS')
-      else if(ilow2.eq.6) then
-        if(iiaorev2.eq.0) call json_value('fragment_populations','IAO')
-        if(iiaorev2.eq.1) call json_value('fragment_populations',
-     +    'IAO-REVISED')
-      else
-        call json_value('fragment_populations',trim(ckey))
-      end if
+      call json_value('fragment_populations',trim(ckey))
       end
 
 !! ****** !!

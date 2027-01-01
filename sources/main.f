@@ -116,7 +116,7 @@
      +    'apost3d <jobname> reads <jobname>.inp and <jobname>.fchk'
         call apost_stop(' Job name given with its extension')
       end if
-      open(16,file=name3,status='old',iostat=ios)
+      call open_input(name3,ios)
       if(ios.ne.0) then
         write(*,'(2x,a,a,a)') 'Input file ',trim(name3),' not found'
         call apost_stop(' Input file not found')
@@ -327,11 +327,11 @@
       iopt(17) = ienpart
       iopt(18) = ihf
 !      iopt(19) =
-      iopt(20) = iexact
+!      iopt(20) =
 
-      iopt(21) = ihomo
-      iopt(22) = idek
-      iopt(23) = iionic
+!      iopt(21) =
+!      iopt(22) =
+!      iopt(23) =
       iopt(24) = ieffthr
       iopt(25) = istiff
       iopt(26) = icorr
@@ -343,7 +343,7 @@
       iopt(31) = inewbec
 !      iopt(32) =
 !      iopt(33) =
-      iopt(34) = ilaplacian
+!      iopt(34) =
 !      iopt(35) =
 !      iopt(36) =
 !      iopt(37) =
@@ -1219,22 +1219,6 @@
         call print_box('OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)')
         call cpu_time(time)
         call get_wall_time(wtime)
-
-!! atoms of the fragment populations set in # OSLO: sat is replaced   !!
-!! (tolow reads its variant from iopt(5)), and so are the IAOs of     !!
-!! # METHOD with their beta matrices                                  !!
-        if(ilow2.ne.0.and.(ilow2.ne.imulli.or.
-     +    (ilow2.eq.6.and.iiaorev2.ne.iiaorev))) then
-          if(allocated(satb)) DEALLOCATE(satb)
-          if(allocated(ciao)) DEALLOCATE(ciao)
-          if(allocated(iaoat)) DEALLOCATE(iaoat)
-          iopt(5)=ilow2
-          if(ilow2.eq.1) call tomull(sat)
-          if(ilow2.eq.2.or.ilow2.eq.3) call tolow(sat)
-          if(ilow2.eq.4) call tonao(sat)
-          if(ilow2.eq.6) call toiao(iiaorev2,sat)
-          iopt(5)=imulli
-        end if
 
 !! General, independently of the AIM scheme. Only the IAOs of an open  !!
 !! shell have other matrices for beta                                  !!

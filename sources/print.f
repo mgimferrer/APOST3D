@@ -322,8 +322,6 @@
      +  'POLAR')
       if(iscattfact.eq.1) call print_value('X-ray scattering factors',
      +  'SCATT-FACT')
-      if(ilaplacian.eq.1) call print_value('Density Laplacian',
-     +  'LAPLACIAN')
       if(idoint.eq.1) call print_value('Atomic overlaps (ESI-3D, FCALC)',
      +  'DOINT (one .int file per atom)')
       if(ielcount.eq.1) call print_value('Electron counting (NCTAIM)',
@@ -410,10 +408,6 @@
         call grid2e_summary()
 
         cbuf=' '
-        if(iexact.eq.1) cbuf=trim(cbuf)//' EXACT'
-        if(ihomo.eq.1) cbuf=trim(cbuf)//' HOMO'
-        if(idek.eq.1) cbuf=trim(cbuf)//' DEKIN'
-        if(iionic.eq.1) cbuf=trim(cbuf)//' IONIC'
         if(ianalytical.eq.1) cbuf=trim(cbuf)//' ANALYTIC'
         if(iecorr.eq.1) cbuf=trim(cbuf)//' CORRELATION'
         if(len_trim(cbuf).gt.0) call print_value('Other options',
@@ -455,15 +449,8 @@
       if(ioslo.eq.1) then
         write(*,'(a)') ''
         write(*,'(2x,a)') '# OSLO'
-        if(ilow2.eq.1) cval='MULLIKEN (Hilbert space)'
-        if(ilow2.eq.2) cval='LOWDIN (Hilbert space)'
-        if(ilow2.eq.3) cval='LOWDIN-DAVIDSON (Hilbert space)'
-        if(ilow2.eq.4) cval='NAO-BASIS (Hilbert space)'
-        if(ilow2.eq.6) cval='IAO (Hilbert space)'
-        if(ilow2.eq.6.and.iiaorev2.eq.1)
-     +    cval='IAO-REVISED (Hilbert space)'
-        if(ilow2.eq.0) cval='real space (as in # METHOD)'
-        if(ilow2.eq.0.and.imulli.ge.1) cval='Hilbert space (as in # METHOD)'
+        cval='real space (as in # METHOD)'
+        if(imulli.ge.1) cval='Hilbert space (as in # METHOD)'
         call print_value('Overlap matrix',trim(cval))
 !! as oslo_header prints it: 5 decimals, more for a smaller tolerance !!
         write(cnum,'(i0)') ifolitol
@@ -647,7 +634,7 @@
 !! Writes the input, molecule and fragments blocks of the results file
 !! (json_mod) and opens its analyses object, which each analysis then
 !! fills. Called from main.f once read_input has set every flag.
-!! arguments: none (input_options_mod, COMMONs, the .inp file on unit 16)
+!! arguments: none (input_options_mod, COMMONs)
 !! author: MGimf
 !! ----------------------------------------------------------------------
       SUBROUTINE json_skeleton()
@@ -660,8 +647,6 @@
       common /coord/ coord(3,maxat),zn(maxat),iznuc(maxat)
       common /frlist/ifrlist(maxat,maxfrag),nfrlist(maxfrag),icufr,
      +  jfrlist(maxat)
-      character(len=1024) :: line
-      character(len=:), allocatable :: text
       character(len=2) :: sym(maxat)
       character(len=20) :: ckey
       character(len=60) :: cname
@@ -669,17 +654,8 @@
       character(len=8) :: cspace
       integer :: ios,i,ifr
 
-!! the input file as written !!
-      rewind(16)
-      text=''
-      do
-        read(16,'(a)',iostat=ios) line
-        if(ios.ne.0) exit
-        text=text//trim(line)//new_line('a')
-      end do
-      rewind(16)
       call json_begin_object('input')
-      call json_value('text',text)
+      call json_value('text',input_text)
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
       call json_begin_object('atomic_definition')

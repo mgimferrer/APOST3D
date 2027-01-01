@@ -1957,8 +1957,8 @@
 !!           5 weighted Lowdin, 6 IAO
    integer :: imulli,ihirsh,inewbec,istiff,iradmat,itfvc
 !! IAO-REVISED (imulli=6 too): 1 for the revised construction of the IAOs
-!! (iao.f), in # METHOD and in # OSLO (ilow2=6)
-   integer :: iiaorev=0,iiaorev2=0
+!! (iao.f)
+   integer :: iiaorev=0
    integer :: ibecke,itfvcdef
 !! TFVCALL: TFVC (itfvc=1 too) whose borders come from the density with
 !! the ECP core densities added (ecp_core.f)
@@ -1973,7 +1973,7 @@
    integer :: iqtaim,iaimint
 
 !! miscellaneous / integration control !!
-   integer :: iopop,idoint,ilaplacian,ielcount, &
+   integer :: iopop,idoint,ielcount, &
               iatdens,inopop
 !! VERBOSE (# METHOD): 0 (default) prints the final results only, 1 also  !!
 !! the intermediate matrices (for now only ENPART uses it)                 !!
@@ -1999,7 +1999,7 @@
 !! B3LYP, ...), blank when the libxc ids were given with LIBRARY       !!
    character(len=12) :: cfuncname=' '
    integer :: ienpart,ihf,id_xcfunc,id_xfunc,id_cfunc,iecorr, &
-              ithrebod,iexact,ihomo,idek,iionic,ianalytical, &
+              ithrebod,ianalytical, &
               igrid2e,irot2e
 !! TAU_BODEN (# ENPART, exploration, meta-GGA only): the pair tau of the  !!
 !! BODEN term -- 1 kernel, 2 von Weizsacker, 3 2*wA*wB*tau (tauboden)     !!
@@ -2019,9 +2019,12 @@
 
 !! OSLO; branching iterations per channel: 1 = every channel, 2 = alpha, !!
 !! 3 = beta (BRANCH_ITERATION, BRANCH_ALPHA, BRANCH_BETA)                 !!
-   integer :: ioslo,ilow2,ifolitol,ioslofchk,ioslorot
+   integer :: ioslo,ifolitol,ioslofchk,ioslorot
    integer, parameter :: maxbranch=20
    integer :: nbranch(3),ibranchit(maxbranch,3)
+
+!! the .inp file as written, with its comments (open_input) !!
+   character(len=:), allocatable :: input_text
 
 !! external .fchk sources !!
    integer :: iqchem

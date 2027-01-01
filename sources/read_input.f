@@ -44,21 +44,6 @@
         call apost_stop(' # METHOD block not found')
       end if
 
-!! renamed keywords and blocks (no blanks or hyphens inside a name):  !!
-!! the old spellings stop instead of being ignored                    !!
-      call renamed_block("# DFT-DM1","# DFTDM1")
-      call renamed_block("# DFT-DM1 FUNCTIONAL","# DFTDM1_FUNCTIONAL")
-      call renamed_block("# ATOM PAIRS DEFINITION",
-     +  "# ATOM_PAIRS_DEFINITION")
-      call renamed_block("# 2D PLOTS","# 2D_PLOTS")
-      call renamed_keyword("# METHOD","DFT-DM1","DFTDM1")
-      call renamed_keyword("# OSLO","FOLI TOLERANCE","FOLI_TOLERANCE")
-      call renamed_keyword("# OSLO","BRANCH ITERATION","BRANCH_ITERATION")
-      call renamed_keyword("# OSLO","PRINT NON-ORTHO","PRINT_NONORTHO")
-      call renamed_keyword("# EDAIQA","eN pySCF","eN_pySCF")
-      call renamed_keyword("# EDAIQA","Coul pySCF","Coul_pySCF")
-      call renamed_keyword("# EDAIQA","NN pySCF","NN_pySCF")
-
 !! choose density from fchk file !!
       call readint("# METHOD","DENS",ndens0,1,1)
       iopt(9) = ndens0
@@ -160,7 +145,6 @@
 !! miscellaneous options !!
       call readchar("# METHOD","OPOP",iopop)
       call readchar("# METHOD","DOINT",idoint)
-      call readchar("# METHOD","LAPLACIAN",ilaplacian)
       call readchar("# METHOD","ELCOUNT",ielcount)
       call readint("# METHOD","RHO_CALC_AT",iatdens,0,1)
       call readreal("# METHOD","RHO_CALC_RAD",Rmax,0.0d0,1) ! fixed: was 0 (integer), must be REAL*8
@@ -297,10 +281,6 @@
 
 !! extra options !!
         call readint("# ENPART","THREBOD",ithrebod,50,1) !! bond order 0.005; below 1 sets it to zero !!
-        call readchar("# ENPART","EXACT",iexact)
-        call readchar("# ENPART","HOMO",ihomo)
-        call readchar("# ENPART","DEKIN",idek)
-        call readchar("# ENPART","IONIC",iionic)
         call readreal("# ENPART","TWOELTOLER",twoeltoler,0.25d0,1)
 !! exploration of the meta-GGA pair tau, see tauboden (enpart_dft.f) !!
         call readint("# ENPART","TAU_BODEN",itauboden,1,1)
@@ -337,15 +317,6 @@
         call readchar("# DFTDM1","NATORB",inatorb_dm1)
       end if
 
-!! analyses read by earlier versions but not available in this one: a  !!
-!! clear stop instead of an input summary that lists them as done        !!
-      call unavailable_keyword("# METHOD","EDAIQA")
-      call unavailable_keyword("# METHOD","TOPOLOGY")
-      call unavailable_keyword("# METHOD","DAFH")
-      call unavailable_keyword("# METHOD","SHANNON")
-      call unavailable_keyword("# METHOD","WFN")
-      call unavailable_keyword("# METHOD","READINT")
-
 !! integration grids (# GRID, optional), once the analyses are known !!
       call read_grid(ienpart,idftdm1,iqtaim,ipolar)
 
@@ -363,8 +334,36 @@
       if(idoat.eq.1) then
         call locate_block(16,"# ATOMS",ii)
         if(ii.eq.0) call apost_stop('Required section not found in input file')
-        read(16,*) icuat
-        read(16,*) (iatlist(i),i=1,icuat)
+        read(16,*,iostat=ios) icuat
+        if(ios.ne.0) then
+          write(*,'(2x,a)') '# ATOMS: the first line must give the '//
+     +      'number of atoms'
+          call apost_stop('Incomplete # ATOMS block')
+        end if
+        if(icuat.lt.1.or.icuat.gt.nat) then
+          write(*,'(2x,a,i0,a,i0,a)') '# ATOMS: ',icuat,
+     +      ' atoms given, the molecule has ',nat,' atoms'
+          call apost_stop(' Wrong number of atoms in # ATOMS')
+        end if
+        read(16,*,iostat=ios) (iatlist(i),i=1,icuat)
+        if(ios.ne.0) then
+          write(*,'(2x,a,i0,a)') '# ATOMS: ',icuat,
+     +      ' atom numbers are needed'
+          call apost_stop('Incomplete # ATOMS block')
+        end if
+        do i=1,icuat
+          if(iatlist(i).lt.1.or.iatlist(i).gt.nat) then
+            write(*,'(2x,a,i0,a,i0,a)') '# ATOMS: atom ',iatlist(i),
+     +        ' does not exist, the molecule has ',nat,' atoms'
+            call apost_stop(' Atom out of range in # ATOMS')
+          end if
+          if(any(iatlist(1:i-1).eq.iatlist(i))) then
+            write(*,'(2x,a,i0,a)') '# ATOMS: atom ',iatlist(i),
+     +        ' is listed twice'
+            call apost_stop(' Atom listed twice in # ATOMS')
+          end if
+        end do
+        call check_numbers("# ATOMS",icuat+1)
       else
         icuat=nat
         do i=1,icuat
@@ -380,6 +379,7 @@
         if(ii.eq.0) call apost_stop('Required section not found in input file')
 !! every read checked: a short list would otherwise run on into the  !!
 !! next line or end in a Fortran read error at the block's end         !!
+        nnum=1
         read(16,*,iostat=ios) icufr
         if(ios.ne.0) then
           write(*,'(2x,a)') '# FRAGMENTS: the first line must give '//
@@ -398,6 +398,7 @@
      +        'atoms for fragment ',i,' of ',icufr
             call apost_stop('Incomplete # FRAGMENTS block')
           end if
+          nnum=nnum+1+max(nfrlist(i),0)
           if(nfrlist(i).eq.-1.and.i.ne.icufr) then
             write(*,'(2x,a,i0,a)') '# FRAGMENTS: -1 (all remaining '//
      +        'atoms) given for fragment ',i,
@@ -448,6 +449,8 @@
             end do
           end if
         end do
+
+        call check_numbers("# FRAGMENTS",nnum)
 
 !! jfrlist tells which fragment a given atom belongs to (0: none) !!
         do i=1,nat
@@ -541,27 +544,7 @@
           call apost_stop(' # OSLO block not found')
         end if
 
-!! atoms of the fragment populations, when not those of # METHOD (0).   !!
-!! Same codes as imulli                                                !!
-
-        call check_one_oslo_scheme()
-        ilow2=0
-        call readchar("# OSLO","MULLI",ii)
-        if(ii.eq.1) ilow2=1
-        call readchar("# OSLO","MULLIKEN",ii)
-        if(ii.eq.1) ilow2=1
-        call readchar("# OSLO","LOWDIN",ii)
-        if(ii.eq.1) ilow2=2
-        call readchar("# OSLO","LOWDIN-DAVIDSON",ii)
-        if(ii.eq.1) ilow2=3
-        call readchar("# OSLO","NAO-BASIS",ii)
-        if(ii.eq.1) ilow2=4
-        call readchar("# OSLO","IAO",ii)
-        if(ii.eq.1) ilow2=6
-        call readchar("# OSLO","IAO-REVISED",iiaorev2)
-        if(iiaorev2.eq.1) ilow2=6
-
-!! extra options !!
+        call check_oslo_atoms()
 
         call readint("# OSLO","FOLI_TOLERANCE",ifolitol,3,1) !! FOLI value tolerance, for selection !!
 !! at most 10: FOLI values within 1.0d-10 are equal anyway (oslo.f) !!
@@ -677,27 +660,6 @@
       character linea*80, cword*12
       character ckey*20, cname*60, cshort*12, cspace*8
       common /modgrid/nrad22,nang22,rr0022,phb12,phb22
-
-!! old spellings: the grid lived in the command line and in a # GRID     !!
-!! block switched on by MOD-GRIDTWOEL, whose RADIAL/ANGULAR were the     !!
-!! two-electron grid                                                     !!
-      call removed_keyword("# ENPART","MOD-GRIDTWOEL",
-     +  '# GRID is always read; RADIAL_2E/ANGULAR_2E set this grid')
-      call removed_keyword("# DFTDM1","MOD-GRIDTWOEL",
-     +  '# GRID is always read; RADIAL_2E/ANGULAR_2E set this grid')
-      call removed_keyword("# EDAIQA","MOD-GRIDTWOEL",
-     +  '# GRID is always read; RADIAL_2E/ANGULAR_2E set this grid')
-      call removed_keyword("# METHOD","FINEGRID",
-     +  'set ANGULAR 974 in # GRID')
-      call removed_keyword("# GRID","phb1",
-     +  'the angles are chosen with ANGULAR_2E (or ROTATION_2E a b)')
-      call removed_keyword("# GRID","phb2",
-     +  'the angles are chosen with ANGULAR_2E (or ROTATION_2E a b)')
-      call renamed_keyword("# GRID","rr00","R0_2E")
-      call removed_keyword("# GRID","THRESH2",
-     +  'it had no effect')
-      call removed_keyword("# GRID","THRESH_2E",
-     +  'it had no effect')
 
 !! the block is optional: look for it silently (the readers below print !!
 !! "section not found" when it is missing)                               !!
@@ -926,35 +888,6 @@
 
 !! ***** !!
 
-!! ********************************************************************* !!
-!! subroutine: removed_keyword                                           !!
-!! purpose: stops the run when an .inp block uses a keyword that no      !!
-!!   longer exists, saying what replaces it.                             !!
-!! arguments:                                                            !!
-!!   section, old, hint (in) -- block header, keyword, replacement       !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine removed_keyword(section,old,hint)
-      character section*(*), old*(*), hint*(*)
-      character linea*80
-      integer ii,ipos
-
-      call find_block(16,section,ii)
-      if(ii.eq.0) return
-      ii=0
-      do while(ii.eq.0)
-        read(16,"(a80)",end=10) linea
-        call keyword_value(linea,old,ipos)
-        if(ipos.gt.0) then
-          write(*,'(2x,a,a,a,a,a)') trim(section),': ',old,
-     +      ' is no longer used: ',hint
-          call apost_stop(' Removed keyword in the input')
-        end if
-        if(index(linea,"#").ne.0) ii=1
-      end do
-10    return
-      end
-
 !! ----------------------------------------------------------------------
 !! subroutine: check_one_atomic_definition
 !! Stops when # METHOD names more than one atomic definition: every
@@ -995,36 +928,29 @@
       end
 
 !! ----------------------------------------------------------------------
-!! subroutine: check_one_oslo_scheme
-!! Stops when # OSLO names more than one scheme for the fragment
-!! populations.
+!! subroutine: check_oslo_atoms
+!! Stops when # OSLO names an atomic definition: OSLO uses the atoms of
+!! # METHOD.
 !! arguments: none (the input file on unit 16)
 !! author: MGimf
 !! ----------------------------------------------------------------------
-      subroutine check_one_oslo_scheme()
+      subroutine check_oslo_atoms()
       implicit none
-      integer, parameter :: nkeys=7
+      integer, parameter :: nkeys=17
       character(len=16) :: keys(nkeys)
-      character(len=200) :: given
-      integer :: k,n,ival
-      data keys /'MULLIKEN','MULLI','LOWDIN','LOWDIN-DAVIDSON',
-     +  'NAO-BASIS','IAO','IAO-REVISED'/
+      integer :: k,ival
+      data keys /'TFVC','TFVCALL','BECKE','BECKE-RHO','NEWBEC','HIRSH',
+     +  'HIRSH-IT','QTAIM','AIMALL-INT','MULLIKEN','MULLI','LOWDIN',
+     +  'LOWDIN-DAVIDSON','LOWDIN-W','NAO-BASIS','IAO','IAO-REVISED'/
 
-      n=0
-      given=' '
       do k=1,nkeys
         call readchar("# OSLO",trim(keys(k)),ival)
         if(ival.eq.1) then
-          n=n+1
-          given=trim(given)//' '//trim(keys(k))
+          write(*,'(2x,a,a,a)') '# OSLO: ',trim(keys(k)),
+     +      ' given, but the atoms are defined only in # METHOD'
+          call apost_stop(' Atomic definition in # OSLO')
         end if
       end do
-      if(n.gt.1) then
-        write(*,'(2x,a,a)') 'More than one scheme for the fragment '//
-     +    'populations in # OSLO:',trim(given)
-        write(*,'(2x,a)') 'Give at most one'
-        call apost_stop(' More than one scheme in # OSLO')
-      end if
       end
 
 !! ----------------------------------------------------------------------
@@ -1077,7 +1003,7 @@
       use input_options_mod, only: cfuncname
       implicit none
       integer, intent(out) :: kfound,idxc,idx,idc
-      integer, parameter :: nkw=14
+      integer, parameter :: nkw=13
       character*10 kwname(nkw)
       integer kwxc(nkw),kwx(nkw),kwc(nkw)
       character*80 linea
@@ -1087,10 +1013,10 @@
 !! idx=-2 marks a keyword that is refused with a message (see below).    !!
 !! B3P86 is 315, not 403: 403 is ~100 kcal/mol off Gaussian's B3P86.     !!
       data kwname /'SVWN','SVWN5','BLYP','BP86','PBE','PBEPBE','B3LYP',
-     +  'B3PW91','B3P86','PBE0','PBE1PBE','BHANDHLYP','M062X','LDA'/
-      data kwxc /0,0,0,0,0,0,402,401,315,406,406,436,0,0/
-      data kwx  /1,1,106,106,101,101,0,0,0,0,0,0,450,-2/
-      data kwc  /8,7,131,132,130,130,0,0,0,0,0,0,236,0/
+     +  'B3PW91','B3P86','PBE0','PBE1PBE','BHANDHLYP','M062X'/
+      data kwxc /0,0,0,0,0,0,402,401,315,406,406,436,0/
+      data kwx  /1,1,106,106,101,101,0,0,0,0,0,0,450/
+      data kwc  /8,7,131,132,130,130,0,0,0,0,0,0,236/
 
       kfound=0
       idxc=0
@@ -1113,12 +1039,6 @@
         do k=1,nkw
           if(tok.eq.kwname(k)) then
             nfound=nfound+1
-            if(kwx(k).eq.-2) then
-              write(*,'(2x,a)') 'The LDA keyword is no longer accepted (it meant Slater'
-              write(*,'(2x,a)') 'exchange only). Use SVWN or SVWN5, or LIBRARY with'
-              write(*,'(2x,a)') 'EX_FUNCTIONAL 1 for exchange only.'
-              call apost_stop('LDA KEYWORD REMOVED. REVISE inp')
-            end if
             kfound=1
             cfuncname=kwname(k)
             idxc=kwxc(k)
@@ -1134,52 +1054,87 @@
 
 !! ***** !!
 
-!! ********************************************************************* !!
-!! subroutine: renamed_keyword                                           !!
-!! purpose: stops the run when an .inp block uses a keyword's old        !!
-!!   spelling, naming the new one.                                       !!
-!! arguments:                                                            !!
-!!   section, old, new (in) -- block header, old and new keyword         !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine renamed_keyword(section,old,new)
-      character section*(*), old*(*), new*(*)
-      character linea*80
-      integer ii,ipos
+!! ----------------------------------------------------------------------
+!! subroutine: open_input
+!! Opens the .inp file. The text from a "!" to the end of its line is a
+!! comment: unit 16, which all the readers use, is a copy of the file
+!! without the comments and without the lines that hold nothing else. The
+!! text as written is kept for the results file.
+!! arguments:
+!!   fname (in)   name of the .inp file
+!!   ios   (out)  not 0 when the file cannot be opened
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine open_input(fname,ios)
+      use input_options_mod, only: input_text
+      implicit none
+      character(len=*), intent(in) :: fname
+      integer, intent(out) :: ios
+      character(len=10000) :: linea
+      integer :: iu,i,iend
 
-      call find_block(16,section,ii)
-      if(ii.eq.0) return
-      ii=0
-      do while(ii.eq.0)
-        read(16,"(a80)",end=10) linea
-        call keyword_value(linea,old,ipos)
-        if(ipos.gt.0) then
-          write(*,'(2x,a,a,a,a,a,a)') trim(section),': ',old,
-     +      ' is now written ',new
-          call apost_stop(' Renamed keyword in the input')
+      open(newunit=iu,file=fname,status='old',action='read',iostat=ios)
+      if(ios.ne.0) return
+      open(16,status='scratch')
+      input_text=''
+      do
+        read(iu,'(a)',iostat=iend) linea
+        if(iend.ne.0) exit
+        input_text=input_text//trim(linea)//new_line('a')
+        i=index(linea,'!')
+        if(i.gt.0) then
+          linea(i:)=' '
+          if(linea.eq.' ') cycle
         end if
-        if(index(linea,"#").ne.0) ii=1
+        write(16,'(a)') trim(linea)
       end do
-10    return
+      close(iu)
+      rewind(16)
       end
 
 !! ***** !!
 
-!! ********************************************************************* !!
-!! subroutine: renamed_block                                             !!
-!! purpose: stops the run when the .inp uses a block's old name, naming  !!
-!!   the new one.                                                        !!
-!! arguments:                                                            !!
-!!   old, new (in) -- old and new block header                           !!
-!! author: MGimf                                                         !!
-!! ********************************************************************* !!
-      subroutine renamed_block(old,new)
-      character old*(*), new*(*)
-      integer ii
+!! ----------------------------------------------------------------------
+!! subroutine: check_numbers
+!! Stops when a block of atom numbers holds more numbers than its counts
+!! say: the rest would be left out without a word. Other text ends the
+!! numbers of its line.
+!! arguments:
+!!   block (in)  block header
+!!   nneed (in)  how many numbers the block should have
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_numbers(block,nneed)
+      implicit none
+      character(len=*), intent(in) :: block
+      integer, intent(in) :: nneed
+      character(len=10000) :: linea
+      character(len=3) :: sep
+      integer :: ii,ios,i,j,k,nfound
 
-      call find_block(16,old,ii)
-      if(ii.eq.1) then
-        write(*,'(2x,a,a,a)') old,' is now written ',new
-        call apost_stop(' Renamed block in the input')
-      end if
+      sep=' ,'//char(9)
+      nfound=0
+      call find_block(16,block,ii)
+      do while(ii.eq.1)
+        read(16,'(a)',iostat=ios) linea
+        if(ios.ne.0) exit
+        if(index(linea,'#').ne.0) exit
+        i=1
+        do
+          j=verify(linea(i:),sep)
+          if(j.eq.0) exit
+          i=i+j-1
+          j=i+scan(linea(i:),sep)-2
+          if(verify(linea(i:j),'+-0123456789').ne.0) exit
+          read(linea(i:j),*,iostat=ios) k
+          if(ios.ne.0) exit
+          nfound=nfound+1
+          i=j+1
+        end do
+      end do
+      if(nfound.le.nneed) return
+      write(*,'(2x,a,a,i0,a,i0)') block,': the block has ',nfound,
+     +  ' numbers, its counts ask for ',nneed
+      write(*,'(2x,a)') 'Check the number of atoms given for each list'
+      call apost_stop(' Too many numbers in '//block)
       end

@@ -11262,6 +11262,264 @@
           "pattern": "ELECTRON ASSIGNMENT|EOS, ALPHA ELECTRONS"
         }
       ]
+    },
+    {
+      "name": "H2O-INPUT-COMMENTS",
+      "description": "Water, pySCF RHF/STO-3G, comments with ! in every block, also in front of keywords and block headers: EOS with the fragments O, H and H on the default grid, as without the comments.",
+      "tags": [
+        "input",
+        "eos",
+        "fragments",
+        "tfvc",
+        "rhf"
+      ],
+      "expected_rc": 0,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Fragments",
+          "type": "present",
+          "pattern": "Fragment  1 :   1   2\\n\\s+Fragment  2 :   3"
+        },
+        {
+          "label": "Radial points of the default grid",
+          "type": "present",
+          "pattern": "Radial points\\s+: 75"
+        },
+        {
+          "label": "Reliability index",
+          "type": "present",
+          "pattern": "Overall reliability index R \\(%\\)\\s+:\\s+93\\.736"
+        },
+        {
+          "label": "Commented keywords not read",
+          "type": "absent",
+          "pattern": "GEOS \\(|OSLO \\(|LOCAL SPIN"
+        },
+        {
+          "label": "Normal end",
+          "type": "present",
+          "pattern": "Normal Termination of APOST-3D"
+        }
+      ]
+    },
+    {
+      "name": "H2O-UNKNOWN-WORDS",
+      "description": "Water, pySCF RHF/STO-3G, words and a block that the program does not know: they are ignored, and the populations are on the default grid.",
+      "tags": [
+        "input",
+        "tfvc",
+        "rhf"
+      ],
+      "expected_rc": 0,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Radial points of the default grid",
+          "type": "present",
+          "pattern": "Radial points\\s+: 75"
+        },
+        {
+          "label": "Angular points of the default grid",
+          "type": "present",
+          "pattern": "Angular points\\s+: 590"
+        },
+        {
+          "label": "Unknown words not listed",
+          "type": "absent",
+          "pattern": "Density Laplacian|DOING EFFECTIVE|eliability index"
+        },
+        {
+          "label": "Population of O",
+          "type": "present",
+          "pattern": "1  O     8\\.840755"
+        },
+        {
+          "label": "Normal end",
+          "type": "present",
+          "pattern": "Normal Termination of APOST-3D"
+        }
+      ]
+    },
+    {
+      "name": "H2O-OSLO-ATOMS",
+      "description": "Water, pySCF RHF/STO-3G, an atomic definition in # OSLO: the run must stop, the atoms are those of # METHOD.",
+      "tags": [
+        "input",
+        "oslo",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# OSLO: TFVC given, but the atoms are defined only in # METHOD"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Atomic definition in # OSLO"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-FRAGMENTS-LONG",
+      "description": "Water, pySCF RHF/STO-3G, a # FRAGMENTS block with two atoms for a fragment of one: the run must stop, or the second atom goes to another fragment.",
+      "tags": [
+        "input",
+        "fragments",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# FRAGMENTS: the block has 5 numbers, its counts ask for 4"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Too many numbers in # FRAGMENTS"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-ATOMS-RANGE",
+      "description": "Water, pySCF RHF/STO-3G, # ATOMS with an atom 4 in a molecule of three: the run must stop.",
+      "tags": [
+        "input",
+        "effao",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EFFAO",
+        "DOATOMS"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# ATOMS: atom 4 does not exist, the molecule has 3 atoms"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Atom out of range in # ATOMS"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-ATOMS-SHORT",
+      "description": "Water, pySCF RHF/STO-3G, # ATOMS with two numbers in place of three: the run must stop.",
+      "tags": [
+        "input",
+        "effao",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EFFAO",
+        "DOATOMS"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# ATOMS: 3 atom numbers are needed"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Incomplete # ATOMS block"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-ATOMS-LONG",
+      "description": "Water, pySCF RHF/STO-3G, # ATOMS with two numbers in place of one: the run must stop.",
+      "tags": [
+        "input",
+        "effao",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EFFAO",
+        "DOATOMS"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# ATOMS: the block has 3 numbers, its counts ask for 2"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Too many numbers in # ATOMS"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }

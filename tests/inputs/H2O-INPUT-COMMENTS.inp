@@ -1,0 +1,20 @@
+! Water: O and one H against the other H
+# METHOD
+TFVC            ! atoms in real space
+! GEOS
+EOS
+! # OSLO
+DOFRAGS ! SPIN
+#
+
+! # GRID
+! RADIAL 30
+! #
+
+# FRAGMENTS     ! two fragments
+2 / fragments, 2 of them
+! the first one
+2               ! its number of atoms
+1 2             ! O and H
+-1
+#
