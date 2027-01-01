@@ -814,7 +814,7 @@
 !! ----------------------------------------------------------------------
       subroutine enpart_iqa(eto,etot,escf,ifield,edip,xcfin,ljson)
       use output_mod, only: print_value
-      use input_options_mod, only: idofr
+      use input_options_mod, only: idofr,lescf
       use json_mod
       implicit real*8(a-h,o-z)
       include 'parameter.h'
@@ -838,15 +838,21 @@
       ct='IQA ENERGY TERMS ('//trim(cshort)//')'
       call enpart_matrix(ct,'Self-energies on the diagonal, interaction'//
      +  ' energies off it.',' ',eto,'Total energy',etot)
-      call print_value('Energy in the .fchk file',escf,ndec,'au')
+      if(lescf) then
+        call print_value('Energy in the .fchk file',escf,ndec,'au')
+      else
+        call print_value('Energy in the .fchk file','none')
+      end if
       if(ifield.eq.1) then
         call print_value('Field interaction energy',edip,ndec,'au')
         err=etot-escf+edip
       else
         err=etot-escf
       end if
-      call print_value('Integration error',err,ndec,'au')
-      call print_value('Integration error',err*tokcal,2,'kcal/mol')
+      if(lescf) then
+        call print_value('Integration error',err,ndec,'au')
+        call print_value('Integration error',err*tokcal,2,'kcal/mol')
+      end if
       call enpart_frag(ct,eto)
       if(ljson) then
         call json_enpart_term('total','IQA energy terms',eto,etot,
@@ -854,17 +860,26 @@
         call json_value('total_energy',etot)
         call json_index('total_energy','scalar','Total energy (IQA)',
      +    'au',ndec,' ',.true.,' ')
-        call json_value('reference_energy',escf)
+        if(lescf) then
+          call json_value('reference_energy',escf)
+        else
+          call json_null('reference_energy')
+        end if
 !! a field run: integration_error = total + field_energy - reference !!
         if(ifield.eq.1) then
           call json_value('field_energy',edip)
         else
           call json_null('field_energy')
         end if
-        call json_value('integration_error',err)
-        call json_index('integration_error','scalar','Integration '//
-     +    'error of the total energy','au',ndec,' ',.true.,' ')
-        call json_value('integration_error_kcal',err*tokcal)
+        if(lescf) then
+          call json_value('integration_error',err)
+          call json_index('integration_error','scalar','Integration '//
+     +      'error of the total energy','au',ndec,' ',.true.,' ')
+          call json_value('integration_error_kcal',err*tokcal)
+        else
+          call json_null('integration_error')
+          call json_null('integration_error_kcal')
+        end if
       end if
 
 !! additive atomic energies: self-energy + half of each interaction !!

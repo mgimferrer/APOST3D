@@ -215,6 +215,9 @@
         write(*,'(2x,a)') 'use DENS 1 for them'
         call apost_stop(' DENS above 1 with ENPART or OSLO')
       end if
+      if(lotherdens.and.(ienpart.eq.1.or.ioslo.eq.1.or.imulli.eq.6))
+     +  call apost_stop(' ENPART, OSLO and IAO need the density of the '//
+     +    'orbitals')
 !! QTAIM atoms come from basin grids: no cube files (their fragment !!
 !! weights) and no DFT-DM1 (its own grid)                            !!
       if(iaimint.eq.1.and.icube.ne.0)

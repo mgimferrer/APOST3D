@@ -145,35 +145,22 @@
    DATA mult/11,9,7,5,4,1,3,6,10,15,21/
 
 !! reading basis set info !!
-   ncshell=int_locate(15,"Number of contract",ilog)
-   npshell=int_locate(15,"Number of primi",ilog)
-   nbasis=int_locate(15,"Number of basis",ilog)
-   natoms=int_locate(15,"Number of atoms",ilog)
+   call fchk_find("Number of contracted shells",ncshell)
+   call fchk_find("Number of primitive shells",npshell)
+   call fchk_find("Number of basis functions",nbasis)
+   call fchk_find("Number of atoms",natoms)
    allocate(coord(3,natoms))
-   dummy=int_locate(15,"Current cartesian",ilog)
-   read(15,*)(coord(1,i),coord(2,i),coord(3,i),i=1,natoms)
+   call fchk_reals("Current cartesian coordinates",3*natoms,coord)
 
    allocate(mnsh(ncshell),iatsh(ncshell),mssh(ncshell))
    allocate(expsh(npshell),c1(npshell),c2(npshell))
 
-   dummy=int_locate(15,"tives per she",ilog)
-   read(15,*)(mnsh(i),i=1,ncshell)
-   dummy=int_locate(15,"Shell to atom",ilog)
-   read(15,*)(iatsh(i),i=1,ncshell)
-   dummy=int_locate(15,"Primitive expo",ilog)
-   read(15,*)(expsh(i),i=1,npshell)
-   dummy=int_locate(15,"Contraction co",ilog)
-   read(15,*)(c1(i),i=1,npshell)
-   dummy=int_locate(15,"Shell types",ilog)
-   read(15,*)(mssh(i),i=1,ncshell)
-   dummy=0
-   do i=1,ncshell
-     if(mssh(i).eq.-1) dummy=1
-   end do
-   if(dummy.eq.1) then
-     dummy=int_locate(15,"P(S=P) Cont",ilog)
-     read(15,*)(c2(i),i=1,npshell)
-   end if
+   call fchk_ints("Number of primitives per shell",ncshell,mnsh)
+   call fchk_ints("Shell to atom map",ncshell,iatsh)
+   call fchk_reals("Primitive exponents",npshell,expsh)
+   call fchk_reals("Contraction coefficients",npshell,c1)
+   call fchk_ints("Shell types",ncshell,mssh)
+   if(any(mssh.eq.-1)) call fchk_reals("P(S=P) Contraction coefficients",npshell,c2)
 
 !! processing basis set !!
    numprim=0
@@ -196,16 +183,20 @@
        ihold(ii)=iatsh(i)
      end do
    end do
-!! setting basis set limits for mulliken !!
-   llim(1)=1
-   iulim(natoms)=nbasis
-   iat=1
+!! first and last function of each atom, an empty range for an atom     !!
+!! without functions (a point charge or a dummy atom)                   !!
+   llim=1
+   iulim=0
    do i=1,nbasis
-     if(ihold(i).ne.iat) then
-       iulim(iat)=i-1
-       llim(iat+1)=i
-       iat=iat+1
+     iat=ihold(i)
+     if(iat.lt.1.or.iat.gt.natoms) call apost_stop('Shell to atom map of the .fchk file: atom out of range')
+     if(iulim(iat).eq.0) then
+       llim(iat)=i
+     else if(iulim(iat).ne.i-1) then
+       write(*,'(2x,a,i0,a)') 'The basis functions of atom ',iat,' are not together in the .fchk file'
+       call apost_stop(' Basis functions not grouped by atoms')
      end if
+     iulim(iat)=i
    end do
 
    allocate (nlm(numprim,3),expp(numprim),iptoat(numprim),coefpb(numprim,nbasis),iptob_cartesian(numprim))
@@ -2016,6 +2007,9 @@
 
 !! correlated-WF DM1/DM2 input !!
    integer :: iorca,ipyscf
+!! the .fchk file has its SCF energy, and its density is not the one of   !!
+!! its orbitals, which is used (input)                                    !!
+   logical :: lescf=.false.,lotherdens=.false.
 
 !! OSLO; branching iterations per channel: 1 = every channel, 2 = alpha, !!
 !! 3 = beta (BRANCH_ITERATION, BRANCH_ALPHA, BRANCH_BETA)                 !!

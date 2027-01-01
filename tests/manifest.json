@@ -11827,6 +11827,456 @@
           "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
+    },
+    {
+      "name": "OH-UHF-ORDER",
+      "description": "OH, UHF/6-31G*, an empty beta orbital before the occupied ones in the .fchk file: the run must stop, because the first orbitals do not give the density of the file.",
+      "tags": [
+        "hf",
+        "uhf",
+        "openshell",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Difference given",
+          "type": "present",
+          "pattern": "Difference:\\s+1\\.4142 electrons"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Occupied orbitals not first in the .fchk file"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "OH-ROHF-ORDER",
+      "description": "OH, ROHF/6-31G*, an empty orbital before the singly occupied one in the .fchk file: the run must stop, because the first orbitals do not give the density of the file.",
+      "tags": [
+        "hf",
+        "rohf",
+        "openshell",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Difference given",
+          "type": "present",
+          "pattern": "Difference:\\s+1\\.4142 electrons"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Occupied orbitals not first in the .fchk file"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "OH-ROHF-NOFLAG",
+      "description": "OH, ROHF/6-31G*, EOS with a .fchk file without the IROHF entry: one set of orbitals and an unpaired electron is ROHF, and the results must be those of the file with the entry (R was 67.075).",
+      "tags": [
+        "hf",
+        "rohf",
+        "openshell",
+        "eos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 84.151,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "HF-POINT-LOWDIN",
+      "description": "HF, RHF/6-31G*, with a point without basis functions after the two atoms in the .fchk file, each one a fragment: EOS of Lowdin atoms as without the point (F was +9 and the point -10).",
+      "tags": [
+        "hf",
+        "eos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Oxidation state of F",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Oxidation state of the point",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+3\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Overall reliability index R(%), 92.528 without the point",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 92.528,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "H2O-FCHK-NO-ORBITALS",
+      "description": "Water, pySCF RHF/STO-3G, a .fchk file without its orbitals: the run must stop and name the entry (it used to end in a Fortran read error).",
+      "tags": [
+        "input",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Entry named",
+          "type": "present",
+          "pattern": "has no \"Alpha MO coefficients\""
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Incomplete .fchk file"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-FCHK-CUT",
+      "description": "Water, pySCF RHF/STO-3G, a .fchk file cut in the density: the run must stop and name the entry (it used to end in a Fortran read error).",
+      "tags": [
+        "input",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Entry named",
+          "type": "present",
+          "pattern": "does not have all the values of \"Total SCF Density\""
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Incomplete .fchk file"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-FCHK-EMPTY",
+      "description": "An empty .fchk file: the run must stop and say it.",
+      "tags": [
+        "input",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Message",
+          "type": "present",
+          "pattern": "The .fchk file is empty"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Empty .fchk file"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "H2O-ENPART-NOENERGY",
+      "description": "Water, pySCF RHF/STO-3G, ENPART with a .fchk file without its SCF energy: no integration error of the total energy is given (the whole energy used to be printed as the error).",
+      "tags": [
+        "hf",
+        "enpart",
+        "tfvc"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "ENPART",
+        "ENPART/HF",
+        "GRID/RADIAL_2E",
+        "GRID/ANGULAR_2E"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "No energy in the file",
+          "type": "present",
+          "pattern": "Energy in the \\.fchk file\\s*:\\s*none"
+        },
+        {
+          "label": "No error of the total energy",
+          "type": "absent",
+          "pattern": "Integration error \\(au\\)"
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-QCHEM",
+      "description": "Water, RMP2/cc-pVDZ from Q-Chem, whose Total SCF Density is the MP2 density: a warning, and the charges of the MP2 density (-1.161163 for O from Gaussian 16 with DENS 2, -1.205450 for its SCF density).",
+      "tags": [
+        "mp2",
+        "tfvc",
+        "qchem"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Warning",
+          "type": "present",
+          "pattern": "WARNING: the density of the \\.fchk file is not the one of its occupied orbitals"
+        },
+        {
+          "label": "Difference given",
+          "type": "present",
+          "pattern": "Difference:\\s+0\\.0793 electrons"
+        },
+        {
+          "label": "Charge of O, TFVC",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "\\n\\s+1\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.161169,
+          "tol_abs": 2e-05
+        }
+      ]
+    },
+    {
+      "name": "H2O-MP2-QCHEM-OSLO",
+      "description": "Water, RMP2/cc-pVDZ from Q-Chem (the H2O-MP2-QCHEM file), OSLO: the density is not the one of the orbitals, and the run must stop as with DENS 2.",
+      "tags": [
+        "mp2",
+        "oslo",
+        "qchem",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "OSLO",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP ENPART, OSLO and IAO need the density of the orbitals"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "OH-ROHF-DENSITY",
+      "description": "OH, ROHF/6-31G*, a .fchk file with a wrong total density (twice the alpha one, 10 electrons), as some versions of Gaussian can write: a warning, and the results of the right file, because the density comes from the orbitals.",
+      "tags": [
+        "hf",
+        "rohf",
+        "openshell",
+        "eos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Warning",
+          "type": "present",
+          "pattern": "WARNING: the density of the \\.fchk file is not the one of its occupied orbitals"
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 84.151,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "HF-POINT-MIDDLE",
+      "description": "HF, RHF/6-31G*, with a point without basis functions between the two atoms in the .fchk file, each one a fragment: EOS of Lowdin atoms as without the point (R was 100).",
+      "tags": [
+        "hf",
+        "eos",
+        "lowdin",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Oxidation state of F",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+1\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -1.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Oxidation state of the point",
+          "section": "FRAGMENT OXIDATION STATES",
+          "pattern": "\\n\\s+2\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.0,
+          "tol_abs": 0.001
+        },
+        {
+          "label": "Overall reliability index R(%), 92.528 without the point",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 92.528,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "HF-SHELLS-MIXED",
+      "description": "HF, RHF/6-31G*, a .fchk file with a shell of H between those of F: the run must stop, because the functions of an atom must be together.",
+      "tags": [
+        "hf",
+        "input",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Basis functions not grouped by atoms"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }

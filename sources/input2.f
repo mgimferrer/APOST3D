@@ -47,7 +47,7 @@
       use nao_mod, only: allocate_nao
       use json_mod
       use output_mod, only: print_value
-      use input_options_mod, only: icorr
+      use input_options_mod, only: icorr,lescf,lotherdens
       IMPLICIT REAL*8(A-H,O-Z)
       include 'parameter.h'
       common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
@@ -56,14 +56,14 @@
       common /energ/escf,eelnuc,ekinen,erep,coulen,exchen,exchen_hf,etot
       common /cas/icas,ncasel,ncasorb,nspinorb,norb,icisd,icass
       common /printout/iaccur
-      real*8, allocatable :: clin(:)
+      real*8, allocatable :: clin(:),pscf(:,:)
       character*80 line,line2
       character*20 cform,ctype
       character*30 cword
       character*200 cdens
       character*40 cdblock
       character*20 cnum
-      logical ilog,lescf
+      logical ilog
 
       ndens0=iopt(9)
 
@@ -78,8 +78,12 @@
 
 !! start processing fchk file !!
       rewind 15
-      read(15,'(a80)')line
-      read(15,'(a80)')line
+      read(15,'(a80)',iostat=ios) line
+      if(ios.eq.0) read(15,'(a80)',iostat=ios) line
+      if(ios.ne.0) then
+        write(*,'(2x,a)') 'The .fchk file is empty'
+        call apost_stop(' Empty .fchk file')
+      end if
       if(index(line(11:11),"R").ne.0) then
         irhf=1
         cform='Restricted'
@@ -180,29 +184,21 @@
       if(igr.ne.igr0) write(*,'(2x,a)')
      +  'WARNING: some basis functions were removed (linear dependency)'
 
-      nelectr=int_locate(15,"Number of electr",ilog)
-
-      nalf=int_locate(15,"Number of alpha electr",ilog)
-
-      nb=int_locate(15,"Number of beta electr",ilog)
-
-      dummy=int_locate(15,"Atomic numbers",ilog)
-      read(15,*)(iznuc(i),i=1,nat)   
-
-      dummy=int_locate(15,"Nuclear charg",ilog)
-      read(15,*)(zn(i),i=1,nat)
+      call fchk_find("Number of electrons",nelectr)
+      call fchk_find("Number of alpha electrons",nalf)
+      call fchk_find("Number of beta electrons",nb)
+      call fchk_ints("Atomic numbers",nat,iznuc)
+      call fchk_reals("Nuclear charges",nat,zn)
       icharge=int_locate(15,"Charge   ",ilog)
       if(ilog) call check_nuclear_charges(nat,zn,icharge,nelectr)
 
-      dummy=int_locate(15,"Current cartesian",ilog)
-      read(15,*)(coord0(1,i),coord0(2,i),coord0(3,i),i=1,nat)
+      call fchk_reals("Current cartesian coordinates",3*nat,coord0)
 
       escf=real_locate(15,"SCF Energ",ilog)
       lescf=ilog
       ss2=real_locate(15,"S**2    ",ilog)
 
-      dummy=int_locate(15,"Alpha MO co",ilog)
-      read(15,*)((c(i,j),i=1,igr),j=1,igr0)
+      call fchk_reals("Alpha MO coefficients",igr*igr0,c)
       if(igr0.ne.igr) then
         do i=igr0+1,igr
           do j=1,igr
@@ -213,7 +209,7 @@
 
       dummy=int_locate(15,"Beta MO co",ilog)
       if(ilog) then
-        read(15,*)((cb(i,j),i=1,igr),j=1,igr0)
+        call fchk_reals("Beta MO coefficients",igr*igr0,cb)
         if(igr0.ne.igr) then
           do i=igr0+1,igr
             do j=1,igr
@@ -230,6 +226,11 @@
 !! checking for RO case -- wrong P provided in FChk in some Gaussian    !!
 !! versions, building P and PS from MOs just in case                    !!
       irohf=int_locate(15,"IROHF",ilog)
+!! one determinant with one set of orbitals and unpaired electrons is   !!
+!! ROHF, also when the file does not have the flag                      !!
+      ncasel=int_locate(15,"Number of CAS El",ilog)
+      if(kop.eq.0.and.nalf.ne.nb.and.icisd.eq.0.and.icas.eq.0.and.
+     +  .not.ilog) irohf=1
       if(irohf.eq.1) then
         kop=1
         do i=1,igr
@@ -241,10 +242,10 @@
 
 !! reading P-matrix from fchk !!
       allocate(clin(igr*(igr+1)/2))
-      ntriang=int_locate(15,"otal SCF D",ilog)
-      if(ntriang.gt.size(clin))
-     +  call apost_stop(' Density larger than the basis in the .fchk file')
-      read(15,*)(clin(i),i=1,ntriang)
+      ntriang=size(clin)
+      call fchk_density("Total SCF Density",ntriang,clin)
+      allocate(pscf(igr,igr))
+      call unpack_density(igr,clin,pscf)
       cdblock='Total SCF Density'
 
 !! DENS n: the n-th density of the .fchk, counting the blocks whose      !!
@@ -288,17 +289,10 @@
         cdblock=adjustl(line(1:40))
         call print_value('Density used',trim(cnum)//' ('//
      +    trim(cdblock)//')')
-        read(15,*)(clin(i),i=1,ntriang)
+        read(15,*,iostat=ios) clin
+        if(ios.ne.0) call fchk_incomplete(trim(cdblock))
       end if
-
-      ncou=1
-      do i=1,igr
-        do j=1,i
-          p(i,j)=clin(ncou)
-          p(j,i)=clin(ncou)
-          ncou=ncou+1
-        enddo
-      enddo
+      call unpack_density(igr,clin,p)
 
       if(kop.eq.1) then
         do i=1,igr
@@ -325,19 +319,10 @@
       end if
 
 !! checking if spin density is available in fchk !!
-      ntriang=int_locate(15,"Spin SCF ",ilog)
-      if(ilog.and.ntriang.gt.size(clin))
-     +  call apost_stop(' Density larger than the basis in the .fchk file')
+      dummy=int_locate(15,"Spin SCF ",ilog)
       if(ilog) then
-        read(15,*)(clin(i),i=1,ntriang)
-        ncou=1
-        do i=1,igr
-          do j=1,i
-            ps(i,j)=clin(ncou)
-            ps(j,i)=clin(ncou)
-            ncou=ncou+1
-          enddo
-        enddo
+        call fchk_density("Spin SCF Density",ntriang,clin)
+        call unpack_density(igr,clin,ps)
         call print_value('Spin density','read from the .fchk')
       else if(icas.ne.1.and.icisd.ne.1) then
         call print_value('Spin density','built from the MOs')
@@ -401,7 +386,9 @@
       else
         call check_orbitals('alpha',nalf,c)
         if(kop.eq.1) call check_orbitals('beta',nb,cb)
+        call check_occupied(pscf,irohf,lotherdens)
       end if
+      deallocate(pscf)
 
 !! the same summary in the results file; no energy in the .fchk -> null !!
       call json_begin_object('wavefunction')
@@ -1537,6 +1524,216 @@
       write(*,'(2x,a)') 'calculation (oslo 1): use the .fchk file of a '//
      +  'run without it'
       call apost_stop(' Orbitals of the .fchk not orthonormal')
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_occupied
+!! Compares the SCF density of the .fchk with the one of its first nalf
+!! alpha and nb beta orbitals, which are taken as the occupied ones. The
+!! difference is the norm of S^1/2 (P - P') S^1/2, in electrons. One
+!! electron in another orbital gives 1.41: the run stops, the results
+!! would be those of another state. A small difference is another
+!! density, such as the MP2 one that Q-Chem writes as the SCF one: a
+!! warning. So is a ROHF density with another number of electrons, which
+!! some versions of Gaussian write: the order of the orbitals cannot
+!! change that number.
+!! arguments:
+!!   pf     (in)   (nbasis,nbasis) total density of the .fchk
+!!   irohf  (in)   1 for a ROHF or ROKS wavefunction
+!!   lother (out)  the density in use is not the one of the orbitals
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_occupied(pf,irohf,lother)
+      use basis_set, only: nbasis,s
+      use ao_matrices, only: c,cb
+      implicit none
+      double precision, intent(in) :: pf(nbasis,nbasis)
+      integer, intent(in) :: irohf
+      logical, intent(out) :: lother
+      integer :: nat,igr,ifg,nocc,nalf,nb,kop
+      common /nat/ nat,igr,ifg,nocc,nalf,nb,kop
+      double precision, parameter :: xwarn=1.0d-2,xstop=1.0d0
+      double precision, allocatable :: d(:,:),ds(:,:)
+      double precision :: x,xel
+      integer :: i
+
+      lother=.false.
+      allocate(d(nbasis,nbasis),ds(nbasis,nbasis))
+      d=pf
+      call dgemm('N','T',nbasis,nbasis,nalf,-1.0d0,c,nbasis,c,nbasis,
+     +  1.0d0,d,nbasis)
+      if(kop.eq.1) then
+        call dgemm('N','T',nbasis,nbasis,nb,-1.0d0,cb,nbasis,cb,nbasis,
+     +    1.0d0,d,nbasis)
+      else
+        call dgemm('N','T',nbasis,nbasis,nb,-1.0d0,c,nbasis,c,nbasis,
+     +    1.0d0,d,nbasis)
+      end if
+      call dgemm('N','N',nbasis,nbasis,nbasis,1.0d0,d,nbasis,s,nbasis,
+     +  0.0d0,ds,nbasis)
+      x=sqrt(max(sum(ds*transpose(ds)),0.0d0))
+      if(x.le.xwarn) return
+      xel=0.0d0
+      do i=1,nbasis
+        xel=xel+ds(i,i)
+      end do
+
+      if(x.gt.xstop.and.(irohf.ne.1.or.abs(xel).le.xwarn)) then
+        write(*,'(2x,a,i0,a,i0,a)') 'The first ',nalf,' alpha and ',nb,
+     +    ' beta orbitals of the .fchk file do not give its density'
+        write(*,'(2x,a,f9.4,a)') 'Difference:',x,' electrons'
+        write(*,'(2x,a)') 'The occupied orbitals must be the first '//
+     +    'ones of the file'
+        call apost_stop(' Occupied orbitals not first in the .fchk file')
+      end if
+      write(*,'(2x,a)') 'WARNING: the density of the .fchk file is '//
+     +  'not the one of its occupied orbitals'
+      write(*,'(2x,a,f9.4,a)') 'Difference:',x,' electrons'
+      if(kop.eq.1) then
+        write(*,'(2x,a)') 'The density of the orbitals is used'
+      else
+        write(*,'(2x,a)') 'The density of the file is used'
+        lother=.true.
+      end if
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: fchk_find
+!! Finds an entry of the .fchk file (unit 15) and leaves the file after
+!! its line. Stops with the name of the entry when it is not there.
+!! arguments:
+!!   name (in)   name of the entry
+!!   n    (out)  its value, or the number of values of an array
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine fchk_find(name,n)
+      implicit none
+      character(len=*), intent(in) :: name
+      integer, intent(out) :: n
+      integer, external :: int_locate
+      logical :: lfound
+
+      n=int_locate(15,name,lfound)
+      if(lfound) return
+      write(*,'(2x,a,a,a)') 'The .fchk file has no "',name,'"'
+      write(*,'(2x,a)') 'Did the calculation end, and is the file '//
+     +  'complete?'
+      call apost_stop(' Incomplete .fchk file')
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: fchk_reals
+!! Reads a real array of the .fchk file, and stops with its name when it
+!! is not there or has fewer values.
+!! arguments:
+!!   name (in)   name of the entry
+!!   n    (in)   number of values needed
+!!   x    (out)  (n) the values
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine fchk_reals(name,n,x)
+      implicit none
+      character(len=*), intent(in) :: name
+      integer, intent(in) :: n
+      double precision, intent(out) :: x(n)
+      integer :: nfile,ios
+
+      call fchk_find(name,nfile)
+      if(nfile.lt.n) call fchk_incomplete(name)
+      read(15,*,iostat=ios) x
+      if(ios.ne.0) call fchk_incomplete(name)
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: fchk_ints
+!! fchk_reals for an integer array.
+!! arguments:
+!!   name (in)   name of the entry
+!!   n    (in)   number of values needed
+!!   k    (out)  (n) the values
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine fchk_ints(name,n,k)
+      implicit none
+      character(len=*), intent(in) :: name
+      integer, intent(in) :: n
+      integer, intent(out) :: k(n)
+      integer :: nfile,ios
+
+      call fchk_find(name,nfile)
+      if(nfile.lt.n) call fchk_incomplete(name)
+      read(15,*,iostat=ios) k
+      if(ios.ne.0) call fchk_incomplete(name)
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: fchk_density
+!! fchk_reals for a density, which must not be larger than the basis.
+!! arguments:
+!!   name (in)   name of the entry
+!!   n    (in)   number of values of the lower triangle
+!!   x    (out)  (n) the values
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine fchk_density(name,n,x)
+      implicit none
+      character(len=*), intent(in) :: name
+      integer, intent(in) :: n
+      double precision, intent(out) :: x(n)
+      integer :: nfile
+
+      call fchk_find(name,nfile)
+      if(nfile.gt.n)
+     +  call apost_stop(' Density larger than the basis in the .fchk file')
+      call fchk_reals(name,n,x)
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: fchk_incomplete
+!! Stops when an array of the .fchk file has fewer values than needed.
+!! arguments:
+!!   name (in)  the entry
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine fchk_incomplete(name)
+      implicit none
+      character(len=*), intent(in) :: name
+
+      write(*,'(2x,a,a,a)') 'The .fchk file does not have all the '//
+     +  'values of "',name,'"'
+      write(*,'(2x,a)') 'Did the calculation end, and is the file '//
+     +  'complete?'
+      call apost_stop(' Incomplete .fchk file')
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: unpack_density
+!! Full symmetric matrix from the lower triangle of the .fchk file.
+!! arguments:
+!!   n (in)   number of basis functions
+!!   x (in)   (n(n+1)/2) lower triangle, by rows
+!!   d (out)  (n,n) the matrix
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine unpack_density(n,x,d)
+      implicit none
+      integer, intent(in) :: n
+      double precision, intent(in) :: x(n*(n+1)/2)
+      double precision, intent(out) :: d(n,n)
+      integer :: i,j,k
+
+      k=0
+      do i=1,n
+        do j=1,i
+          k=k+1
+          d(i,j)=x(k)
+          d(j,i)=x(k)
+        end do
+      end do
       end
 
 !! ***** !!
