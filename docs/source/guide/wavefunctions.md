@@ -93,7 +93,7 @@ with a correlated method such as MP2, Q-Chem writes the relaxed
 correlated density in place of the SCF one, while the orbitals in the file
 are still the SCF ones. APOST-3D prints a warning with the difference.
 For a restricted wavefunction the default `DENS 1` analyses the correlated
-density, and ENPART, OSLO and IAO, which use the orbitals, stop. For an
+density, and ENPART, OSLO, IAO and DOINT, which use the orbitals, stop. For an
 unrestricted one the density of the SCF orbitals is analysed, but the spin
 density is still the one of the file. This only concerns correlated gradient
 jobs: for the usual HF and DFT files every analysis works as usual. The other density blocks

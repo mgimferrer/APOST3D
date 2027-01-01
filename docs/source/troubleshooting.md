@@ -104,9 +104,12 @@ The file has another density in the place of the SCF one. The line below says
 which density is used. The usual cause is an MP2 gradient in Q-Chem: see
 [Q-Chem](guide/wavefunctions.md#q-chem).
 
-**`STOP ENPART, OSLO and IAO need the density of the orbitals`**
+**`STOP ENPART, OSLO, IAO and DOINT need the density of the orbitals`**
 The file has the warning above. These analyses use the orbitals, so they need the
 file of an SCF calculation.
+
+**`STOP Job name too long`**
+The job name can have 240 characters, with its folder.
 
 **`STOP Incomplete .fchk file`**, **`STOP Empty .fchk file`**
 The lines above name the entry that is missing or cut. Usually the calculation,
@@ -276,6 +279,10 @@ ENPART and OSLO use the orbitals of the `.fchk` file, which are the SCF
 ones, so they cannot analyse a correlated density selected with `DENS`
 (see [`DENS`](input/method.md#options)).
 
+**`STOP DENS above 1 with DOINT`**
+The `.int` files hold the overlaps of the SCF orbitals, which do not belong
+to the density selected with `DENS`.
+
 ## Atomic definitions
 
 **`STOP densoutput not found`**, **`STOP densoutput cannot be read`**,
@@ -377,6 +384,13 @@ The `.int` files hold the occupied orbitals of a single determinant, on
 one basin per nucleus. Use `QTAIM` for a correlated wavefunction.
 
 ## Analyses
+
+**`STOP Fewer EFOs than electrons in GEOS`**
+More electrons must be assigned than there are EFOs, because those below
+`EFF_THRESH` are not used. Lower `EFF_THRESH`, or use larger fragments.
+
+**`STOP DFTDM1 needs a real-space AIM`**
+`DFTDM1` integrates over atoms in real space. Use `TFVC`.
 
 **`STOP Cant do ENPART with QTAIM`**, **`STOP Cant do CUBE with QTAIM`**,
 **`STOP Cant do CUBE with AIMALL-INT`**, **`STOP Cant do POLAR with AIMALL-INT`**

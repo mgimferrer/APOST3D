@@ -137,7 +137,7 @@ the documentation page with the details. The full history is in
 - **Checks of the `.fchk` file**: an incomplete file stops the run with the name of
   the missing entry. A file with an empty orbital before an occupied one stops too:
   the results were those of another state. A file whose density is not the one of its orbitals, such as an
-  MP2 gradient of Q-Chem, gives a warning, and ENPART, OSLO and IAO stop for it. See
+  MP2 gradient of Q-Chem, gives a warning, and ENPART, OSLO, IAO and DOINT stop for it. See
   [Troubleshooting](docs/source/troubleshooting.md#running).
 - **ROHF files without the `IROHF` entry** are read as ROHF. EOS counted the
   unpaired electrons wrong.
@@ -151,6 +151,14 @@ the documentation page with the details. The full history is in
   numbers of electrons: for a triplet from a singlet `mol`, EOS was wrong.
   Fractional occupations stop. Write such files again. See
   [pySCF](docs/source/guide/wavefunctions.md#pyscf).
+- **`DOINT` with `DENS` above 1** stops: the `.int` files had the overlaps of the SCF
+  orbitals and the charges of the other density. `DFTDM1` with a Hilbert-space scheme
+  stops too.
+- **GEOS with more beta than alpha electrons** gave oxidation states that did not add up to
+  the charge. Very small systems (one atom, H2 as one fragment) broke the run or
+  gave a wrong distance to the runner-up assignment.
+- **Job names** can have 240 characters with their folder. From 56 characters the files
+  were not found, or the run crashed.
 - **More input checks**: a `# FRAGMENTS` block with more atom numbers than its
   counts say stops the run (the atoms left over went to another fragment, with
   other oxidation states). `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` stop with
