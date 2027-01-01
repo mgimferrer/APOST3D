@@ -469,6 +469,11 @@ Range-separated hybrids (CAM-B3LYP, ωB97X, LC-ωPBE, HSE, ...) and
 functionals with VV10 nonlocal correlation are not supported. Only
 global hybrids are.
 
+**`STOP ENPART of a correlated wavefunction needs CASSCF or CISD`**
+`HF` or a functional is given in [`# ENPART`](input/enpart.md), and the `.fchk`
+file is of a CASSCF, FCI, CI or coupled-cluster calculation. The line above says
+which word to use.
+
 **`STOP NO DFT/HF/CASSCF/CISD SELECTED FOR ENPART. REVISE inp`**,
 **`STOP FUNCTIONAL ID NOT FOUND IN INPUT FILE`**
 `# ENPART` must name the wavefunction: `HF`, a functional keyword,

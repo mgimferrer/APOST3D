@@ -157,6 +157,8 @@ the documentation page with the details. The full history is in
 - **GEOS with more beta than alpha electrons** gave oxidation states that did not add up to
   the charge. Very small systems (one atom, H2 as one fragment) broke the run or
   gave a wrong distance to the runner-up assignment.
+- **ENPART of a CASSCF or CI** with `HF` or a functional in `# ENPART` stops and asks for
+  `CASSCF` or `CISD`. The word was ignored, and the summary gave it as the functional.
 - **Job names** can have 240 characters with their folder. From 56 characters the files
   were not found, or the run crashed.
 - **More input checks**: a `# FRAGMENTS` block with more atom numbers than its

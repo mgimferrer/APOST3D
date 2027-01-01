@@ -10,9 +10,9 @@ Give exactly one of: `HF`, a predefined functional keyword, `LIBRARY`
 (with libxc ids), `CASSCF` or `CISD`. More than one stops the run. The
 method need not be the one of the calculation: a KS-DFT wavefunction can
 be decomposed with `HF` or another functional. A CASSCF or CI
-wavefunction always gets the correlated decomposition (`HF` or a
-functional is not used for it). The ENPART section of the output names
-the wavefunction and the functional used.
+wavefunction has the correlated decomposition only: give `CASSCF` or
+`CISD`, with `HF` or a functional the run stops. The ENPART section of the
+output names the wavefunction and the functional used.
 
 | Keyword | Description |
 | ------- | ----------- |
