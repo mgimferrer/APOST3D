@@ -1,0 +1,501 @@
+  ------------------------------------------------------------------------------
+
+                     ___    ____  ____  ___________   _____ ____
+                    /   |  / __ \/ __ \/ ___/_  __/  |__  // __ \
+                   / /| | / /_/ / / / /\__ \ / /_____ /_ </ / / /
+                  / ___ |/ ____/ /_/ /___/ // /_____/__/ / /_/ /
+                 /_/  |_/_/    \____//____//_/     /____/_____/
+
+                        Version 5   --   15 December 2026
+                         --------------------------------
+
+      Real-space and Hilbert-space tools for wave function analysis
+
+      Documentation: https://apost3d.readthedocs.io
+      Source code & issue tracker: https://github.com/mgimferrer/APOST3D
+
+      Cite this program as:
+      ---------------------
+        P. Salvador, E. Ramos-Cordoba, M. Montilla, L. Pujal and M. Gimferrer
+        J. Chem. Phys., 2024, 160, 172502 DOI: 10.1063/5.0206187
+
+      e-mail: pedro.salvador@udg.edu, mgimferrer18@gmail.com
+
+      Available atomic definitions:
+      ----------------------------
+
+      Real space:
+        Becke, J. Chem. Phys. 88 2547 1988
+        Hirshfeld, Theor. Chim. Acta 44 129 1977
+        Hirshfeld-Iterative, J. Chem. Phys. 126 144111 2007
+        Topological fuzzy Voronoi cells (TFVC), J. Chem. Phys. 139 071103 2013
+        TFVCall: TFVC with ECP core densities, APOST-3D 5.1
+        QTAIM, R. F. W. Bader, Atoms in Molecules, Oxford 1990
+
+      Hilbert space: Mulliken, Lowdin, Lowdin-Davidson, natural atomic
+        orbitals (NAO), intrinsic atomic orbitals (IAO)
+
+      Analyses and their references:
+      ------------------------------
+
+        A) Atomic and overlap populations, bond orders and valences
+           I. Mayer and P. Salvador, Chem. Phys. Lett. 383 368-375 2004
+
+        B) Hartree-Fock molecular energy decomposition
+           P. Salvador, M. Duran and I. Mayer, J. Chem. Phys. 115 1153-1157 2001
+           P. Salvador and I. Mayer, J. Chem. Phys. 120 5046-5052 2004
+
+        C) KS-DFT molecular energy decomposition
+           P. Salvador and I. Mayer, J. Chem. Phys. 126 234113 2007
+           M. Gimferrer and P. Salvador, J. Chem. Phys. 158 234105 2023
+
+        D) Molecular energy decomposition for CASSCF/CISD wavefunctions
+
+        E) Effective atomic orbitals
+           I. Mayer, J. Phys. Chem. 100 6249 1996
+           I. Mayer and P. Salvador, J. Chem. Phys. 130 234106 2009
+           E. Ramos-Cordoba et al., J. Chem. Phys. 138 214107 2013
+           Review: M. Gimferrer, Theor. Chem. Acc. 145 74 2026
+
+        F) Local spin analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 8 1270-1279 2012
+           E. Ramos-Cordoba et al., Phys. Chem. Chem. Phys. 14 15291-15298 2012
+
+        G) Effective oxidation states analysis
+           E. Ramos-Cordoba et al., J. Chem. Theory Comput. 11 1501-1508 2015
+           M. Gimferrer and P. Salvador, manuscript in preparation, 2026
+
+        H) Oxidation states from localized orbitals
+           M. Gimferrer, G. Comas-Vila and P. Salvador, Molecules 25 234 2020
+           M. Gimferrer et al., Inorg. Chem. 59 15410-15420 2020
+           M. Gimferrer et al., J. Chem. Theory Comput. 18 309-322 2022
+
+        I) Decomposition of EDA quantities into one- and two-center IQA terms
+           M. Gimferrer et al., J. Chem. Theory Comput. 19 3469-3485 2023
+           (under reimplementation in version 5)
+
+        J) Origin-independent decomposition of static polarizabilities
+           M. Montilla et al., J. Chem. Theory Comput. 17 1098-1105 2021
+
+  ------------------------------------------------------------------------------
+
+      The program has been written by using parts of the program APOST by
+      I. Mayer and A. Hamza, Budapest, 2000-2003.
+
+      The numerical integration utilizes the subroutines for Lebedev
+      quadrature downloaded from CCL. The appropriate reference is:
+      V.I. Lebedev, and D.N. Laikov "A quadrature formula for the sphere of
+      the 131st algebraic order of accuracy" Doklady Mathematics, 59 477-481
+      1999.
+
+      The program uses the libxc library when necessary, through the
+      Fortran interfaces provided by its authors (https://libxc.gitlab.io/).
+
+      We are extremely grateful for the possibility of using these routines!
+
+  ------------------------------------------------------------------------------
+
+  OpenMP threads                          : 8
+
+  ------------------------
+    WAVEFUNCTION SUMMARY
+  ------------------------
+
+  MO formalism                            : Restricted
+  Calculation type                        : CI
+  Number of atoms                         : 3
+  Number of basis functions               : 13
+  Primitive gaussians                     : 30
+  CI spin-orbitals                        : 26
+  Doubly occupied MOs                     : 5
+  SCF energy (au)                         :     -75.6085216
+
+  -----------------
+    INPUT SUMMARY
+  -----------------
+
+  # METHOD
+  Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
+  Overlap populations                     : OPOP
+  Oxidation states                        : GEOS (generalized effective oxidation states)
+  Fragments                               : 2 (see # FRAGMENTS)
+
+  # FRAGMENTS (2 fragments)
+  Fragment  1 :   1
+  Fragment  2 :   2   3
+
+  # DM
+  Density matrices                        : 1-RDM
+  Source                                  : DMn program (binary)
+  1-RDM file                              : H2O-CISD-DMN.dm1
+
+  ----------------------------------------
+    1-RDM OF THE CORRELATED WAVEFUNCTION
+  ----------------------------------------
+
+  1-RDM, largest idempotency error        : 0.09071892
+  Density matrices P and Ps               : built from the 1-RDM
+  P, largest difference from the .fchk    : 0.08160581
+
+  --------------------
+    NATURAL ORBITALS
+  --------------------
+
+  Occupation numbers (>1.0e-6):
+     1.99997   1.99115   1.98741   1.81804   1.79647   0.20413   0.17726   0.01156
+     0.00672   0.00349   0.00336   0.00023   0.00021
+
+  TIMING CPU  :: Initialization                                    0.00 s
+  TIMING WALL :: Initialization                                    0.00 s
+
+  ----------------------------------------
+    SETTING ATOMIC GRIDS FOR INTEGRATION
+  ----------------------------------------
+
+  Grid preset                             : DEFAULT
+  Radial points                           : 75
+  Angular points                          : 590
+  Radial quadrature                       : M4 (Treutler-Ahlrichs)
+  Radial scale                            : per atom, from its basis functions
+  Pruning                                 : 26 to 590 angular points per shell
+  Grid points                             : 72342
+
+  -----------------------------
+    SETTING ATOMIC DEFINITION
+  -----------------------------
+
+  Cell stiffness k                        : 4
+  Using density along atom pairs to set atomic radii
+
+  Atom pair   1 -   2 : subdivision 17, ratio  1.60520
+  Atom pair   1 -   3 : subdivision 17, ratio  1.60520
+
+  Sum of atomic overlaps, largest error   : 2.74E-06 (from the analytic overlap S)
+
+  TIMING CPU  :: Atomic definition                                 0.10 s
+  TIMING WALL :: Atomic definition                                 0.01 s
+
+  ---------------------------------
+    POST-HARTREE-FOCK CALCULATION
+  ---------------------------------
+
+  Spin-orbitals                           : 26
+
+  -----------------------------
+    DOING POPULATION ANALYSIS
+  -----------------------------
+
+  Atomic definition                       : TFVC (real space)
+
+  ------------------------
+    ELECTRON POPULATIONS
+  ------------------------
+
+  Atom           TFVC    Mulliken
+  -------------------------------
+    1  O     8.368152    8.248735
+    2  H     0.815924    0.875632
+    3  H     0.815924    0.875632
+  -------------------------------
+  Total     10.000000   10.000000
+
+  ---------------------------------
+    FRAGMENT ELECTRON POPULATIONS
+  ---------------------------------
+
+  Frag.            TFVC    Mulliken
+  ---------------------------------
+    1          8.368152    8.248735
+    2          1.631848    1.751265
+  ---------------------------------
+  Total       10.000000   10.000000
+
+  ------------------------
+    TOTAL ATOMIC CHARGES
+  ------------------------
+
+  Atom           TFVC    Mulliken
+  -------------------------------
+    1  O    -0.368152   -0.248735
+    2  H     0.184076    0.124368
+    3  H     0.184076    0.124368
+  -------------------------------
+  Total      0.000000    0.000000
+
+  --------------------
+    FRAGMENT CHARGES
+  --------------------
+
+  Frag.            TFVC    Mulliken
+  ---------------------------------
+    1         -0.368152   -0.248735
+    2          0.368152    0.248735
+  ---------------------------------
+  Total        0.000000    0.000000
+
+  -----------------------------
+    OVERLAP POPULATION MATRIX
+  -----------------------------
+
+  -------------------------------------------
+                 1  O        2  H        3  H
+  -------------------------------------------
+    1  O     8.258502    0.054825    0.054825
+    2  H     0.054825    0.760896    0.000203
+    3  H     0.054825    0.000203    0.760896
+  -------------------------------------------
+
+  --------------------------------
+    FRAGMENT OVERLAP POPULATIONS
+  --------------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          8.258502    0.109650
+    2          0.109650    1.522198
+  ---------------------------------
+  Total (all elements)                    :      10.000000
+
+  -----------------------------------
+    EXCHANGE-ONLY BOND ORDER MATRIX
+  -----------------------------------
+
+  From the 1-RDM
+
+  -------------------------------------------
+                 1  O        2  H        3  H
+  -------------------------------------------
+    1  O     7.275483    0.673630    0.673630
+    2  H     0.673630    0.315828    0.005704
+    3  H     0.673630    0.005704    0.315828
+  -------------------------------------------
+
+  ------------------
+    TOTAL VALENCES
+  ------------------
+
+  Atom           TFVC
+  -------------------
+    1  O     2.185338
+    2  H     1.000192
+    3  H     1.000192
+  -------------------
+
+  ---------------------------
+    FRAGMENT TOTAL VALENCES
+  ---------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          2.185338
+    2          2.000384
+  ---------------------
+  Total        4.185722
+
+  --------------------------
+    VALENCES USED IN BONDS
+  --------------------------
+
+  Sum of the bond orders of each atom
+
+  Atom           TFVC
+  -------------------
+    1  O     1.347259
+    2  H     0.679333
+    3  H     0.679333
+  -------------------
+
+  -----------------------------------
+    FRAGMENT VALENCES USED IN BONDS
+  -----------------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          1.347259
+    2          1.358667
+  ---------------------
+  Total        2.705926
+
+  -----------------
+    FREE VALENCES
+  -----------------
+
+  Atom           TFVC
+  -------------------
+    1  O     0.838079
+    2  H     0.320859
+    3  H     0.320859
+  -------------------
+
+  --------------------------
+    FRAGMENT FREE VALENCES
+  --------------------------
+
+  Frag.            TFVC
+  ---------------------
+    1          0.838079
+    2          0.641717
+  ---------------------
+  Total        1.479796
+
+  --------------------------------------
+    FRAGMENT EXCHANGE-ONLY BOND ORDERS
+  --------------------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          7.275483    1.347259
+    2          1.347259    0.637360
+  ---------------------------------
+  Total (diagonal and one triangle)       :       9.260102
+
+  ------------------------------
+    IMPROVED BOND ORDER MATRIX
+  ------------------------------
+
+  From the natural orbitals, I. Mayer, Chem. Phys. Lett. 2012, 554, 83
+
+  -------------------------------------------
+                 1  O        2  H        3  H
+  -------------------------------------------
+    1  O     7.663117    0.705035    0.705035
+    2  H     0.705035    0.460231    0.006352
+    3  H     0.705035    0.006352    0.460231
+  -------------------------------------------
+  Total (diagonal and one triangle)       :      10.000000
+
+  ---------------------------------
+    FRAGMENT IMPROVED BOND ORDERS
+  ---------------------------------
+
+  ---------------------------------
+                      1           2
+  ---------------------------------
+    1          7.663117    1.410069
+    2          1.410069    0.926814
+  ---------------------------------
+  Total (diagonal and one triangle)       :      10.000000
+
+  TIMING CPU  :: Population analysis                               0.01 s
+  TIMING WALL :: Population analysis                               0.00 s
+
+  --------------------------------------
+    EFFECTIVE FRAGMENT ORBITALS (EFOs)
+  --------------------------------------
+
+  Atomic definition                       : TFVC (real space)
+  Densities                               : paired and unpaired
+  EFO occupation cutoff                   :        0.00010
+  Natural orbitals                        : 13
+
+  ------------------
+    PAIRED DENSITY
+  ------------------
+
+  Fragment 1
+  Net occupation                          :        7.50343
+  Net       1.9999   1.9542   1.9444   0.8052   0.7998
+  Gross occupation                        :        7.60249
+  Gross     1.9999   1.9602   1.9507   0.8505   0.8412
+  Fit (%)    99.93    95.41    94.96    87.30    86.72
+  Left out by the cutoff (net)            :       -0.05771
+  Left out by the cutoff (gross)          :       -0.07241
+
+  Fragment 2
+  Net occupation                          :        0.91203
+  Net       0.4774   0.4258   0.0052   0.0036
+  Gross occupation                        :        1.00098
+  Gross     0.5192   0.4627   0.0114   0.0077
+  Fit (%)    84.20    83.11     3.47    12.89
+  Left out by the cutoff (net)            :       -0.00625
+  Left out by the cutoff (gross)          :       -0.01085
+
+  --------------------
+    UNPAIRED DENSITY
+  --------------------
+
+  Fragment 1
+  Net occupation                          :        0.81271
+  Net       0.3598   0.3195   0.0310   0.0249   0.0225   0.0220   0.0166   0.0122
+            0.0022   0.0020
+  Gross occupation                        :        0.83799
+  Gross     0.3617   0.3220   0.0401   0.0249   0.0309   0.0224   0.0174   0.0125
+            0.0031   0.0029
+  Fit (%)    93.07    91.57    61.95    96.67    58.67    88.27    88.62    82.74
+             17.10    14.38
+  Left out by the cutoff (net)            :        0.00007
+  Left out by the cutoff (gross)          :        0.00009
+
+  Fragment 2
+  Net occupation                          :        0.61636
+  Net       0.3193   0.2896   0.0034   0.0028   0.0005   0.0004   0.0004
+  Gross occupation                        :        0.64154
+  Gross     0.3299   0.2985   0.0062   0.0052   0.0006   0.0004   0.0007
+  Fit (%)    86.19    86.87    13.05    13.84    62.12    71.67     3.30
+  Left out by the cutoff (net)            :        0.00006
+  Left out by the cutoff (gross)          :        0.00018
+
+  ----------------------------
+    GEOS ELECTRON ASSIGNMENT
+  ----------------------------
+
+  EFOs in the assignment                  : 26
+
+  Ideal assignment                        : 5 electron pairs, 0 unpaired electrons
+  d_occ of the ideal assignment           :        1.89444
+
+  Pairs moved to the unpaired density (kept while d_occ decreases):
+  Try  Frag.  Paired  Frag.  Unpaired  Frag.  Unpaired    d_occ  Result
+  -----------------------------------------------------------------------
+    1      1  0.8412      1    0.3617      2    0.3299  1.88951  accepted
+    2      1  0.8505      1    0.3220      2    0.2985  1.93162  rejected
+  -----------------------------------------------------------------------
+  d_occ of the electron assignment        :        1.88951
+  Delta d_occ (runner-up)                 :        0.00493
+
+  --------------------------
+    GEOS, PAIRED ELECTRONS
+  --------------------------
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       8.00      0.851         0.841
+      2       0.00          -         0.519
+  -----------------------------------------
+  Reliability index R (%)                 :         66.563
+  Paired occupations (0 to 2) are halved in R
+
+  ----------------------------
+    GEOS, UNPAIRED ELECTRONS
+  ----------------------------
+
+  Frag.  Electrons  Last occ.  First unocc.
+  -----------------------------------------
+      1       1.00      0.362         0.322
+      2       1.00      0.330         0.299
+  -----------------------------------------
+  Reliability index R (%)                 :         50.791
+
+  -----------------------------
+    FRAGMENT OXIDATION STATES
+  -----------------------------
+
+  Frag.  Oxidation state
+  ----------------------
+      1            -1.00
+      2             1.00
+  ----------------------
+  Total             0.00
+  Overall reliability index R (%)         :         50.791
+
+  EFO file (.fchk)                        : H2O-CISD-DMN-GEOS-EFOs.fchk
+  Unweighted EFO file (.fchk)             : H2O-CISD-DMN-GEOS-EFOs-unweighted.fchk
+
+  TIMING CPU  :: EFFAO computation                                 0.33 s
+  TIMING WALL :: EFFAO computation                                 0.04 s
+  TIMING CPU  :: EOS analysis                                      0.00 s
+  TIMING WALL :: EOS analysis                                      0.00 s
+
+  ...Normal Termination of APOST-3D...

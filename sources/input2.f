@@ -367,6 +367,10 @@
         end if
       else if(icisd.eq.1) then
         nspinorb=igr0*2
+        norb=igr0
+!! its RDMs cover all the orbitals, as those of a CAS without core !!
+        ncasorb=igr0
+        ncasel=nelectr
         call print_value('CI spin-orbitals',nspinorb)
       endif
 
@@ -478,8 +482,12 @@
       if(iorca.ne.1.and.ipyscf.ne.1) then
         rewind(11)
         do while(.true.)
-          read(11,end=99) i,j,vvv
+          read(11,iostat=ios) i,j,vvv
+          if(ios.lt.0) exit
+          if(ios.gt.0) call dm_file_error('1-RDM')
+!! the last record of these files holds zeros only !!
           if(ABS(vvv).gt.thres) then
+            call check_rdm_index('1-RDM',min(i,j),max(i,j),nspinorb)
             dm1(i,j)=dm1(i,j)+vvv
             dm1(j,i)=dm1(i,j)
           end if
@@ -500,10 +508,14 @@
           dm1(ii,ii)=ONE
         end do
         rewind(11)
-        read(11,*) line
+        read(11,'(a)',iostat=ios) line
+        if(ios.gt.0) call dm_file_error('1-RDM')
         do while(.true.)
-          read(11,*,end=99) ii,jj,vvv
+          read(11,*,iostat=ios) ii,jj,vvv
+          if(ios.lt.0) exit
+          if(ios.gt.0) call dm_file_error('1-RDM')
           if(ABS(vvv).gt.thres) then
+            call check_rdm_index('1-RDM',min(ii,jj),max(ii,jj),2*ncasorb)
             i=ii+ncore
             j=jj+ncore
             dm1(i,j)=vvv
@@ -511,7 +523,22 @@
           end if
         end do
       end if
-99    continue
+
+!! its traces are the numbers of alpha and beta electrons !!
+      xa=ZERO
+      xb=ZERO
+      do i=1,nspinorb,2
+        xa=xa+dm1(i,i)
+        xb=xb+dm1(i+1,i+1)
+      end do
+!! nothing read: a text file opened as binary can look empty !!
+      if(xa+xb.lt.thres) call dm_file_error('1-RDM')
+      if(abs(xa-nalf).gt.1.0d-2.or.abs(xb-nb).gt.1.0d-2) then
+        write(*,'(2x,a,f10.4,a,f10.4,a,i0,a,i0)') '# DM: the 1-RDM has',
+     +    xa,' alpha and',xb,' beta electrons, the .fchk file ',nalf,
+     +    ' and ',nb
+        call dm_file_other()
+      end if
 
 !! sanity check: dm1 should be idempotent (dm1^2 = dm1) for a single- !!
 !! determinant-equivalent density; reported, not enforced. !!
@@ -593,6 +620,12 @@
       write(cdm,'(f12.8)') dif
       call print_value('P, largest difference from the .fchk',
      +  trim(adjustl(cdm)))
+!! the .fchk file of a CI holds the SCF density, the others have their own !!
+      if(icas.eq.1.and.dif.gt.1.0d-3) then
+        write(*,'(2x,a)') 'WARNING: the 1-RDM does not give the '//
+     +    'density of the .fchk file. Check that both are of the same'
+        write(*,'(2x,a)') 'wavefunction: geometry, state and active space'
+      end if
 
       deallocate(scr)
       end
@@ -636,14 +669,17 @@
 
 !! active space, from *.dm2. !!
       rewind(12)
-      read(12,*)
+      read(12,*,iostat=ios)
       icount=0
       do while(.true.)
-        read(12,*,end=999) ii,jj,kk,ll,vvv
+        read(12,*,iostat=ios) ii,jj,kk,ll,vvv
+        if(ios.lt.0) exit
+        if(ios.gt.0) call dm_file_error('2-RDM')
+        call check_rdm_index('2-RDM',min(ii,jj,kk,ll),max(ii,jj,kk,ll),
+     +    ncasorb)
         dm2(ii+ncore,kk+ncore,jj+ncore,ll+ncore)=vvv
         icount=icount+1
       end do
-999   continue
       call print_value('2-RDM, elements read',icount)
 
 !! core and core-active blocks, reconstructed from the spin-resolved dm1. !!
@@ -708,6 +744,7 @@
       nelect=nalf+nb
       write(cdm,'(f14.8,a,i0)') xx2,' / ',nelect*(nelect-1)
       call print_value('2-RDM trace / N(N-1)',trim(adjustl(cdm)))
+      call check_rdm2_trace(xx2,nelect)
       end
 
 !! ***** !!
@@ -748,8 +785,12 @@
 !! ABBA/BAAB terms.                                                      !!
       rewind(12)
       do while(.true.)
-        read(12,end=999) i0,k0,j0,l0,vvv
+        read(12,iostat=ios) i0,k0,j0,l0,vvv
+        if(ios.lt.0) exit
+        if(ios.gt.0) call dm_file_error('2-RDM')
         if(abs(vvv).gt.thres) then
+          call check_rdm_index('2-RDM',min(i0,k0,j0,l0),
+     +      max(i0,k0,j0,l0),nspinorb)
           ii=(i0-1)/2+1
           kk=(k0-1)/2+1
           jj=(j0-1)/2+1
@@ -780,8 +821,6 @@
         end if
       end do
 
-999   continue
-
 !! checking dm2: trace should reproduce N(N-1) when normalized. !!
       xx2=ZERO
       do ii=1,norb
@@ -791,6 +830,95 @@
       end do
       write(cdm,'(f14.8)') xx2
       call print_value('2-RDM trace',trim(adjustl(cdm)))
+      call check_rdm2_trace(xx2,nalf+nb)
+      end
+
+!! ***** !!
+
+!! ----------------------------------------------------------------------
+!! subroutine: dm_file_error
+!! Stops when a file of # DM is not of the program given there: a text
+!! file read as binary or the opposite.
+!! arguments:
+!!   name (in)  which one, 1-RDM or 2-RDM
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine dm_file_error(name)
+      use input_options_mod, only: ipyscf,iorca
+      implicit none
+      character(len=*), intent(in) :: name
+
+      if(ipyscf.eq.1.or.iorca.eq.1) then
+        write(*,'(2x,a,a,a)') '# DM: the file of the ',name,' is not a '//
+     +    'text file of apost3d.py (pySCF) or orca2fchk.py (ORCA)'
+      else
+        write(*,'(2x,a,a,a)') '# DM: the file of the ',name,' is not a '//
+     +    'binary file of the DMn program for this wavefunction.'
+        write(*,'(2x,a)') 'For files of apost3d.py or orca2fchk.py add '//
+     +    'pySCF or ORCA after the file names'
+      end if
+      call apost_stop(' Wrong file in # DM')
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: dm_file_other
+!! Stops when a file of # DM does not fit the wavefunction. The line
+!! before says what is wrong.
+!! arguments: none
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine dm_file_other()
+      implicit none
+
+      write(*,'(2x,a)') 'The file belongs to another wavefunction, or '//
+     +  'another program wrote it'
+      call apost_stop(' Wrong file in # DM')
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_rdm_index
+!! Stops when an index of a file of # DM is not an orbital of the
+!! wavefunction.
+!! arguments:
+!!   name      (in)  which file, 1-RDM or 2-RDM
+!!   imin,imax (in)  smallest and largest index of an element
+!!   nmx       (in)  largest index that is possible
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_rdm_index(name,imin,imax,nmx)
+      use input_options_mod, only: ipyscf,iorca
+      implicit none
+      character(len=*), intent(in) :: name
+      integer, intent(in) :: imin,imax,nmx
+      integer :: i
+
+      if(imin.ge.1.and.imax.le.nmx) return
+!! a text file read as binary gives any number !!
+      if(ipyscf.ne.1.and.iorca.ne.1) call dm_file_error(name)
+      i=imax
+      if(imin.lt.1) i=imin
+      write(*,'(2x,a,a,a,i0,a,i0)') '# DM: the file of the ',name,
+     +  ' has the index ',i,', the wavefunction goes up to ',nmx
+      call dm_file_other()
+      end
+
+!! ----------------------------------------------------------------------
+!! subroutine: check_rdm2_trace
+!! Stops when the trace of the 2-RDM is not N(N-1).
+!! arguments:
+!!   xtr (in)  trace
+!!   n   (in)  number of electrons
+!! author: MGimf
+!! ----------------------------------------------------------------------
+      subroutine check_rdm2_trace(xtr,n)
+      implicit none
+      double precision, intent(in) :: xtr
+      integer, intent(in) :: n
+
+      if(abs(xtr-dble(n*(n-1))).lt.5.0d-2) return
+      write(*,'(2x,a,f12.4,a,i0)') '# DM: the trace of the 2-RDM is',xtr,
+     +  ', it must be N(N-1) = ',n*(n-1)
+      call dm_file_other()
       end
 
 !! ***** !!

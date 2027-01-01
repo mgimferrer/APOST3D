@@ -191,11 +191,22 @@
      +    'open-shell correlated wavefunctions')
       end if
 !! the RDMs are sized by the CASSCF/CI data of the .fchk: with a single  !!
-!! determinant they would be read as empty                              !!
-      if(icorr.ne.0.and.iposthf.eq.0) then
+!! determinant they would be read as empty. CASSCF or CISD in # ENPART   !!
+!! sets iposthf too, then nspinorb is 0                                 !!
+      if(icorr.ne.0.and.(iposthf.eq.0.or.nspinorb.eq.0)) then
         write(*,'(2x,a)') 'DM 1 / DM 2 read the RDMs of a correlated '//
      +    'wavefunction: the .fchk must be a CASSCF, FCI or CI one'
         call apost_stop(' DM needs a correlated-wavefunction .fchk')
+      end if
+!! the RDMs are in one set of orbitals !!
+      if(icorr.ne.0.and.kop.eq.1) then
+        if(any(abs(c-cb).gt.1.0d-8)) then
+          write(*,'(2x,a)') 'DM 1 / DM 2: the RDMs are read in one set '//
+     +      'of orbitals, and this .fchk file has other ones for beta'
+          write(*,'(2x,a)') '(an unrestricted CI or coupled cluster). '//
+     +      'Use a CASSCF or FCI on RHF or ROHF orbitals'
+          call apost_stop(' DM needs one set of orbitals')
+        end if
       end if
 !! DENS n replaces the density only: the orbitals stay the SCF ones !!
       if(ndens0.gt.1.and.(ienpart.eq.1.or.ioslo.eq.1)) then
@@ -531,7 +542,15 @@
 !! input summary: every flag is final here !!
       call print_input_summary()
 
-!! Natural orbitals from P-matrix in .fchk !!
+!! the .fchk file of a CI or coupled-cluster calculation can hold the  !!
+!! SCF density: the 1-RDM replaces it before the atoms come from it     !!
+      if(icorr.ne.0.and.icisd.eq.1.and.icas.eq.0) then
+        call print_box('1-RDM OF THE CORRELATED WAVEFUNCTION')
+        ALLOCATE(dm1(nspinorb,nspinorb))
+        call dm1input(dm1)
+      end if
+
+!! Natural orbitals from the density matrix !!
       if (idono.eq.1) call gennatural()
 
       write(*,'(a)') ''
@@ -693,19 +712,16 @@
       wtime=wtime2
 
 !! Correlated-WF input, needs dm1 and/or dm2 files !!
-!! cas/cisd specifications !!
       nelec=nalf+nb
       if(icorr.ne.0) then
         call print_box('POST-HARTREE-FOCK CALCULATION')
-
-        if(icisd.eq.1) nspinorb=nbasis*2
 !! a CASSCF 1-RDM covers the active space: dm1input reports the counts !!
         if(icas.ne.1) call print_value('Spin-orbitals',nspinorb)
-
-        ALLOCATE(dm1(nspinorb,nspinorb))
-        call dm1input(dm1)
+        if(.not.allocated(dm1)) then
+          ALLOCATE(dm1(nspinorb,nspinorb))
+          call dm1input(dm1)
+        end if
         if(icorr.eq.2) then
-          norb=nspinorb/2
           ALLOCATE(dm2(norb,norb,norb,norb))
           if(iorca.eq.1.or.ipyscf.eq.1) then
             call dm2input_pyscf(dm1,dm2)

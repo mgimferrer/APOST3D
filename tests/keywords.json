@@ -146,8 +146,6 @@
      "description": "Read 1-/2-RDM from PySCF-formatted files for post-HF/CASSCF analysis",                 "priority": "high"},
     {"id": "DM/ORCA",         "key": "ORCA",              "section": "# DM",       "category": "interface",
      "description": "Read 1-/2-RDM from ORCA-formatted files",                                               "priority": "high"},
-    {"id": "DM/DMRG",         "key": "DMRG",              "section": "# DM",       "category": "interface",
-     "description": "Read 1-/2-RDM from DMRG (Block/StackBlock) formatted files",                           "priority": "medium"},
     {"id": "DENS",            "key": "DENS",              "section": "# METHOD",   "category": "interface",
      "description": "Use the n-th density of the .fchk (e.g. a Gaussian post-HF density written with density=current)", "priority": "medium"},
 

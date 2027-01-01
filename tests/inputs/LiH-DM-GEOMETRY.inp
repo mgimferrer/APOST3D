@@ -1,0 +1,11 @@
+# METHOD
+TFVC
+SPIN
+DM 2
+#
+
+# DM
+LiH-DM-GEOMETRY.dm1
+LiH-DM-GEOMETRY.dm2
+pySCF
+#

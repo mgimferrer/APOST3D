@@ -1,0 +1,17 @@
+# METHOD
+TFVC
+GEOS
+DM 1
+DOFRAGS
+#
+
+# DM
+H2O-CISD-DMN.dm1
+#
+
+# FRAGMENTS
+2
+1
+1
+-1
+#

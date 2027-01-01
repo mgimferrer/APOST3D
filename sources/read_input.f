@@ -507,7 +507,6 @@
           if(index(linedm,"#").ne.0) ii=1
         end do
  520    continue
-        call unavailable_keyword("# DM","DMRG")
 
         if(iorca.eq.1.or.ipyscf.eq.1) then
           open(11,file=dmfile1,status='OLD',iostat=ios)
@@ -951,37 +950,6 @@
           call apost_stop(' Atomic definition in # OSLO')
         end if
       end do
-      end
-
-!! ----------------------------------------------------------------------
-!! subroutine: unavailable_keyword
-!! Stops when the input asks for an analysis that earlier versions read
-!! but this version does not perform.
-!! arguments:
-!!   section (in)  block header to search
-!!   key     (in)  keyword
-!! author: MGimf
-!! ----------------------------------------------------------------------
-      subroutine unavailable_keyword(section,key)
-      implicit none
-      character(len=*), intent(in) :: section, key
-      character linea*80
-      integer ii,ipos
-
-      call find_block(16,section,ii)
-      if(ii.eq.0) return
-      ii=0
-      do while(ii.eq.0)
-        read(16,"(a80)",end=10) linea
-        call keyword_value(linea,key,ipos)
-        if(ipos.gt.0) then
-          write(*,'(2x,a,a,a,a)') trim(section),': ',key,
-     +      ' is not available in this version'
-          call apost_stop(' Keyword not available in this version')
-        end if
-        if(index(linea,"#").ne.0) ii=1
-      end do
-10    return
       end
 
 !! ***** !!

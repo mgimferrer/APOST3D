@@ -11487,6 +11487,346 @@
           "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
+    },
+    {
+      "name": "LiH-FCI-DMN",
+      "description": "LiH, FCI/STO-3G from pySCF, with its RDMs as binary files of the DMn program, which end with a record of zeros: populations and local spin as with the text files.",
+      "tags": [
+        "fci",
+        "dm",
+        "spin",
+        "tfvc"
+      ],
+      "expected_rc": 0,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-FCI-DMN.dm1",
+        "LiH-FCI-DMN.dm2"
+      ],
+      "keywords": [
+        "TFVC",
+        "SPIN"
+      ],
+      "checks": [
+        {
+          "label": "Unpaired electrons as with the text files",
+          "type": "present",
+          "pattern": "Total unpaired electrons N_D\\s+:\\s+1\\.439058"
+        },
+        {
+          "label": "Trace of the 2-RDM",
+          "type": "present",
+          "pattern": "2-RDM trace\\s+: 11\\.99999999"
+        },
+        {
+          "label": "No warning about the density",
+          "type": "absent",
+          "pattern": "WARNING: the 1-RDM does not give the density of the .fchk file"
+        },
+        {
+          "label": "Normal end",
+          "type": "present",
+          "pattern": "Normal Termination of APOST-3D"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM-NOWORD",
+      "description": "LiH, FCI/STO-3G from pySCF, the text file of the 1-RDM without the word pySCF (pyscf is not a keyword): the run must stop, or it crashes or uses a density without electrons.",
+      "tags": [
+        "input",
+        "dm",
+        "fci",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM-NOWORD.dm1"
+      ],
+      "keywords": [
+        "TFVC"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# DM: the file of the 1-RDM is not a binary file of the DMn program"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Wrong file in # DM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM-BINARY",
+      "description": "LiH, FCI/STO-3G from pySCF, a binary file of the DMn program given as a file of pySCF: the run must stop.",
+      "tags": [
+        "input",
+        "dm",
+        "fci",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM-BINARY.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# DM: the file of the 1-RDM is not a text file of apost3d.py"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Wrong file in # DM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM1-INDEX",
+      "description": "LiH, FCI/STO-3G from pySCF, with the 1-RDM of a larger basis set: the run must stop.",
+      "tags": [
+        "input",
+        "dm",
+        "fci",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM1-INDEX.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# DM: the file of the 1-RDM has the index 13, the wavefunction goes up to 12"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Wrong file in # DM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM1-ELECTRONS",
+      "description": "LiH, FCI/STO-3G from pySCF, with the 1-RDM of the cation: the run must stop.",
+      "tags": [
+        "input",
+        "dm",
+        "fci",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM1-ELECTRONS.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# DM: the 1-RDM has\\s+2\\.0000 alpha and\\s+1\\.0000 beta electrons, the \\.fchk file 2 and 2"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Wrong file in # DM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM2-ELECTRONS",
+      "description": "LiH, FCI/STO-3G from pySCF, with the 2-RDM of the cation: the run must stop.",
+      "tags": [
+        "input",
+        "dm",
+        "fci",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM2-ELECTRONS.dm1",
+        "LiH-DM2-ELECTRONS.dm2"
+      ],
+      "keywords": [
+        "TFVC",
+        "SPIN",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "# DM: the trace of the 2-RDM is\\s+6\\.0000, it must be N\\(N-1\\) = 12"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP Wrong file in # DM"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
+    },
+    {
+      "name": "LiH-DM-GEOMETRY",
+      "description": "LiH, FCI/STO-3G from pySCF, at 3.0 angstrom, with the RDMs of 1.6 angstrom: the numbers of orbitals and electrons are right, and the run must warn that the density is another one.",
+      "tags": [
+        "fci",
+        "dm",
+        "spin",
+        "tfvc"
+      ],
+      "expected_rc": 0,
+      "timeout": 300,
+      "extra_input_files": [
+        "LiH-DM-GEOMETRY.dm1",
+        "LiH-DM-GEOMETRY.dm2"
+      ],
+      "keywords": [
+        "TFVC",
+        "SPIN",
+        "DM/PYSCF"
+      ],
+      "checks": [
+        {
+          "label": "Warning",
+          "type": "present",
+          "pattern": "WARNING: the 1-RDM does not give the density of the .fchk file"
+        },
+        {
+          "label": "Largest difference",
+          "type": "present",
+          "pattern": "P, largest difference from the \\.fchk\\s+: 0\\.39320421"
+        },
+        {
+          "label": "Normal end",
+          "type": "present",
+          "pattern": "Normal Termination of APOST-3D"
+        }
+      ]
+    },
+    {
+      "name": "H2O-CISD-DMN",
+      "description": "Water with stretched bonds, CISD/6-31G from pySCF as a CI .fchk file, which has the SCF density, with its 1-RDM as a binary file of the DMn program: TFVC atoms and GEOS from the density of the 1-RDM, as with the same wavefunction given as a CASSCF.",
+      "tags": [
+        "cisd",
+        "dm",
+        "geos",
+        "tfvc",
+        "fragments"
+      ],
+      "expected_rc": 0,
+      "timeout": 300,
+      "extra_input_files": [
+        "H2O-CISD-DMN.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "GEOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Charge of O (CASSCF: -0.368152)",
+          "type": "present",
+          "pattern": "1  O    -0\\.368152   -0\\.248735"
+        },
+        {
+          "label": "Reliability index (CASSCF: 50.791)",
+          "type": "present",
+          "pattern": "Overall reliability index R \\(%\\)\\s+:\\s+50\\.791"
+        },
+        {
+          "label": "No warning, a CI file has the SCF density",
+          "type": "absent",
+          "pattern": "WARNING: the 1-RDM does not give the density of the .fchk file"
+        },
+        {
+          "label": "Normal end",
+          "type": "present",
+          "pattern": "Normal Termination of APOST-3D"
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-UCISD-DMN",
+      "description": "CH2 triplet, UCISD/6-31G from pySCF, with its 1-RDM as a binary file of the DMn program: alpha and beta have other orbitals, and the run must stop.",
+      "tags": [
+        "input",
+        "dm",
+        "cisd",
+        "openshell",
+        "expected-stop"
+      ],
+      "expected_rc": 1,
+      "timeout": 300,
+      "extra_input_files": [
+        "CH2-T-UCISD-DMN.dm1"
+      ],
+      "keywords": [
+        "LOWDIN"
+      ],
+      "checks": [
+        {
+          "label": "What is wrong",
+          "type": "present",
+          "pattern": "the RDMs are read in one set of orbitals"
+        },
+        {
+          "label": "Stop line",
+          "type": "present",
+          "pattern": "STOP DM needs one set of orbitals"
+        },
+        {
+          "label": "No population analysis",
+          "type": "absent",
+          "pattern": "DOING POPULATION ANALYSIS"
+        }
+      ]
     }
   ]
 }
