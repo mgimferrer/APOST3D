@@ -883,7 +883,7 @@
     },
     {
       "name": "FeO4-2",
-      "description": "Ferrate(VI) dianion, RKS, Q-Chem .fchk — QCHEM interface, TFVC, fragment OSLO.",
+      "description": "Ferrate(VI) dianion, RKS, Q-Chem .fchk — TFVC, fragment OSLO.",
       "tags": [
         "dft",
         "oslo",
@@ -899,8 +899,7 @@
         "OSLO",
         "OSLO/FOLI-TOLERANCE",
         "OSLO/BRANCH-ITERATION",
-        "DOFRAGS",
-        "QCHEM"
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -1656,12 +1655,11 @@
     {
       "name": "FeCN5NO3--UBLYP-t2",
       "orbital_reference": true,
-      "description": "[Fe(CN)5NO]3− doublet, UKS BLYP — TFVC and unrestricted OSLO with LOWDIN as the # OSLO fragment population, 7 fragments.",
+      "description": "[Fe(CN)5NO]3− doublet, UKS BLYP — unrestricted OSLO with Löwdin atoms, 7 fragments.",
       "tags": [
         "dft",
         "oslo",
         "lowdin",
-        "tfvc",
         "uks",
         "fragments",
         "openshell"
@@ -1669,9 +1667,8 @@
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "TFVC",
+        "LOWDIN",
         "OSLO",
-        "OSLO/LOWDIN",
         "OSLO/FOLI-TOLERANCE",
         "OSLO/BRANCH-ITERATION",
         "OSLO/PRINT-NON-ORTHO",
@@ -5200,7 +5197,7 @@
     },
     {
       "name": "CH3F-OSLO-MULLIKEN",
-      "description": "Fluoromethane, RKS (the CH3F wavefunction), TFVC spreads with Mulliken fragment populations (# OSLO MULLIKEN), fragments F | CH3: orbitals with a negative Mulliken population are no candidates.",
+      "description": "Fluoromethane, RKS (the CH3F wavefunction), OSLO with Mulliken atoms, fragments F | CH3: orbitals with a negative Mulliken population are no candidates.",
       "tags": [
         "dft",
         "rks",
@@ -5211,10 +5208,9 @@
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "TFVC",
+        "MULLI",
         "OSLO",
-        "DOFRAGS",
-        "OSLO/MULLIKEN"
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -5256,7 +5252,7 @@
     },
     {
       "name": "CH4-OSLO-EQUAL",
-      "description": "Methane, RKS PBE0/def2-SVP from pySCF, in a random orientation, every atom a fragment: OSLO with Lowdin populations and ROTATE_EQUAL_SPREADS. The three equivalent C orbitals of iteration 2 have equal spreads and are rotated to the most localized choice, so their FOLI values are equal and they are selected together.",
+      "description": "Methane, RKS PBE0/def2-SVP from pySCF, in a random orientation, every atom a fragment: OSLO with Löwdin atoms and ROTATE_EQUAL_SPREADS. The three equivalent C orbitals of iteration 2 have equal spreads and are rotated to the most localized choice, so their FOLI values are equal and they are selected together.",
       "tags": [
         "dft",
         "rks",
@@ -5268,10 +5264,9 @@
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "TFVC",
+        "LOWDIN",
         "OSLO",
         "DOFRAGS",
-        "OSLO/LOWDIN",
         "OSLO/ROTATE_EQUAL_SPREADS"
       ],
       "checks": [
@@ -5448,24 +5443,22 @@
     },
     {
       "name": "HBr-PP-IAO-OSLO",
-      "description": "HBr, RHF/cc-pVTZ-PP from pySCF (ECP of 10 electrons), TFVC atoms in # METHOD and IAO atoms (MINAO-PP) for OSLO only (# OSLO IAO): Br -1.",
+      "description": "HBr, RHF/cc-pVTZ-PP from pySCF (ECP of 10 electrons), OSLO with IAO atoms (MINAO-PP): Br -1.",
       "tags": [
         "hf",
         "rhf",
         "ecp",
         "oslo",
         "iao",
-        "tfvc",
         "fragments",
         "pyscf"
       ],
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "TFVC",
+        "IAO",
         "OSLO",
-        "DOFRAGS",
-        "OSLO/IAO"
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -5507,7 +5500,7 @@
     },
     {
       "name": "PtCl2NH32-IAO-REVISED-OSLO",
-      "description": "cis-PtCl2(NH3)2, RKS PBE0/def2-TZVP (the PtCl2NH32-ECP-ORCA file), IAO atoms in # METHOD and IAO-REVISED ones for OSLO only: both constructions in one run, with an ECP. Pt +2, Cl -1.",
+      "description": "cis-PtCl2(NH3)2, RKS PBE0/def2-TZVP (the PtCl2NH32-ECP-ORCA file), OSLO with IAO-REVISED atoms, with an ECP. Pt +2, Cl -1.",
       "tags": [
         "dft",
         "rks",
@@ -5521,10 +5514,9 @@
       "timeout": 300,
       "extra_input_files": [],
       "keywords": [
-        "IAO",
+        "IAO-REVISED",
         "OSLO",
-        "DOFRAGS",
-        "OSLO/IAO-REVISED"
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -5533,10 +5525,10 @@
           "pattern": "Normal Termination"
         },
         {
-          "label": "Pt charge, IAO",
+          "label": "Pt charge (IAO: 0.767195)",
           "section": "TOTAL ATOMIC CHARGES",
           "pattern": "1\\s+Pt\\s+([-+]?\\d+\\.\\d+)",
-          "ref": 0.767195,
+          "ref": 0.766284,
           "tol_abs": 2e-05
         },
         {
@@ -5887,7 +5879,7 @@
     },
     {
       "name": "CH3F-OSLO-NAO",
-      "description": "Fluoromethane (the CH3F-HIRSH wavefunction), TFVC spreads with NAO fragment populations (# OSLO NAO-BASIS), fragments F | CH3.",
+      "description": "Fluoromethane (the CH3F-HIRSH wavefunction), OSLO with NAO atoms, fragments F | CH3.",
       "tags": [
         "dft",
         "rks",
@@ -5900,10 +5892,9 @@
         "CH3F-OSLO-NAO.nao"
       ],
       "keywords": [
-        "TFVC",
+        "NAO-BASIS",
         "OSLO",
-        "DOFRAGS",
-        "OSLO/NAO-BASIS"
+        "DOFRAGS"
       ],
       "checks": [
         {
@@ -10944,30 +10935,6 @@
           "label": "Stops with a message",
           "type": "present",
           "pattern": "Basis set too small for the IAOs"
-        }
-      ]
-    },
-    {
-      "name": "H2O-OSLO-TWO-SCHEMES",
-      "description": "Water, RHF (the H2O-IAO file), OSLO with LOWDIN and IAO in # OSLO: the run must stop and name both.",
-      "tags": [
-        "input",
-        "oslo",
-        "expected-stop"
-      ],
-      "expected_rc": 1,
-      "timeout": 300,
-      "extra_input_files": [],
-      "keywords": [
-        "TFVC",
-        "OSLO",
-        "DOFRAGS"
-      ],
-      "checks": [
-        {
-          "label": "Stops with a message",
-          "type": "present",
-          "pattern": "More than one scheme in # OSLO"
         }
       ]
     },

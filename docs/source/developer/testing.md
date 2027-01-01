@@ -177,7 +177,7 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `FeCN5NO3--UBLYP` | [Fe(CN)₅NO]³⁻ doublet, UKS BLYP: LOWDIN, EFFAO, EOS, 7 fragments | `dft lowdin effao eos uks fragments openshell` |
 | `NaBH3--UHF` | NaBH3 anion, UHF: MULLIKEN, EOS with gross occupations | `hf uhf mulliken eos fragments` |
 | `NaBH3--UHF-DAVIDSON` | Same wavefunction: LOWDIN-DAVIDSON, EFOs in the Davidson-Löwdin basis, EOS | `hf uhf lowdin eos effao fragments openshell` |
-| `FeCN5NO3--UBLYP-t2` | Same complex, UKS BLYP: TFVC + unrestricted OSLO with LOWDIN fragment populations, 7 fragments | `dft oslo lowdin tfvc uks fragments openshell` |
+| `FeCN5NO3--UBLYP-t2` | Same complex, UKS BLYP: unrestricted OSLO with Löwdin atoms, 7 fragments | `dft oslo lowdin uks fragments openshell` |
 | `LiH-35-CAS22` | LiH, CASSCF(2,2) from pySCF (`pySCF` in `# DM`): ENPART (CASSCF), every pair computed, and correlated local spin | `hf enpart casscf dm pyscf spin tfvc` |
 | `H2O-CAS44` | Water, CASSCF(4,4)/STO-3G from pySCF (O–H σ active space): post-HF ENPART with all pairs, fragments O and H2, `CORRELATION`, `VERBOSE 1`, zero-error correction applied | `casscf enpart tfvc pyscf dm fragments correlation verbose spin` |
 | `H2O-CISD` | Water, CISD/STO-3G from pySCF (written as a CAS with every orbital active): post-HF ENPART, fragments, `CORRELATION` without the correction (`TWOELTOLER 100`) | `cisd enpart tfvc pyscf dm fragments correlation spin` |
@@ -210,18 +210,18 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH3F-BECKE-RHO-EOS` | Fluoromethane, RKS, Becke atoms with radii from the density (`BECKE-RHO`): populations and EOS with fragments F and CH₃, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks becke-rho eos effao fragments` |
 | `H2O-BECKE-EFFAO` | Water, RKS, Becke atoms with fixed radii (`BECKE`): populations and EFFAO per atom | `dft rks becke effao` |
 | `NaBH3--UHF-UEFFAO` | NaBH₃⁻, UHF, TFVC: UEFFAO per atom, without EOS | `hf uhf tfvc effao` |
-| `CH3F-OSLO-MULLIKEN` | Fluoromethane, RKS: OSLO with Mulliken fragment populations (`# OSLO MULLIKEN`). Orbitals with a negative Mulliken population are no candidates | `dft rks oslo mulliken fragments` |
-| `CH4-OSLO-EQUAL` | Methane, RKS PBE0/def2-SVP from pySCF in a random orientation, every atom a fragment: OSLO with Löwdin populations and `ROTATE_EQUAL_SPREADS`. The three equivalent C orbitals have equal spreads and are [rotated to the most localized choice](../methods/oslo.md#orbitals-with-equal-spreads), so they are selected together | `dft rks oslo lowdin fragments pyscf` |
+| `CH3F-OSLO-MULLIKEN` | Fluoromethane, RKS: OSLO with Mulliken atoms. Orbitals with a negative Mulliken population are no candidates | `dft rks oslo mulliken fragments` |
+| `CH4-OSLO-EQUAL` | Methane, RKS PBE0/def2-SVP from pySCF in a random orientation, every atom a fragment: OSLO with Löwdin atoms and `ROTATE_EQUAL_SPREADS`. The three equivalent C orbitals have equal spreads and are [rotated to the most localized choice](../methods/oslo.md#orbitals-with-equal-spreads), so they are selected together | `dft rks oslo lowdin fragments pyscf` |
 | `H2O-IAO-OSLO` | Water, RHF/def2-TZVP from Q-Chem 6.3: OSLO with IAO atoms in `# METHOD`, the same values as the OSLO of Q-Chem | `hf rhf oslo iao fragments qchem` |
 | `CH2-T-IAO-OSLO` | CH₂ triplet, UHF/def2-TZVP from Q-Chem 6.3: OSLO with one set of IAOs per spin, the same FOLI values as Q-Chem. Three beta OSLOs span two orbitals, shared by their weights | `hf uhf openshell oslo iao fragments shared qchem` |
-| `HBr-PP-IAO-OSLO` | HBr, RHF/cc-pVTZ-PP from pySCF: TFVC atoms, and IAO atoms (MINAO-PP) for OSLO only (`# OSLO IAO`) | `hf rhf ecp oslo iao tfvc fragments pyscf` |
-| `PtCl2NH32-IAO-REVISED-OSLO` | cis-PtCl₂(NH₃)₂, RKS from ORCA, ECP on Pt: IAO atoms, and `IAO-REVISED` ones for OSLO only | `dft rks oslo iao fragments orca transition-metal ecp` |
+| `HBr-PP-IAO-OSLO` | HBr, RHF/cc-pVTZ-PP from pySCF: OSLO with IAO atoms (MINAO-PP) | `hf rhf ecp oslo iao fragments pyscf` |
+| `PtCl2NH32-IAO-REVISED-OSLO` | cis-PtCl₂(NH₃)₂, RKS from ORCA, ECP on Pt: OSLO with `IAO-REVISED` atoms | `dft rks oslo iao fragments orca transition-metal ecp` |
 | `H2O-LOWDINW-OSLO` | Water, RHF: OSLO with `LOWDIN-W` atoms must stop | `input oslo lowdin expected-stop` |
 | `CH3F-HIRSH` | Fluoromethane, G16 RKS B3LYP/6-31G(d) with Cartesian d: Hirshfeld atoms from `densoutput` (`gen_hirsh`, same level), populations and EOS with fragments F and CH₃ | `dft rks hirsh eos effao fragments` |
 | `CH3F-HIRSH-IT` | The same, iterative Hirshfeld atoms: the iteration table, populations and EOS, on the default grid of 5.0 (`QUADRATURE LEGACY`) | `dft rks hirsh-it eos effao fragments` |
 | `CH3F-NAO` | The same wavefunction, NAO atoms from the NBO `AONAO=W` file: the charges are NBO's natural charges. EOS with fragments F and CH₃ | `dft rks nao eos effao fragments` |
 | `H2O-NAO-pVDZ` | Water, G16 RKS B3LYP/cc-pVDZ (spherical d), NAO atoms: the charges are NBO's natural charges | `dft rks nao` |
-| `CH3F-OSLO-NAO` | The CH3F-HIRSH wavefunction: OSLO with NAO fragment populations (`# OSLO NAO-BASIS`) | `dft rks oslo nao fragments` |
+| `CH3F-OSLO-NAO` | The CH3F-HIRSH wavefunction: OSLO with NAO atoms | `dft rks oslo nao fragments` |
 | `CH2-T-CAS66` | CH₂ triplet, ROHF-based CASSCF(6,6)/6-31G from pySCF, `DM 2`: exchange-only bond orders of the 1-RDM (with its spin density), Mayer's improved bond orders, exchange-correlation bond orders (DI) and correlated local spin | `casscf dm pyscf spin tfvc openshell` |
 | `CH2-T-CAS66-DM1` | The same with `DM 1`: both bond-order matrices in the population analysis, no local spin | `casscf dm pyscf tfvc openshell` |
 | `CH2-T-CAS66-NODM` | The same without `# DM`: no bond orders or valences for a non-singlet, with a note | `casscf pyscf tfvc openshell` |
@@ -327,7 +327,6 @@ thread ([Testing a change](cleanup-protocol.md#testing-a-change)).
 | `CH2-T-IAO-GEOS` | CH₂ triplet, UHF, IAO atoms: GEOS, with the note on the unpaired electrons | `hf uhf openshell iao geos effao fragments qchem` |
 | `HF-GHOST-IAO-GEOS` | HF with a ghost O atom, IAO atoms: GEOS with a fragment that has no functions | `iao geos effao fragments gaussian` |
 | `C-SMALLBASIS-IAO` | C atom without p functions: the basis set cannot hold the IAOs, the run must stop | `iao expected-stop input` |
-| `H2O-OSLO-TWO-SCHEMES` | Two schemes in `# OSLO`: the run must stop and name both | `input oslo expected-stop` |
 | `H2O-LOWDIN-SCATT-FACT` | SCATT-FACT with Hilbert-space atoms: the run must stop | `input lowdin expected-stop` |
 | `CH3F-NAO-GEOS` | Fluoromethane, RKS, NAO basis: GEOS of a closed shell, oxidation states and R as EOS in `CH3F-NAO` | `dft rks nao geos effao fragments` |
 | `LiH-32-FCI-DAVIDSON` | LiH at 3.2 Å, FCI, Löwdin-Davidson atoms: EFFAO-U and the cube files of negative paired EFOs | `fci lowdin effao fragments cube` |

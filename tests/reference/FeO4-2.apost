@@ -133,8 +133,8 @@
   Fragment  4 :   4
   Fragment  5 :   5
 
-  TIMING CPU  :: Initialization                                    0.20 s
-  TIMING WALL :: Initialization                                    0.10 s
+  TIMING CPU  :: Initialization                                    0.15 s
+  TIMING WALL :: Initialization                                    0.09 s
 
   ----------------------------------------
     SETTING ATOMIC GRIDS FOR INTEGRATION
@@ -162,7 +162,7 @@
 
   Sum of atomic overlaps, largest error   : 3.04E-05 (from the analytic overlap S)
 
-  TIMING CPU  :: Atomic definition                                 0.87 s
+  TIMING CPU  :: Atomic definition                                 0.89 s
   TIMING WALL :: Atomic definition                                 0.11 s
 
   -----------------------------
@@ -1543,7 +1543,7 @@
   ----------------------
   Total            -2.00
 
-  TIMING CPU  :: OSLO analysis                                     1.05 s
-  TIMING WALL :: OSLO analysis                                     0.18 s
+  TIMING CPU  :: OSLO analysis                                     1.69 s
+  TIMING WALL :: OSLO analysis                                     0.24 s
 
   ...Normal Termination of APOST-3D...

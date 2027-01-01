@@ -115,12 +115,12 @@
   -----------------
 
   # METHOD
-  Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
+  Atomic definition                       : NAO-BASIS (Hilbert space)
   Oxidation states                        : OSLO (oxidation states from localized orbitals)
   Fragments                               : 2 (see # FRAGMENTS)
 
   # OSLO
-  Overlap matrix                          : NAO-BASIS (Hilbert space)
+  Overlap matrix                          : Hilbert space (as in # METHOD)
   FOLI tolerance                          : 0.00100 (FOLI_TOLERANCE 3)
   Branching                               : none
   Non-orthogonalized OSLOs (.fchk)        : yes
@@ -129,96 +129,75 @@
   Fragment  1 :   2
   Fragment  2 :   1   3   4   5
 
-  TIMING CPU  :: Initialization                                    0.05 s
-  TIMING WALL :: Initialization                                    0.02 s
-
-  ----------------------------------------
-    SETTING ATOMIC GRIDS FOR INTEGRATION
-  ----------------------------------------
-
-  Grid preset                             : DEFAULT
-  Radial points                           : 75
-  Angular points                          : 590
-  Radial quadrature                       : M4 (Treutler-Ahlrichs)
-  Radial scale                            : per atom, from its basis functions
-  Pruning                                 : 26 to 590 angular points per shell
-  Grid points                             : 120570
+  TIMING CPU  :: Initialization                                    0.04 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
   -----------------------------
 
-  Cell stiffness k                        : 4
-  Using density along atom pairs to set atomic radii
+  Hilbert-space atoms                     : NAO basis
+  NAO transformation read from            : CH3F-OSLO-NAO.nao
+  NAO orthonormality, largest error       : 6.62E-09 (from the analytic overlap S)
 
-  Atom pair   1 -   2 : subdivision 14, ratio  0.50018
-  Atom pair   1 -   3 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   3 : subdivision 25, ratio  1.81235
-  Atom pair   1 -   4 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   4 : subdivision 25, ratio  1.81232
-  Atom pair   1 -   5 : 1 max / 1 min extrema; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   5 : subdivision 25, ratio  1.81239
-
-  Sum of atomic overlaps, largest error   : 8.83E-06 (from the analytic overlap S)
-
-  TIMING CPU  :: Atomic definition                                 0.24 s
-  TIMING WALL :: Atomic definition                                 0.03 s
+  TIMING CPU  :: Atomic definition                                 0.00 s
+  TIMING WALL :: Atomic definition                                 0.00 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
   -----------------------------
 
-  Atomic definition                       : TFVC (real space)
+  Atomic definition                       : NAO-BASIS (Hilbert space)
 
   ------------------------
     ELECTRON POPULATIONS
   ------------------------
 
-  Atom           TFVC    Mulliken
+  Atom            NAO    Mulliken
   -------------------------------
-    1  C     5.140506    6.116862
-    2  F     9.770105    9.304484
-    3  H     1.029776    0.859568
-    4  H     1.029818    0.859574
-    5  H     1.029799    0.859513
+    1  C     6.190406    6.116862
+    2  F     9.372695    9.304484
+    3  H     0.812310    0.859568
+    4  H     0.812314    0.859574
+    5  H     0.812276    0.859513
   -------------------------------
-  Total     18.000005   18.000000
+  Total     18.000000   18.000000
 
   ---------------------------------
     FRAGMENT ELECTRON POPULATIONS
   ---------------------------------
 
-  Frag.            TFVC    Mulliken
+  Frag.             NAO    Mulliken
   ---------------------------------
-    1          9.770105    9.304484
-    2          8.229899    8.695516
+    1          9.372695    9.304484
+    2          8.627305    8.695516
   ---------------------------------
-  Total       18.000005   18.000000
+  Total       18.000000   18.000000
 
   ------------------------
     TOTAL ATOMIC CHARGES
   ------------------------
 
-  Atom           TFVC    Mulliken
+  Atom            NAO    Mulliken
   -------------------------------
-    1  C     0.859494   -0.116862
-    2  F    -0.770105   -0.304484
-    3  H    -0.029776    0.140432
-    4  H    -0.029818    0.140426
-    5  H    -0.029799    0.140487
+    1  C    -0.190406   -0.116862
+    2  F    -0.372695   -0.304484
+    3  H     0.187690    0.140432
+    4  H     0.187686    0.140426
+    5  H     0.187724    0.140487
   -------------------------------
-  Total     -0.000005    0.000000
+  Total      0.000000    0.000000
 
   --------------------
     FRAGMENT CHARGES
   --------------------
 
-  Frag.            TFVC    Mulliken
+  Frag.             NAO    Mulliken
   ---------------------------------
-    1         -0.770105   -0.304484
-    2          0.770101    0.304484
+    1         -0.372695   -0.304484
+    2          0.372695    0.304484
   ---------------------------------
-  Total       -0.000005    0.000000
+  Total        0.000000    0.000000
 
   ---------------------
     BOND ORDER MATRIX
@@ -227,36 +206,36 @@
   -------------------------------------------------------------------
                  1  C        2  F        3  H        4  H        5  H
   -------------------------------------------------------------------
-    1  C     3.376821    0.798150    0.909735    0.909729    0.909761
-    2  F     0.798150    9.200522    0.113645    0.113674    0.113698
-    3  H     0.909735    0.113645    0.472306    0.045794    0.045766
-    4  H     0.909729    0.113674    0.045794    0.472335    0.045770
-    5  H     0.909761    0.113698    0.045766    0.045770    0.472303
+    1  C     4.346278    0.866696    0.940508    0.940517    0.940534
+    2  F     0.866696    8.901403    0.025311    0.025304    0.025273
+    3  H     0.940508    0.025311    0.328989    0.000413    0.000410
+    4  H     0.940517    0.025304    0.000413    0.328992    0.000410
+    5  H     0.940534    0.025273    0.000410    0.000410    0.328962
   -------------------------------------------------------------------
 
   ------------------
     TOTAL VALENCES
   ------------------
 
-  Atom           TFVC
+  Atom            NAO
   -------------------
-    1  C     3.527371
-    2  F     1.139167
-    3  H     1.114939
-    4  H     1.114966
-    5  H     1.114992
+    1  C     3.688255
+    2  F     0.942584
+    3  H     0.966642
+    4  H     0.966644
+    5  H     0.966627
   -------------------
 
   ---------------------------
     FRAGMENT TOTAL VALENCES
   ---------------------------
 
-  Frag.            TFVC
+  Frag.             NAO
   ---------------------
-    1          1.139167
-    2          6.872268
+    1          0.942584
+    2          6.588168
   ---------------------
-  Total        8.011435
+  Total        7.530752
 
   --------------------------
     VALENCES USED IN BONDS
@@ -264,49 +243,49 @@
 
   Sum of the bond orders of each atom
 
-  Atom           TFVC
+  Atom            NAO
   -------------------
-    1  C     3.527375
-    2  F     1.139168
-    3  H     1.114940
-    4  H     1.114967
-    5  H     1.114995
+    1  C     3.688255
+    2  F     0.942584
+    3  H     0.966642
+    4  H     0.966644
+    5  H     0.966627
   -------------------
 
   -----------------------------------
     FRAGMENT VALENCES USED IN BONDS
   -----------------------------------
 
-  Frag.            TFVC
+  Frag.             NAO
   ---------------------
-    1          1.139168
-    2          6.872277
+    1          0.942584
+    2          6.588168
   ---------------------
-  Total        8.011445
+  Total        7.530752
 
   -----------------
     FREE VALENCES
   -----------------
 
-  Atom           TFVC
+  Atom            NAO
   -------------------
-    1  C    -0.000004
-    2  F    -0.000001
-    3  H    -0.000001
-    4  H    -0.000001
-    5  H    -0.000002
+    1  C     0.000000
+    2  F     0.000000
+    3  H     0.000000
+    4  H     0.000000
+    5  H     0.000000
   -------------------
 
   --------------------------
     FRAGMENT FREE VALENCES
   --------------------------
 
-  Frag.            TFVC
+  Frag.             NAO
   ---------------------
-    1         -0.000001
-    2         -0.000009
+    1          0.000000
+    2          0.000000
   ---------------------
-  Total       -0.000009
+  Total        0.000000
 
   ------------------------
     FRAGMENT BOND ORDERS
@@ -315,10 +294,10 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          9.200522    1.139168
-    2          1.139168    7.660320
+    1          8.901403    0.942584
+    2          0.942584    8.156013
   ---------------------------------
-  Total (diagonal and one triangle)       :      18.000009
+  Total (diagonal and one triangle)       :      18.000000
 
   TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
@@ -327,8 +306,6 @@
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  NAO transformation read from            : CH3F-OSLO-NAO.nao
-  NAO orthonormality, largest error       : 6.62E-09 (from the analytic overlap S)
   Spreads                                 : analytic integrals
   Fragment populations                    : NAO-BASIS (Hilbert space)
   FOLI tolerance                          :        0.00100
@@ -642,7 +619,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     0.08 s
+  TIMING CPU  :: OSLO analysis                                     0.07 s
   TIMING WALL :: OSLO analysis                                     0.01 s
 
   ...Normal Termination of APOST-3D...

@@ -95,7 +95,7 @@
 
   ------------------------------------------------------------------------------
 
-  OpenMP threads                          : 2
+  OpenMP threads                          : 8
 
   ------------------------
     WAVEFUNCTION SUMMARY
@@ -115,12 +115,12 @@
   -----------------
 
   # METHOD
-  Atomic definition                       : TFVC (topological fuzzy Voronoi cells)
+  Atomic definition                       : IAO (Hilbert space)
   Oxidation states                        : OSLO (oxidation states from localized orbitals)
   Fragments                               : 2 (see # FRAGMENTS)
 
   # OSLO
-  Overlap matrix                          : IAO (Hilbert space)
+  Overlap matrix                          : Hilbert space (as in # METHOD)
   FOLI tolerance                          : 0.00100 (FOLI_TOLERANCE 3)
   Branching                               : none
   Non-orthogonalized OSLOs (.fchk)        : no
@@ -129,50 +129,37 @@
   Fragment  1 :   1
   Fragment  2 :   2
 
-  TIMING CPU  :: Initialization                                    0.02 s
-  TIMING WALL :: Initialization                                    0.04 s
-
-  ----------------------------------------
-    SETTING ATOMIC GRIDS FOR INTEGRATION
-  ----------------------------------------
-
-  Grid preset                             : DEFAULT
-  Radial points                           : 75
-  Angular points                          : 590
-  Radial quadrature                       : M4 (Treutler-Ahlrichs)
-  Radial scale                            : per atom, from its basis functions
-  Pruning                                 : 26 to 590 angular points per shell
-  Grid points                             : 48228
+  TIMING CPU  :: Initialization                                    0.04 s
+  TIMING WALL :: Initialization                                    0.01 s
 
   -----------------------------
     SETTING ATOMIC DEFINITION
   -----------------------------
 
-  Cell stiffness k                        : 4
-  Using density along atom pairs to set atomic radii
+  Hilbert-space atoms                     : intrinsic atomic orbitals
+  Free atoms, MINAO                       : H
+  Free atoms with an ECP, MINAO-PP        : Br
+  IAOs                                    : 14
+  Smallest overlap with the free atoms    :       0.973563
+  Electrons outside the IAOs              :       0.000000
 
-  Atom pair   1 -   2 : 2 max / 2 min extrema; pseudopotential present; inconsistent extrema, selecting minimum closest to midpoint
-  Atom pair   1 -   2 : subdivision 17, ratio  0.50588
-
-  Sum of atomic overlaps, largest error   : 3.70E-07 (from the analytic overlap S)
-
-  TIMING CPU  :: Atomic definition                                 0.07 s
-  TIMING WALL :: Atomic definition                                 0.03 s
+  TIMING CPU  :: Atomic definition                                 0.00 s
+  TIMING WALL :: Atomic definition                                 0.00 s
 
   -----------------------------
     DOING POPULATION ANALYSIS
   -----------------------------
 
-  Atomic definition                       : TFVC (real space)
+  Atomic definition                       : IAO (Hilbert space)
 
   ------------------------
     ELECTRON POPULATIONS
   ------------------------
 
-  Atom           TFVC    Mulliken
+  Atom            IAO    Mulliken
   -------------------------------
-    1  H     1.056951    0.860958
-    2 Br    24.943049   25.139042
+    1  H     0.864377    0.860958
+    2 Br    25.135623   25.139042
   -------------------------------
   Total     26.000000   26.000000
 
@@ -180,10 +167,10 @@
     FRAGMENT ELECTRON POPULATIONS
   ---------------------------------
 
-  Frag.            TFVC    Mulliken
+  Frag.             IAO    Mulliken
   ---------------------------------
-    1          1.056951    0.860958
-    2         24.943049   25.139042
+    1          0.864377    0.860958
+    2         25.135623   25.139042
   ---------------------------------
   Total       26.000000   26.000000
 
@@ -191,10 +178,10 @@
     TOTAL ATOMIC CHARGES
   ------------------------
 
-  Atom           TFVC    Mulliken
+  Atom            IAO    Mulliken
   -------------------------------
-    1  H    -0.056951    0.139042
-    2 Br     0.056951   -0.139042
+    1  H     0.135623    0.139042
+    2 Br    -0.135623   -0.139042
   -------------------------------
   Total      0.000000    0.000000
 
@@ -202,10 +189,10 @@
     FRAGMENT CHARGES
   --------------------
 
-  Frag.            TFVC    Mulliken
+  Frag.             IAO    Mulliken
   ---------------------------------
-    1         -0.056951    0.139042
-    2          0.056951   -0.139042
+    1          0.135623    0.139042
+    2         -0.135623   -0.139042
   ---------------------------------
   Total        0.000000    0.000000
 
@@ -216,30 +203,30 @@
   -------------------------------
                  1  H        2 Br
   -------------------------------
-    1  H     0.422178    1.269548
-    2 Br     1.269548   24.308275
+    1  H     0.373574    0.981607
+    2 Br     0.981607   24.644819
   -------------------------------
 
   ------------------
     TOTAL VALENCES
   ------------------
 
-  Atom           TFVC
+  Atom            IAO
   -------------------
-    1  H     1.269548
-    2 Br     1.269548
+    1  H     0.981607
+    2 Br     0.981606
   -------------------
 
   ---------------------------
     FRAGMENT TOTAL VALENCES
   ---------------------------
 
-  Frag.            TFVC
+  Frag.             IAO
   ---------------------
-    1          1.269548
-    2          1.269548
+    1          0.981607
+    2          0.981606
   ---------------------
-  Total        2.539096
+  Total        1.963213
 
   --------------------------
     VALENCES USED IN BONDS
@@ -247,28 +234,28 @@
 
   Sum of the bond orders of each atom
 
-  Atom           TFVC
+  Atom            IAO
   -------------------
-    1  H     1.269548
-    2 Br     1.269548
+    1  H     0.981607
+    2 Br     0.981607
   -------------------
 
   -----------------------------------
     FRAGMENT VALENCES USED IN BONDS
   -----------------------------------
 
-  Frag.            TFVC
+  Frag.             IAO
   ---------------------
-    1          1.269548
-    2          1.269548
+    1          0.981607
+    2          0.981607
   ---------------------
-  Total        2.539096
+  Total        1.963213
 
   -----------------
     FREE VALENCES
   -----------------
 
-  Atom           TFVC
+  Atom            IAO
   -------------------
     1  H     0.000000
     2 Br     0.000000
@@ -278,7 +265,7 @@
     FRAGMENT FREE VALENCES
   --------------------------
 
-  Frag.            TFVC
+  Frag.             IAO
   ---------------------
     1          0.000000
     2          0.000000
@@ -292,23 +279,18 @@
   ---------------------------------
                       1           2
   ---------------------------------
-    1          0.422178    1.269548
-    2          1.269548   24.308275
+    1          0.373574    0.981607
+    2          0.981607   24.644819
   ---------------------------------
   Total (diagonal and one triangle)       :      26.000000
 
-  TIMING CPU  :: Population analysis                               0.00 s
+  TIMING CPU  :: Population analysis                               0.01 s
   TIMING WALL :: Population analysis                               0.00 s
 
   ---------------------------------------------------
     OXIDATION STATES FROM LOCALIZED ORBITALS (OSLO)
   ---------------------------------------------------
 
-  Free atoms, MINAO                       : H
-  Free atoms with an ECP, MINAO-PP        : Br
-  IAOs                                    : 14
-  Smallest overlap with the free atoms    :       0.973563
-  Electrons outside the IAOs              :       0.000000
   Spreads                                 : analytic integrals
   Fragment populations                    : IAO (Hilbert space)
   FOLI tolerance                          :        0.00100
@@ -548,7 +530,7 @@
   ----------------------
   Total             0.00
 
-  TIMING CPU  :: OSLO analysis                                     0.02 s
+  TIMING CPU  :: OSLO analysis                                     0.07 s
   TIMING WALL :: OSLO analysis                                     0.01 s
 
   ...Normal Termination of APOST-3D...

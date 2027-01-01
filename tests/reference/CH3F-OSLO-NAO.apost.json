@@ -21,12 +21,12 @@
     }
   },
   "input": {
-    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\nFOLI_TOLERANCE 3\nBRANCH_ITERATION 0\nPRINT_NONORTHO\nNAO-BASIS\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n",
+    "text": "# METHOD\nNAO-BASIS\nOSLO\nDOFRAGS\n#\n# OSLO\nFOLI_TOLERANCE 3\nBRANCH_ITERATION 0\nPRINT_NONORTHO\n#\n# FRAGMENTS\n2\n1\n2\n-1\n#\n",
     "atomic_definition": {
-      "keyword": "TFVC",
-      "name": "Topological fuzzy Voronoi cells",
-      "short_name": "TFVC",
-      "space": "real",
+      "keyword": "NAO-BASIS",
+      "name": "Natural atomic orbitals",
+      "short_name": "NAO",
+      "space": "hilbert",
       "default": false
     }
   },
@@ -55,14 +55,14 @@
   ],
   "analyses": {
     "populations": {
-      "scheme": "TFVC",
+      "scheme": "NAO-BASIS",
       "atoms": {
-        "electrons": [5.1405060776602127E+000, 9.7701053751654392E+000, 1.0297759429886193E+000, 1.0298178431182212E+000, 1.0297994883172481E+000],
-        "charges": [8.5949392233978728E-001, -7.7010537516543920E-001, -2.9775942988619297E-002, -2.9817843118221221E-002, -2.9799488317248102E-002]
+        "electrons": [6.1904057919769055E+000, 9.3726946189732701E+000, 8.1231027169751557E-001, 8.1231374390472422E-001, 8.1227556794196398E-001],
+        "charges": [-1.9040579197690555E-001, -3.7269461897327005E-001, 1.8768972830248443E-001, 1.8768625609527578E-001, 1.8772443205803602E-001]
       },
       "fragments": {
-        "electrons": [9.7701053751654392E+000, 8.2298993520843009E+000],
-        "charges": [-7.7010537516543920E-001, 7.7010064791569866E-001]
+        "electrons": [9.3726946189732701E+000, 8.6273053755211091E+000],
+        "charges": [-3.7269461897327005E-001, 3.7269462447889068E-001]
       },
       "mulliken": {
         "atoms": {
@@ -76,46 +76,46 @@
       }
     },
     "bond_orders": {
-      "scheme": "TFVC",
+      "scheme": "NAO-BASIS",
       "atoms": {
         "matrix": {
           "values": [
-            [3.3768207972794331E+000, 7.9814951777391552E-001, 9.0973533338476309E-001, 9.0972929891280163E-001, 9.0976072566043997E-001],
-            [7.9814951777391552E-001, 9.2005220130414376E+000, 1.1364544358920733E-001, 1.1367424865235175E-001, 1.1369835117634824E-001],
-            [9.0973533338476309E-001, 1.1364544358920733E-001, 4.7230629578361805E-001, 4.5793762003833831E-002, 4.5765877221841153E-002],
-            [9.0972929891280163E-001, 1.1367424865235175E-001, 4.5793762003833831E-002, 4.7233473674622672E-001, 4.5769751494055447E-002],
-            [9.0976072566043997E-001, 1.1369835117634824E-001, 4.5765877221841153E-002, 4.5769751494055447E-002, 4.7230330178755686E-001]
+            [4.3462784066299900E+000, 8.6669569563202398E-001, 9.4050810461475209E-001, 9.4051717458814843E-001, 9.4053379997842013E-001],
+            [8.6669569563202398E-001, 8.9014025364229070E+000, 2.5311461768339094E-002, 2.5303725523032505E-002, 2.5273258906007130E-002],
+            [9.4050810461475209E-001, 2.5311461768339094E-002, 3.2898908389273240E-001, 4.1266824399249671E-004, 4.1014259140683497E-004],
+            [9.4051717458814843E-001, 2.5303725523032505E-002, 4.1266824399249671E-004, 3.2899189404834661E-001, 4.1013167185477472E-004],
+            [9.4053379997842013E-001, 2.5273258906007130E-002, 4.1014259140683497E-004, 4.1013167185477472E-004, 3.2896190446820484E-001]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order"
         },
-        "valence_total": [3.5273705607615593E+000, 1.1391667242480032E+000, 1.1149392944100025E+000, 1.1149662127439890E+000, 1.1149923730593825E+000],
-        "valence_bonded": [3.5273748757319203E+000, 1.1391675611918228E+000, 1.1149404161996455E+000, 1.1149670610630424E+000, 1.1149947055526848E+000],
-        "valence_free": [-4.3149703610190215E-006, -8.3694381958210329E-007, -1.1217896429549512E-006, -8.4831905344806557E-007, -2.3324933022816907E-006]
+        "valence_total": [3.6882547706938311E+000, 9.4258416510072607E-001, 9.6664237560956634E-001, 9.6664369971275521E-001, 9.6662732694751829E-001],
+        "valence_bonded": [3.6882547748133447E+000, 9.4258414182940276E-001, 9.6664237721849056E-001, 9.6664370002702815E-001, 9.6662733314768889E-001],
+        "valence_free": [-4.1195136191163328E-009, 2.3271323312812342E-008, -1.6089242160788331E-009, -3.1427294100438985E-010, -6.2001705991576728E-009]
       },
       "fragments": {
         "matrix": {
           "values": [
-            [9.2005220130414376E+000, 1.1391675611918228E+000],
-            [1.1391675611918228E+000, 7.6603198802745691E+000]
+            [8.9014025364229070E+000, 9.4258414182940276E-001],
+            [9.4258414182940276E-001, 8.1560133107278485E+000]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order",
-          "total": 1.8000009454507829E+001,
+          "total": 1.7999999988980161E+001,
           "total_rule": "diagonal and one triangle"
         },
-        "valence_total": [1.1391667242480032E+000, 6.8722684409749339E+000],
-        "valence_bonded": [1.1391675611918228E+000, 6.8722770585472936E+000],
-        "valence_free": [-8.3694381958210329E-007, -8.6175723597037290E-006]
+        "valence_total": [9.4258416510072607E-001, 6.5881681729636714E+000],
+        "valence_bonded": [9.4258414182940276E-001, 6.5881681852065519E+000],
+        "valence_free": [2.3271323312812342E-008, -1.2242881375357229E-008]
       }
     },
     "oslo": {
-      "scheme": "TFVC",
+      "scheme": "NAO-BASIS",
       "fragment_populations": "NAO-BASIS",
       "total": {
-        "sum_foli": 9.6240435711798629E+000,
+        "sum_foli": 9.6240435711798131E+000,
         "oslos": {
           "rows": "orbital",
           "n_rows": 9,
@@ -159,7 +159,7 @@
           ],
           "data": {
             "iteration": [1, 1, 2, 2, 3, 4, 4, 5, 6],
-            "foli": [1.0008700896708329E+000, 1.0006502233212740E+000, 1.0029832522436155E+000, 1.0029781528432478E+000, 1.0203321621059194E+000, 1.0266612858206967E+000, 1.0266257072729243E+000, 1.0413173557916182E+000, 1.5016253421097352E+000],
+            "foli": [1.0008700896708140E+000, 1.0006502233212644E+000, 1.0029832522436071E+000, 1.0029781528432422E+000, 1.0203321621059251E+000, 1.0266612858206923E+000, 1.0266257072729243E+000, 1.0413173557916162E+000, 1.5016253421097283E+000],
             "fragments": [
               [1],
               [2],
@@ -192,28 +192,8 @@
       },
       "orbital_file": "CH3F-OSLO-NAO-OSLOs.fchk",
       "orbital_file_preortho": "CH3F-OSLO-NAO-OSLOs-preortho.fchk",
-      "orbital_file_id": "2026-12-31T15:13:30+01:00/5c56"
+      "orbital_file_id": "2027-01-01T21:03:15+01:00/ced6"
     }
-  },
-  "integration_grid": {
-    "kind": "atom shells",
-    "preset": "DEFAULT",
-    "radial_points": 75,
-    "angular_points": 590,
-    "radial_quadrature": "M4",
-    "pruned": true,
-    "n_points": 120570
-  },
-  "atomic_weights": {
-    "profile": "tfvc",
-    "stiffness": 4,
-    "radius_ratios": [
-      [1.0000000000000000E+000, 5.0018186719429469E-001, 1.8123468428076484E+000, 1.8123245205255054E+000, 1.8123914375801644E+000],
-      [1.9992727957320209E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
-      [5.5177076284737070E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
-      [5.5177755897163383E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000],
-      [5.5175718625947701E-001, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000, 1.0000000000000000E+000]
-    ]
   },
   "index": [
     {
@@ -222,7 +202,7 @@
       "spin": null,
       "path": "/analyses/populations/atoms/electrons",
       "kind": "atom_vector",
-      "title": "Electron populations (TFVC)",
+      "title": "Electron populations (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -233,7 +213,7 @@
       "spin": null,
       "path": "/analyses/populations/atoms/charges",
       "kind": "atom_vector",
-      "title": "Atomic charges (TFVC)",
+      "title": "Atomic charges (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": true
@@ -244,7 +224,7 @@
       "spin": null,
       "path": "/analyses/populations/fragments/electrons",
       "kind": "fragment_vector",
-      "title": "Fragment electron populations (TFVC)",
+      "title": "Fragment electron populations (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -255,7 +235,7 @@
       "spin": null,
       "path": "/analyses/populations/fragments/charges",
       "kind": "fragment_vector",
-      "title": "Fragment charges (TFVC)",
+      "title": "Fragment charges (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": true
@@ -314,7 +294,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/matrix",
       "kind": "atom_matrix",
-      "title": "Bond orders (TFVC)",
+      "title": "Bond orders (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -325,7 +305,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_total",
       "kind": "atom_vector",
-      "title": "Total valences (TFVC)",
+      "title": "Total valences (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -336,7 +316,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_bonded",
       "kind": "atom_vector",
-      "title": "Valences used in bonds (TFVC)",
+      "title": "Valences used in bonds (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -347,7 +327,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_free",
       "kind": "atom_vector",
-      "title": "Free valences (TFVC)",
+      "title": "Free valences (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -358,7 +338,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/matrix",
       "kind": "fragment_matrix",
-      "title": "Fragment bond orders (TFVC)",
+      "title": "Fragment bond orders (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -369,7 +349,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_total",
       "kind": "fragment_vector",
-      "title": "Fragment total valences (TFVC)",
+      "title": "Fragment total valences (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -380,7 +360,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_bonded",
       "kind": "fragment_vector",
-      "title": "Fragment valences used in bonds (TFVC)",
+      "title": "Fragment valences used in bonds (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -391,7 +371,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_free",
       "kind": "fragment_vector",
-      "title": "Fragment free valences (TFVC)",
+      "title": "Fragment free valences (NAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -445,8 +425,8 @@
     "job_name": "CH3F-OSLO-NAO",
     "input_file": "CH3F-OSLO-NAO.inp",
     "wavefunction_file": "CH3F-OSLO-NAO.fchk",
-    "date": "2026-12-31T15:13:30+01:00",
-    "id": "2026-12-31T15:13:30+01:00/5c56",
+    "date": "2027-01-01T21:03:15+01:00",
+    "id": "2027-01-01T21:03:15+01:00/ced6",
     "threads": 8,
     "status": "normal",
     "stop_message": null

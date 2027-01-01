@@ -21,12 +21,12 @@
     }
   },
   "input": {
-    "text": "# METHOD\nTFVC\nOSLO\nDOFRAGS\n#\n# OSLO\nIAO\n#\n# FRAGMENTS\n2\n1\n1\n-1\n#\n",
+    "text": "# METHOD\nIAO\nOSLO\nDOFRAGS\n#\n# OSLO\n#\n# FRAGMENTS\n2\n1\n1\n-1\n#\n",
     "atomic_definition": {
-      "keyword": "TFVC",
-      "name": "Topological fuzzy Voronoi cells",
-      "short_name": "TFVC",
-      "space": "real",
+      "keyword": "IAO",
+      "name": "Intrinsic atomic orbitals",
+      "short_name": "IAO",
+      "space": "hilbert",
       "default": false
     }
   },
@@ -51,15 +51,24 @@
     }
   ],
   "analyses": {
+    "iao": {
+      "elements": ["H", "Br"],
+      "free_atom_sets": ["MINAO", "MINAO-PP"],
+      "ecp_core_electrons": [0, 10],
+      "n_iaos": 14,
+      "separate_spins": false,
+      "smallest_overlap": 9.7356277856881612E-001,
+      "electrons_outside": 0.0000000000000000E+000
+    },
     "populations": {
-      "scheme": "TFVC",
+      "scheme": "IAO",
       "atoms": {
-        "electrons": [1.0569514686515085E+000, 2.4943048563914001E+001],
-        "charges": [-5.6951468651508463E-002, 5.6951436085999063E-002]
+        "electrons": [8.6437746545387173E-001, 2.5135622566307401E+001],
+        "charges": [1.3562253454612827E-001, -1.3562256630740066E-001]
       },
       "fragments": {
-        "electrons": [1.0569514686515085E+000, 2.4943048563914001E+001],
-        "charges": [-5.6951468651508463E-002, 5.6951436085999063E-002]
+        "electrons": [8.6437746545387173E-001, 2.5135622566307401E+001],
+        "charges": [1.3562253454612827E-001, -1.3562256630740066E-001]
       },
       "mulliken": {
         "atoms": {
@@ -73,52 +82,43 @@
       }
     },
     "bond_orders": {
-      "scheme": "TFVC",
+      "scheme": "IAO",
       "atoms": {
         "matrix": {
           "values": [
-            [4.2217754721867207E-001, 1.2695478442520938E+000],
-            [1.2695478442520938E+000, 2.4308274674441904E+001]
+            [3.7357420139222952E-001, 9.8160652842941643E-001],
+            [9.8160652842941643E-001, 2.4644819334542191E+001]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order"
         },
-        "valence_total": [1.2695478428656728E+000, 1.2695477789441938E+000],
-        "valence_bonded": [1.2695478442520938E+000, 1.2695478442520938E+000],
-        "valence_free": [-1.3864209780223291E-009, -6.5307899976829731E-008]
+        "valence_total": [9.8160652812328442E-001, 9.8160646353041869E-001],
+        "valence_bonded": [9.8160652842941643E-001, 9.8160652842941643E-001],
+        "valence_free": [-3.0613200863172096E-010, -6.4898997731432928E-008]
       },
       "fragments": {
         "matrix": {
           "values": [
-            [4.2217754721867207E-001, 1.2695478442520938E+000],
-            [1.2695478442520938E+000, 2.4308274674441904E+001]
+            [3.7357420139222952E-001, 9.8160652842941643E-001],
+            [9.8160652842941643E-001, 2.4644819334542191E+001]
           ],
           "symmetric": true,
           "diagonal": "localization index",
           "off_diagonal": "bond order",
-          "total": 2.6000000065912673E+001,
+          "total": 2.6000000064363839E+001,
           "total_rule": "diagonal and one triangle"
         },
-        "valence_total": [1.2695478428656728E+000, 1.2695477789441938E+000],
-        "valence_bonded": [1.2695478442520938E+000, 1.2695478442520938E+000],
-        "valence_free": [-1.3864209780223291E-009, -6.5307899976829731E-008]
+        "valence_total": [9.8160652812328442E-001, 9.8160646353041869E-001],
+        "valence_bonded": [9.8160652842941643E-001, 9.8160652842941643E-001],
+        "valence_free": [-3.0613200863172096E-010, -6.4898997731432928E-008]
       }
     },
-    "iao": {
-      "elements": ["H", "Br"],
-      "free_atom_sets": ["MINAO", "MINAO-PP"],
-      "ecp_core_electrons": [0, 10],
-      "n_iaos": 14,
-      "separate_spins": false,
-      "smallest_overlap": 9.7356277856881712E-001,
-      "electrons_outside": 0.0000000000000000E+000
-    },
     "oslo": {
-      "scheme": "TFVC",
+      "scheme": "IAO",
       "fragment_populations": "IAO",
       "total": {
-        "sum_foli": 1.3836128318561659E+001,
+        "sum_foli": 1.3836128318561647E+001,
         "oslos": {
           "rows": "orbital",
           "n_rows": 13,
@@ -162,7 +162,7 @@
           ],
           "data": {
             "iteration": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 4],
-            "foli": [9.9999999572186049E-001, 9.9999999572185916E-001, 1.0001313657124908E+000, 9.9999999945012619E-001, 9.9999999945012985E-001, 9.9999999514587090E-001, 9.9999999514587290E-001, 1.0002395906503974E+000, 9.9999999870694967E-001, 9.9999999870695133E-001, 1.0018649261025110E+000, 1.0575004191649939E+000, 1.7763920388816448E+000],
+            "foli": [9.9999999572185683E-001, 9.9999999572185816E-001, 1.0001313657124995E+000, 9.9999999945012052E-001, 9.9999999945011853E-001, 9.9999999514586957E-001, 9.9999999514587323E-001, 1.0002395906503909E+000, 9.9999999870695500E-001, 9.9999999870696266E-001, 1.0018649261024930E+000, 1.0575004191649995E+000, 1.7763920388816492E+000],
             "fragments": [
               [2],
               [2],
@@ -202,25 +202,8 @@
         "electrons": [0.0000000000000000E+000, 2.6000000000000000E+001]
       },
       "orbital_file": "HBr-PP-IAO-OSLO-OSLOs.fchk",
-      "orbital_file_id": "2026-12-31T16:14:49+01:00/8dd1"
+      "orbital_file_id": "2027-01-01T21:03:15+01:00/8438"
     }
-  },
-  "integration_grid": {
-    "kind": "atom shells",
-    "preset": "DEFAULT",
-    "radial_points": 75,
-    "angular_points": 590,
-    "radial_quadrature": "M4",
-    "pruned": true,
-    "n_points": 48228
-  },
-  "atomic_weights": {
-    "profile": "tfvc",
-    "stiffness": 4,
-    "radius_ratios": [
-      [1.0000000000000000E+000, 5.0588370229641644E-001],
-      [1.9767389134312574E+000, 1.0000000000000000E+000]
-    ]
   },
   "index": [
     {
@@ -229,7 +212,7 @@
       "spin": null,
       "path": "/analyses/populations/atoms/electrons",
       "kind": "atom_vector",
-      "title": "Electron populations (TFVC)",
+      "title": "Electron populations (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -240,7 +223,7 @@
       "spin": null,
       "path": "/analyses/populations/atoms/charges",
       "kind": "atom_vector",
-      "title": "Atomic charges (TFVC)",
+      "title": "Atomic charges (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": true
@@ -251,7 +234,7 @@
       "spin": null,
       "path": "/analyses/populations/fragments/electrons",
       "kind": "fragment_vector",
-      "title": "Fragment electron populations (TFVC)",
+      "title": "Fragment electron populations (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -262,7 +245,7 @@
       "spin": null,
       "path": "/analyses/populations/fragments/charges",
       "kind": "fragment_vector",
-      "title": "Fragment charges (TFVC)",
+      "title": "Fragment charges (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": true
@@ -321,7 +304,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/matrix",
       "kind": "atom_matrix",
-      "title": "Bond orders (TFVC)",
+      "title": "Bond orders (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -332,7 +315,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_total",
       "kind": "atom_vector",
-      "title": "Total valences (TFVC)",
+      "title": "Total valences (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -343,7 +326,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_bonded",
       "kind": "atom_vector",
-      "title": "Valences used in bonds (TFVC)",
+      "title": "Valences used in bonds (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -354,7 +337,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/atoms/valence_free",
       "kind": "atom_vector",
-      "title": "Free valences (TFVC)",
+      "title": "Free valences (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -365,7 +348,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/matrix",
       "kind": "fragment_matrix",
-      "title": "Fragment bond orders (TFVC)",
+      "title": "Fragment bond orders (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -376,7 +359,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_total",
       "kind": "fragment_vector",
-      "title": "Fragment total valences (TFVC)",
+      "title": "Fragment total valences (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -387,7 +370,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_bonded",
       "kind": "fragment_vector",
-      "title": "Fragment valences used in bonds (TFVC)",
+      "title": "Fragment valences used in bonds (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -398,7 +381,7 @@
       "spin": null,
       "path": "/analyses/bond_orders/fragments/valence_free",
       "kind": "fragment_vector",
-      "title": "Fragment free valences (TFVC)",
+      "title": "Fragment free valences (IAO)",
       "unit": null,
       "decimals": 6,
       "signed": false
@@ -452,9 +435,9 @@
     "job_name": "HBr-PP-IAO-OSLO",
     "input_file": "HBr-PP-IAO-OSLO.inp",
     "wavefunction_file": "HBr-PP-IAO-OSLO.fchk",
-    "date": "2026-12-31T16:14:49+01:00",
-    "id": "2026-12-31T16:14:49+01:00/8dd1",
-    "threads": 2,
+    "date": "2027-01-01T21:03:15+01:00",
+    "id": "2027-01-01T21:03:15+01:00/8438",
+    "threads": 8,
     "status": "normal",
     "stop_message": null
   }
