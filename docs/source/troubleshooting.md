@@ -92,6 +92,29 @@ them would be wrong. The line above names the spin and the size of the
 error. The usual cause is an OSLO calculation in Q-Chem: see
 [Q-Chem](guide/wavefunctions.md#q-chem).
 
+**`STOP Occupied orbitals not first in the .fchk file`**
+APOST-3D takes the first orbitals of the file as the occupied ones, and here
+they don't give the density of the file. The program that wrote the file has an
+empty orbital before an occupied one, for example in a calculation of an excited
+state. Write the occupied orbitals first.
+
+**`WARNING: the density of the .fchk file is not the one of its occupied orbitals`**
+The file has another density in the place of the SCF one. The line below says
+which density is used. The usual cause is an MP2 gradient in Q-Chem: see
+[Q-Chem](guide/wavefunctions.md#q-chem).
+
+**`STOP ENPART, OSLO and IAO need the density of the orbitals`**
+The file has the warning above. These analyses use the orbitals, so they need the
+file of an SCF calculation.
+
+**`STOP Incomplete .fchk file`**, **`STOP Empty .fchk file`**
+The lines above name the entry that is missing or cut. Usually the calculation,
+or the conversion to `.fchk`, did not end.
+
+**`STOP Basis functions not grouped by atoms`**
+The `Shell to atom map` of the `.fchk` file goes back to an earlier atom. All the
+shells of an atom must be together.
+
 **`error while loading shared libraries: libopenblas.so.0: cannot open shared object file`**,
 or **`` version `GFORTRAN_10' not found ``** (or another library)
 The program can't find a library it was built with. In a job script, load

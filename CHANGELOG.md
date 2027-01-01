@@ -134,6 +134,17 @@ the documentation page with the details. The full history is in
 - **CI wavefunctions with files of DMn** work again: they always stopped. The atoms
   are now defined from the density of the 1-RDM, not from the SCF one. With other
   orbitals for beta (unrestricted CI) the run stops.
+- **Checks of the `.fchk` file**: an incomplete file stops the run with the name of
+  the missing entry. A file with an empty orbital before an occupied one stops too:
+  the results were those of another state. A file whose density is not the one of its orbitals, such as an
+  MP2 gradient of Q-Chem, gives a warning, and ENPART, OSLO and IAO stop for it. See
+  [Troubleshooting](docs/source/troubleshooting.md#running).
+- **ROHF files without the `IROHF` entry** are read as ROHF. EOS counted the
+  unpaired electrons wrong.
+- **Atoms without basis functions** (point charges) in the `.fchk` file: EOS and GEOS
+  with a Hilbert-space scheme gave them the functions of a neighbour.
+- **ENPART without an energy in the `.fchk` file**, as in the files of Q-Chem, printed
+  the whole energy as the integration error. Now it prints `none` and no error.
 - **More input checks**: a `# FRAGMENTS` block with more atom numbers than its
   counts say stops the run (the atoms left over went to another fragment, with
   other oxidation states). `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` stop with
