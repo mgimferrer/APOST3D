@@ -345,7 +345,7 @@ Written with `OSLO`.
 | Key | Content |
 |---|---|
 | `scheme` | the atomic definition of `# METHOD`, as in `populations` |
-| `fragment_populations` | the atoms of the fragment populations (`MULLIKEN`, `LOWDIN`, `IAO`, ... in `# OSLO`, else as `scheme`) |
+| `fragment_populations` | the atoms of the fragment populations, the same as `scheme` |
 | `total`, or `alpha` and `beta` | one object per channel (`total` for a restricted wavefunction, each orbital doubly occupied): `sum_foli` and the `oslos` table (below) |
 | `fragments` | `oxidation_states`, and `electrons` (restricted) or `electrons_alpha`, `electrons_beta` |
 | `orbital_file`, `orbital_file_id` | the `.fchk` file with the final OSLOs and its id |
@@ -400,10 +400,9 @@ matrices of `VERBOSE 1` are not written.
 
 ### `iao`
 
-Written with `IAO` or `IAO-REVISED`, in `# METHOD` or in `# OSLO`: the free atoms behind the
+Written with `IAO` or `IAO-REVISED`: the free atoms behind the
 [IAO atoms](../guide/aim.md#iao-atoms) and the two checks of the output. It is
-the same for both keywords, which are in `input.atomic_definition` and
-`oslo.fragment_populations`.
+the same for both keywords, `input.atomic_definition` says which one it was.
 
 | Key | Content |
 |---|---|

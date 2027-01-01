@@ -335,8 +335,6 @@ the same oxidation states as def2.
   occupations use the IAOs of both spins, but the orbitals are drawn with the
   alpha IAOs. This changes the picture very little: the overlap of an alpha
   IAO with its beta one was 0.974 or more in our tests.
-- For `OSLO` alone, `IAO` or `IAO-REVISED` can also go in the
-  [`# OSLO` block](../input/oslo.md), with another scheme in `# METHOD`.
 - **Single determinants only** (HF and KS-DFT, restricted, unrestricted or
   ROHF). The run stops for CASSCF, CISD and FCI wavefunctions, and with
   `DENS` above 1. `DOINT` works for closed shells only.

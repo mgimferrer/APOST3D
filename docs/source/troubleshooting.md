@@ -131,9 +131,9 @@ The run stopped early. The reason is in the last lines of the output
 **A keyword has no effect**
 Check the `INPUT SUMMARY` of the output: an analysis or option that is
 not listed there was not read (`DENS` 1, the default, is not listed, and
-`TWOELTOLER` is shown in the ENPART part of the output). Usually it is typed in lower case (keywords are
-case-sensitive), placed after the closing `#` of its block, or placed
-after a line containing `#` (such as a comment), which ends the block.
+`TWOELTOLER` is shown in the ENPART part of the output). Words that are not keywords are ignored, so usually it is misspelled, typed in
+lower case (keywords are case-sensitive), or placed after the closing `#` of
+its block. Any line with a `#` ends the block: comments start with `!`.
 See the [input rules](input/index.md#rules).
 
 **`STOP Wrong keyword value in the input`**
@@ -155,7 +155,7 @@ These analyses need `DOFRAGS` and a [`# FRAGMENTS` block](input/fragments.md).
 For one oxidation state per atom, make every atom a fragment of its own.
 
 **`STOP Atoms missing in # FRAGMENTS`**, **`STOP Atom in two fragments in # FRAGMENTS`**,
-**`STOP Atom out of range in # FRAGMENTS`**, and the other `# FRAGMENTS` stops
+**`STOP Atom out of range in # FRAGMENTS`**, **`STOP Too many numbers in # FRAGMENTS`**, and the other `# FRAGMENTS` stops
 The line above the stop names the atom or fragment. Check the counts and
 atom numbers in `# FRAGMENTS`, or end with `-1` for the remaining atoms
 (see [# FRAGMENTS](input/fragments.md)).
@@ -188,24 +188,12 @@ which have radial points of their own: remove `QUADRATURE` from the input
 come from the density: `TFVC`, `TFVCALL` and `BECKE-RHO`
 ([# GRID](input/grid.md#advanced-borders-between-atoms)).
 
-**`STOP Renamed block in the input`**
-The line above names the old block and its new name.
-
 **`STOP Grid on the command line`**
 The grid is no longer given after the job name: set `RADIAL` and
 `ANGULAR` in the [`# GRID` block](input/grid.md).
 
-**`STOP Removed keyword in the input`**, **`STOP Renamed keyword in the input`**
-The line above names the keyword and what replaces it. Inputs written for
-earlier versions: `MOD-GRIDTWOEL` is gone (`# GRID` is always read, its
-two-electron grid is now `RADIAL_2E`/`ANGULAR_2E`), `phb1`/`phb2` are
-chosen by the program (or `ROTATION_2E`), `rr00` is `R0_2E`, and
-`FINEGRID` is `ANGULAR 974` in `# GRID`.
-
 **`STOP Keyword not available in this version`**
-The line above names the keyword: `EDAIQA`, `TOPOLOGY`, `DAFH`,
-`SHANNON`, `WFN` or `READINT` in `# METHOD`, or `DMRG` in `# DM`. These
-analyses are not part of version 5.
+`DMRG` in `# DM` is not part of version 5.
 
 **`STOP Wrong VERBOSE value in # METHOD`**
 `VERBOSE` needs its value, 0 or 1 (e.g. `VERBOSE 1`).
@@ -217,9 +205,9 @@ analyses are not part of version 5.
 `FOLI_TOLERANCE n` sets the tolerance 10⁻ⁿ, with *n* from 1 to 10 (e.g.
 `FOLI_TOLERANCE 3`, the default).
 
-**`STOP More than one scheme in # OSLO`**
-The line above names the schemes. Keep at most one, or none to use the atoms of
-`# METHOD`.
+**`STOP Atomic definition in # OSLO`**
+The line above names it. OSLO uses the atoms of `# METHOD`, so remove it from
+`# OSLO`.
 
 **`STOP Wrong branching iteration in # OSLO`**
 The iterations of `BRANCH_ITERATION`, `BRANCH_ALPHA` and `BRANCH_BETA` are
@@ -455,10 +443,6 @@ Give either `EXC_FUNCTIONAL` alone, or `EX_FUNCTIONAL` and/or
 **`STOP MORE THAN ONE METHOD IN # ENPART. REVISE inp`**
 Give one way of decomposing only: `HF`, one predefined functional
 keyword, `LIBRARY` with its ids, `CASSCF` or `CISD`.
-
-**`STOP LDA KEYWORD REMOVED. REVISE inp`**
-The old `LDA` keyword meant Slater exchange only. Use `SVWN` or `SVWN5`,
-or `LIBRARY` + `EX_FUNCTIONAL 1` if exchange only is really intended.
 
 **Large integration error, and a note about the missing reference
 electron-electron energy**

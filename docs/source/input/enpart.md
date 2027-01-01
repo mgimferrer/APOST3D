@@ -67,9 +67,6 @@ their line.
   uses the original definition, 132.
 ```
 
-The former `LDA` keyword (Slater exchange only) is no longer accepted:
-use `SVWN`/`SVWN5`, or `LIBRARY` + `EX_FUNCTIONAL 1` for exchange only.
-
 ### Functionals by libxc id
 
 With `LIBRARY`, give either `EXC_FUNCTIONAL` alone, or `EX_FUNCTIONAL`

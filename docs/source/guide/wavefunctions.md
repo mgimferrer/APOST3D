@@ -81,8 +81,7 @@ wavefunctions only, and ENPART and OSLO stop with it (see
 
 Ask Q-Chem for the formatted checkpoint file with `GUI = 2` in the
 `$rem` section. APOST-3D recognizes these files by itself, so no keyword is
-needed. Older inputs with `QCHEM` in `# METHOD` still work: the keyword
-does nothing now.
+needed.
 
 **After an OSLO calculation in Q-Chem** (`OSLO 1` in `$rem`): Q-Chem
 writes the OSLOs in place of the occupied orbitals, and they are not always

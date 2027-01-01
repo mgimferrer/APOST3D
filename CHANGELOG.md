@@ -90,9 +90,9 @@ the documentation page with the details. The full history is in
   (before: `low_` and Lowdin). With `IAO` they are named `iao_`. See
   [Output files](docs/source/guide/output.md).
 - **OSLO with every atomic definition**: `MULLIKEN`, `LOWDIN`,
-  `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now in `# METHOD`
-  with `OSLO`, and `IAO` and `IAO-REVISED` also in `# OSLO`. With Mulliken, Löwdin and IAO atoms
-  the OSLOs agree with those of Q-Chem. See
+  `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` and `AIMALL-INT` work now
+  with `OSLO`. With Mulliken, Löwdin and IAO atoms the OSLOs agree with those of
+  Q-Chem. See
   [OSLO](docs/source/methods/oslo.md#comparing-with-q-chem).
 - **Analytic spreads in OSLO**: the orbital spreads are now exact integrals,
   and no longer a sum over the grid. They are the same for every atomic
@@ -116,10 +116,20 @@ the documentation page with the details. The full history is in
   CI wavefunction**: they used half of the total density for each spin (4 and
   4 electrons in the triplet of CH₂, not 5 and 3), without any warning.
   Give the 1-RDM with `DM 1`. See [# DM](docs/source/input/dm.md).
-- **More input checks**: two schemes in `# OSLO` stop the run (only one was
-  used before), and so do `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` with a
-  Hilbert-space scheme (before, a crash, no result or an unrelated message).
-  `MULLI` works in `# OSLO` too.
+- **Comments in the input**: the rest of a line after a `!` is not read, in
+  every block. Put a `!` in front of a keyword to switch it off. See
+  [Rules](docs/source/input/index.md#rules).
+- **Atoms only in `# METHOD`**: an atomic definition in `# OSLO` stops the run.
+  The same scheme in `# METHOD` gives the same OSLOs. See
+  [# OSLO](docs/source/input/oslo.md).
+- **Only the keywords of this version count**: words that are not keywords are
+  ignored, also the names of earlier versions that stopped the run in 5.0
+  (`MOD-GRIDTWOEL`, `phb1`, `FOLI TOLERANCE`, ...). `QCHEM`, `LAPLACIAN` and
+  `EXACT`, `HOMO`, `DEKIN` and `IONIC` of `# ENPART` did nothing and are gone.
+- **More input checks**: a `# FRAGMENTS` block with more atom numbers than its
+  counts say stops the run (the atoms left over went to another fragment, with
+  other oxidation states). `SCATT-FACT`, `OS-CENTROID` and `ELCOUNT` stop with
+  a Hilbert-space scheme (before, a crash, no result or an unrelated message).
 - **Speed and memory**: every real-space analysis is faster and needs less
   memory, most of all for large molecules. With about 100 atoms on a
   150 x 590 grid, a population analysis takes minutes instead of hours. See

@@ -107,12 +107,11 @@ CASSCF(2,2).
 
 ```text
 # METHOD
-TFVC
+LOWDIN
 OSLO
 DOFRAGS
 #
 # OSLO
-LOWDIN
 FOLI_TOLERANCE 3
 PRINT_NONORTHO
 #
@@ -127,9 +126,8 @@ PRINT_NONORTHO
 ```
 
 Oxidation states from localized orbitals, with three fragments: atom 1,
-atoms 2 and 3, and the remaining atoms. The fragment populations that enter
-the FOLI use Löwdin atoms (`LOWDIN` in `# OSLO`), and the population analysis
-uses `TFVC`. `PRINT_NONORTHO` also writes the
+atoms 2 and 3, and the remaining atoms. The atoms are
+those of Löwdin, also for the fragment populations of the FOLI. `PRINT_NONORTHO` also writes the
 OSLOs before orthogonalization to a second `.fchk` file. See
 [OSLO](../methods/oslo.md).
 

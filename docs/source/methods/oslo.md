@@ -81,12 +81,9 @@ A last FOLI close to 1 means the last orbital is well localized.
   [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) or a
   **Hilbert-space** one (`IAO`, `LOWDIN`, ...), for the fragment
   populations. Only `LOWDIN-W` stops the run.
-- A [`# OSLO` block](../input/oslo.md), always needed, but it may be empty. A
-  scheme in it (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `NAO-BASIS`, `IAO` or
-  `IAO-REVISED`) sets the atoms that decide which fragment each OSLO belongs
-  to (the fragment populations in the FOLI). Without a scheme there, they are
-  the atoms of `# METHOD`. Both ways give the same OSLOs: `IAO` in `# METHOD`
-  uses these atoms for the whole run, `IAO` in `# OSLO` only for OSLO.
+- A [`# OSLO` block](../input/oslo.md), always needed, but it may be empty. The
+  atoms that decide which fragment each OSLO belongs to (the fragment
+  populations in the FOLI) are those of `# METHOD`.
 
 ```text
 # METHOD
@@ -263,7 +260,7 @@ that is, to the most localized orbitals according to Pipek's measure
 $D_i$, the one already used in the FOLI. It is the localization of Pipek
 and Mezey (*J. Chem. Phys.* **1989**, 90, 4916-4926), with fragments
 instead of atoms and only among orbitals of equal spread. The populations
-$N^i_G$ are those of the FOLI (from `# OSLO` or `# METHOD`). The space of
+$N^i_G$ are those of the FOLI (with the atoms of `# METHOD`). The space of
 the orbitals does not change. A group is left as it is when the rotation
 gains less than 10⁻⁵ in that sum, because then the choice doesn't matter.
 
@@ -381,8 +378,8 @@ See [Visualizing orbitals](../guide/visualization.md).
 - **A close-alternative warning**: rerun with the branching line it
   prints and compare, see
   [Close alternatives and branching](#close-alternatives-and-branching).
-- **Compare population schemes** in borderline cases, e.g. `TFVC` in
-  `# METHOD` against `IAO` in `# OSLO`.
+- **Compare atomic definitions** in borderline cases, e.g. one run with
+  `TFVC` and another with `IAO` in `# METHOD`.
 
 ## Comparing with Q-Chem
 

@@ -54,12 +54,15 @@ analyses.
   which must be an integer) stops the run, showing the line.
 - **Spaces, not tabs**: a keyword next to a tab character is not read.
   Only the first 80 characters of each line are read.
-- **No comments inside a block.** Any line that contains a `#` ends the
-  block, so a `## comment` line hides every keyword after it. Keywords
-  written after the closing `#` of a block are ignored without warning.
+- **Comments** start with `!`, in every block: the rest of the line is not
+  read. Put a `!` in front of a keyword to switch it off without deleting it
+  (`! EOS`). A file name in `# DM` can't contain a `!`.
+- **Words that are not keywords are ignored**, without a message. Also
+  everything outside the blocks. Any line with a `#` ends the open block, and
+  keywords after it are not read.
 - **Keywords are whole words**, made of letters, digits, `-` and `_`
   (`FOLI_TOLERANCE`, `LOWDIN-DAVIDSON`): `EOS` is not read inside
   `EOS_THRESH`. A block header is alone on its line (`# OSLO`).
 - Check the `INPUT SUMMARY` at the top of the output: it lists the
-  analyses and options as the program understood them. An analysis
-  missing from it was not read.
+  analyses and options as the program understood them, with the defaults of
+  the options that were not read. An analysis missing from it was not read.
