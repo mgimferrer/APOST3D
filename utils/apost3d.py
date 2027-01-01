@@ -21,9 +21,11 @@ write_fchk(mol, obj, name, overlap=None, myhf=None)
     UCISD, UCCSD) are refused: APOST-3D takes the alpha and beta densities of a
     correlated wavefunction from the RDMs in one set of orbitals.
     overlap (the AO overlap matrix) is optional; it is computed when not
-    given. Pseudopotentials are supported. An empirical dispersion energy
-    (D3/D4) is removed from the reference electron-electron energy, with a
-    printed note: APOST-3D decomposes the electronic energy only.
+    given. The orbitals of an SCF object are written with the occupied ones
+    first, and fractional occupations are refused. Pseudopotentials are
+    supported. An empirical dispersion energy (D3/D4) is removed from the
+    reference electron-electron energy, with a printed note: APOST-3D
+    decomposes the electronic energy only.
     For RKS/UKS/ROKS the method field of the .fchk carries the R/U/RO prefix
     and the functional's name (mf.xc), as Gaussian writes it: RB3LYP, UPBE0,
     ROB3LYP; a functional that is not a single name (b88,lyp or a mixture)
@@ -186,9 +188,27 @@ def _ks_header(prefix, xc):
     return prefix + name
 
 
+def _occupied_first(c, energy, occ, full):
+    """Orbitals and energies with the occupied ones first, as APOST-3D and
+    the .fchk format expect them, and the number of orbitals of each
+    occupation in full (from the highest). pySCF keeps the order of the
+    energies, where an occupied orbital can come after an empty one."""
+    occ = np.asarray(occ, dtype=float)
+    if any(min(abs(x - n) for n in full) > 1e-6 for x in occ):
+        raise Apost3dError('fractional occupations: APOST-3D needs whole '
+                           'ones for a single determinant')
+    occ = np.rint(occ).astype(int)
+    order = np.argsort(-occ, kind='stable')
+    if np.any(order != np.arange(len(occ))):
+        print('apost3d.py: the occupied orbitals are not the first ones, '
+              'they are written in the order of their occupation')
+    return (c[:, order], np.asarray(energy)[order],
+            [int(np.sum(occ == n)) for n in full if n > 0])
+
+
 def _wavefunction(mol, obj, myhf):
     """Kind, reference SCF, AO alpha/beta densities, orbitals, energies."""
-    w = {'cas': None, 'rohf': 0}
+    w = {'cas': None, 'rohf': 0, 'nelec': mol.nelec}
 
     if isinstance(obj, mcscf.casci.CASBase):
         if obj.ci is None:
@@ -202,6 +222,8 @@ def _wavefunction(mol, obj, myhf):
         w['moe'] = None
         w['header'] = 'CASSCF'
         w['cas'] = (int(sum(obj.nelecas)), int(obj.ncas))
+        # its spin can differ from the one of mol
+        w['nelec'] = tuple(int(obj.ncore + n) for n in obj.nelecas)
         w['ss'] = float(mcscf.addons.spin_square(obj)[0])
         w['e_tot'] = obj.e_tot
 
@@ -219,14 +241,17 @@ def _wavefunction(mol, obj, myhf):
         norb = myhf.mo_coeff.shape[1]
         nelec = obj.nelec if getattr(obj, 'nelec', None) is not None \
             else mol.nelec
+        if np.isscalar(nelec):
+            twos = obj.spin if obj.spin is not None else int(nelec) % 2
+            nelec = ((int(nelec) + twos) // 2, (int(nelec) - twos) // 2)
+        w['nelec'] = tuple(int(n) for n in nelec)
         dma, dmb = obj.make_rdm1s(obj.ci, norb, nelec)
         w['kind'] = 'fci'
         w['mo'] = [myhf.mo_coeff]
         da, db = _ao(myhf.mo_coeff, dma), _ao(myhf.mo_coeff, dmb)
         w['moe'] = None
         w['header'] = 'CASSCF'
-        w['cas'] = (int(sum(nelec)) if not np.isscalar(nelec)
-                    else int(nelec), int(norb))
+        w['cas'] = (int(sum(nelec)), int(norb))
         w['ss'] = float(fci.spin_op.spin_square0(obj.ci, norb, nelec)[0])
         w['e_tot'] = obj.e_tot
 
@@ -273,21 +298,26 @@ def _wavefunction(mol, obj, myhf):
         if isinstance(obj, scf.uhf.UHF):
             w['kind'] = 'uhf'
             da, db = dm
-            w['mo'] = list(obj.mo_coeff)
-            w['moe'] = list(obj.mo_energy)
+            ca, ea, (na,) = _occupied_first(
+                obj.mo_coeff[0], obj.mo_energy[0], obj.mo_occ[0], (1, 0))
+            cb, eb, (nb,) = _occupied_first(
+                obj.mo_coeff[1], obj.mo_energy[1], obj.mo_occ[1], (1, 0))
+            w['mo'], w['moe'], w['nelec'] = [ca, cb], [ea, eb], (na, nb)
             w['header'] = _ks_header('U', obj.xc) if ks else 'UHF'
         elif isinstance(obj, scf.rohf.ROHF):
             w['kind'] = 'rohf'
             w['rohf'] = 1
             da, db = dm
-            w['mo'] = [obj.mo_coeff]
-            w['moe'] = [obj.mo_energy]
+            c, en, (n2, n1) = _occupied_first(
+                obj.mo_coeff, obj.mo_energy, obj.mo_occ, (2, 1, 0))
+            w['mo'], w['moe'], w['nelec'] = [c], [en], (n2 + n1, n2)
             w['header'] = _ks_header('RO', obj.xc) if ks else 'ROHF'
         else:
             w['kind'] = 'rhf'
             da = db = 0.5 * dm
-            w['mo'] = [obj.mo_coeff]
-            w['moe'] = [obj.mo_energy]
+            c, en, (n2,) = _occupied_first(
+                obj.mo_coeff, obj.mo_energy, obj.mo_occ, (2, 0))
+            w['mo'], w['moe'], w['nelec'] = [c], [en], (n2, n2)
             w['header'] = _ks_header('R', obj.xc) if ks else 'RHF'
         w['ss'] = _ss_scf(obj)
         w['e_tot'] = obj.e_tot
@@ -416,7 +446,7 @@ def write_fchk(mol, obj, name, overlap=None, unrest=None, myhf=None):
     ps = w['da'] - w['db']
     mos = [(c[perm, :] * norm[:, None]).T for c in w['mo']]
 
-    nalpha, nbeta = mol.nelec
+    nalpha, nbeta = w['nelec']
     ztrue = [mol.atom_charge(i) + mol.atom_nelec_core(i)
              for i in range(mol.natm)]
     lmax = max(abs(sh[0]) for sh in shells)
@@ -441,7 +471,7 @@ def write_fchk(mol, obj, name, overlap=None, unrest=None, myhf=None):
         f.write('SP        %-15s %s\n' % (w['header'], basis_name))
         _i(f, 'Number of atoms', mol.natm)
         _i(f, 'Charge', mol.charge)
-        _i(f, 'Multiplicity', mol.spin + 1)
+        _i(f, 'Multiplicity', nalpha - nbeta + 1)
         _i(f, 'Number of electrons', nalpha + nbeta)
         _i(f, 'Number of alpha electrons', nalpha)
         _i(f, 'Number of beta electrons', nbeta)

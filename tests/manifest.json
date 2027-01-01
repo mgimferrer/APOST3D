@@ -12277,6 +12277,100 @@
           "pattern": "DOING POPULATION ANALYSIS"
         }
       ]
+    },
+    {
+      "name": "MnO-ROHF-pySCF",
+      "description": "MnO (sextet), ROHF/def2-SVP from pySCF, which has an empty orbital below a singly occupied one: apost3d.py writes the occupied ones first. Mulliken charges of pySCF (-0.021723 for Mn) and EOS.",
+      "tags": [
+        "hf",
+        "rohf",
+        "pyscf",
+        "openshell",
+        "eos",
+        "tfvc",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Charge of Mn, TFVC",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "\\n\\s+1\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.529263,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Charge of Mn, Mulliken, as pySCF",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "\\n\\s+1\\s+\\S+\\s+[-+]?\\d+\\.\\d+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": -0.021723,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 68.493,
+          "tol_abs": 0.002
+        }
+      ]
+    },
+    {
+      "name": "CH2-T-CAS22-pySCF",
+      "description": "CH2 triplet, CASSCF(2,2)/6-31G from a singlet molecule of pySCF: the file has the electrons of the CASSCF (5 alpha, 3 beta). EOS with its 1-RDM as from a triplet molecule.",
+      "tags": [
+        "casscf",
+        "pyscf",
+        "openshell",
+        "eos",
+        "tfvc",
+        "fragments"
+      ],
+      "timeout": 300,
+      "extra_input_files": [
+        "CH2-T-CAS22-pySCF.dm1"
+      ],
+      "keywords": [
+        "TFVC",
+        "EOS",
+        "DOFRAGS",
+        "DM"
+      ],
+      "checks": [
+        {
+          "label": "Normal Termination",
+          "type": "present",
+          "pattern": "Normal Termination"
+        },
+        {
+          "label": "Electrons of the CASSCF",
+          "type": "present",
+          "pattern": "Alpha / beta electrons\\s*:\\s*5 / 3"
+        },
+        {
+          "label": "Charge of C, TFVC",
+          "section": "TOTAL ATOMIC CHARGES",
+          "pattern": "\\n\\s+1\\s+\\S+\\s+([-+]?\\d+\\.\\d+)",
+          "ref": 0.115715,
+          "tol_abs": 2e-05
+        },
+        {
+          "label": "Overall reliability index R(%)",
+          "pattern": "Overall reliability index R \\(%\\)\\s*:\\s*([-+]?\\d+\\.\\d+)",
+          "ref": 64.766,
+          "tol_abs": 0.002
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,16 @@
+# METHOD
+TFVC
+EOS
+DOFRAGS
+DM 1
+#
+# FRAGMENTS
+2
+1
+1
+-1
+#
+# DM
+CH2-T-CAS22-pySCF.dm1
+pySCF
+#
