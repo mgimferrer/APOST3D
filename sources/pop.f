@@ -305,53 +305,40 @@
       common /localspin/ xlsa(maxat,maxat),ua(maxat)
       dimension sat(nbasis,nbasis,natoms)
       dimension rindex(maxat,maxat)
-      allocatable tt(:,:,:),tts(:,:)
+      allocatable tt(:,:,:),tts(:,:),ttr(:,:),dia(:)
 
       allocate(tt(nbasis,nbasis,natoms))
-      allocate(tts(nbasis,nbasis))
+      allocate(tts(nbasis,nbasis),ttr(nbasis,nbasis))
 
-      do mu=1,nbasis
-        do nu=1,nbasis
-          tts(mu,nu)=0.0d0
-        enddo
-      enddo
-
-!! serial: the O(nbasis^2*natoms^2) loops below are cheap next to the !!
-!! numerical integration                                              !!
-
-!! Ps*S^A products, tts is their sum over atoms !!
+!! Ps*S^A products, ttr is the transpose of their sum over atoms. The   !!
+!! alpha and beta matrices S^A are different for IAO atoms               !!
+      tts=0.0d0
       do iat=1,natoms
-        do mu=1,nbasis
-          do nu=1,nbasis
-            x=0.d0
-            if(allocated(satb)) then
-              do itau=1,nbasis
-                x=x+pa(mu,itau)*sat(itau,nu,iat)-
-     +            pb(mu,itau)*satb(itau,nu,iat)
-              enddo
-            else
-              do itau=1,nbasis
-                x=x+ps(mu,itau)*sat(itau,nu,iat)
-              enddo
-            end if
-            tt(mu,nu,iat)=x
-            tts(mu,nu)=tts(mu,nu)+x
-          enddo
-        enddo
-      enddo
+        if(allocated(satb)) then
+          call dgemm('N','N',nbasis,nbasis,nbasis,1.0d0,pa,nbasis,
+     +      sat(1,1,iat),nbasis,0.0d0,tt(1,1,iat),nbasis)
+          call dgemm('N','N',nbasis,nbasis,nbasis,-1.0d0,pb,nbasis,
+     +      satb(1,1,iat),nbasis,1.0d0,tt(1,1,iat),nbasis)
+        else
+          call dgemm('N','N',nbasis,nbasis,nbasis,1.0d0,ps,nbasis,
+     +      sat(1,1,iat),nbasis,0.0d0,tt(1,1,iat),nbasis)
+        end if
+        do nu=1,nbasis
+          do mu=1,nbasis
+            tts(mu,nu)=tts(mu,nu)+tt(mu,nu,iat)
+          end do
+        end do
+      end do
+      ttr=transpose(tts)
 
-!! effectively unpaired electrons !!
+!! effectively unpaired electrons: traces Tr(A B) are the dot product   !!
+!! of A with the transpose of B                                          !!
+      n2=nbasis*nbasis
+      call dgemv('T',n2,natoms,1.0d0,tt,n2,ttr,1,0.0d0,ua,1)
       sum=0.0d0
       do iat=1,natoms
-        x=0.0d0
-        do mu=1,nbasis
-          do nu=1,nbasis
-            x=x+tt(mu,nu,iat)*tts(nu,mu)
-          enddo
-        enddo
-        ua(iat)=x
-        sum=sum+x
-      enddo
+        sum=sum+ua(iat)
+      end do
 
       call atomic_definition_names(ckey,cname,cshort,cspace)
       ndec=6
@@ -364,33 +351,21 @@
 
 !! a=3/4 U decomposition (I. Mayer, P. Salvador local-spin formula) !!
       sum=0.0d0
+      allocate(dia(natoms))
       do iat=1,natoms
-        do jat=1,natoms
-          rindex(iat,jat)=0.0d0
-        enddo
-      enddo
-
-      do iat=1,natoms
-        x=0.0d0
-        do mu=1,nbasis
-          do nu=1,nbasis
-            x=x+tts(mu,nu)*tt(nu,mu,iat)
-          enddo
-        enddo
-        rindex(iat,iat)=x*0.750d0
+        ttr=transpose(tt(:,:,iat))
+        call dgemv('T',n2,natoms-iat+1,1.0d0,tt(1,1,iat),n2,ttr,1,
+     +    0.0d0,dia(iat),1)
         do ibt=iat,natoms
-          x=0.0d0
-          do mu=1,nbasis
-            do nu=1,nbasis
-              x=x+tt(mu,nu,ibt)*tt(nu,mu,iat)
-            enddo
-          enddo
-          rindex(iat,ibt)=rindex(iat,ibt)-x*0.25d0+(qsat(iat,1)*qsat(ibt,1))*0.25d0
-          rindex(ibt,iat)=rindex(iat,ibt)
-          sum=sum+rindex(iat,ibt)
-          if(iat.ne.ibt) sum=sum+rindex(iat,ibt)
-        enddo
-      enddo
+          x=(qsat(iat,1)*qsat(ibt,1)-dia(ibt))*0.25d0
+          if(ibt.eq.iat) x=x+ua(iat)*0.75d0
+          rindex(iat,ibt)=x
+          rindex(ibt,iat)=x
+          sum=sum+x
+          if(iat.ne.ibt) sum=sum+x
+        end do
+      end do
+      deallocate(dia)
 
       call print_box('S^2 DECOMPOSITION (a=3/4)')
       call mprint2(rindex,natoms,maxat)
@@ -405,7 +380,7 @@
      +  'FRAGMENT S^2 DECOMPOSITION (a=3/4)',xlsa)
       call json_local_spin(.false.,xnd,sum,xlsa,0.d0)
 
-      deallocate(tt,tts)
+      deallocate(tt,tts,ttr)
 
       return
       end

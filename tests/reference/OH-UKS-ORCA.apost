@@ -273,6 +273,9 @@
   -------------------------------
   Total <S^2>                             :       0.751826
 
+  TIMING CPU  :: Local spin analysis                               0.00 s
+  TIMING WALL :: Local spin analysis                               0.00 s
+
   --------------------------------
     ENERGY PARTITIONING (ENPART)
   --------------------------------

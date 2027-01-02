@@ -379,6 +379,9 @@
   ---------------------------------
   Total (all elements)                    :       2.000000
 
+  TIMING CPU  :: Local spin analysis                               0.00 s
+  TIMING WALL :: Local spin analysis                               0.00 s
+
   --------------------------------------
     EFFECTIVE FRAGMENT ORBITALS (EFOs)
   --------------------------------------

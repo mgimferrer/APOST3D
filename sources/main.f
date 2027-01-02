@@ -781,19 +781,17 @@
       time=time2
       wtime=wtime2
 
-!! Local spin decomposition, single-determinant WF !!
-      if(ispin.eq.1.and.icas.eq.0.and.icisd.eq.0) then
+!! Local spin decomposition. Correlated WFs (also the DIs) need dm1/dm2 !!
+!! from the DMN code (E. Matito) or from pySCF                          !!
+      if(ispin.eq.1) then
         call print_box('DOING LOCAL SPIN ANALYSIS')
-        call print_value('Wavefunction','single determinant')
-        call fspindec(sat)
-      end if
-
-!! Local spin and DIs for correlated WFs, needs dm1/dm2 from the DMN   !!
-!! code (E. Matito) or from pySCF                                      !!
-      if((icas.eq.1.or.icisd.eq.1).and.ispin.eq.1)then
-        call print_box('DOING LOCAL SPIN ANALYSIS')
-        call print_value('Wavefunction','correlated (1- and 2-RDM)')
-        call spincorr(sat,dm1,dm2)
+        if(icas.eq.0.and.icisd.eq.0) then
+          call print_value('Wavefunction','single determinant')
+          call fspindec(sat)
+        else
+          call print_value('Wavefunction','correlated (1- and 2-RDM)')
+          call spincorr(sat,dm1,dm2)
+        end if
         write(*,'(a)') ''
         call cpu_time(time2)
         call get_wall_time(wtime2)
