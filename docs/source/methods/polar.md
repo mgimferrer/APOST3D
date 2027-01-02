@@ -6,7 +6,7 @@ its own electron density) and a **charge-transfer** dipole (the charge
 the atom has gained or lost from its neighbors). Both are independent of
 the origin of the coordinates. Computed at several field strengths
 (finite fields), their changes give the atomic contributions to the
-static polarizability.
+static polarizability (see [below](#polarizabilities)).
 
 ```{admonition} Cite
 :class: note
@@ -164,6 +164,30 @@ intrinsic column is the same as in ENPART's `FIELD INTERACTION PER ATOM`,
 but the charge-transfer column differs per atom, because ENPART uses the
 origin-dependent $q_A\mathbf R_A\cdot\mathbf F$.
 
+## Polarizabilities
+
+The static polarizability is minus the derivative of the dipole moment with
+respect to the field that the output prints, because Gaussian's convention is
+*E* = +**μ**·**F**. Each atomic dipole gives its own part:
+
+$$
+\alpha_{zz} = -\frac{d\mu_z}{dF_z}
+\approx -\frac{\mu_z(F) - \mu_z(-F)}{2F} .
+$$
+
+It takes two calculations of the same geometry, with opposite fields along *z*
+(`Field=Z+20` and `Field=Z-20` in Gaussian), and `POLAR` for each one. For the water of
+this page with fields of ±0.002 au (TFVC, values in au):
+
+| | intrinsic, −0.002 | intrinsic, +0.002 | part of α | charge transfer, −0.002 | charge transfer, +0.002 | part of α |
+|---|---|---|---|---|---|---|
+| O | 0.33879 | 0.33420 | 1.15 | −0.66494 | −0.67108 | 1.54 |
+| each H | 0.09593 | 0.09419 | 0.44 | −0.33247 | −0.33554 | 0.77 |
+| molecule | | | 2.02 | | | 3.07 |
+
+The sum, 5.09 au, is the polarizability of the molecule (5.092 au from the
+dipole moments of pySCF).
+
 ## Checking the result
 
 - The total of `MOLECULAR DIPOLE MOMENT` is the dipole moment of the
@@ -175,7 +199,8 @@ origin-dependent $q_A\mathbf R_A\cdot\mathbf F$.
   (integration grid, or `ichi.inp`).
 - For an ion, the bond charges cannot carry the charge of the molecule:
   a note says that their charge-transfer dipoles do not add up to
-  $\sum_A q_A\mathbf R_A$. Their differences between two fields, and so
-  the polarizabilities, are not affected.
+  $\sum_A q_A\mathbf R_A$. **The values of each atom then depend on the order of
+  the atoms in the file and have no meaning.** Only their differences between two
+  fields can be used, and so the polarizabilities are right.
 - In a field, `Field energy of the dipole` equals ENPART's
   `Field interaction energy`.

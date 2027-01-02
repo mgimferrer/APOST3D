@@ -54,9 +54,12 @@ See [How to cite](../citations.md).
 
 ## Requirements and input
 
-- Any atomic definition but `LOWDIN-W` (`TFVC` recommended,
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)). For the
-  Hilbert-space ones, see [below](#hilbert-space-atoms).
+- Any atomic definition but `LOWDIN-W`. Recommended: `TFVC`,
+  or [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), and `QTAIM` in
+  real space, `IAO` or `IAO-REVISED` in Hilbert space. Mulliken and
+  Löwdin atoms are not recommended (see
+  [Which one to use](../guide/aim.md#which-one-to-use)). For the Hilbert-space
+  ones, see [below](#hilbert-space-atoms).
 - Any wavefunction whose `.fchk` provides the total density: restricted,
   unrestricted (including broken-symmetry), or correlated (e.g. a pySCF
   CASSCF/FCI `.fchk`, with no `.dm1`/`.dm2` needed).

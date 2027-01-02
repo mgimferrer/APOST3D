@@ -157,10 +157,12 @@ The run stopped early. The reason is in the last lines of the output
 
 **A keyword has no effect**
 Check the `INPUT SUMMARY` of the output: an analysis or option that is
-not listed there was not read (`DENS` 1, the default, is not listed, and
-`TWOELTOLER` is shown in the ENPART part of the output). Words that are not keywords are ignored, so usually it is misspelled, typed in
-lower case (keywords are case-sensitive), or placed after the closing `#` of
-its block. Any line with a `#` ends the block: comments start with `!`.
+not listed there was not read, or has no use in this run (`SPIN` in a closed
+shell, `DENS` 1). `TWOELTOLER` is shown in the ENPART part of the output, and the
+options of `# GRID` with the grid. Words that are not keywords are ignored, so
+usually it is misspelled, typed in lower case (keywords are case-sensitive),
+placed after the closing `#` of its block, or its block has no keyword in
+`# METHOD`. Any line with a `#` ends the block: comments start with `!`.
 See the [input rules](input/index.md#rules).
 
 **`STOP Wrong keyword value in the input`**
@@ -408,13 +410,25 @@ against those of AIMAll yet. Use `TFVC` for POLAR.
 These analyses don't work with Hilbert-space atoms (Mulliken, Löwdin, NAO,
 IAO) in `# METHOD`.
 
+**`STOP POLAR: ichi.inp is needed for a molecule with rings`**
+The neighbor atoms form a ring (benzene, or diborane with its two B-H-B bridges),
+and the bond charges need one more equation for each ring. The neighbors are
+printed above. Write the file `ichi.inp`, see [POLAR](methods/polar.md#requirements-and-input).
+
+**`STOP POLAR: more ring equations in ichi.inp than rings`**,
+**`STOP POLAR: the bond charges and their equations do not match (check ichi.inp)`**,
+**`STOP POLAR: no unique solution for the bond charges (check ichi.inp)`**
+The pairs removed in `ichi.inp` and its rings together must be as many as the
+equations that the output asks for, and each ring must be a different one,
+with its atoms in order.
+
 **`STOP POLAR is not available for correlated wavefunctions`**
 POLAR works with HF and KS-DFT only.
 
 **`STOP OSLO not available with LOWDIN-W`**,
 **`STOP EFFAO/EOS not available with LOWDIN-W`**
 `LOWDIN-W` is for the population analysis and `SPIN` only. Use another atomic
-definition, e.g. `LOWDIN` or `IAO`.
+definition, e.g. `TFVC` or `IAO`.
 
 **`STOP Local Spin needs dm1 and dm2 for correlated WFs`**,
 **`STOP Enpart needs dm1 and dm2 for correlated WFs`**

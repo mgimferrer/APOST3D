@@ -184,7 +184,10 @@ references.
 
 **One-electron terms.** `ELECTRON-NUCLEAR ATTRACTION` and
 `NUCLEAR-NUCLEAR REPULSION` are matrices, and `KINETIC ENERGY` is a column
-per atom, since the kinetic energy has no pair terms. With reference
+per atom, since the kinetic energy has no pair terms. It is the integral of
+$-\tfrac12\sum_i \phi_i\nabla^2\phi_i$ over each atom. Programs that use
+$\tfrac12\sum_i |\nabla\phi_i|^2$ give the same total but other atomic values (the
+difference can be 0.3 au), because fuzzy atoms have no zero-flux surfaces. With reference
 energies in the `.fchk`, the electron-nuclear and kinetic totals are
 followed by their integration errors:
 
@@ -420,13 +423,20 @@ separately, so:
   `Integration error` of `TWO-ELECTRON INTEGRATION ERROR`: about −5 to
   +6 kcal/mol in the tests of light-atom molecules with the 40 × 146
   two-electron grid), and the damping parameter (0.1 to 1.8 in the
-  tests). For small molecules of light atoms (water, the water dimer,
+  tests). H₂ is an exception: 10.7 kcal/mol with that grid and the right
+  functional. For small molecules of light atoms (water, the water dimer,
   ...), an error of tens of kcal/mol points to a functional that does
   not match the wavefunction (ORCA's and Gaussian's B3LYP differ by
   about 23 kcal/mol for water). Heavier atoms give larger errors even
   with the right functional (−13.7 kcal/mol for HI with def2-SVP and its
   pseudopotential on the 40 × 146 grid). For transition-metal complexes
   the grids are still being tuned, so this check is less telling there.
+- **Grid or functional?** Repeat with a larger two-electron grid: an error of
+  the grid gets smaller, the one of a wrong functional stays. For H₂ (B3LYP)
+  with 70 × 434 points the first error is −0.03 kcal/mol with `B3LYP`, and 28.0
+  with `HF`. For water (ORCA's B3LYP, 40 × 146) it is −3.3 with the right
+  functional, −12.7 with `BLYP` and 224.5 with `HF`. The final error is zero in
+  all of them.
 - Without reference energies, the final integration error is the raw
   numerical error and depends strongly on the two-electron grid,
   especially for heavier atoms.

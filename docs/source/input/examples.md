@@ -107,7 +107,7 @@ CASSCF(2,2).
 
 ```text
 # METHOD
-LOWDIN
+IAO
 OSLO
 DOFRAGS
 #
@@ -126,9 +126,9 @@ PRINT_NONORTHO
 ```
 
 Oxidation states from localized orbitals, with three fragments: atom 1,
-atoms 2 and 3, and the remaining atoms. The atoms are
-those of Löwdin, also for the fragment populations of the FOLI. `PRINT_NONORTHO` also writes the
-OSLOs before orthogonalization to a second `.fchk` file. See
+atoms 2 and 3, and the remaining atoms. The fragment populations of the
+FOLI are those of the `IAO` atoms. `PRINT_NONORTHO` also writes the OSLOs
+before orthogonalization to a second `.fchk` file. See
 [OSLO](../methods/oslo.md).
 
 Try it on `FeCN5NO3--UBLYP-t2.fchk`: the fragments are Fe, one CN and the

@@ -77,10 +77,11 @@ A last FOLI close to 1 means the last orbital is well localized.
   unrestricted). The run stops for CASSCF, CISD or FCI wavefunctions.
 - **Fragments** (`DOFRAGS` and a [`# FRAGMENTS` block](../input/fragments.md)),
   with every atom in a fragment. The run stops otherwise.
-- An **atomic definition** in `# METHOD`: a real-space one (use `TFVC`, or
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) or a
-  **Hilbert-space** one (`IAO`, `LOWDIN`, ...), for the fragment
-  populations. Only `LOWDIN-W` stops the run.
+- An **atomic definition** in `# METHOD`, for the fragment populations.
+  Recommended: `TFVC`, or [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp),
+  and `QTAIM` in real space, `IAO` or `IAO-REVISED` in Hilbert space. Mulliken and
+  Löwdin atoms are not recommended (see
+  [Which one to use](../guide/aim.md#which-one-to-use)). Only `LOWDIN-W` stops the run.
 - A [`# OSLO` block](../input/oslo.md), always needed, but it may be empty. The
   atoms that decide which fragment each OSLO belongs to (the fragment
   populations in the FOLI) are those of `# METHOD`.

@@ -69,9 +69,11 @@ in ordinary closed-shell molecules described with correlated wavefunctions.
 
 ## Requirements and input
 
-- Any atomic definition. The tests use `TFVC`, and Hilbert-space schemes
-  (`MULLIKEN`, `LOWDIN`, ...) are accepted too. `IAO` works for single
-  determinants.
+- Any atomic definition. Recommended: `TFVC`, or
+  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), and `QTAIM` in
+  real space, `IAO` or `IAO-REVISED` in Hilbert space (single determinants only).
+  Mulliken and Löwdin atoms are not recommended (see
+  [Which one to use](../guide/aim.md#which-one-to-use)).
 - An open-shell single determinant, or a correlated wavefunction with its
   1- and 2-RDMs (`DM 2` and a `# DM` block). With `DM 1` only, the run
   stops with `Local Spin needs dm1 and dm2 for correlated WFs`.

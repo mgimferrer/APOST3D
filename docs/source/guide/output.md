@@ -12,8 +12,10 @@ All results are printed to the standard output, normally saved with
    and electrons, energy)
 3. `INPUT SUMMARY`: the options of the input file, as the program
    understood them. **Check it first when a result looks unexpected**: an
-   analysis or option missing there was not read (`TWOELTOLER` is shown
-   in the ENPART part instead)
+   analysis or option missing there was not read, or has no use in this run
+   (`SPIN` in a closed shell). A few are shown where they are used:
+   `TWOELTOLER` in the ENPART part, `QUADRATURE`, `PRUNING` and `BORDER` with the
+   grid and the atoms
 4. the natural orbitals (open-shell and correlated wavefunctions), the
    integration grid (real-space schemes) and the atomic definition
 5. the [population analysis](../methods/population.md)

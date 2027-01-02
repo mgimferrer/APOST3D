@@ -80,15 +80,18 @@ The Mulliken column comes at no extra cost and is useful to check
 implementations, but it is **not a robust indicator**. Mulliken charges
 and bond orders depend strongly on the basis set and can lose their
 meaning with diffuse functions. For results you interpret or publish, use
-a real-space scheme (`TFVC` recommended,
-[`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)).
+the recommended atoms: `TFVC`, or
+[`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), and `QTAIM` in real
+space, `IAO` or `IAO-REVISED` in Hilbert space (see
+[Which one to use](../guide/aim.md#which-one-to-use)).
 ```
 
 The sum of the real-space populations differs from the number of electrons
 by the numerical integration error (here 0.000003). `TOTAL ATOMIC CHARGES`
 follows in the same layout, and `SPIN POPULATIONS` for open-shell
-wavefunctions (correlated ones need a [`# DM` block](../input/dm.md)). With `EOS` or `GEOS` and a real-space or Mulliken atomic
-definition, the overlap populations between atoms are also printed
+wavefunctions (correlated ones need a [`# DM` block](../input/dm.md)). With
+`EOS` or `GEOS`, and Mulliken or real-space atoms other than `QTAIM` and
+`AIMALL-INT`, the overlap populations between atoms are also printed
 (`OVERLAP POPULATION MATRIX`).
 
 % source: tests/reference/CH3F.apost
@@ -163,7 +166,8 @@ the file names. The basis is that of the occupied orbitals (alpha, then
 beta, for an unrestricted wavefunction) or, for a correlated
 wavefunction, of the natural orbitals. Remember that the `.int` files
 do not carry the occupation numbers: give the external program the ones
-printed in the `NATURAL ORBITALS` section of the output.
+printed in the `NATURAL ORBITALS` section of the output. `DENS` above 1 stops
+the run, because the orbitals do not belong to that density.
 
 The output gives the number of files, the file that lists them, the
 number of natural orbitals (correlated wavefunctions) and, when every

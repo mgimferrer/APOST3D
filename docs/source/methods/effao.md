@@ -83,9 +83,11 @@ only, since the beta ones are the same.
 
 ## Requirements and input
 
-- Any atomic definition (`TFVC` recommended,
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), see
-  [Atoms in molecules](../guide/aim.md)). `LOWDIN-W` has no EFOs.
+- Any atomic definition but `LOWDIN-W`, which has no EFOs. Recommended: `TFVC`,
+  or [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), and `QTAIM` in
+  real space, `IAO` or `IAO-REVISED` in Hilbert space.
+  Mulliken and Löwdin atoms are not recommended (see
+  [Which one to use](../guide/aim.md#which-one-to-use)).
 - Any wavefunction. `IAO`, `IAO-REVISED` and `AIMALL-INT` atoms need a single
   determinant (HF, KS-DFT).
 - Fragments are optional. Without `DOFRAGS` every atom is a fragment, and

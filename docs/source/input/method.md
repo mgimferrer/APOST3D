@@ -5,9 +5,11 @@ more analyses and the general options.
 
 ## Atomic definition
 
-Always give exactly one (the run stops with more than one). `TFVC` is
-recommended, and `TFVCALL` when an atom has an ECP. How to choose is
-explained in [Atoms in molecules](../guide/aim.md).
+Always give exactly one (the run stops with more than one). The
+recommended ones are `TFVC` (`TFVCALL` when an atom has an ECP) and `QTAIM`
+in real space, and `IAO` or `IAO-REVISED` in Hilbert space, for every analysis
+that takes them. Mulliken and Löwdin atoms are not recommended. See
+[Which one to use](../guide/aim.md#which-one-to-use).
 
 | Keyword | Scheme | Type |
 | ------- | ------ | ---- |
@@ -29,8 +31,8 @@ explained in [Atoms in molecules](../guide/aim.md).
 
 `MULLI` is accepted as `MULLIKEN`.
 
-The empirical atomic radii (used by `BECKE`, and by `TFVC`,
-`TFVCALL` and `BECKE-RHO` for distant atom pairs) can be
+The empirical atomic radii (used by `BECKE`, and by `BECKE-RHO` for distant
+atom pairs, `TFVC` and `TFVCALL` don't use them) can be
 replaced by those of a file `radius.inp` in the working folder: the
 number of entries, then one line per element with its atomic number and
 radius in Å. The output says when the file was read.

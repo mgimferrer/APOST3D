@@ -7,12 +7,16 @@ described in [ENPART](../methods/enpart.md).
 ## Wavefunction and functional
 
 Give exactly one of: `HF`, a predefined functional keyword, `LIBRARY`
-(with libxc ids), `CASSCF` or `CISD`. More than one stops the run. The
-method need not be the one of the calculation: a KS-DFT wavefunction can
-be decomposed with `HF` or another functional. A CASSCF or CI
-wavefunction has the correlated decomposition only: give `CASSCF` or
-`CISD`, with `HF` or a functional the run stops. The ENPART section of the
-output names the wavefunction and the functional used.
+(with libxc ids), `CASSCF` or `CISD`. More than one stops the run.
+**For production results it must be the method of the wavefunction**: its own
+functional, or `HF` for a Hartree-Fock one. The program does not detect another
+one, and the final integration error is also zero then, because the zero-error
+correction takes the difference away. The first integration error shows it, see
+[Checking the result](../methods/enpart.md#checking-the-result).
+
+A CASSCF or CI wavefunction has the correlated decomposition only: give
+`CASSCF` or `CISD`, with `HF` or a functional the run stops. The ENPART section
+of the output names the wavefunction and the functional used.
 
 | Keyword | Description |
 | ------- | ----------- |

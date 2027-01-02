@@ -66,11 +66,13 @@ alpha one, so only the alpha EFOs are computed.
 
 ## Requirements and input
 
-- Any atomic definition. Real-space schemes (`TFVC` recommended,
-  [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp)) give the
-  most robust results. Mulliken, Löwdin, Löwdin-Davidson, NAO and IAO (HF and
-  KS-DFT only) are available too (see [Atoms in molecules](../guide/aim.md)). Every scheme
-  writes the EFOs to a `.fchk` file.
+- Any atomic definition but `LOWDIN-W`. Recommended: `TFVC`,
+  or [`TFVCALL` with an ECP](../guide/aim.md#atoms-with-an-ecp), and `QTAIM` in
+  real space, `IAO` or `IAO-REVISED` in Hilbert space (HF and KS-DFT
+  only). Mulliken, Löwdin, Löwdin-Davidson and NAO atoms are available too, but
+  Mulliken and Löwdin atoms are not recommended, and the ranges of R above are
+  not for them (see [Which one to use](../guide/aim.md#which-one-to-use)). Every
+  scheme but `AIMALL-INT` writes the EFOs to a `.fchk` file.
 - Any wavefunction: restricted or unrestricted single determinants, and
   correlated wavefunctions. For a closed-shell correlated wavefunction the
   `.fchk` file is enough. For an open-shell one the alpha and beta
@@ -169,10 +171,17 @@ Iron receives 12 alpha and 12 beta electrons, 24 of its 26: Fe(II) with
 two neutral CO ligands, an unambiguous assignment. The total oxidation
 state is the charge of the molecule.
 
-A more covalent case: for the doublet [Fe(CN)₅NO]³⁻ (UKS BLYP, Löwdin,
-test `FeCN5NO3--UBLYP`), the alpha frontier EFOs are 0.650 (a cyanide)
-and 0.505 (on Fe), giving R(%) = 64.5: the assignment Fe(II), five CN⁻
-and a neutral NO still holds, but with significant covalency.
+An open-shell case, with two atomic definitions: the doublet
+[Fe(CN)₅NO]³⁻ (UKS BLYP, the wavefunction of the test `FeCN5NO3--UBLYP`). The
+alpha electrons decide the overall R(%):
+
+| | Last occupied EFO (Fe) | First unoccupied EFO (NO) | R(%) | Fe | each CN | NO |
+|---|---|---|---|---|---|---|
+| `TFVC` | 0.638 | 0.292 | 84.6 | +2 | −1 | 0 |
+| `IAO` | 0.711 | 0.269 | 94.2 | +2 | −1 | 0 |
+
+Both give Fe(II), five CN⁻ and a neutral NO. The values of R are different, so
+compare R only between calculations with the same atoms.
 
 ## Files written
 
@@ -192,7 +201,7 @@ and a neutral NO still holds, but with significant covalency.
   themselves: their shape shows which bond is being split, and how
   polarized it is.
 - **Compare atomic definitions** in borderline cases (e.g. `TFVC` against
-  `IAO` or `NAO-BASIS`): a robust assignment doesn't change.
+  `IAO` or `QTAIM`): a robust assignment doesn't change.
 - **Fractional oxidation states** mean near-degenerate frontier EFOs on
   different fragments (symmetry-equivalent ligands, mixed valence), not an
   error.

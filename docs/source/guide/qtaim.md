@@ -80,6 +80,12 @@ QTAIM
 EOS
 DOFRAGS
 #
+# FRAGMENTS
+2
+1
+1
+-1
+#
 ```
 
 The grid is set in [`# GRID`](../input/grid.md), where `ANGULAR` is the

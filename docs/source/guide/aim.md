@@ -172,8 +172,8 @@ ENPART and the dipoles of POLAR have no contribution of the core densities.
 | Keyword | Scheme |
 |---|---|
 | `MULLIKEN` | **Mulliken.** The original basis functions. Use only with small basis sets without diffuse functions. Not recommended for production results. |
-| `LOWDIN` | **Löwdin.** Basis functions orthogonalized symmetrically. Less basis-dependent than Mulliken, but still not reliable for extended basis sets. |
-| `LOWDIN-DAVIDSON` | **Löwdin-Davidson.** Orthogonalization that first preserves the atomic character within each atom. Strongly basis-dependent (the charge of O in water goes from −0.27 with STO-3G to +0.84 with cc-pVTZ): meaningful only with small basis sets without diffuse functions. Prefer a real-space definition. |
+| `LOWDIN` | **Löwdin.** Basis functions orthogonalized symmetrically. Less basis-dependent than Mulliken, but still not reliable for extended basis sets. Not recommended. |
+| `LOWDIN-DAVIDSON` | **Löwdin-Davidson.** Orthogonalization that first preserves the atomic character within each atom. Strongly basis-dependent (the charge of O in water goes from −0.27 with STO-3G to +0.84 with cc-pVTZ): meaningful only with small basis sets without diffuse functions. Not recommended. |
 | `NAO-BASIS` | **Natural atomic orbitals** from the NBO program, much less basis-dependent than the three above. Needs the transformation in a `jobname.nao` file (see [Preparing the wavefunction](wavefunctions.md#gaussian)). |
 | `IAO` | **Intrinsic atomic orbitals.** A minimal set of atomic orbitals adapted to the molecule, which depends little on the basis set and needs no extra file. HF and KS-DFT only. **Recommended among the Hilbert-space schemes**, see [IAO atoms](#iao-atoms). |
 | `IAO-REVISED` | The same with the [revised construction](#revised-iaos) of the IAOs. The results are nearly identical. |
@@ -362,13 +362,23 @@ shell in its set for Zn, so its charges of Zn compounds are wrong.
 
 ## Which one to use
 
+**Recommended, for every analysis that takes them:**
+
+- **Real space**: `TFVC` (`TFVCALL` when an atom has an ECP) and `QTAIM`.
+- **Hilbert space**: `IAO` or `IAO-REVISED`.
+
+Mulliken and Löwdin atoms (`MULLIKEN`, `LOWDIN`, `LOWDIN-DAVIDSON`, `LOWDIN-W`)
+are there for comparison with other programs and with older work. We do not
+recommend them for any analysis. The advice of these pages on how to read a
+result, such as the ranges of R in [EOS](../methods/eos.md), is for the recommended atoms.
+
 Use `TFVC` unless you have a reason not to: it works with every analysis,
 hardly depends on the basis set, needs no extra files, and is the scheme
 the methods were developed and tested with. When an atom has an ECP, use
 `TFVCALL`, the same scheme [with the core densities](#atoms-with-an-ecp).
 When a result is a close call
 (a low reliability index in EOS, a small Δ-FOLI in OSLO), repeating the
-analysis with a second, different scheme (e.g. `IAO`, `NAO-BASIS` or `HIRSH-IT`)
+analysis with a second, different scheme (`IAO` or `QTAIM`)
 tells whether the conclusion depends on the definition of the atom.
 `IAO` is the easiest one: it needs no grid and no extra file, and takes
 seconds. It is for HF and KS-DFT only, and lanthanides, actinides and some ECPs

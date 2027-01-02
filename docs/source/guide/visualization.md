@@ -5,7 +5,7 @@ OSLOs) can be looked at in two ways:
 
 | | Orbital `.fchk` files | Cube files |
 |---|---|---|
-| Written by | `OSLO`, `GEOS` and `EOS`, always | `EFFAO`, `UEFFAO`, `EFFAO-U`, `EOS`, `GEOS`, with `CUBE` in `# METHOD` and a [`# CUBE` block](../input/cube.md) |
+| Written by | `OSLO`, `GEOS` and `EOS`, always (but `GEOS` and `EOS` with `AIMALL-INT`) | `EFFAO`, `UEFFAO`, `EFFAO-U`, `EOS`, `GEOS`, with `CUBE` in `# METHOD` and a [`# CUBE` block](../input/cube.md) |
 | Content | All orbitals of all fragments, in one file | One file per selected orbital, values on a grid |
 | View with | Any program that reads `.fchk` files ([ChemCraft](https://www.chemcraftprog.com), GaussView, Avogadro, IQmol, Jmol, Multiwfn, ...) | Any program that reads cube files ([ChemCraft](https://www.chemcraftprog.com), VMD, Avogadro, VESTA, Chimera, ...) |
 

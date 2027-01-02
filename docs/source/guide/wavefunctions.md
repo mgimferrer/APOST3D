@@ -145,7 +145,7 @@ mf = scf.RHF(mol)
 mf.kernel()
 
 mycas = mcscf.CASSCF(mf, 2, 2)                  # 2 orbitals, 2 electrons
-mo = mcscf.sort_mo(mycas, mf.mo_coeff, [5, 6])  # active orbitals (1-based)
+mo = mcscf.sort_mo(mycas, mf.mo_coeff, [3, 6])  # active orbitals (1-based): sigma, sigma*
 mycas.natorb = True
 mycas.kernel(mo)
 
@@ -154,28 +154,33 @@ apost.write_dm12(mol, mycas, molname)                 # HF-CASSCF.dm1, .dm2
 ```
 
 **FCI**: pass the FCI solver, and the mean-field calculation it started
-from as `myhf`:
+from as `myhf`. FCI is only possible for a few electrons in a small basis set:
 
 ```python
-from pyscf import fci
+from pyscf import gto, scf, fci
+import apost3d as apost
+
+mol = gto.M(atom='Li 0 0 0; H 0 0 1.6', basis='6-31g')
+mf = scf.RHF(mol)
+mf.kernel()
 
 cisolver = fci.FCI(mf)
 cisolver.kernel()
-apost.write_fchk(mol, cisolver, 'HF-FCI', mf.get_ovlp(), myhf=mf)
-apost.write_dm12(mol, cisolver, 'HF-FCI')               # HF-FCI.dm1, .dm2
+apost.write_fchk(mol, cisolver, 'LiH-FCI', mf.get_ovlp(), myhf=mf)
+apost.write_dm12(mol, cisolver, 'LiH-FCI')              # LiH-FCI.dm1, .dm2
 ```
 
 **CISD** (closed shells, no frozen orbitals): written like FCI, as a CAS
 with every orbital active, so APOST-3D reads it with `CASSCF` in
-`# ENPART` (the output also says CASSCF):
+`# ENPART` (the output also says CASSCF). For the same LiH:
 
 ```python
 from pyscf import ci
 
 myci = ci.CISD(mf)
 myci.kernel()
-apost.write_fchk(mol, myci, 'HF-CISD', mf.get_ovlp())
-apost.write_dm12(mol, myci, 'HF-CISD')                  # HF-CISD.dm1, .dm2
+apost.write_fchk(mol, myci, 'LiH-CISD', mf.get_ovlp())
+apost.write_dm12(mol, myci, 'LiH-CISD')                # LiH-CISD.dm1, .dm2
 ```
 
 CISD is variational, so its RDMs give back its energy and ENPART's energy
